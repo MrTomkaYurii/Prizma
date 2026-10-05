@@ -18,6 +18,7 @@
   `jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=prizma <ноутбук>`.
 - `scripts/train_text_techniques.py` — навчання XLM-R (GPU); `--smoke` — перевірка на CPU.
 - `reports/m1_text/` — метрики, логіти, графіки (у git).
+- `docs/guides/` — покрокові інструкції 01–09 для користувача; оновлювати разом зі зміною скриптів/команд.
 - **Поза репозиторієм:** `C:\prizma` = PRIZMA_HOME: `.venv` (Python проєкту), `data/`, `models/`, `cache/`.
   Python проєкту: `C:\prizma\.venv\Scripts\python.exe`; ядро Jupyter — `prizma`.
 

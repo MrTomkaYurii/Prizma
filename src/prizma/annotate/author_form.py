@@ -17,7 +17,10 @@ from prizma.config import DATA_DIR, REPORTS_DIR
 FORM = DATA_DIR / "annotation" / "author_check_v1.xlsx"
 
 
-def export(n: int = 200, seed: int = 2026) -> pd.DataFrame:
+def export(n: int = 200, seed: int = 2026, force: bool = False) -> pd.DataFrame:
+    if FORM.exists() and not force:
+        raise FileExistsError(f"Форма вже існує: {FORM}. Щоб не стерти заповнене, нову не створюю "
+                              "(перезаписати: export --force).")
     ids = pd.read_csv(REPORTS_DIR / "m5_narratives" / "sample_ids.csv")
     s = ids.merge(store.load_posts(), on=["channel", "msg_id"], how="left")
     # пропорційно до груп каналів, у випадковому порядку (щоб не вгадувати джерело за сусідніми постами)
@@ -52,8 +55,11 @@ def import_form() -> int:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["export"]:
-        print(f"Форма: {FORM} ({len(export())} постів)")
+    if sys.argv[1:2] == ["export"]:
+        try:
+            print(f"Форма: {FORM} ({len(export(force='--force' in sys.argv))} постів)")
+        except FileExistsError as e:
+            print(e)
     elif sys.argv[1:] == ["import"]:
         print(f"Імпортовано міток автора: {import_form()}")
     else:
