@@ -22,6 +22,7 @@
 | № | Модуль | Ноутбук | Результат |
 |---|---|---|---|
 | 1 | Техніки маніпуляції в тексті (UNLP 2025) | `notebooks/01_text_techniques.ipynb` | TF-IDF + LR: macro-F1 = 0,402 (Private); XLM-R — очікує навчання на GPU |
+| 2 | Збір постів з Telegram, реєстр джерел | `notebooks/02_telegram_collection.ipynb` | 28 каналів; пробна вибірка 1 365 постів; AUC каналів 0,94 (з мовним зсувом +0,13) |
 
 ## Встановлення на десктопі з RTX 5070 (покроково)
 
@@ -36,7 +37,7 @@ C:\prizma\.venv\Scripts\activate
 python -m pip install --upgrade pip
 # PyTorch з підтримкою CUDA 12.8 (обов'язково для відеокарт RTX 50-ї серії):
 pip install torch --index-url https://download.pytorch.org/whl/cu128
-pip install -e ".[nn,notebook]"
+pip install -e ".[nn,notebook,collect]"
 python -m ipykernel install --user --name prizma --display-name "Python (prizma)"
 copy .env.example .env
 ```
@@ -61,6 +62,25 @@ python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_lar
 розділ 9 автоматично підхопить результати XLM-R.
 
 Швидка перевірка, що все працює (на процесорі, ~1 хв): `python scripts/train_text_techniques.py --smoke`
+
+## Запуск модуля 2 (збір з Telegram)
+
+1. Ключі: https://my.telegram.org → *API development tools*. Впишіть `TG_API_ID` і `TG_API_HASH` у файл `.env`
+   (він не потрапляє в git; нікому не передавайте ці значення).
+2. Вхід (один раз; номер телефону й код з Telegram вводите ви):
+
+```powershell
+python scripts/collect_telegram.py --login
+```
+
+3. Збір за 90 днів з фото (повторні запуски додають лише нові пости):
+
+```powershell
+python scripts/collect_telegram.py --days 90 --media
+```
+
+Пробна вибірка без ключів: `python scripts/collect_telegram.py --web-sample --pages 3`.
+Реєстр каналів — `configs/channels_seed.csv`.
 
 ## Документи диплома
 

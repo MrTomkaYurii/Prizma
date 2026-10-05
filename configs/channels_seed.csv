@@ -1,0 +1,29 @@
+handle,title,group,ref_label,reference,notes
+suspilnenews,Суспільне Новини,imi_white,high,imi2026white,
+ukrpravda_news,Українська правда,imi_white,high,imi2026white,
+ukrinform_news,Укрінформ,imi_white,high,imi2026white,
+hromadske_ua,hromadske,imi_white,high,imi2026white,
+babel,Бабель,imi_white,high,imi2026white,
+radiosvoboda,Радіо Свобода (ru),imi_white,high,imi2026white,російськомовна редакція Радіо Свобода
+nvua_official,NV,imi_white,high,imi2026white,
+espresotb,Еспресо,imi_white,high,imi2026white,
+znua_live,ZN.UA,imi_white,high,imi2026white,
+textyorgua,Тексти,imi_white,high,imi2026white,
+rubryka,Рубрика,imi_white,high,imi2026white,
+slovo_i_dilo,Слово і Діло,imi_white,high,imi2026white,
+novynarnia,Новинарня,imi_white,high,imi2026white,
+frontliner_ua,Frontliner,imi_white,high,imi2026white,низька активність (останній пост — березень 2026)
+tyzhdenua,Український тиждень,imi_white,high,imi2026white,
+legitimniy,Легитимный,official_list,low,nv2022sbu;ukrinform2021,
+rezident_ua,Резидент,official_list,low,nv2022sbu;ukrinform2021,
+spletnicca,Сплетница,official_list,low,nv2022sbu;ukrinform2021,
+zerada1,ЗеРада,official_list,low,ukrinform2021,
+nabludatels,Наблюдатель,official_list,low,nv2022sbu,
+openukraine,Open Ukraine,official_list,low,ukrinform2021,
+truexanewsua,Труха Україна,unlabeled,,,популярний анонімний канал
+vanek_nikolaev,Николаевский Ванёк,unlabeled,,,популярний анонімний канал
+insiderUKR,INSIDER UA,unlabeled,,,популярний анонімний канал
+lachentyt,Лачен пише,unlabeled,,,популярний анонімний канал
+uniannet,УНІАН,unlabeled,,,медіа поза білим списком ІМІ
+operativnoZSU,Оперативний ЗСУ,unlabeled,,,популярний анонімний канал
+Tsaplienko,Цаплієнко,unlabeled,,,авторський канал журналіста
