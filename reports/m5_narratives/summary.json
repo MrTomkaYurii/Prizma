@@ -1,0 +1,36 @@
+{
+  "sample": 308,
+  "annotator": "claude",
+  "model_version": "claude-opus-5-5",
+  "codebook": "v1",
+  "relevant_share_by_group": {
+    "imi_white": 0.7939,
+    "official_list": 0.9697,
+    "unlabeled": 0.9351
+  },
+  "narr_share_political_by_group": {
+    "imi_white": 0.0,
+    "official_list": 0.5938,
+    "unlabeled": 0.0556
+  },
+  "narr_counts": {
+    "N1": 18,
+    "N2": 7,
+    "N3": 16,
+    "N4": 5,
+    "N5": 4,
+    "N6": 8,
+    "N7": 1,
+    "N8": 2,
+    "N9": 1,
+    "N10": 0
+  },
+  "auc_k1_to_narr": {
+    "uk": 0.8457,
+    "ru": 0.7623,
+    "усі": 0.8719
+  },
+  "auc_reference_narr_share": 0.9167,
+  "auc_reference_sqi": 0.9333,
+  "spearman_narr_sqi": -0.6013
+}

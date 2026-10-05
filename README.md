@@ -25,6 +25,7 @@
 | 3 | Індекс якості джерела SQI | `notebooks/03_source_index.ipynb` | AUC 0,93; за однакової мови ефект групи +0,15 [0,04; 0,29]; 3 уточнення методу |
 | 4 | Зображення: PDQ, OCR, SigLIP 2 | `notebooks/04_images.ipynb` | 537 зображень; 52 % з текстом; 69 міжканальних повторів; OCR → вхід моделі технік |
 | 2 | Збір постів з Telegram, реєстр джерел | `notebooks/02_telegram_collection.ipynb` | 28 каналів; пробна вибірка 1 365 постів; AUC каналів 0,94 (з мовним зсувом +0,13) |
+| 5 | Політична релевантність і наративи N1–N10 | `notebooks/05_narratives.ipynb` | пілот 308 постів (розмітник claude); наративи в 59 % політичних постів каналів з переліків, 0 % у ІМІ; панель LLM і перевірка автора — очікують |
 
 ## Встановлення на десктопі з RTX 5070 (покроково)
 
@@ -64,6 +65,26 @@ python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_lar
 розділ 9 автоматично підхопить результати XLM-R.
 
 Швидка перевірка, що все працює (на процесорі, ~1 хв): `python scripts/train_text_techniques.py --smoke`
+
+## Запуск модуля 5 (розмітка наративів)
+
+На ПК з GPU встановіть [Ollama](https://ollama.com), завантажте моделі та запустіть розмітку тієї ж пілотної вибірки
+(повторний запуск продовжує з місця зупинки):
+
+```powershell
+ollama pull qwen3:14b
+python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
+```
+
+Аналогічно для MamayLM (`--annotator mamaylm --model <назва моделі в Ollama>`).
+Сліпа перевірка автора: файл `C:\prizma\datannotationuthor_check_v1.xlsx` (200 постів без назв каналів).
+У стовпці `relevant` поставте 0 або 1, у стовпцях N1–N10 — 1, якщо пост просуває наратив. Потім:
+
+```powershell
+python -m prizma.annotate.author_form import
+```
+
+Після цього перезапустіть ноутбук 05: розділ 9 обчислить α Кріппендорфа між усіма розмітниками.
 
 ## Запуск модуля 2 (збір з Telegram)
 
