@@ -1,0 +1,80 @@
+# ПРИЗМА — інтегральне оцінювання якості новинних джерел
+
+Дипломне дослідження (ТНТУ ім. І. Пулюя): виявлення ознак політичних маніпуляцій у новинних потоках
+(Telegram-канали, онлайн-видання) на основі мультимодального аналізу та інтегральна оцінка якості джерел
+з орієнтацією на україномовний сегмент.
+
+## Структура репозиторію
+
+| Папка | Що всередині |
+|---|---|
+| `thesis/` | тексти диплома (.docx), робочі нотатки, рисунки, генератор документів |
+| `src/prizma/` | код системи (пакет Python), спільний для всіх модулів |
+| `notebooks/` | Jupyter-ноутбуки з поясненнями — по одному на модуль |
+| `scripts/` | запуск довгого навчання з командного рядка, побудова ноутбуків |
+| `reports/` | метрики та графіки (невеликі файли, зберігаються в git) |
+
+Датасети, ваги моделей і кеш **не зберігаються в репозиторії** — вони лежать у папці `PRIZMA_HOME`
+(за замовчуванням `C:\prizma`, поза OneDrive). Шлях задається у файлі `.env` (див. `.env.example`).
+
+## Стан модулів
+
+| № | Модуль | Ноутбук | Результат |
+|---|---|---|---|
+| 1 | Техніки маніпуляції в тексті (UNLP 2025) | `notebooks/01_text_techniques.ipynb` | TF-IDF + LR: macro-F1 = 0,402 (Private); XLM-R — очікує навчання на GPU |
+
+## Встановлення на десктопі з RTX 5070 (покроково)
+
+1. Встановіть **Git** (https://git-scm.com) і **Python 3.12 або 3.13** (https://python.org, поставте галочку «Add to PATH»).
+2. Оновіть драйвер NVIDIA до останньої версії.
+3. Скопіюйте репозиторій (або папку «Диплом») на диск.
+4. Відкрийте термінал (PowerShell) у папці репозиторію і виконайте:
+
+```powershell
+python -m venv C:\prizma\.venv
+C:\prizma\.venv\Scripts\activate
+python -m pip install --upgrade pip
+# PyTorch з підтримкою CUDA 12.8 (обов'язково для відеокарт RTX 50-ї серії):
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install -e ".[nn,notebook]"
+python -m ipykernel install --user --name prizma --display-name "Python (prizma)"
+copy .env.example .env
+```
+
+5. Перевірка відеокарти:
+
+```powershell
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+Має вивести `True NVIDIA GeForce RTX 5070`.
+
+## Запуск модуля 1
+
+Навчання XLM-R-large (5 фолдів, орієнтовно 1,5–2 год):
+
+```powershell
+python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
+```
+
+Потім відкрийте ноутбук `notebooks/01_text_techniques.ipynb` (ядро «Python (prizma)») і виконайте всі клітинки:
+розділ 9 автоматично підхопить результати XLM-R.
+
+Швидка перевірка, що все працює (на процесорі, ~1 хв): `python scripts/train_text_techniques.py --smoke`
+
+## Документи диплома
+
+Генератор .docx — `thesis/02_chapter1/build/` (Node.js):
+
+```powershell
+cd thesis/02_chapter1/build
+npm install
+node build.js spec_ch1.js      # розділ 1
+node build.js spec_ch2.js      # розділ 2
+node build.js spec_concept.js  # концепція
+```
+
+## Дані та ліцензії
+
+* UNLP 2025 Shared Task — CC BY-NC-SA 4.0 (лише некомерційне використання).
+* Статті з `thesis/01_literature/pdf` не публікуються в репозиторії (авторське право); перелік — у реєстрі джерел.

@@ -1,0 +1,65 @@
+"""Навчання XLM-RoBERTa для виявлення технік маніпуляції (модуль 1) з командного рядка.
+
+Для довгого навчання на десктопі з RTX 5070 зручніше запускати цей скрипт, а не ноутбук:
+    python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
+
+Швидка перевірка працездатності на процесорі (крихітна модель, кілька кроків):
+    python scripts/train_text_techniques.py --smoke
+
+Результати (логіти OOF і тесту, історія навчання) зберігаються в PRIZMA_HOME/models/m1_text/<run>/,
+а копія невеликих файлів — у reports/m1_text/<run>/ (для ноутбука й git).
+"""
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from prizma.config import MODELS_DIR, REPORTS_DIR, ensure_dirs, set_seed  # noqa: E402
+from prizma.data import unlp  # noqa: E402
+from prizma.text import baseline, xlmr  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Модуль 1: навчання XLM-R на UNLP 2025")
+    ap.add_argument("--model", default="xlm-roberta-large")
+    ap.add_argument("--run", default="xlmr_large_v1", help="назва запуску (папка з результатами)")
+    ap.add_argument("--epochs", type=int, default=4)
+    ap.add_argument("--lr", type=float, default=1e-5)
+    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--grad-accum", type=int, default=2)
+    ap.add_argument("--max-len", type=int, default=512)
+    ap.add_argument("--folds", type=str, default="all", help="«all» або номери через кому, напр. 0,1")
+    ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
+    a = ap.parse_args()
+
+    ensure_dirs(); set_seed(2026)
+    d = unlp.load()
+    folds = baseline.make_folds(d.y_train)          # ті самі фолди, що й у базової моделі
+    train_texts, test_texts, y = d.train["content"], d.test["content"], d.y_train
+
+    cfg = xlmr.XLMRConfig(model_name=a.model, epochs=a.epochs, lr=a.lr, batch_size=a.batch_size,
+                          grad_accum=a.grad_accum, max_len=a.max_len)
+    folds_to_run = None if a.folds == "all" else [int(x) for x in a.folds.split(",")]
+    if a.smoke:  # крихітна модель і мала підвибірка — лише перевірка, що код працює без помилок
+        cfg = xlmr.XLMRConfig(model_name="hf-tiny-model-private/tiny-random-XLMRobertaXLForSequenceClassification",
+                              epochs=1, max_len=64, batch_size=4, grad_accum=1, max_steps=3, bf16=False)
+        a.run, folds_to_run = "smoke", [0]
+        n = 200
+        train_texts, y, folds, test_texts = train_texts[:n], y[:n], folds[:n], test_texts[:50]
+
+    out = MODELS_DIR / "m1_text" / a.run
+    res = xlmr.run_cv(cfg, train_texts, y, test_texts, folds, out, folds_to_run=folds_to_run,
+                      save_model_fold=None if a.smoke else 0)
+    rep = REPORTS_DIR / "m1_text" / a.run
+    rep.mkdir(parents=True, exist_ok=True)
+    for f in ("logits.npz", "run.json"):
+        shutil.copy(out / f, rep / f)
+    print(f"Готово. Результати: {out}\nКопія для ноутбука: {rep}")
+
+
+if __name__ == "__main__":
+    main()

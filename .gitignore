@@ -1,0 +1,32 @@
+# --- Дані, моделі, кеші: зберігаються поза репозиторієм (C:\prizma) ---
+/data/
+/models/
+/cache/
+reports/**/smoke/
+*.parquet
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+
+# --- Node (збирач документів) ---
+node_modules/
+
+# --- Статті у PDF (авторське право: у репозиторії лише перелік) ---
+thesis/01_literature/pdf/
+
+# --- Тимчасові файли Office / ОС ---
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini

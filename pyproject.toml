@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prizma"
+version = "0.1.0"
+description = "ПРИЗМА: інтегральне оцінювання якості новинних джерел і виявлення ознак політичних маніпуляцій"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy", "pandas", "pyarrow", "scipy", "scikit-learn",
+  "matplotlib", "seaborn", "iterative-stratification", "tqdm", "python-dotenv",
+]
+
+[project.optional-dependencies]
+# Нейромережеві моделі (XLM-R). PyTorch встановлюється окремо — див. README (CUDA 12.8 для RTX 5070).
+nn = ["transformers>=4.44", "accelerate", "sentencepiece", "protobuf"]
+notebook = ["jupyter", "ipykernel", "nbformat", "nbconvert"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
