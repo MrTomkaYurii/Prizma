@@ -77,7 +77,7 @@ python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
 ```
 
 Аналогічно для MamayLM (`--annotator mamaylm --model <назва моделі в Ollama>`).
-Сліпа перевірка автора: файл `C:\prizma\datannotationuthor_check_v1.xlsx` (200 постів без назв каналів).
+Сліпа перевірка автора: файл `C:\prizma\data\annotation\author_check_v1.xlsx` (200 постів без назв каналів).
 У стовпці `relevant` поставте 0 або 1, у стовпцях N1–N10 — 1, якщо пост просуває наратив. Потім:
 
 ```powershell
