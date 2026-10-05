@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS posts (
     fwd_from TEXT,                -- звідки переслано: handle або id джерела
     has_photo INTEGER DEFAULT 0,
     photo_path TEXT,              -- локальний файл зображення (якщо завантажено)
+    photo_url TEXT,               -- адреса зображення (веб-режим)
     grouped_id INTEGER,           -- ідентифікатор альбому (кілька фото в одному пості)
     source TEXT,                  -- api / web
     collected_at TEXT,
@@ -50,6 +51,9 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(posts)")}
+    if "photo_url" not in cols:  # міграція баз, створених до ітерації 4
+        con.execute("ALTER TABLE posts ADD COLUMN photo_url TEXT")
     return con
 
 
@@ -70,11 +74,12 @@ def insert_posts(con, rows: list[dict]) -> int:
     if not rows:
         return 0
     cols = ["channel", "msg_id", "date", "text", "views", "forwards", "fwd_from", "has_photo",
-            "photo_path", "grouped_id", "source", "collected_at"]
+            "photo_path", "photo_url", "grouped_id", "source", "collected_at"]
     con.executemany(
         f"INSERT INTO posts ({','.join(cols)}) VALUES ({','.join('?' * len(cols))}) "
         "ON CONFLICT(channel, msg_id) DO UPDATE SET views=excluded.views, forwards=excluded.forwards, "
         "text=excluded.text, photo_path=COALESCE(excluded.photo_path, posts.photo_path), "
+        "photo_url=COALESCE(excluded.photo_url, posts.photo_url), "
         "source=CASE WHEN posts.source='api' THEN 'api' ELSE excluded.source END",
         [[r.get(c) for c in cols] for r in rows])
     con.commit()

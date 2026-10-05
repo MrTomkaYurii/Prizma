@@ -17,6 +17,7 @@ dependencies = [
 nn = ["transformers>=4.44", "accelerate", "sentencepiece", "protobuf"]
 notebook = ["jupyter", "ipykernel", "nbformat", "nbconvert"]
 collect = ["telethon", "beautifulsoup4", "requests", "networkx", "joblib"]
+images = ["pdqhash", "imagehash", "easyocr", "pillow"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

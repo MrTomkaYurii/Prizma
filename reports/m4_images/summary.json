@@ -1,0 +1,13 @@
+{
+  "images": 537,
+  "dup_pairs": 74,
+  "cross_channel_pairs": 69,
+  "ocr_text_share": 0.5176908752327747,
+  "borrowed_share_by_group": {
+    "imi_white": 0.0705,
+    "official_list": 0.1023,
+    "unlabeled": 0.1533
+  },
+  "auc_k1": 0.9333333333333333,
+  "auc_k1_with_ocr": 0.9444444444444445
+}

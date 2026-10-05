@@ -87,7 +87,7 @@ const blocks = [
       widths: [1250, 2350, 2050, 2100, 1600],
       head: ["Модуль", "Модель у MVP", "Навчання", "Дані", "Метрика / ціль"],
       rows: [
-        ["M1 Мова, OCR", "fastText lid.176; Tesseract (укр.) [@smith2007]", "готові", "—", "accuracy мови; CER на 200 зображеннях"],
+        ["M1 Мова, OCR", "fastText lid.176; EasyOCR [@easyocr]", "готові", "—", "accuracy мови; CER на 200 зображеннях"],
         ["M2 Техніки", "XLM-RoBERTa-large [@conneau2020]", "повне донавчання; зважена BCE; пороги для кожного класу", "UNLP 2025, 3 822 пости [@kyslyi2025]", "macro-F1 ≥ 0,45"],
         ["M2+ Техніки (LLM)", "MamayLM 2.0 / Lapa 12B [@mamaylm; @lapa]", "QLoRA (заморожена 4-бітна основа + LoRA-адаптери) [@hu2022]", "UNLP 2025", "macro-F1 ≥ 0,48"],
         ["M3 Фрагменти", "XLM-RoBERTa-large", "токенна класифікація (BIO), focal loss", "UNLP 2025 (фрагменти)", "token-F1 ≥ 0,58"],

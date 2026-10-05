@@ -55,7 +55,12 @@ def fetch_page(handle: str, before: int | None = None) -> tuple[dict, list[dict]
             parts = href.split("t.me/")[-1].strip("/").split("/") if "t.me/" in href else []
             fwd_from = parts[0] if parts and parts[0] not in ("s", "c") else (parts[1] if len(parts) > 1 else fwd.get_text(strip=True))
         views = m.select_one(".tgme_widget_message_views")
-        has_photo = m.select_one(".tgme_widget_message_photo_wrap") is not None
+        ph = m.select_one(".tgme_widget_message_photo_wrap")
+        has_photo = ph is not None
+        photo_url = None
+        if ph is not None:  # URL зображення записано у стилі: background-image:url('https://...')
+            mm = re.search(r"url\('([^']+)'\)", ph.get("style", ""))
+            photo_url = mm.group(1) if mm else None
         if txt is None and not has_photo:
             continue  # службові повідомлення, опитування, стікери тощо
         posts.append({
@@ -63,7 +68,7 @@ def fetch_page(handle: str, before: int | None = None) -> tuple[dict, list[dict]
             "date": datetime.fromisoformat(tm["datetime"]).astimezone(timezone.utc).isoformat(timespec="seconds") if tm else None,
             "text": txt.get_text("\n", strip=True) if txt else "",
             "views": _int(views.get_text()) if views else None, "forwards": None, "fwd_from": fwd_from,
-            "has_photo": int(has_photo), "photo_path": None, "grouped_id": None, "source": "web",
+            "has_photo": int(has_photo), "photo_path": None, "photo_url": photo_url, "grouped_id": None, "source": "web",
         })
     return info, posts
 
