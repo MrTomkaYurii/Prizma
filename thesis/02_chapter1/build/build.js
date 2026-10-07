@@ -186,11 +186,13 @@ for (const b of CONTENT) {
   }
 }
 
-// ---------- Список джерел ----------
+// ---------- Список джерел (пропускається, якщо bibTitle не задано) ----------
+if (SPEC.bibTitle) {
 children.push(new Paragraph({ children: [new PageBreak()] }));
 children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, alignment: AlignmentType.CENTER, spacing: { line: 360, after: 240 },
   children: [run(SPEC.bibTitle, { bold: true })] }));
 order.forEach((k, i) => children.push(para(`${i + 1}. ${BIB[k].text}`, { plain: true })));
+}
 
 const doc = new Document({
   creator: "Автор дипломної роботи",
