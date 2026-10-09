@@ -1,0 +1,51 @@
+{
+  "techniques": [
+    "straw_man",
+    "appeal_to_fear",
+    "fud",
+    "bandwagon",
+    "whataboutism",
+    "loaded_language",
+    "glittering_generalities",
+    "euphoria",
+    "cherry_picking",
+    "cliche"
+  ],
+  "calibration": "platt: p = sigmoid(a*z + b)",
+  "platt_a": [
+    0.8668,
+    0.9578,
+    0.8341,
+    0.9312,
+    0.8827,
+    1.1705,
+    0.9364,
+    0.9447,
+    0.887,
+    0.7524
+  ],
+  "platt_b": [
+    -2.2238,
+    -2.2166,
+    -2.0086,
+    -2.1686,
+    -2.2159,
+    0.2891,
+    -1.8538,
+    -1.8244,
+    -1.8173,
+    -1.8293
+  ],
+  "thresholds": [
+    0.15,
+    0.19,
+    0.21,
+    0.12,
+    0.15,
+    0.36,
+    0.35,
+    0.25,
+    0.27,
+    0.17
+  ]
+}

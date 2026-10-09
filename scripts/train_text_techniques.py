@@ -33,6 +33,9 @@ def main():
     ap.add_argument("--grad-accum", type=int, default=2)
     ap.add_argument("--max-len", type=int, default=512)
     ap.add_argument("--folds", type=str, default="all", help="«all» або номери через кому, напр. 0,1")
+    ap.add_argument("--lora-r", type=int, default=0, help="ранг LoRA; 0 — повне донавчання (як для XLM-R)")
+    ap.add_argument("--dtype", default=None, help="«bfloat16» — ваги в bf16 (для LLM на кшталт Gemma)")
+    ap.add_argument("--attn", default=None, help="реалізація уваги; для Gemma 2 — «eager»")
     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
     a = ap.parse_args()
 
@@ -42,12 +45,13 @@ def main():
     train_texts, test_texts, y = d.train["content"], d.test["content"], d.y_train
 
     cfg = xlmr.XLMRConfig(model_name=a.model, epochs=a.epochs, lr=a.lr, batch_size=a.batch_size,
-                          grad_accum=a.grad_accum, max_len=a.max_len)
+                          grad_accum=a.grad_accum, max_len=a.max_len, lora_r=a.lora_r,
+                          weights_dtype=a.dtype, attn_implementation=a.attn)
     folds_to_run = None if a.folds == "all" else [int(x) for x in a.folds.split(",")]
-    if a.smoke:  # крихітна модель і мала підвибірка — лише перевірка, що код працює без помилок
+    if a.smoke:  # крихітна модель і мала підвибірка — лише перевірка, що код працює без помилок (з --lora-r — і LoRA)
         cfg = xlmr.XLMRConfig(model_name="hf-tiny-model-private/tiny-random-XLMRobertaXLForSequenceClassification",
-                              epochs=1, max_len=64, batch_size=4, grad_accum=1, max_steps=3, bf16=False)
-        a.run, folds_to_run = "smoke", [0]
+                              epochs=1, max_len=64, batch_size=4, grad_accum=1, max_steps=3, bf16=False, lora_r=a.lora_r)
+        a.run, folds_to_run = "smoke_lora" if a.lora_r else "smoke", [0]
         n = 200
         train_texts, y, folds, test_texts = train_texts[:n], y[:n], folds[:n], test_texts[:50]
 

@@ -64,3 +64,28 @@ def evaluate(name: str, oof_logits: np.ndarray, test_logits: np.ndarray, y_train
         s[f"test_{lang}_macro_f1"] = M.macro_f1(y_test[m], te_pred[m])
         s[f"test_{lang}_n"] = int(m.sum())
     return EvalResult(name, temps, calib, th, oof_p, te_p, te_pred, s, M.per_class_report(y_test, te_pred))
+
+
+def blend(parts: list[tuple[np.ndarray, np.ndarray]], y_train: np.ndarray, step: float = 0.1):
+    """Ансамбль двох моделей: зважене середнє їхніх відкаліброваних (Платт) імовірностей.
+
+    parts — [(oof_logits, test_logits), (oof_logits, test_logits)]. Вага w першої моделі підбирається
+    за OOF macro-F1 (з порогами); тестові мітки не використовуються. Повертає логіти суміші
+    (OOF і тест — далі їх оцінює той самий `evaluate`), обрану вагу й таблицю «вага → OOF macro-F1».
+    """
+    probs = []
+    for oof, test in parts:
+        c = pp.fit_platt(oof, y_train)
+        probs.append((pp.apply_platt(oof, c), pp.apply_platt(test, c)))
+    (oa, ta), (ob, tb) = probs
+    rows = []
+    for w in np.round(np.arange(0, 1 + 1e-9, step), 2):
+        o = w * oa + (1 - w) * ob
+        rows.append((w, M.macro_f1(y_train, pp.predict(o, pp.tune_thresholds(y_train, o)))))
+    table = pd.DataFrame(rows, columns=["w", "oof_macro_f1_tuned"])
+    w = float(table.loc[table["oof_macro_f1_tuned"].idxmax(), "w"])
+
+    def logit(p):
+        p = np.clip(p, 1e-6, 1 - 1e-6)
+        return np.log(p / (1 - p))
+    return logit(w * oa + (1 - w) * ob), logit(w * ta + (1 - w) * tb), w, table

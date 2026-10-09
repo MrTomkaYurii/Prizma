@@ -309,7 +309,8 @@ md(r"""
 100 мов на 2,5 ТБ даних. Ми додаємо до неї 10 виходів (по одному на техніку) і **донавчаємо** на UNLP 2025.
 На відміну від TF-IDF, вона враховує контекст і зміст фраз, а не лише набір фрагментів тексту.
 
-**Як запустити навчання (на десктопі з RTX 5070).** Навчання 5 фолдів XLM-R-large триває орієнтовно 1,5–2 год.
+**Як запустити навчання (на десктопі з RTX 5070).** Навчання 5 фолдів × 4 епохи XLM-R-large триває ≈ 50 хв
+(≈ 2 хв на епоху; виміряно 09.10.2026).
 Зручніше запускати з командного рядка (вікно можна закрити — результат збережеться):
 
 ```
@@ -346,6 +347,37 @@ if res_x is not None:
     viz.ci_forest(items, FIG / "ci_compare.png"); plt.show()
 """)
 
+# ===================================================================================== 9б
+md(r"""
+## 9б. Ансамбль: XLM-R + TF-IDF
+
+**Простими словами.** Дві моделі помиляються по-різному: TF-IDF «бачить» лише слова, XLM-R — контекст.
+Якщо усереднити їхні відкалібровані ймовірності, випадкові помилки однієї частково гасяться правильними
+відповідями іншої. Вагу XLM-R $w$ (від 0 до 1) обираємо за OOF macro-F1 — **тестові мітки не використовуються**.
+Суміш оцінюється тим самим протоколом (Платт → пороги → тест), що й окремі моделі.
+""")
+code(r"""
+res_e = None
+if res_x is not None:
+    zx, zt = np.load(xp), np.load(REPORTS_DIR / "m1_text" / "baseline_tfidf" / "logits.npz")
+    oof_e, test_e, W_ENS, wt = E.blend([(zx["oof"], zx["test"]), (zt["oof"], zt["test"])], d.y_train)
+    res_e = E.evaluate("Ансамбль", oof_e, test_e, d.y_train, d.y_test, d.test["usage"], d.test["lang"])
+    display(wt.set_index("w").T.round(4))
+    display(Markdown(f"**Обрана вага XLM-R:** w = {W_ENS:.1f} (TF-IDF — {1 - W_ENS:.1f})"))
+    display(pd.DataFrame({r.name: r.summary for r in (res_base, res_x, res_e)}).round(4))
+    cmp = M.paired_bootstrap(d.y_test[priv], res_x.test_pred[priv], res_e.test_pred[priv])
+    display(Markdown(f"**Парний бутстреп (Private):** ансамбль − XLM-R = **{cmp['diff']:+.3f}** "
+                     f"[{cmp['lo']:+.3f}; {cmp['hi']:+.3f}], p ≈ {cmp['p']:.3f}"))
+    viz.leaderboard({"TF-IDF + LR (наша)": res_base.summary["test_private_macro_f1"],
+                     "XLM-R-large (наша)": res_x.summary["test_private_macro_f1"],
+                     "Ансамбль (наша)": res_e.summary["test_private_macro_f1"]}, FIG / "leaderboard_ensemble.png"); plt.show()
+""")
+md(r"""
+**Як читати.** Таблиця вгорі — OOF macro-F1 для кожної ваги: крайні значення — окремі моделі (w = 0 — лише TF-IDF,
+w = 1 — лише XLM-R), максимум усередині означає, що суміш краща за кожну з моделей. Парний бутстреп показує,
+чи приріст ансамблю над XLM-R статистично стійкий (інтервал не містить нуля).
+""")
+
 # ===================================================================================== 10
 md(r"""
 ## 10. Аналіз помилок
@@ -356,7 +388,7 @@ md(r"""
 """)
 code(r"""
 TECH = "fud"   # варіанти: straw_man, appeal_to_fear, fud, bandwagon, whataboutism, loaded_language, ...
-best = res_x if res_x is not None else res_base
+best = res_e if res_e is not None else (res_x if res_x is not None else res_base)
 j = unlp.TECHNIQUES.index(TECH)
 df = d.test.assign(p=best.test_probs[:, j], y=d.y_test[:, j], pred=best.test_pred[:, j])
 fn = df[(df.y == 1) & (df.pred == 0)].sort_values("p").head(4)
@@ -377,14 +409,15 @@ md(r"""
 code(r"""
 out = REPORTS_DIR / "m1_text"
 rows = {}
-for r in [res_base] + ([res_x] if res_x is not None else []):
+for r in [res_base] + [x for x in (res_x, res_e) if x is not None]:
     rows[r.name] = r.summary
+    extra = {"ensemble": {"w_xlmr": W_ENS, "w_tfidf": round(1 - W_ENS, 2), "mix": "w*p_xlmr + (1-w)*p_tfidf (Platt-probs), then Platt again"}} if r is res_e else {}
     (out / f"postprocess_{r.name.replace(' ', '_').replace('+', 'plus')}.json").write_text(json.dumps(
         {"techniques": unlp.TECHNIQUES, "calibration": "platt: p = sigmoid(a*z + b)", "platt_a": r.calib[:, 0].round(4).tolist(), "platt_b": r.calib[:, 1].round(4).tolist(),
-         "thresholds": r.thresholds.round(3).tolist()}, ensure_ascii=False, indent=2), encoding="utf-8")
+         "thresholds": r.thresholds.round(3).tolist(), **extra}, ensure_ascii=False, indent=2), encoding="utf-8")
 summary = pd.DataFrame(rows).round(4); summary.to_csv(out / "summary.csv", encoding="utf-8-sig")
 display(summary)
-best = res_x if res_x is not None else res_base
+best = res_e if res_e is not None else (res_x if res_x is not None else res_base)
 s = best.summary
 display(Markdown(f'''
 ### Висновки (оновлюються автоматично)

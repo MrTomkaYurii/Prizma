@@ -46,8 +46,11 @@ python -m pip install --upgrade pip
 **Лише якщо є відеокарта NVIDIA** — PyTorch з підтримкою CUDA 12.8 (обов'язково для RTX 50-ї серії, ≈ 3 ГБ, 5–15 хв):
 
 ```powershell
-pip install torch --index-url https://download.pytorch.org/whl/cu128
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 ```
+
+> `torchvision` ставимо разом із `torch`: інакше `easyocr` (наступна команда) підтягне `torchvision` зі звичайного
+> PyPI, і той замінить `torch` на версію **без CUDA** (`torch.cuda.is_available()` → `False`).
 
 Решта бібліотек проєкту (≈ 5–10 хв):
 
