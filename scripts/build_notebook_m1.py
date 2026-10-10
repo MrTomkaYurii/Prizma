@@ -349,33 +349,46 @@ if res_x is not None:
 
 # ===================================================================================== 9б
 md(r"""
-## 9б. Ансамбль: XLM-R + TF-IDF
+## 9б. Ансамбль: Gemma 2-2B + XLM-R + TF-IDF
 
-**Простими словами.** Дві моделі помиляються по-різному: TF-IDF «бачить» лише слова, XLM-R — контекст.
-Якщо усереднити їхні відкалібровані ймовірності, випадкові помилки однієї частково гасяться правильними
-відповідями іншої. Вагу XLM-R $w$ (від 0 до 1) обираємо за OOF macro-F1 — **тестові мітки не використовуються**.
-Суміш оцінюється тим самим протоколом (Платт → пороги → тест), що й окремі моделі.
+**Простими словами.** Моделі помиляються по-різному: TF-IDF «бачить» лише слова, XLM-R — контекст,
+Gemma 2-2B (мовна модель, донавчена з LoRA — [інструкція 10](../docs/guides/10_train_gemma_lora.md)) — ще й
+«знання про світ». Якщо усереднити їхні відкалібровані ймовірності, випадкові помилки однієї частково гасяться
+правильними відповідями інших. Ваги (сума 1, крок 0,1) обираємо за OOF macro-F1 — **тестові мітки не
+використовуються**. Суміш оцінюється тим самим протоколом (Платт → пороги → тест), що й окремі моделі.
+Gemma додається автоматично, коли навчено всі 5 її фолдів.
 """)
 code(r"""
-res_e = None
+res_e = res_g = None
+ENS_W = {}
 if res_x is not None:
     zx, zt = np.load(xp), np.load(REPORTS_DIR / "m1_text" / "baseline_tfidf" / "logits.npz")
-    oof_e, test_e, W_ENS, wt = E.blend([(zx["oof"], zx["test"]), (zt["oof"], zt["test"])], d.y_train)
+    parts = {"XLM-R": (zx["oof"], zx["test"]), "TF-IDF": (zt["oof"], zt["test"])}
+    gp = REPORTS_DIR / "m1_text" / "gemma2_2b_lora_v1" / "logits.npz"
+    if gp.exists() and not np.isnan(np.load(gp)["oof"]).any():   # лише коли навчено всі 5 фолдів
+        zg = np.load(gp)
+        res_g = E.evaluate("Gemma 2-2B + LoRA", zg["oof"], zg["test"], d.y_train, d.y_test, d.test["usage"], d.test["lang"])
+        parts = {"Gemma": (zg["oof"], zg["test"]), **parts}
+    oof_e, test_e, w, wt = E.blend(list(parts.values()), d.y_train)
+    ENS_W = dict(zip(parts, w))
     res_e = E.evaluate("Ансамбль", oof_e, test_e, d.y_train, d.y_test, d.test["usage"], d.test["lang"])
-    display(wt.set_index("w").T.round(4))
-    display(Markdown(f"**Обрана вага XLM-R:** w = {W_ENS:.1f} (TF-IDF — {1 - W_ENS:.1f})"))
-    display(pd.DataFrame({r.name: r.summary for r in (res_base, res_x, res_e)}).round(4))
-    cmp = M.paired_bootstrap(d.y_test[priv], res_x.test_pred[priv], res_e.test_pred[priv])
-    display(Markdown(f"**Парний бутстреп (Private):** ансамбль − XLM-R = **{cmp['diff']:+.3f}** "
-                     f"[{cmp['lo']:+.3f}; {cmp['hi']:+.3f}], p ≈ {cmp['p']:.3f}"))
-    viz.leaderboard({"TF-IDF + LR (наша)": res_base.summary["test_private_macro_f1"],
-                     "XLM-R-large (наша)": res_x.summary["test_private_macro_f1"],
-                     "Ансамбль (наша)": res_e.summary["test_private_macro_f1"]}, FIG / "leaderboard_ensemble.png"); plt.show()
+    best_single = res_g if res_g is not None else res_x
+    display(wt.rename(columns={f"w{i + 1}": n for i, n in enumerate(parts)})
+              .sort_values("oof_macro_f1_tuned", ascending=False).head(8).round(4))
+    display(Markdown("**Обрані ваги:** " + ", ".join(f"{n} — {v:.1f}" for n, v in ENS_W.items())))
+    display(pd.DataFrame({r.name: r.summary for r in (res_base, res_x, res_g, res_e) if r is not None}).round(4))
+    for other in [r for r in (res_x, res_g) if r is not None]:
+        cmp = M.paired_bootstrap(d.y_test[priv], other.test_pred[priv], res_e.test_pred[priv])
+        display(Markdown(f"**Парний бутстреп (Private):** ансамбль − {other.name} = **{cmp['diff']:+.3f}** "
+                         f"[{cmp['lo']:+.3f}; {cmp['hi']:+.3f}], p ≈ {cmp['p']:.3f}"))
+    ours = {f"{r.name} (наша)": r.summary["test_private_macro_f1"] for r in (res_base, res_x, res_g, res_e) if r is not None}
+    viz.leaderboard(ours, FIG / "leaderboard_ensemble.png"); plt.show()
 """)
 md(r"""
-**Як читати.** Таблиця вгорі — OOF macro-F1 для кожної ваги: крайні значення — окремі моделі (w = 0 — лише TF-IDF,
-w = 1 — лише XLM-R), максимум усередині означає, що суміш краща за кожну з моделей. Парний бутстреп показує,
-чи приріст ансамблю над XLM-R статистично стійкий (інтервал не містить нуля).
+**Як читати.** Таблиця вгорі — найкращі набори ваг за OOF macro-F1 (вага 1 в одному стовпці = окрема модель);
+якщо найкращий набір змішаний — суміш краща за кожну модель. Вага, близька до 0, означає, що модель майже нічого
+не додає до решти. Парний бутстреп показує, чи приріст ансамблю над окремими моделями статистично стійкий
+(інтервал не містить нуля).
 """)
 
 # ===================================================================================== 10
@@ -409,9 +422,9 @@ md(r"""
 code(r"""
 out = REPORTS_DIR / "m1_text"
 rows = {}
-for r in [res_base] + [x for x in (res_x, res_e) if x is not None]:
+for r in [res_base] + [x for x in (res_x, res_g, res_e) if x is not None]:
     rows[r.name] = r.summary
-    extra = {"ensemble": {"w_xlmr": W_ENS, "w_tfidf": round(1 - W_ENS, 2), "mix": "w*p_xlmr + (1-w)*p_tfidf (Platt-probs), then Platt again"}} if r is res_e else {}
+    extra = {"ensemble": {"weights": ENS_W, "mix": "sum(w_i * Platt-prob_i), then Platt again"}} if r is res_e else {}
     (out / f"postprocess_{r.name.replace(' ', '_').replace('+', 'plus')}.json").write_text(json.dumps(
         {"techniques": unlp.TECHNIQUES, "calibration": "platt: p = sigmoid(a*z + b)", "platt_a": r.calib[:, 0].round(4).tolist(), "platt_b": r.calib[:, 1].round(4).tolist(),
          "thresholds": r.thresholds.round(3).tolist(), **extra}, ensure_ascii=False, indent=2), encoding="utf-8")

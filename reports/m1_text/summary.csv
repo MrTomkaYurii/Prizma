@@ -1,18 +1,18 @@
-﻿,TF-IDF + LR,XLM-R-large,Ансамбль
-oof_macro_f1@0.5,0.3289,0.4107,0.2311
-oof_macro_f1_tuned,0.4078,0.4453,0.4549
-ece_raw,0.0535,0.1683,0.0089
-ece_temperature,0.0276,0.1594,0.0071
-ece_calibrated,0.0057,0.003,0.0027
-test_ece_raw,0.0533,0.1668,0.0076
-test_ece_calibrated,0.0058,0.0039,0.0033
-test_private_macro_f1,0.4016,0.4394,0.4526
-test_public_macro_f1,0.393,0.4284,0.4408
-test_all_macro_f1,0.3989,0.4358,0.4488
-test_all_micro_f1,0.5039,0.5548,0.5541
-test_private_ci_lo,0.3905,0.4268,0.4411
-test_private_ci_hi,0.4117,0.4505,0.4628
-test_uk_macro_f1,0.35,0.3966,0.403
-test_uk_n,3226.0,3226.0,3226.0
-test_ru_macro_f1,0.3764,0.4211,0.4354
-test_ru_n,2509.0,2509.0,2509.0
+﻿,TF-IDF + LR,XLM-R-large,Gemma 2-2B + LoRA,Ансамбль
+oof_macro_f1@0.5,0.3289,0.4107,0.4214,0.2372
+oof_macro_f1_tuned,0.4078,0.4453,0.4493,0.4697
+ece_raw,0.0535,0.1683,0.1249,0.0133
+ece_temperature,0.0276,0.1594,0.1398,0.0118
+ece_calibrated,0.0057,0.003,0.0031,0.0037
+test_ece_raw,0.0533,0.1668,0.1052,0.0141
+test_ece_calibrated,0.0058,0.0039,0.0117,0.0059
+test_private_macro_f1,0.4016,0.4394,0.4682,0.4747
+test_public_macro_f1,0.393,0.4284,0.4489,0.4559
+test_all_macro_f1,0.3989,0.4358,0.4618,0.4685
+test_all_micro_f1,0.5039,0.5548,0.5775,0.5881
+test_private_ci_lo,0.3905,0.4268,0.4549,0.4616
+test_private_ci_hi,0.4117,0.4505,0.4807,0.4869
+test_uk_macro_f1,0.35,0.3966,0.4169,0.426
+test_uk_n,3226.0,3226.0,3226.0,3226.0
+test_ru_macro_f1,0.3764,0.4211,0.445,0.4475
+test_ru_n,2509.0,2509.0,2509.0,2509.0

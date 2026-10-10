@@ -66,26 +66,43 @@ def evaluate(name: str, oof_logits: np.ndarray, test_logits: np.ndarray, y_train
     return EvalResult(name, temps, calib, th, oof_p, te_p, te_pred, s, M.per_class_report(y_test, te_pred))
 
 
-def blend(parts: list[tuple[np.ndarray, np.ndarray]], y_train: np.ndarray, step: float = 0.1):
-    """Ансамбль двох моделей: зважене середнє їхніх відкаліброваних (Платт) імовірностей.
+def _weight_grid(n: int, step: float):
+    """Усі набори з n невід'ємних ваг із кроком step, що в сумі дають 1 (симплекс)."""
+    k = round(1 / step)
 
-    parts — [(oof_logits, test_logits), (oof_logits, test_logits)]. Вага w першої моделі підбирається
+    def rec(left, parts):
+        if parts == 1:
+            yield (left,)
+            return
+        for i in range(left + 1):
+            for rest in rec(left - i, parts - 1):
+                yield (i,) + rest
+    for c in rec(k, n):
+        yield tuple(round(x * step, 2) for x in c)
+
+
+def blend(parts: list[tuple[np.ndarray, np.ndarray]], y_train: np.ndarray, step: float = 0.1):
+    """Ансамбль моделей: зважене середнє їхніх відкаліброваних (Платт) імовірностей.
+
+    parts — [(oof_logits, test_logits), ...] для 2 і більше моделей. Ваги (сума 1, крок step) підбираються
     за OOF macro-F1 (з порогами); тестові мітки не використовуються. Повертає логіти суміші
-    (OOF і тест — далі їх оцінює той самий `evaluate`), обрану вагу й таблицю «вага → OOF macro-F1».
+    (OOF і тест — далі їх оцінює той самий `evaluate`), обрані ваги (кортеж у порядку parts)
+    і таблицю «ваги → OOF macro-F1».
     """
     probs = []
     for oof, test in parts:
         c = pp.fit_platt(oof, y_train)
         probs.append((pp.apply_platt(oof, c), pp.apply_platt(test, c)))
-    (oa, ta), (ob, tb) = probs
     rows = []
-    for w in np.round(np.arange(0, 1 + 1e-9, step), 2):
-        o = w * oa + (1 - w) * ob
-        rows.append((w, M.macro_f1(y_train, pp.predict(o, pp.tune_thresholds(y_train, o)))))
-    table = pd.DataFrame(rows, columns=["w", "oof_macro_f1_tuned"])
-    w = float(table.loc[table["oof_macro_f1_tuned"].idxmax(), "w"])
+    for w in _weight_grid(len(parts), step):
+        o = sum(wi * p[0] for wi, p in zip(w, probs))
+        rows.append((*w, M.macro_f1(y_train, pp.predict(o, pp.tune_thresholds(y_train, o)))))
+    cols = [f"w{i + 1}" for i in range(len(parts))]
+    table = pd.DataFrame(rows, columns=cols + ["oof_macro_f1_tuned"])
+    w = tuple(float(x) for x in table.loc[table["oof_macro_f1_tuned"].idxmax(), cols])
 
     def logit(p):
         p = np.clip(p, 1e-6, 1 - 1e-6)
         return np.log(p / (1 - p))
-    return logit(w * oa + (1 - w) * ob), logit(w * ta + (1 - w) * tb), w, table
+    mix = lambda i: sum(wi * p[i] for wi, p in zip(w, probs))
+    return logit(mix(0)), logit(mix(1)), w, table
