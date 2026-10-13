@@ -1,0 +1,42 @@
+@page "/narratives"
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+<PageTitle>Наративи — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Які ідеї просуваються · 10 наративів кодової книги</div>
+            <h1 class="pz-h1">Наративи</h1>
+            <p class="pz-dim" style="max-width:720px">Наратив — це ідея, до якої текст підводить читача. ПРИЗМА не оцінює, хто правий, а показує, які відомі пропагандистські наративи з'являються в новинах і хто їх поширює.</p>
+        </div>
+        <div class="pz-seg">
+            @foreach (var p in Enum.GetValues<DraftData.Period>())
+            {
+                <button class="@(_period == p ? "on" : "")" @onclick="() => _period = p">@DraftData.PeriodTitle(p)</button>
+            }
+        </div>
+    </header>
+
+    <div class="pz-narr-list">
+        @foreach (var n in Ranked)
+        {
+            var news = Data.NewsWithNarrative(n.Code).ToList();
+            <a class="pz-narr-row" href="@($"narratives/{n.Code}")">
+                <span class="pz-mono pz-hl pz-narr-code">@n.Code</span>
+                <span class="pz-narr-title"><b>@n.Title</b><span class="pz-dim pz-small">@NarrativeText.Get(n.Code).Signs</span></span>
+                <span class="pz-narr-spark"><NarrativeTrend Series="Data.NarrativeSeries(n.Code, _period)" Height="30" /></span>
+                <span class="pz-narr-stat"><b class="pz-mono">@news.Count</b><span class="pz-label">новин</span></span>
+                <span class="pz-narr-stat"><b class="pz-mono">@news.Select(x => x.SourceHandle).Distinct().Count()</b><span class="pz-label">джерел</span></span>
+            </a>
+        }
+    </div>
+    <p class="pz-note">Наративи визначаються власним класифікатором, навченим на розмітці модуля 5 (у чернетці — демо-правила).</p>
+</div>
+
+@code {
+    private DraftData.Period _period = DraftData.Period.Week;
+    private IEnumerable<Narrative> Ranked => Narrative.All.OrderByDescending(n => Data.NarrativeSeries(n.Code, _period).Sum(v => v.Count));
+}

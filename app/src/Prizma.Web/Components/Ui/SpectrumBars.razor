@@ -1,0 +1,24 @@
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@* Спектр 10 технік: шкала ймовірності кожної техніки її кольором; риска — поріг рішення. *@
+
+<ol class="pz-spectrum @(Compact ? "compact" : "")">
+    @foreach (var band in Spectrum.Bands)
+    {
+        var t = Technique.Get(band.Code);
+        var s = Analysis?.Techniques.FirstOrDefault(x => x.Code == t.Code);
+        var p = s?.Probability ?? 0;
+        <li class="@(s?.Detected == true ? "hit" : "")" style="--c:@band.Color">
+            <MudTooltip Text="@($"{band.Family}. {t.Description}")" Placement="Placement.Left" Arrow="true">
+                <a class="pz-tech-name" href="@($"techniques/{t.Code}")"><i class="pz-swatch"></i>@t.Name</a>
+            </MudTooltip>
+            <span class="pz-bar"><span class="pz-bar-fill" style="width:@($"{Math.Round(p * 100):0}%")"></span><span class="pz-bar-th"></span></span>
+            <span class="pz-mono pz-tech-p">@(Analysis is null ? "··" : Math.Round(p * 100).ToString("0"))</span>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter] public PostAnalysis? Analysis { get; set; }
+    [Parameter] public bool Compact { get; set; }
+}

@@ -1,0 +1,105 @@
+@page "/compare"
+@using System.Globalization
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject NavigationManager Nav
+
+<PageTitle>Порівняння джерел — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div><div class="pz-label">До 4 джерел поруч</div><h1 class="pz-h1">Порівняння джерел</h1></div>
+        <MudSelect T="string" Label="Джерела для порівняння" MultiSelection="true" @bind-SelectedValues="_sel" @bind-SelectedValues:after="Sync"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field pz-f-src" Style="min-width:320px"
+                   MultiSelectionTextFunc="@(v => $"Обрано: {v.Count} з 4")">
+            @foreach (var s in Data.Sources)
+            {
+                <MudSelectItem T="string" Value="@s.Source.Handle" Disabled="@(_sel.Count >= 4 && !_sel.Contains(s.Source.Handle))">@s.Source.Title</MudSelectItem>
+            }
+        </MudSelect>
+    </header>
+
+    @if (Chosen.Count < 2)
+    {
+        <div class="pz-nb-empty"><b>Оберіть щонайменше 2 джерела</b><span class="pz-dim">Наприклад, одне з білого списку ІМІ й одне з переліку СБУ / РНБО.</span></div>
+    }
+    else
+    {
+        <div class="pz-cmp" style="grid-template-columns: 200px repeat(@Chosen.Count, minmax(0, 1fr))">
+            <div class="pz-cmp-k"></div>
+            @foreach (var (s, i) in Chosen.Select((s, i) => (s, i)))
+            {
+                <div class="pz-cmp-head" style="--sc:@Palette[i]">
+                    <i class="pz-cmp-dot"></i><a href="@($"sources/{s.Source.Handle}")">@s.Source.Title</a>
+                    <GroupTag Group="s.Source.Group" />
+                </div>
+            }
+
+            <div class="pz-cmp-k">Індекс якості SQI</div>
+            @foreach (var s in Chosen) { <div class="pz-cmp-v"><SqiMeter Sqi="s.Sqi" Large="true" /></div> }
+
+            <div class="pz-cmp-k">Спектр технік</div>
+            @foreach (var s in Chosen) { <div class="pz-cmp-v"><SpectrumStrip Share="DraftData.TechniqueShare(Data.NewsOf(s))" Height="12" /></div> }
+
+            @foreach (var band in Spectrum.Bands)
+            {
+                <div class="pz-cmp-k pz-cmp-tech" style="--c:@band.Color"><i class="pz-swatch on"></i>@Technique.Get(band.Code).Name</div>
+                @foreach (var s in Chosen)
+                {
+                    var v = DraftData.TechniqueShare(Data.NewsOf(s))[band.Code];
+                    <div class="pz-cmp-v pz-cmp-bar" style="--c:@band.Color">
+                        <span><span style="width:@($"{Math.Round(v * 100)}%")"></span></span><b class="pz-mono">@v.ToString("P0")</b>
+                    </div>
+                }
+            }
+        </div>
+
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Загальна кількість застосувань технік по днях · 30 днів</span><span class="pz-demo">ДЕМО-ДАНІ</span></header>
+            @{
+                var series = Chosen.Select(s => DraftData.DailyTotal(s)).ToList();
+                var max = Math.Max(4, series.SelectMany(x => x.Select(d => d.Count)).Max());
+            }
+            <svg viewBox="0 0 900 220" class="pz-tc-svg" role="img" aria-label="Порівняння динаміки маніпуляцій">
+                @for (var g = 0; g <= 4; g++)
+                {
+                    var y = 200 - g * 45;
+                    <line x1="0" x2="900" y1="@y" y2="@y" class="pz-tc-grid" />
+                }
+                @foreach (var (ser, i) in series.Select((x, i) => (x, i)))
+                {
+                    var pts = string.Join(" ", ser.Select((d, k) => $"{F(k * 900.0 / (ser.Count - 1))},{F(200 - d.Count / (double)max * 180)}"));
+                    <polyline points="@pts" fill="none" stroke="@Palette[i]" stroke-width="2.5" stroke-linejoin="round" />
+                }
+            </svg>
+            <div class="pz-legend">
+                @foreach (var (s, i) in Chosen.Select((s, i) => (s, i)))
+                {
+                    <span style="--c:@Palette[i]"><i class="pz-swatch on"></i>@s.Source.Title</span>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "s")] public string? S { get; set; }
+
+    // Кольори джерел — нейтральні, щоб не плутати з кольорами технік спектра
+    private static readonly string[] Palette = ["#F2F2EC", "#FFD400", "#8AB4F8", "#C9A0FF"];
+    private IReadOnlyCollection<string> _sel = [];
+
+    private List<DraftSource> Chosen => _sel.Select(h => Data.Sources.FirstOrDefault(s => s.Source.Handle == h)).OfType<DraftSource>().Take(4).ToList();
+
+    protected override void OnParametersSet() =>
+        _sel = string.IsNullOrWhiteSpace(S) ? ["novyny_247", "insider_z"] : S.Split(',', StringSplitOptions.RemoveEmptyEntries).Take(4).ToList();
+
+    private void Sync()
+    {
+        if (_sel.Count > 4) _sel = _sel.Take(4).ToList();
+        Nav.NavigateTo(Nav.GetUriWithQueryParameter("s", string.Join(",", _sel)), replace: true);
+    }
+
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+}

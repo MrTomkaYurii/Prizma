@@ -1,0 +1,94 @@
+@using System.Globalization
+@* Велика скляна призма для «Наживо»: промінь входить у ліву грань, заломлюється всередині й виходить
+   з правої грані віялом спектра. Промені знайдених технік «вистрілюють» до рядків технік праворуч
+   (рядки по 30 px: центр i-го рядка — y = 15 + 30·i, тому висота SVG = 300 і пропорції не спотворюються). *@
+
+<svg class="pz-stage-prism" viewBox="0 0 @F(W) 300" width="@F(W)" height="300" aria-hidden="true">
+    <defs>
+        <linearGradient id="pz-glass" x1="0" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#262626" />
+            <stop offset="55%" stop-color="#121212" />
+            <stop offset="100%" stop-color="#0A0A0A" />
+        </linearGradient>
+        <linearGradient id="pz-glass-hi" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+            <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="pz-inner" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#F2F2EC" />
+            @for (var i = 0; i < Spectrum.Bands.Count; i++)
+            {
+                <stop offset="@F(0.55 + i * 0.045)" stop-color="@Spectrum.Bands[i].Color" />
+            }
+        </linearGradient>
+        <filter id="pz-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" /></filter>
+    </defs>
+
+    @* вхідний білий промінь *@
+    <line x1="0" y1="@F(BeamY)" x2="@F(InX)" y2="@F(InY)" class="pz-stage-beam @(Lit ? "on" : "")" />
+    @if (Lit) { <line x1="0" y1="@F(BeamY)" x2="@F(InX)" y2="@F(InY)" class="pz-stage-beam-glow" filter="url(#pz-soft)" /> }
+
+    @* віяло спектра з правої грані до рядків технік *@
+    @for (var i = 0; i < Spectrum.Bands.Count; i++)
+    {
+        var band = Spectrum.Bands[i];
+        var hit = Hits.Contains(band.Code);
+        var (sx, sy) = Exit(i);
+        <line x1="@F(sx)" y1="@F(sy)" x2="@F(W)" y2="@F(15 + i * 30)" stroke="@band.Color"
+              class="pz-stage-ray @(hit ? "hit" : "")" @key="@($"{RunKey}-{band.Code}-{hit}")" />
+    }
+
+    @* скло *@
+    <polygon points="@Tri" fill="url(#pz-glass)" class="pz-stage-glass @(Busy ? "busy" : "")" />
+    <polygon points="@Tri" fill="url(#pz-glass-hi)" />
+    <polygon points="@Inner" fill="none" stroke="#F2F2EC" stroke-opacity="0.12" stroke-width="1" />
+    @if (Lit) { <line x1="@F(InX)" y1="@F(InY)" x2="@F(OutX)" y2="@F(OutY)" stroke="url(#pz-inner)" stroke-width="3" stroke-linecap="round" opacity="0.9" /> }
+    <polygon points="@Tri" fill="none" stroke="#F2F2EC" stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="@F(Ax - 6)" y1="@F(Ay + 14)" x2="@F(Lx + 12)" y2="@F(Ly - 6)" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round" />
+</svg>
+
+@code {
+    [Parameter] public bool Lit { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public IReadOnlySet<string> Hits { get; set; } = new HashSet<string>();
+    [Parameter] public int RunKey { get; set; }
+
+    public const double W = 260;
+
+    // Рівносторонній трикутник зі стороною 124: вершина, лівий і правий кути основи
+    private const double Ax = 108, Ay = 96, Side = 124;
+    private static readonly double H = Side * Math.Sqrt(3) / 2;
+    private static double Lx => Ax - Side / 2;
+    private static double Ly => Ay + H;
+    private static double Rx => Ax + Side / 2;
+    private static double Ry => Ay + H;
+
+    // Точки входу / виходу променя — на серединах бічних граней (трохи нижче)
+    private static double InX => Ax + (Lx - Ax) * 0.55;
+    private static double InY => Ay + (Ly - Ay) * 0.55;
+    private static double OutX => Ax + (Rx - Ax) * 0.45;
+    private static double OutY => Ay + (Ry - Ay) * 0.45;
+    private const double BeamY = 175;
+
+    private static string Tri => $"{F(Ax)},{F(Ay)} {F(Rx)},{F(Ry)} {F(Lx)},{F(Ly)}";
+    private static string Inner
+    {
+        get
+        {
+            const double k = 0.86; // внутрішня грань: стиснутий до центру трикутник
+            double cx = (Ax + Lx + Rx) / 3, cy = (Ay + Ly + Ry) / 3;
+            string P(double x, double y) => $"{F(cx + (x - cx) * k)},{F(cy + (y - cy) * k)}";
+            return $"{P(Ax, Ay)} {P(Rx, Ry)} {P(Lx, Ly)}";
+        }
+    }
+
+    /// <summary>Точка виходу i-го променя: невеликий відрізок правої грані навколо OutX/OutY.</summary>
+    private static (double, double) Exit(int i)
+    {
+        var t = i / (double)(Spectrum.Bands.Count - 1) - 0.5; // −0.5…0.5
+        double dx = (Rx - Ax) / Side, dy = (Ry - Ay) / Side;  // напрям уздовж грані
+        return (OutX + dx * t * 22, OutY + dy * t * 22);
+    }
+
+    private static string F(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+}

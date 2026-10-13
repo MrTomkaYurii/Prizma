@@ -1,0 +1,27 @@
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+@* Рядок новини в списках: джерело, час, заголовок, міні-спектр виявлених технік, рівень ризику. *@
+
+<a class="pz-news-row" href="@($"news/{News.Id}")">
+    <span class="pz-news-meta">
+        <span class="pz-news-src">@Data.Source(News.SourceHandle).Source.Title</span>
+        <span class="pz-mono pz-dim">@News.Date.ToString("dd.MM HH:mm")</span>
+    </span>
+    <span class="pz-news-title">@News.Title</span>
+    <span class="pz-news-tech">
+        @foreach (var t in News.Analysis.Detected)
+        {
+            <i class="pz-swatch on" style="--c:@Spectrum.Color(t.Code)" title="@Technique.Get(t.Code).Name"></i>
+        }
+        @if (News.Photo is not null)
+        {
+            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-photo-flag" Title="Фото з ознаками маніпуляції" />
+        }
+    </span>
+    <RiskBadge Risk="News.Analysis.Risk" />
+</a>
+
+@code {
+    [Parameter, EditorRequired] public DraftNews News { get; set; } = default!;
+}

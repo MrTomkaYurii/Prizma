@@ -1,0 +1,60 @@
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@* Текст новини з підсвіткою фраз кольором техніки. Клік на техніку в легенді лишає підсвіченою лише її. *@
+
+<div class="pz-marked @(Large ? "large" : "")">
+    @foreach (var (seg, code) in Segments())
+    {
+        if (code is null || (_only is not null && code != _only)) { @seg }
+        else
+        {
+            <mark style="--c:@Spectrum.Color(code)" title="@Technique.Get(code).Name">@seg</mark>
+        }
+    }
+</div>
+@if (Analysis.Detected.Any())
+{
+    <div class="pz-legend">
+        @foreach (var t in Analysis.Detected)
+        {
+            <button class="@(_only == t.Code ? "on" : _only is null ? "" : "off")" style="--c:@Spectrum.Color(t.Code)"
+                    @onclick="() => _only = _only == t.Code ? null : t.Code">
+                <i class="pz-swatch"></i>@Technique.Get(t.Code).Name
+            </button>
+        }
+        @if (_only is not null)
+        {
+            <button class="pz-legend-reset" @onclick="() => _only = null">показати всі</button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PostAnalysis Analysis { get; set; } = default!;
+    [Parameter] public bool Large { get; set; }
+
+    /// <summary>Підсвітити лише цю техніку (напр., на сторінці техніки). Користувач може змінити в легенді.</summary>
+    [Parameter] public string? Only { get; set; }
+
+    private string? _only;
+
+    protected override void OnParametersSet() => _only ??= Only;
+
+    /// <summary>Ділить текст на шматки; позначений шматок несе код техніки, решта — null.</summary>
+    private IEnumerable<(string, string?)> Segments()
+    {
+        var text = Analysis.Text;
+        if (text.Length == 0) yield break;
+        var marks = new string?[text.Length];
+        foreach (var t in Analysis.Detected)
+            foreach (var sp in t.Evidence)
+                for (var i = sp.Start; i < Math.Min(sp.End, marks.Length); i++) marks[i] ??= t.Code;
+        var start = 0;
+        for (var i = 1; i <= text.Length; i++)
+            if (i == text.Length || marks[i] != marks[start])
+            {
+                yield return (text[start..i], marks[start]);
+                start = i;
+            }
+    }
+}

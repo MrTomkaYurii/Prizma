@@ -1,0 +1,33 @@
+@page "/method"
+@using Prizma.Domain.Catalog
+
+<PageTitle>Методологія — ПРИЗМА</PageTitle>
+
+<div class="pz-page pz-narrow">
+    <div class="pz-label">Як працює ПРИЗМА</div>
+    <h1 class="pz-h1">Розкласти текст на спектр</h1>
+    <p class="pz-lead-sm">
+        Як призма розкладає біле світло на кольори, так ПРИЗМА розкладає новину на складові: прийоми впливу, мішені,
+        наративи. Кожна техніка має свій колір — однаковий у шкалах, підсвітці тексту й трендах джерел.
+    </p>
+
+    <h2 class="pz-h2">10 технік маніпуляції</h2>
+    <div class="pz-method-list">
+        @foreach (var band in Spectrum.Bands)
+        {
+            var t = Technique.Get(band.Code);
+            <div class="pz-method-item" style="--c:@band.Color">
+                <i class="pz-swatch on"></i>
+                <div><a class="pz-method-link" href="@($"techniques/{t.Code}")"><b>@t.Name</b></a> <span class="pz-dim pz-small">· @band.Family</span><p>@t.Description</p></div>
+            </div>
+        }
+    </div>
+
+    <h2 class="pz-h2">Звідки оцінки</h2>
+    <ul class="pz-plain">
+        <li>Техніки визначають власні нейромережеві моделі, навчені на корпусі UNLP 2025 (Texty.org.ua): ансамбль Gemma 2-2B + LoRA, XLM-RoBERTa-large і TF-IDF. Якість на закритому тесті — macro-F1 0,475.</li>
+        <li>Імовірності відкалібровано (масштабування Платта), для кожної техніки підібрано власний поріг рішення.</li>
+        <li>Індекс якості джерела (SQI) — зважене середнє ознак маніпуляції в постах з урахуванням давності та довірчим інтервалом.</li>
+        <li>ПРИЗМА не вирішує, що правда, і не визначає політичну орієнтацію — лише спостережувані ознаки в тексті.</li>
+    </ul>
+</div>

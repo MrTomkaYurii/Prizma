@@ -1,0 +1,33 @@
+/* ===================== Звіт для друку / PDF (світлий) ===================== */
+.pz-printdoc { background: #FFFFFF; color: #111; min-height: 100vh; max-width: 900px; margin: 0 auto; padding: 28px 36px 48px; font: 13.5px/1.5 Inter, sans-serif; }
+body:has(.pz-printdoc) { background: #FFFFFF; }
+.pz-printdoc h1 { font-family: Unbounded, Inter, sans-serif; font-size: 26px; margin: 18px 0 4px; }
+.pz-printdoc h2 { font-size: 15px; margin: 22px 0 8px; text-transform: uppercase; letter-spacing: .06em; color: #444; }
+.pz-printdoc-tools { display: flex; gap: 14px; align-items: center; padding: 10px 12px; background: #FFF6CC; border: 1px solid #F0D24A; border-radius: 8px; color: #5A4A00; font-size: 12.5px; }
+.pz-printdoc-tools button { background: #111; color: #FFD400; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; cursor: pointer; }
+.pz-r-head { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; padding-bottom: 10px; border-bottom: 2px solid #111; font-size: 12px; color: #555; }
+.pz-r-brand { display: flex; align-items: center; gap: 8px; color: #111; }
+.pz-r-brand .pz-prism polygon { fill: #111; }
+.pz-r-sub { color: #555; margin: 0; }
+.pz-r-kpi { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.pz-r-kpi td { border: 1px solid #DDD; padding: 10px 12px; vertical-align: top; }
+.pz-r-kpi span { display: block; font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
+.pz-r-kpi b { font-size: 22px; }
+.pz-r-kpi small { font-size: 12px; color: #666; font-weight: 400; }
+.pz-r-table { width: 100%; border-collapse: collapse; }
+.pz-r-table td, .pz-r-table th { border-bottom: 1px solid #E5E5E5; padding: 6px 8px; text-align: left; vertical-align: top; }
+.pz-r-table th { font-size: 11px; text-transform: uppercase; color: #666; }
+.pz-r-table i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; }
+.pz-r-table .bar { width: 45%; }
+.pz-r-table .bar span { display: block; height: 7px; }
+.pz-r-table .num { text-align: right; white-space: nowrap; width: 60px; }
+.pz-r-news td:nth-child(1), .pz-r-news td:nth-child(4) { white-space: nowrap; }
+.pz-r-foot { margin-top: 28px; padding-top: 10px; border-top: 1px solid #DDD; font-size: 11px; color: #777; }
+
+@media print {
+    .pz-printdoc-tools { display: none; }
+    .pz-printdoc { padding: 0; max-width: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pz-r-table tr { break-inside: avoid; }
+    #blazor-error-ui, .mud-snackbar-provider { display: none !important; }
+}

@@ -1,0 +1,56 @@
+@page "/"
+@using Prizma.Domain.Analysis
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject DraftUser User
+
+<PageTitle>ПРИЗМА — актуальні теми</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Актуальні теми · @Data.News.Count новин · @Data.Sources.Count джерел ·
+                <a class="pz-link" href="me/settings">показувати @User.TopicsOnHome тем</a></div>
+            <h1 class="pz-h1">Що обговорюють зараз</h1>
+        </div>
+        <div class="pz-seg">
+            @foreach (var p in new[] { "24 год", "7 днів", "30 днів" })
+            {
+                <button class="@(_period == p ? "on" : "")" @onclick="() => _period = p">@p</button>
+            }
+        </div>
+    </header>
+
+    <div class="pz-topic-grid">
+        @{ var shown = Ranked.Take(User.TopicsOnHome).ToList(); }
+        @foreach (var (topic, i) in shown.Select((t, i) => (t, i)))
+        {
+            var news = Data.NewsOf(topic).ToList();
+            var share = DraftData.TechniqueShare(news);
+            var manip = news.Count(n => n.Analysis.Risk != RiskLevel.Low);
+            var span = TopicGrid.Span(i, shown.Count);
+            <a class="pz-topic @(i == 0 ? "lead" : span > 1 ? "wide" : "")" style="grid-column: span @span" href="@($"topics/{topic.Id}")">
+                <div class="pz-topic-top">
+                    <span class="pz-mono pz-dim">#@(i + 1)</span>
+                    <span class="pz-label">@news.Count новин · @news.Select(n => n.SourceHandle).Distinct().Count() джерел</span>
+                </div>
+                <h2>@topic.Title</h2>
+                <div class="pz-topic-kw">@string.Join(" · ", topic.Keywords)</div>
+                <SpectrumStrip Share="share" Height="@(i == 0 ? 10 : 6)" />
+                <div class="pz-topic-foot">
+                    <span><b class="pz-mono">@manip</b> <span class="pz-dim">з @news.Count з ознаками маніпуляції</span></span>
+                    <span class="pz-dim">оновлено @news.Max(n => n.Date).ToString("HH:mm")</span>
+                </div>
+            </a>
+        }
+    </div>
+
+    <div class="pz-block"><NewsBrowser /></div>
+</div>
+
+@code {
+    private string _period = "24 год";
+
+    /// <summary>Теми за кількістю новин (у робочій версії — за «гарячістю»: обсяг, приріст, кількість джерел).</summary>
+    private IEnumerable<DraftTopic> Ranked => Data.Topics.OrderByDescending(t => Data.NewsOf(t).Count());
+}

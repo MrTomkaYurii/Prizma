@@ -1,0 +1,247 @@
+@page "/me"
+@page "/me/{Tab}"
+@using Prizma.Web.Demo
+@inject DraftUser User
+@inject DraftData Data
+@inject DraftComments Comments
+@inject DraftCollections Sets
+@inject ISnackbar Snackbar
+@implements IDisposable
+
+<PageTitle>Кабінет — ПРИЗМА</PageTitle>
+
+@if (!User.SignedIn)
+{
+    <div class="pz-page"><div class="pz-nb-empty"><b>Ви не увійшли</b><span class="pz-dim">Кабінет з добірками, підписками й налаштуваннями доступний після входу.</span>
+        <MudButton Href="login" Variant="Variant.Filled" Color="Color.Primary">Увійти</MudButton></div></div>
+    return;
+}
+
+<div class="pz-page">
+    <header class="pz-cab-head">
+        <Avatar ImageUrl="@User.AvatarDataUrl" Initials="@User.Initials" Size="72" />
+        <div>
+            <div class="pz-label">Персональний кабінет</div>
+            <h1 class="pz-h1">@User.Name</h1>
+            @if (!string.IsNullOrEmpty(User.Bio)) { <p class="pz-dim">@User.Bio</p> }
+        </div>
+        <div class="pz-cab-stats">
+            <span><b class="pz-mono">@User.Followed.Count</b><span class="pz-label">джерел</span></span>
+            <span><b class="pz-mono">@Sets.Names.Count()</b><span class="pz-label">добірок</span></span>
+            <span><b class="pz-mono">@Comments.ByUser(User.Id).Count</b><span class="pz-label">коментарів</span></span>
+        </div>
+    </header>
+
+    <nav class="pz-tabs">
+        @foreach (var (key, title) in Tabs)
+        {
+            <a href="@($"me/{key}")" class="@(Current == key ? "on" : "")">@title</a>
+        }
+    </nav>
+
+    @switch (Current)
+    {
+        case "sources":
+            <section class="pz-block pz-flat">
+                <header class="pz-panel-head"><span class="pz-label">Підписки · джерела, за якими я стежу</span><a class="pz-link" href="sources">знайти джерела →</a></header>
+                @if (User.Followed.Count == 0) { <p class="pz-dim">Ви ще ні за ким не стежите. Відкрийте джерело й натисніть «Стежити».</p> }
+                @foreach (var s in Data.Sources.Where(s => User.Followed.Contains(s.Source.Handle)))
+                {
+                    <div class="pz-follow-row">
+                        <a href="@($"sources/{s.Source.Handle}")"><b>@s.Source.Title</b></a>
+                        <GroupTag Group="s.Source.Group" />
+                        <SpectrumStrip Share="DraftData.TechniqueShare(Data.NewsOf(s))" Height="5" />
+                        <SqiMeter Sqi="s.Sqi" />
+                        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => User.ToggleFollow(s.Source.Handle)">Відписатися</MudButton>
+                    </div>
+                }
+
+                <header class="pz-panel-head" style="margin-top:36px"><span class="pz-label">Власні джерела · додайте канал чи сайт для аналізу</span></header>
+                <div class="pz-new-set">
+                    <MudTextField T="string" @bind-Value="_newSource" Placeholder="@SourcePlaceholder" Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" Class="pz-field pz-wide" Immediate="true" Error="@(_sourceError is not null)" ErrorText="@_sourceError" />
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_newSource)" OnClick="AddSource">Додати</MudButton>
+                </div>
+                @foreach (var cs in User.CustomSources)
+                {
+                    <div class="pz-custom-row">
+                        <span class="pz-mono">@cs.Address</span>
+                        <span class="pz-status @cs.Status.ToString().ToLowerInvariant()">@StatusText(cs.Status)</span>
+                        <span class="pz-dim pz-small">додано @cs.AddedAt.ToString("dd.MM.yyyy")</span>
+                        <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" aria-label="Прибрати" OnClick="() => User.RemoveCustomSource(cs)" />
+                    </div>
+                }
+                <p class="pz-note">Нове джерело стає в чергу: збір постів, аналіз моделями, потім з'явиться SQI. Для надійної оцінки потрібно щонайменше кілька тижнів спостереження.</p>
+            </section>
+            break;
+
+        case "collections":
+            <CollectionsPanel />
+            break;
+
+        case "settings":
+            <section class="pz-block pz-flat pz-settings">
+                <div>
+                    <header class="pz-panel-head"><span class="pz-label">Головна сторінка</span></header>
+                    <div class="pz-setting">
+                        <div>
+                            <b>Кількість тем на головній</b>
+                            <p class="pz-dim pz-small">Від @DraftUser.MinTopicsOnHome до @DraftUser.MaxTopicsOnHome. Сітка завжди заповнена повністю: якщо в останньому ряду лишається місце, остання тема стає ширшою.</p>
+                        </div>
+                        <div class="pz-setting-ctl">
+                            <input type="range" min="@DraftUser.MinTopicsOnHome" max="@DraftUser.MaxTopicsOnHome" step="1"
+                                   value="@User.TopicsOnHome" @oninput="e => User.SetTopicsOnHome(int.Parse(e.Value!.ToString()!))"
+                                   aria-label="Кількість тем на головній" class="pz-range" />
+                            <span class="pz-mono pz-setting-val">@User.TopicsOnHome</span>
+                        </div>
+                    </div>
+                    <a class="pz-link" href="">Відкрити головну →</a>
+
+                    <header class="pz-panel-head" style="margin-top:36px"><span class="pz-label">Пояснення від ШІ · платна опція</span></header>
+                    @if (User.AiEnabled)
+                    {
+                        <div class="pz-setting">
+                            <div>
+                                <b>Підключено: @User.AiProvider</b>
+                                <p class="pz-dim pz-small">Ключ ····@User.AiKeyTail · витрачено цього місяця $@User.AiSpentUsd.ToString("0.000") з $@User.AiMonthlyLimitUsd.ToString("0.00")</p>
+                            </div>
+                            <div><MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="User.DisconnectAi">Відключити</MudButton></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="pz-setting">
+                            <p class="pz-dim pz-small">Основний аналіз робить власна модель ПРИЗМИ — безкоштовно. За бажанням можна підключити мовну модель для розгорнутих пояснень простою мовою: запити оплачуються з вашого ключа API, витрати обмежуються місячним лімітом.</p>
+                            <MudSelect T="string" @bind-Value="_aiProvider" Label="Провайдер" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field">
+                                @foreach (var p in DraftUser.AiProviders) { <MudSelectItem T="string" Value="@p">@p</MudSelectItem> }
+                            </MudSelect>
+                            <MudTextField T="string" @bind-Value="_aiKey" Label="Ключ API" InputType="InputType.Password" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field"
+                                          HelperText="Чернетка: ключ нікуди не надсилається й не зберігається (лише останні 4 символи). Не вводьте справжній ключ." />
+                            <MudNumericField T="decimal" @bind-Value="_aiLimit" Label="Ліміт витрат на місяць, $" Min="0.5m" Max="100m" Step="0.5m" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field" />
+                            <div><MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_aiKey)"
+                                            OnClick="() => { User.ConnectAi(_aiProvider, _aiKey!, _aiLimit); _aiKey = null; }">Підключити</MudButton></div>
+                        </div>
+                    }
+                </div>
+                <div>
+                    <header class="pz-panel-head"><span class="pz-label">Попередній перегляд</span></header>
+                    <div class="pz-mini-grid">
+                        @for (var i = 0; i < User.TopicsOnHome; i++)
+                        {
+                            <span class="@(i == 0 ? "lead" : "")" style="grid-column: span @TopicGrid.Span(i, User.TopicsOnHome)">@(i + 1)</span>
+                        }
+                    </div>
+                </div>
+            </section>
+            break;
+
+        case "comments":
+            <section class="pz-block pz-flat">
+                @{ var mine = Comments.ByUser(User.Id); }
+                @if (mine.Count == 0) { <p class="pz-dim">Ви ще не коментували. Обговорення — внизу кожної новини.</p> }
+                @foreach (var c in mine)
+                {
+                    var n = Data.News.FirstOrDefault(x => x.Id == c.NewsId);
+                    <a class="pz-my-comment" href="@($"news/{c.NewsId}")">
+                        <span class="pz-dim pz-small">до новини · @(n?.Title ?? c.NewsId)</span>
+                        <span>@c.Text</span>
+                        <span class="pz-mono pz-dim pz-small">@c.Date.ToString("dd.MM.yyyy HH:mm")</span>
+                    </a>
+                }
+            </section>
+            break;
+
+        default:
+            <section class="pz-block pz-flat pz-profile">
+                <div class="pz-profile-avatar">
+                    <Avatar ImageUrl="@User.AvatarDataUrl" Initials="@User.Initials" Size="120" />
+                    <label class="pz-upload">
+                        <InputFile OnChange="UploadAvatar" accept="image/png,image/jpeg,image/webp" />
+                        <span>Змінити фото</span>
+                    </label>
+                    @if (User.AvatarDataUrl is not null)
+                    {
+                        <button class="pz-link-btn" @onclick="() => User.SetAvatar(null)">Прибрати фото</button>
+                    }
+                    <span class="pz-dim pz-small">PNG, JPG або WebP, до 1 МБ</span>
+                </div>
+                <div class="pz-profile-form">
+                    <MudTextField T="string" @bind-Value="_name" Label="Ім'я" Variant="Variant.Outlined" Class="pz-field" MaxLength="60" />
+                    <MudTextField T="string" @bind-Value="_bio" Label="Коротко про себе" Variant="Variant.Outlined" Lines="3" Class="pz-field" MaxLength="280"
+                                  HelperText="Наприклад: журналіст-розслідувач, медіааналітик" />
+                    <div class="pz-profile-actions">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save">Зберегти</MudButton>
+                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Logout" OnClick="User.SignOut">Вийти</MudButton>
+                    </div>
+                </div>
+            </section>
+            break;
+    }
+    <p class="pz-note">Чернетка: дані кабінету живуть до закриття вкладки. У робочій версії — акаунт користувача.</p>
+</div>
+
+@code {
+    [Parameter] public string? Tab { get; set; }
+
+    private static readonly (string, string)[] Tabs =
+        [("profile", "Профіль"), ("sources", "Мої джерела"), ("collections", "Добірки"), ("comments", "Мої коментарі"), ("settings", "Налаштування")];
+
+    private string _aiProvider = DraftUser.AiProviders[0];
+    private string? _aiKey;
+    private decimal _aiLimit = 2m;
+
+    private const string SourcePlaceholder = "https://t.me/назва, @назва або адреса сайту";
+    private string Current => Tabs.Any(t => t.Item1 == Tab) ? Tab! : "profile";
+    private string? _name, _bio, _newSource, _sourceError;
+
+    protected override void OnInitialized()
+    {
+        (_name, _bio) = (User.Name, User.Bio);
+        User.Changed += Refresh;
+    }
+
+    private void Save()
+    {
+        User.UpdateProfile(_name ?? "", _bio ?? "");
+        Snackbar.Add("Профіль збережено", Severity.Success);
+    }
+
+    private async Task UploadAvatar(InputFileChangeEventArgs e)
+    {
+        var f = e.File;
+        if (f.ContentType is not ("image/png" or "image/jpeg" or "image/webp"))
+        {
+            Snackbar.Add("Підтримуються лише PNG, JPG і WebP.", Severity.Warning);
+            return;
+        }
+        try
+        {
+            // Зменшуємо в браузері до 256×256 — менше трафіку й пам'яті
+            var small = await f.RequestImageFileAsync("image/webp", 256, 256);
+            using var ms = new MemoryStream();
+            await small.OpenReadStream(DraftUser.MaxAvatarBytes).CopyToAsync(ms);
+            User.SetAvatar($"data:image/webp;base64,{Convert.ToBase64String(ms.ToArray())}");
+        }
+        catch (IOException)
+        {
+            Snackbar.Add("Файл завеликий — до 1 МБ.", Severity.Warning);
+        }
+    }
+
+    private void AddSource()
+    {
+        _sourceError = User.AddCustomSource(_newSource ?? "");
+        if (_sourceError is null) _newSource = null;
+    }
+
+    private static string StatusText(CustomSourceStatus s) => s switch
+    {
+        CustomSourceStatus.Queued => "у черзі",
+        CustomSourceStatus.Collecting => "збір даних",
+        CustomSourceStatus.Ready => "готово",
+        _ => "відхилено",
+    };
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+    public void Dispose() => User.Changed -= Refresh;
+}

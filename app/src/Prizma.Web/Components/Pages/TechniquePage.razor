@@ -1,0 +1,97 @@
+@page "/techniques/{Code}"
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+@if (_band is null)
+{
+    <div class="pz-page"><p class="pz-dim">Техніку не знайдено. <a class="pz-link" href="techniques">Усі техніки</a></p></div>
+    return;
+}
+
+<PageTitle>@_t.Name — ПРИЗМА</PageTitle>
+
+<div class="pz-page" style="--c:@_band.Color">
+    <nav class="pz-crumbs"><a href="techniques">Техніки</a> / <span>@_t.Name</span></nav>
+    <header class="pz-tech-hero">
+        <span class="pz-tech-hero-bar"></span>
+        <div>
+            <div class="pz-label">@_band.Family · колір спектра @_band.Color</div>
+            <h1 class="pz-h1">@_t.Name</h1>
+            <p class="pz-lead-sm">@_t.Description</p>
+        </div>
+    </header>
+
+    <div class="pz-summary pz-summary-3">
+        <div class="pz-stat-box wide">
+            <div class="pz-label">Скільки разів використано за 30 днів · усі джерела</div>
+            <Sparkline Data="_trend" Color="@_band.Color" Height="90" ShowAxis="true" />
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">Новин з технікою</div>
+            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Data.News.Count</span></div>
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">Найчастіше поруч</div>
+            @foreach (var (code, k) in _together.Take(3))
+            {
+                <a class="pz-together" href="@($"techniques/{code}")" style="--c:@Spectrum.Color(code)"><i class="pz-swatch on"></i>@Technique.Get(code).Name <span class="pz-mono pz-dim">×@k</span></a>
+            }
+            @if (_together.Count == 0) { <span class="pz-dim">—</span> }
+        </div>
+    </div>
+
+    <div class="pz-two">
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Приклади з підсвіткою</span></header>
+            @if (_news.Count == 0) { <p class="pz-dim">У поточних новинах техніку не виявлено.</p> }
+            @foreach (var n in _news.Take(4))
+            {
+                <article class="pz-example">
+                    <div class="pz-ncard-meta">
+                        <a class="pz-news-src" href="@($"sources/{n.SourceHandle}")">@Data.Source(n.SourceHandle).Source.Title</a>
+                        <span class="pz-mono pz-dim">@n.Date.ToString("dd.MM.yyyy · HH:mm")</span>
+                        <a class="pz-link" href="@($"news/{n.Id}")">відкрити →</a>
+                    </div>
+                    <HighlightedText Analysis="n.Analysis" Only="@Code" />
+                </article>
+            }
+        </section>
+        <aside class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Хто використовує найчастіше</span></header>
+            @foreach (var (s, share) in _bySource)
+            {
+                <a class="pz-rank" href="@($"sources/{s.Source.Handle}")">
+                    <span>@s.Source.Title</span>
+                    <span class="pz-rank-bar"><span style="width:@($"{Math.Round(share * 100)}%")"></span></span>
+                    <span class="pz-mono">@share.ToString("P0")</span>
+                </a>
+            }
+            <p class="pz-note">Частка новин джерела, у яких виявлено техніку.</p>
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+
+    private Spectrum.Band? _band;
+    private Technique _t = default!;
+    private List<DraftNews> _news = [];
+    private IReadOnlyList<(DateOnly Day, int Count)> _trend = [];
+    private List<(DraftSource, double)> _bySource = [];
+    private List<(string, int)> _together = [];
+
+    protected override void OnParametersSet()
+    {
+        _band = Spectrum.Bands.FirstOrDefault(b => b.Code == Code);
+        if (_band is null) return;
+        _t = Technique.Get(Code);
+        _news = Data.NewsWithTechnique(Code).OrderByDescending(n => n.Date).ToList();
+        _trend = Data.TechniqueTrend(Code);
+        _bySource = Data.Sources.Select(s => (s, DraftData.TechniqueShare(Data.NewsOf(s))[Code]))
+            .Where(x => x.Item2 > 0).OrderByDescending(x => x.Item2).ToList();
+        _together = _news.SelectMany(n => n.Analysis.Detected.Select(d => d.Code)).Where(c => c != Code)
+            .GroupBy(c => c).Select(g => (g.Key, g.Count())).OrderByDescending(x => x.Item2).ToList();
+    }
+}

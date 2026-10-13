@@ -1,0 +1,60 @@
+@page "/notifications"
+@using Prizma.Web.Demo
+@inject DraftNotifications Alerts
+@inject DraftUser User
+@implements IDisposable
+
+<PageTitle>Сповіщення — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div><div class="pz-label">За вашими підписками й добірками</div><h1 class="pz-h1">Сповіщення</h1></div>
+        @if (Alerts.Unread(User.AlertKinds) > 0)
+        {
+            <MudButton Variant="Variant.Outlined" OnClick="Alerts.MarkAllRead">Позначити всі прочитаними</MudButton>
+        }
+    </header>
+
+    <div class="pz-two">
+        <section>
+            @{ var items = Alerts.Items(User.AlertKinds); }
+            @if (items.Count == 0) { <p class="pz-dim">Сповіщень немає. Підпишіться на джерела, щоб отримувати сплески технік.</p> }
+            @foreach (var n in items)
+            {
+                <a class="pz-alert @(n.Read ? "" : "unread")" href="@n.Link" @onclick="() => Alerts.MarkRead(n)">
+                    <span class="pz-alert-icon"><MudIcon Icon="@Icon(n.Kind)" Size="Size.Small" /></span>
+                    <span>
+                        <b>@n.Title</b>
+                        <span class="pz-alert-text">@n.Text</span>
+                    </span>
+                    <span class="pz-mono pz-dim pz-small">@n.Date.ToString("dd.MM HH:mm")</span>
+                </a>
+            }
+        </section>
+        <aside class="pz-block" style="margin-top:0">
+            <header class="pz-panel-head"><span class="pz-label">Що мені надсилати</span></header>
+            @foreach (var (kind, title, hint) in DraftNotifications.Kinds)
+            {
+                <label class="pz-alert-setting">
+                    <input type="checkbox" checked="@User.AlertKinds.Contains(kind)" @onchange="() => User.ToggleAlert(kind)" />
+                    <span><b>@title</b><span class="pz-dim pz-small">@hint</span></span>
+                </label>
+            }
+            <p class="pz-note">У робочій версії — ще й на пошту, з вибором частоти (одразу / раз на добу).</p>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private static string Icon(string kind) => kind switch
+    {
+        "spike" => Icons.Material.Outlined.TrendingUp,
+        "narrative" => Icons.Material.Outlined.Campaign,
+        "reply" => Icons.Material.Outlined.ChatBubbleOutline,
+        _ => Icons.Material.Outlined.Sensors,
+    };
+
+    protected override void OnInitialized() { Alerts.Changed += Refresh; User.Changed += Refresh; }
+    private void Refresh() => InvokeAsync(StateHasChanged);
+    public void Dispose() { Alerts.Changed -= Refresh; User.Changed -= Refresh; }
+}

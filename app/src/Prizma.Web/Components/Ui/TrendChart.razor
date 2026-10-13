@@ -1,0 +1,241 @@
+@using System.Globalization
+@using Prizma.Domain.Catalog
+@* Тренд джерела: скільки разів кожну техніку використано по днях (кольори спектра).
+   Ліворуч — чекбокси технік (згруповані за родинами, за замовчуванням увімкнені всі), праворуч — графік.
+   Режими: «Лінії» (кожна техніка окремо) і «Накопичення» (стос шарів: загальний обсяг і внесок кожної техніки). *@
+
+<div class="pz-tc">
+    <aside class="pz-tc-filter" aria-label="Техніки на графіку">
+        <div class="pz-tc-filter-head">
+            <span class="pz-label">Техніки · @_on.Count / @Spectrum.Bands.Count</span>
+            <span>
+                <button class="pz-link-btn" @onclick="All">Усі</button>
+                <button class="pz-link-btn" @onclick="None">Жодної</button>
+            </span>
+        </div>
+        @foreach (var family in Spectrum.Bands.GroupBy(b => b.Family))
+        {
+            var codes = family.Select(b => b.Code).ToList();
+            var onCount = codes.Count(_on.Contains);
+            <div class="pz-tc-family">
+                <label class="pz-tc-fam-title">
+                    <input type="checkbox" checked="@(onCount == codes.Count)" class="@(onCount > 0 && onCount < codes.Count ? "partial" : "")"
+                           @onchange="() => ToggleFamily(codes)" />
+                    <span>@family.Key</span>
+                </label>
+                @foreach (var band in family)
+                {
+                    <label class="pz-tc-item @(_on.Contains(band.Code) ? "" : "off")" style="--c:@band.Color"
+                           @onmouseenter="() => _focus = band.Code" @onmouseleave="() => _focus = null">
+                        <input type="checkbox" checked="@_on.Contains(band.Code)" @onchange="() => Toggle(band.Code)" />
+                        <span class="pz-tc-name">@Technique.Get(band.Code).Name</span>
+                        <span class="pz-mono pz-tc-total">@Total(band.Code)</span>
+                    </label>
+                }
+            </div>
+        }
+    </aside>
+
+    <div class="pz-tc-main">
+        <div class="pz-tc-toolbar">
+            <div class="pz-seg">
+                @foreach (var d in new[] { 7, 14, 30 })
+                {
+                    <button class="@(_days == d ? "on" : "")" @onclick="() => _days = d">@d днів</button>
+                }
+            </div>
+            <div class="pz-seg">
+                <button class="@(!_stacked ? "on" : "")" @onclick="() => _stacked = false">Лінії</button>
+                <button class="@(_stacked ? "on" : "")" @onclick="() => _stacked = true">Накопичення</button>
+            </div>
+            <div class="pz-seg" title="Ковзне середнє за 7 днів прибирає щоденний шум і показує тенденцію">
+                <button class="@(!_smooth ? "on" : "")" @onclick="() => _smooth = false">По днях</button>
+                <button class="@(_smooth ? "on" : "")" @onclick="() => _smooth = true">Середнє за 7 днів</button>
+            </div>
+            <span class="pz-dim pz-small pz-tc-sum">Усього за період: <b class="pz-mono">@_on.Sum(Total)</b></span>
+        </div>
+
+        <div class="pz-tc-plot" @onmouseleave="() => _hover = null">
+            <svg viewBox="0 0 @F(W) @F(H)" class="pz-tc-svg" role="img" aria-label="Тренд технік маніпуляції по днях">
+                <defs>
+                    @foreach (var band in Spectrum.Bands)
+                    {
+                        <linearGradient id="@($"g-{band.Code}")" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="@band.Color" stop-opacity="@(_stacked ? "0.85" : "0.22")" />
+                            <stop offset="100%" stop-color="@band.Color" stop-opacity="@(_stacked ? "0.55" : "0")" />
+                        </linearGradient>
+                    }
+                </defs>
+
+                @for (var g = 0; g <= 4; g++)
+                {
+                    var v = Max * g / 4.0;
+                    <line x1="@F(L)" x2="@F(W - R)" y1="@F(Y(v))" y2="@F(Y(v))" class="pz-tc-grid" />
+                    @Label(L - 8, Y(v) + 4, v.ToString("0.#", CultureInfo.InvariantCulture), "end")
+                }
+                @foreach (var i in Ticks)
+                {
+                    @Label(X(i), H - 6, View[i].Day.ToString("dd.MM"), "middle")
+                }
+
+                @if (_on.Count == 0)
+                {
+                    @Label((L + W - R) / 2, (T + H - B) / 2, "Оберіть хоча б одну техніку ліворуч", "middle")
+                }
+                else if (_stacked)
+                {
+                    var lower = new double[View.Count];
+                    @foreach (var band in Spectrum.Bands.Where(b => _on.Contains(b.Code)))
+                    {
+                        var series = S(band.Code);
+                        var upper = lower.Select((lo, i) => lo + series[i]).ToArray();
+                        <path d="@Area(upper, lower)" fill="@($"url(#g-{band.Code})")" stroke="@band.Color" stroke-width="1"
+                              opacity="@(Dim(band.Code) ? "0.25" : "1")" class="pz-tc-layer" />
+                        lower = upper;
+                    }
+                }
+                else
+                {
+                    @foreach (var band in Spectrum.Bands.Where(b => _on.Contains(b.Code)))
+                    {
+                        var ys = S(band.Code);
+                        <path d="@Area(ys, new double[ys.Length])" fill="@($"url(#g-{band.Code})")" opacity="@(Dim(band.Code) ? "0" : "1")" class="pz-tc-layer" />
+                        <path d="@Curve(ys)" fill="none" stroke="@band.Color" stroke-width="@(_focus == band.Code ? "3" : "2")"
+                              stroke-linecap="round" opacity="@(Dim(band.Code) ? "0.15" : "1")" class="pz-tc-layer" />
+                    }
+                }
+
+                @if (_hover is int h && _on.Count > 0)
+                {
+                    <line x1="@F(X(h))" x2="@F(X(h))" y1="@F(T)" y2="@F(H - B)" class="pz-tc-cursor" />
+                    var acc = 0.0;
+                    @foreach (var band in Spectrum.Bands.Where(b => _on.Contains(b.Code)))
+                    {
+                        var v = S(band.Code)[h];
+                        acc += v;
+                        <circle cx="@F(X(h))" cy="@F(Y(_stacked ? acc : v))" r="4" fill="#0A0A0A" stroke="@band.Color" stroke-width="2" />
+                    }
+                }
+
+                @for (var i = 0; i < View.Count; i++)
+                {
+                    var idx = i;
+                    <rect x="@F(X(i) - Step / 2)" y="@F(T)" width="@F(Step)" height="@F(H - T - B)" fill="transparent" @onmouseenter="() => _hover = idx" />
+                }
+            </svg>
+
+            @if (_hover is int hv && _on.Count > 0)
+            {
+                var rows = Spectrum.Bands.Where(b => _on.Contains(b.Code))
+                    .Select(b => (b, v: S(b.Code)[hv])).OrderByDescending(r => r.v).ToList();
+                <div class="pz-tc-tip" style="@TipPosition(hv)">
+                    <div class="pz-tc-tip-head">
+                        <b class="pz-mono">@View[hv].Day.ToString("dd.MM.yyyy")</b>
+                        <span class="pz-dim">@(_smooth ? "середнє за 7 дн." : "усього") <b class="pz-mono">@N(rows.Sum(r => r.v))</b></span>
+                    </div>
+                    @foreach (var (b, v) in rows)
+                    {
+                        <div class="pz-tc-tip-row @(v < 0.05 ? "zero" : "")" style="--c:@b.Color">
+                            <i class="pz-swatch on"></i><span>@Technique.Get(b.Code).Name</span><b class="pz-mono">@N(v)</b>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> Data { get; set; } = default!;
+
+    private const double W = 900, H = 320, L = 40, R = 12, T = 12, B = 28;
+
+    private readonly HashSet<string> _on = Spectrum.Bands.Select(b => b.Code).ToHashSet();
+    private int _days = 30;
+    private bool _stacked;
+    private bool _smooth;
+    private int? _hover;
+    private string? _focus;
+
+    private IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> View => Data.Skip(Math.Max(0, Data.Count - _days)).ToList();
+    private double Step => (W - L - R) / Math.Max(View.Count - 1, 1);
+    private IEnumerable<int> Ticks => Enumerable.Range(0, View.Count).Where(i => i % Math.Max(1, View.Count / 6) == 0 || i == View.Count - 1).Distinct();
+
+    /// <summary>Верхня межа осі: максимум лінії або максимум стосу — з округленням до «гарного» числа.</summary>
+    private double Max
+    {
+        get
+        {
+            var m = Enumerable.Range(0, View.Count).Select(i => _stacked ? _on.Sum(c => S(c)[i]) : _on.Select(c => S(c)[i]).DefaultIfEmpty(0).Max())
+                        .DefaultIfEmpty(0).Max();
+            return Math.Max(4, Math.Ceiling(m / 4.0) * 4);
+        }
+    }
+
+    private double X(int i) => L + i * Step;
+    private double Y(double v) => (H - B) - v / Max * (H - B - T);
+    private bool Dim(string code) => _focus is not null && _focus != code;
+    private int Total(string code) => View.Sum(d => d.Counts.GetValueOrDefault(code));
+
+    /// <summary>Ряд значень техніки для видимого періоду: по днях або ковзне середнє за 7 днів
+    /// (рахується з урахуванням днів до початку періоду, щоб перші точки теж мали повне вікно).</summary>
+    private double[] S(string code)
+    {
+        var start = Math.Max(0, Data.Count - _days);
+        return Enumerable.Range(start, Data.Count - start).Select(i =>
+        {
+            if (!_smooth) return (double)Data[i].Counts.GetValueOrDefault(code);
+            var from = Math.Max(0, i - 6);
+            return Enumerable.Range(from, i - from + 1).Average(j => (double)Data[j].Counts.GetValueOrDefault(code));
+        }).ToArray();
+    }
+
+    private string N(double v) => _smooth ? v.ToString("0.0", CultureInfo.InvariantCulture) : v.ToString("0", CultureInfo.InvariantCulture);
+
+    private void Toggle(string code) { if (!_on.Remove(code)) _on.Add(code); }
+    private void All() { foreach (var b in Spectrum.Bands) _on.Add(b.Code); }
+    private void None() => _on.Clear();
+    private void ToggleFamily(List<string> codes)
+    {
+        if (codes.All(_on.Contains)) codes.ForEach(c => _on.Remove(c));
+        else codes.ForEach(c => _on.Add(c));
+    }
+
+    /// <summary>Плавна крива через точки (Catmull-Rom → кубічні Безьє), без «перельотів» нижче нуля.</summary>
+    private string Curve(double[] ys)
+    {
+        if (ys.Length == 0) return "";
+        var pts = ys.Select((v, i) => (x: X(i), y: Y(v))).ToArray();
+        var sb = new System.Text.StringBuilder($"M{F(pts[0].x)},{F(pts[0].y)}");
+        var floor = Y(0);
+        for (var i = 0; i < pts.Length - 1; i++)
+        {
+            var p0 = pts[Math.Max(i - 1, 0)]; var p1 = pts[i]; var p2 = pts[i + 1]; var p3 = pts[Math.Min(i + 2, pts.Length - 1)];
+            var c1 = (x: p1.x + (p2.x - p0.x) / 6, y: Math.Min(floor, p1.y + (p2.y - p0.y) / 6));
+            var c2 = (x: p2.x - (p3.x - p1.x) / 6, y: Math.Min(floor, p2.y - (p3.y - p1.y) / 6));
+            sb.Append($" C{F(c1.x)},{F(c1.y)} {F(c2.x)},{F(c2.y)} {F(p2.x)},{F(p2.y)}");
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>Замкнена область між верхньою (крива) і нижньою межею (для заливки й стосу).</summary>
+    private string Area(double[] upper, double[] lower)
+    {
+        if (upper.Length == 0) return "";
+        var top = Curve(upper);
+        var back = string.Join(" ", Enumerable.Range(0, lower.Length).Reverse().Select(i => $"L{F(X(i))},{F(Y(lower[i]))}"));
+        return $"{top} {back} Z";
+    }
+
+    private string TipPosition(int i)
+    {
+        var pct = X(i) / W * 100;
+        return pct > 60 ? $"right:{F(100 - pct + 2)}%" : $"left:{F(pct + 2)}%";
+    }
+
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    // <text> у Razor — службовий тег, тому SVG-підписи виводимо готовою розміткою (вміст закодовано)
+    private static MarkupString Label(double x, double y, string s, string anchor) =>
+        new($"<text x=\"{F(x)}\" y=\"{F(y)}\" class=\"pz-tc-axis\" text-anchor=\"{anchor}\">{System.Net.WebUtility.HtmlEncode(s)}</text>");
+}

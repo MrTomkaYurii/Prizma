@@ -1,0 +1,86 @@
+@page "/narratives/{Code}"
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+<PageTitle>@Code — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <nav class="pz-crumbs"><a href="narratives">Наративи</a> / <span>@Code</span></nav>
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Наратив @Code</div>
+            <h1 class="pz-h1">@_n.Title</h1>
+        </div>
+    </header>
+
+    <div class="pz-narr-def">
+        <div><div class="pz-label">Ознаки</div><p>@_info.Signs</p></div>
+        <div><div class="pz-label">Не плутати з</div><p class="pz-dim">@_info.NotThis</p></div>
+    </div>
+
+    <div class="pz-summary pz-summary-3">
+        <div class="pz-stat-box wide">
+            <div class="pz-ntrend-head">
+                <span class="pz-label">Тенденція · постів з наративом</span>
+                <div class="pz-seg pz-seg-sm">
+                    @foreach (var p in Enum.GetValues<DraftData.Period>())
+                    {
+                        <button class="@(_period == p ? "on" : "")" @onclick="() => _period = p">@DraftData.PeriodTitle(p)</button>
+                    }
+                </div>
+            </div>
+            <NarrativeTrend Series="Data.NarrativeSeries(Code, _period)" Height="90" />
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">Новин зараз</div>
+            <div class="pz-mono pz-big">@_news.Count</div>
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">У темах</div>
+            @foreach (var g in _news.GroupBy(n => n.TopicId))
+            {
+                <a class="pz-link" href="@($"topics/{g.Key}")">@Data.Topic(g.Key)!.Title (@g.Count())</a>
+            }
+            @if (_news.Count == 0) { <span class="pz-dim">—</span> }
+        </div>
+    </div>
+
+    <div class="pz-two">
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Новини з наративом</span></header>
+            @if (_news.Count == 0) { <p class="pz-dim">Зараз у новинах цей наратив не виявлено.</p> }
+            <div class="pz-ncards one">
+                @foreach (var n in _news) { <NewsCard News="n" /> }
+            </div>
+        </section>
+        <aside class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Хто поширює</span></header>
+            @foreach (var g in _news.GroupBy(n => n.SourceHandle).OrderByDescending(g => g.Count()))
+            {
+                var s = Data.Source(g.Key);
+                <a class="pz-rank" href="@($"sources/{s.Source.Handle}")">
+                    <span>@s.Source.Title</span><GroupTag Group="s.Source.Group" /><span class="pz-mono">@g.Count()</span>
+                </a>
+            }
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Якими техніками подається</span></header>
+            <SpectrumStrip Share="DraftData.TechniqueShare(_news)" Height="10" />
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+
+    private Narrative _n = default!;
+    private NarrativeText.Info _info = default!;
+    private List<DraftNews> _news = [];
+    private DraftData.Period _period = DraftData.Period.Week;
+
+    protected override void OnParametersSet()
+    {
+        _n = Narrative.Get(Code);
+        _info = NarrativeText.Get(Code);
+        _news = Data.NewsWithNarrative(Code).OrderByDescending(n => n.Date).ToList();
+    }
+}

@@ -1,0 +1,378 @@
+@page "/live"
+@using System.Globalization
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject DemoAnalyzer Analyzer
+@implements IAsyncDisposable
+
+<PageTitle>Живий монітор — ПРИЗМА</PageTitle>
+
+<div class="pz-live">
+    @* ---------- Панель керування ---------- *@
+    <header class="pz-live-bar">
+        <div class="pz-live-title">
+            <span class="pz-live-dot @(_running ? "on" : "")"></span>
+            <h1>Живий монітор</h1>
+            <span class="pz-demo">СИМУЛЯЦІЯ · демо-новини</span>
+        </div>
+        <div class="pz-live-ctl">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                       StartIcon="@(_running ? Icons.Material.Rounded.Pause : Icons.Material.Rounded.PlayArrow)" OnClick="() => _running = !_running">
+                @(_running ? "Пауза" : "Старт")
+            </MudButton>
+            <div class="pz-seg">
+                @foreach (var s in new[] { 1, 2, 5 })
+                {
+                    <button class="@(_speed == s ? "on" : "")" @onclick="() => _speed = s">×@s</button>
+                }
+            </div>
+            <span class="pz-mono pz-dim pz-small">оброблено <b class="pz-hl">@_processed</b> · у черзі <b>@_queue.Count</b> · @SimClock</span>
+        </div>
+    </header>
+
+    <div class="pz-live-layout">
+        <div class="pz-live-main">
+    <div class="pz-live-grid">
+        @* ---------- Джерела ---------- *@
+        <aside class="pz-live-panel pz-live-sources">
+            <div class="pz-label">Джерела · натисніть, щоб стежити</div>
+            @foreach (var s in _sources)
+            {
+                <button class="pz-live-src @(_focus == s.Handle ? "focus" : "")" @onclick="() => _focus = _focus == s.Handle ? null : s.Handle">
+                    <span class="pz-live-pulse" @key="s.Pulse"></span>
+                    <span class="pz-live-src-name">@s.Title</span>
+                    <span class="pz-mono pz-dim">@s.Emitted</span>
+                    <span class="pz-live-src-bar"><span style="width:@P(s.ShareManip)"></span></span>
+                </button>
+            }
+            <p class="pz-note">Смужка — частка постів з ознаками маніпуляції серед оброблених.</p>
+        </aside>
+
+        @* ---------- Конвеєр: картка → призма → спектр ---------- *@
+        <section class="pz-live-panel pz-live-stage">
+            <ol class="pz-live-steps">
+                @foreach (var (st, title) in Steps)
+                {
+                    <li class="@(_cur is null ? "" : _cur.Stage == st ? "now" : _cur.Stage > st ? "done" : "")">@title</li>
+                }
+            </ol>
+
+            <div class="pz-live-flow">
+                <div class="pz-live-card-zone">
+                    @if (_cur is { } c)
+                    {
+                        <article class="pz-live-card stage-@((int)c.Stage)" @key="c.Id">
+                            <div class="pz-ncard-meta">
+                                <span class="pz-news-src">@Data.Source(c.News.SourceHandle).Source.Title</span>
+                                <span class="pz-mono pz-dim">@c.At.ToString("HH:mm:ss")</span>
+                                @if (c.Stage >= LiveStage.Disperse) { <RiskBadge Risk="c.Analysis.Risk" /> }
+                            </div>
+                            <div class="pz-live-text">
+                                @if (c.Stage >= LiveStage.Disperse)
+                                {
+                                    <HighlightedText Analysis="c.Analysis" />
+                                }
+                                else
+                                {
+                                    @c.News.Text
+                                }
+                                @if (c.Stage == LiveStage.Analyze) { <span class="pz-live-scan"></span> }
+                            </div>
+                            @if (c.Stage == LiveStage.Analyze)
+                            {
+                                <div class="pz-live-progress"><span style="width:@P(c.Progress)"></span></div>
+                                <div class="pz-mono pz-dim pz-small">ансамбль моделей · @Math.Round(c.Progress * 100)%</div>
+                            }
+                        </article>
+                    }
+                    else
+                    {
+                        <div class="pz-live-idle">Очікую нові пости…</div>
+                    }
+                </div>
+
+                <PrismStage Lit="@(_cur?.Stage >= LiveStage.Analyze)" Busy="@(_cur?.Stage == LiveStage.Analyze)" RunKey="@(_cur?.Id ?? 0)"
+                            Hits="@(_cur is not null && _cur.Stage >= LiveStage.Disperse ? _cur.Analysis.Detected.Select(d => d.Code).ToHashSet() : new HashSet<string>())" />
+
+                <ol class="pz-live-bins">
+                    @foreach (var band in Spectrum.Bands)
+                    {
+                        var n = _tech[band.Code];
+                        var share = _processed == 0 ? 0 : n / (double)_processed;
+                        var hit = _cur is not null && _cur.Stage >= LiveStage.Store && _cur.Analysis.Detected.Any(d => d.Code == band.Code);
+                        <li style="--c:@band.Color" class="@(hit ? "hit" : "")" @key="@($"{band.Code}-{n}")">
+                            <span class="pz-live-bin-name"><i class="pz-swatch on"></i>@Technique.Get(band.Code).Name</span>
+                            <span class="pz-live-bin-bar"><span style="width:@P(share)"></span></span>
+                            <span class="pz-mono">@share.ToString("P0")</span>
+                        </li>
+                    }
+                </ol>
+            </div>
+        </section>
+
+    </div>
+
+    @* ---------- Динаміка в реальному часі ---------- *@
+    <div class="pz-live-bottom">
+        <section class="pz-live-panel">
+            <div class="pz-panel-head" style="margin-bottom:8px">
+                <span class="pz-label">Динаміка технік · останні 3 хвилини симуляції (кошики по 5 с)</span>
+            </div>
+            <svg viewBox="0 0 @F(CW) @F(CH)" class="pz-tc-svg" role="img" aria-label="Динаміка технік у реальному часі">
+                @{ var max = Math.Max(3, _buckets.Select(b => b.Values.Sum()).DefaultIfEmpty(0).Max()); }
+                @for (var g = 1; g <= 3; g++)
+                {
+                    <line x1="0" x2="@F(CW)" y1="@F(CH - g * CH / 3.3)" y2="@F(CH - g * CH / 3.3)" class="pz-tc-grid" />
+                }
+                @{
+                    var lower = new double[_buckets.Count];
+                }
+                @foreach (var band in Spectrum.Bands)
+                {
+                    var upper = lower.Select((lo, i) => lo + _buckets[i].GetValueOrDefault(band.Code)).ToArray();
+                    <path d="@Area(upper, lower, max)" fill="@band.Color" fill-opacity="0.75" stroke="@band.Color" stroke-width="1" />
+                    lower = upper;
+                }
+            </svg>
+        </section>
+        <section class="pz-live-panel">
+            <div class="pz-panel-head" style="margin-bottom:8px">
+                <span class="pz-label">Пульс: @(_focus is null ? "усі джерела" : Data.Source(_focus).Source.Title) · % постів з ознаками</span>
+            </div>
+            @{ var hist = _focus is null ? _pulseAll : _sources.First(s => s.Handle == _focus).History; }
+            <Sparkline Data="@hist.Select((v, i) => (DateOnly.MinValue, (int)Math.Round(v * 100))).ToList()" Color="#FFD400" Height="110" />
+            <div class="pz-mono pz-dim pz-small">зараз: <b class="pz-hl">@P(hist.Count == 0 ? 0 : hist[^1])</b> · останні @hist.Count оброблених постів</div>
+        </section>
+    </div>
+
+    <section class="pz-live-panel pz-live-log">
+        <div class="pz-label">Журнал оброблених новин</div>
+        @foreach (var it in _log)
+        {
+            <a class="pz-live-log-row" href="@($"news/{it.News.Id}")" @key="it.Id">
+                <span class="pz-mono pz-dim">@it.At.ToString("HH:mm:ss")</span>
+                <span class="pz-news-src">@Data.Source(it.News.SourceHandle).Source.Title</span>
+                <span class="pz-live-log-title">@it.News.Title</span>
+                <span class="pz-news-tech">
+                    @foreach (var t in it.Analysis.Detected) { <i class="pz-swatch on" style="--c:@Spectrum.Color(t.Code)"></i> }
+                </span>
+                <RiskBadge Risk="it.Analysis.Risk" />
+            </a>
+        }
+    </section>
+        </div>
+        @* ---------- Наративи: наживо або тенденція за період ---------- *@
+        <aside class="pz-live-panel pz-live-narr pz-live-narr-full">
+            <div class="pz-live-narr-top">
+                <span class="pz-label">Наративи</span>
+                <div class="pz-seg pz-seg-sm">
+                    <button class="@(_narrMode is null ? "on" : "")" @onclick="() => _narrMode = null">Наживо</button>
+                    @foreach (var p in Enum.GetValues<DraftData.Period>())
+                    {
+                        <button class="@(_narrMode == p ? "on" : "")" @onclick="() => _narrMode = p">@DraftData.PeriodTitle(p)</button>
+                    }
+                </div>
+            </div>
+            @if (_narrMode is null)
+            {
+                <div class="pz-dim pz-small">Куди «рухаються» статті зараз</div>
+                @foreach (var n in Narrative.All)
+                {
+                    var items = _narr[n.Code];
+                    <a class="pz-live-narr-card @(items.Count > 0 ? "has" : "")" href="@($"narratives/{n.Code}")">
+                        <div class="pz-live-narr-head"><span class="pz-mono pz-hl">@n.Code</span><span>@n.Title</span><b class="pz-mono">@items.Count</b></div>
+                        @foreach (var t in items.TakeLast(2).Reverse())
+                        {
+                            <div class="pz-live-chip" @key="t.Id">@t.Title</div>
+                        }
+                    </a>
+                }
+            }
+            else
+            {
+                var period = _narrMode.Value;
+                <div class="pz-dim pz-small">Тенденція за @DraftData.PeriodTitle(period).ToLowerInvariant() · @(period == DraftData.Period.Day ? "по годинах" : "по днях")</div>
+                @foreach (var (n, series) in Narrative.All.Select(n => (n, Data.NarrativeSeries(n.Code, period))).OrderByDescending(x => x.Item2.Sum(v => v.Count)))
+                {
+                    <a class="pz-live-narr-card has" href="@($"narratives/{n.Code}")">
+                        <div class="pz-live-narr-head"><span class="pz-mono pz-hl">@n.Code</span><span>@n.Title</span><b class="pz-mono">@series.Sum(v => v.Count)</b></div>
+                        <NarrativeTrend Series="series" Height="26" />
+                    </a>
+                }
+            }
+        </aside>
+    </div>
+</div>
+
+@code {
+    // ---- Етапи конвеєра (тривалість на швидкості ×1, мс) ----
+    public enum LiveStage { Arrive, Analyze, Disperse, Store }
+    private static readonly (LiveStage, string)[] Steps =
+        [(LiveStage.Arrive, "Отримано"), (LiveStage.Analyze, "Аналіз моделями"), (LiveStage.Disperse, "Розкладання на спектр"), (LiveStage.Store, "Збережено в базу")];
+    private static readonly int[] StageMs = [700, 1500, 1200, 900];
+
+    private sealed class LiveItem(int id, DraftNews news, PostAnalysis analysis, DateTime at)
+    {
+        public int Id { get; } = id;
+        public DraftNews News { get; } = news;
+        public PostAnalysis Analysis { get; } = analysis;
+        public DateTime At { get; } = at;
+        public LiveStage Stage { get; set; }
+        public double Elapsed { get; set; }   // мс у поточному етапі
+        public double Progress { get; set; }  // 0…1 у поточному етапі
+    }
+
+    private sealed class LiveSrc(string handle, string title)
+    {
+        public string Handle { get; } = handle;
+        public string Title { get; } = title;
+        public int Emitted { get; set; }
+        public int Pulse { get; set; }
+        public int Manip { get; set; }
+        public int Done { get; set; }
+        public double ShareManip => Done == 0 ? 0 : Manip / (double)Done;
+        public List<double> History { get; } = [];
+    }
+
+    private const double CW = 900, CH = 160, BucketSec = 5;
+    private const int Buckets = 36;
+
+    private List<LiveSrc> _sources = [];
+    private readonly Queue<LiveItem> _queue = new();
+    private LiveItem? _cur;
+    private readonly List<LiveItem> _log = [];
+    private readonly Dictionary<string, int> _tech = Technique.All.ToDictionary(t => t.Code, _ => 0);
+    private readonly Dictionary<string, List<(int Id, string Title)>> _narr = Narrative.All.ToDictionary(n => n.Code, _ => new List<(int, string)>());
+    private readonly List<Dictionary<string, int>> _buckets = Enumerable.Range(0, Buckets).Select(_ => new Dictionary<string, int>()).ToList();
+    private readonly List<double> _pulseAll = [];
+    private int _manipAll;
+
+    private bool _running = true;
+    private int _speed = 1, _processed, _nextId;
+    private string? _focus;
+    private DraftData.Period? _narrMode;
+    private DateTime _sim = new(2026, 10, 13, 18, 0, 0);
+    private double _sinceEmit, _sinceBucket;
+    private readonly Random _rnd = new(2026);
+    private readonly CancellationTokenSource _cts = new();
+    private Task? _loop;
+
+    private string SimClock => _sim.ToString("HH:mm:ss");
+
+    protected override void OnInitialized() =>
+        _sources = Data.Sources.Select(s => new LiveSrc(s.Source.Handle, s.Source.Title)).ToList();
+
+    protected override void OnAfterRender(bool first)
+    {
+        if (first) _loop = RunAsync(_cts.Token);
+    }
+
+    /// <summary>Цикл симуляції: кожні 100 мс просуває час, генерує нові пости й веде поточний через етапи конвеєра.</summary>
+    private async Task RunAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                if (!_running) continue;
+                var dt = 100.0 * _speed;
+                _sim = _sim.AddMilliseconds(dt * 6); // симуляційний час іде вшестеро швидше
+                Emit(dt);
+                Advance(dt);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>Нові пости з джерел: у середньому раз на ~2,5 с; канали з переліків — частіше.</summary>
+    private void Emit(double dt)
+    {
+        _sinceEmit += dt;
+        if (_sinceEmit < 2500 || _queue.Count >= 6) return;
+        _sinceEmit = _rnd.Next(0, 1200);
+        var news = Data.News[_rnd.Next(Data.News.Count)];
+        var src = _sources.First(s => s.Handle == news.SourceHandle);
+        src.Emitted++;
+        src.Pulse++;
+        _queue.Enqueue(new LiveItem(++_nextId, news, Analyzer.Analyze(news.Text), _sim));
+    }
+
+    private void Advance(double dt)
+    {
+        _sinceBucket += dt * 6 / 1000;
+        if (_sinceBucket >= BucketSec)
+        {
+            _sinceBucket = 0;
+            _buckets.RemoveAt(0);
+            _buckets.Add(new Dictionary<string, int>());
+        }
+
+        if (_cur is null)
+        {
+            if (_queue.Count == 0) return;
+            _cur = _queue.Dequeue();
+        }
+        _cur.Elapsed += dt;
+        var dur = StageMs[(int)_cur.Stage];
+        _cur.Progress = Math.Min(1, _cur.Elapsed / dur);
+        if (_cur.Elapsed < dur) return;
+
+        _cur.Elapsed = 0;
+        _cur.Progress = 0;
+        if (_cur.Stage == LiveStage.Disperse) Commit(_cur);
+        if (_cur.Stage == LiveStage.Store) { _cur = null; return; }
+        _cur.Stage++;
+    }
+
+    /// <summary>Результат аналізу «записано в базу»: оновлюємо лічильники технік, наративи, кошики графіка, пульс.</summary>
+    private void Commit(LiveItem it)
+    {
+        _processed++;
+        var detected = it.Analysis.Detected.ToList();
+        foreach (var t in detected)
+        {
+            _tech[t.Code]++;
+            _buckets[^1][t.Code] = _buckets[^1].GetValueOrDefault(t.Code) + 1;
+        }
+        foreach (var n in it.Analysis.Narratives)
+        {
+            var l = _narr[n.Code];
+            l.Add((it.Id, it.News.Title));
+            if (l.Count > 20) l.RemoveAt(0);
+        }
+        var manip = it.Analysis.Risk != RiskLevel.Low;
+        var src = _sources.First(s => s.Handle == it.News.SourceHandle);
+        src.Done++;
+        if (manip) { src.Manip++; _manipAll++; }
+        Push(src.History, src.ShareManip);
+        Push(_pulseAll, _manipAll / (double)_processed);
+        _log.Insert(0, it);
+        if (_log.Count > 12) _log.RemoveAt(_log.Count - 1);
+    }
+
+    private static void Push(List<double> l, double v) { l.Add(v); if (l.Count > 40) l.RemoveAt(0); }
+
+    private string Area(double[] upper, double[] lower, double max)
+    {
+        var step = CW / (Buckets - 1);
+        double Y(double v) => CH - v / max * (CH - 10);
+        var top = string.Join(" ", upper.Select((v, i) => $"L{F(i * step)},{F(Y(v))}"));
+        var back = string.Join(" ", Enumerable.Range(0, lower.Length).Reverse().Select(i => $"L{F(i * step)},{F(Y(lower[i]))}"));
+        return $"M0,{F(Y(lower[0]))} {top} {back} Z";
+    }
+
+    private static string P(double v) => $"{Math.Round(v * 100):0}%";
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    public async ValueTask DisposeAsync()
+    {
+        _cts.Cancel();
+        if (_loop is not null) await _loop;
+        _cts.Dispose();
+    }
+}

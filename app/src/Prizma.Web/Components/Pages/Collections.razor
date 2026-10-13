@@ -1,0 +1,7 @@
+@page "/collections"
+@inject NavigationManager Nav
+
+@code {
+    // Добірки тепер у персональному кабінеті
+    protected override void OnInitialized() => Nav.NavigateTo("me/collections", replace: true);
+}

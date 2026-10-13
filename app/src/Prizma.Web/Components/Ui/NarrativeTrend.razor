@@ -1,0 +1,32 @@
+@using System.Globalization
+@using Prizma.Web.Demo
+@* Тенденція наративу за період: міні-графік (стовпчики), сума і напрям ↑ ↓ →. *@
+
+@{
+    var max = Math.Max(1, Series.Count == 0 ? 1 : Series.Max(s => s.Count));
+    var dir = DraftData.Direction(Series);
+}
+<div class="pz-ntrend">
+    <div class="pz-ntrend-bars" style="height:@(Height)px">
+        @foreach (var (label, count) in Series)
+        {
+            <span title="@($"{label}: {count}")" style="height:@((count / (double)max * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></span>
+        }
+    </div>
+    @if (ShowMeta)
+    {
+        <div class="pz-ntrend-meta">
+            <span class="pz-mono pz-dim">@Series.FirstOrDefault().Label</span>
+            <span class="pz-ntrend-dir @(dir > 0 ? "up" : dir < 0 ? "down" : "")">
+                @(dir > 0 ? "↑ зростає" : dir < 0 ? "↓ спадає" : "→ стабільно")
+            </span>
+            <span class="pz-mono pz-dim">@Series.LastOrDefault().Label</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(string Label, int Count)> Series { get; set; } = default!;
+    [Parameter] public int Height { get; set; } = 34;
+    [Parameter] public bool ShowMeta { get; set; } = true;
+}

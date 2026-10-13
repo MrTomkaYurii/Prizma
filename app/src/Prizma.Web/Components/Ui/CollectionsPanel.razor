@@ -1,0 +1,59 @@
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject DraftCollections Sets
+@implements IDisposable
+@* Закладки й власні добірки: список добірок ліворуч, новини обраної — праворуч. *@
+
+<div class="pz-new-set">
+    <MudTextField T="string" @bind-Value="_newName" Placeholder="Назва нової добірки" Variant="Variant.Outlined"
+                  Margin="Margin.Dense" Class="pz-field" Immediate="true" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_newName)" OnClick="Create">Створити</MudButton>
+</div>
+
+<div class="pz-sets">
+    <nav class="pz-set-list">
+        @foreach (var name in Sets.Names)
+        {
+            <button class="@(_active == name ? "on" : "")" @onclick="() => _active = name">
+                <span>@name</span><span class="pz-mono pz-dim">@Sets.Items(name).Count</span>
+            </button>
+        }
+    </nav>
+    <section class="pz-block">
+        <header class="pz-panel-head"><span class="pz-label">@_active</span>
+            <ExportBar FileName="prizma_dobirka.csv" BuildCsv="BuildCsv" ReportHref="@($"report/collection?name={Uri.EscapeDataString(_active)}")" /></header>
+        @{ var items = Sets.Items(_active).Select(id => Data.News.FirstOrDefault(n => n.Id == id)).OfType<DraftNews>().ToList(); }
+        @if (items.Count == 0)
+        {
+            <p class="pz-dim">Тут поки порожньо. Відкрийте новину й натисніть «В закладки» або «До добірки».</p>
+        }
+        @foreach (var n in items)
+        {
+            <NewsRow News="n" />
+        }
+    </section>
+</div>
+
+@code {
+    private string _active = DraftCollections.Bookmarks;
+    private string? _newName;
+
+    private string BuildCsv()
+    {
+        var csv = new Csv().Row("дата", "джерело", "новина", "рівень", "кількість технік");
+        foreach (var n in Sets.Items(_active).Select(id => Data.News.FirstOrDefault(x => x.Id == id)).OfType<DraftNews>())
+            csv.Row(n.Date, Data.Source(n.SourceHandle).Source.Title, n.Title, n.Analysis.Risk, n.Analysis.Detected.Count());
+        return csv.ToString();
+    }
+
+    private void Create()
+    {
+        Sets.Create(_newName!);
+        _active = _newName!.Trim();
+        _newName = null;
+    }
+
+    protected override void OnInitialized() => Sets.Changed += Refresh;
+    private void Refresh() => InvokeAsync(StateHasChanged);
+    public void Dispose() => Sets.Changed -= Refresh;
+}

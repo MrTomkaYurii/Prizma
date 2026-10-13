@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Prizma.Application/Prizma.Application.csproj" />
+    <Project Path="src/Prizma.Domain/Prizma.Domain.csproj" />
+    <Project Path="src/Prizma.Infrastructure/Prizma.Infrastructure.csproj" />
+    <Project Path="src/Prizma.Web/Prizma.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Prizma.Tests/Prizma.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,30 @@
+@using System.Globalization
+@* Логотип: білий промінь входить у скляну призму (рівносторонній трикутник), виходить віялом спектра
+   з 10 кольорів — по одному на техніку маніпуляції. *@
+<svg class="pz-prism" viewBox="0 0 72 40" width="@Width" height="@(Width * 40 / 72)" aria-hidden="true">
+    <defs>
+        <linearGradient id="pz-logo-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2A2A2A" />
+            <stop offset="100%" stop-color="#0A0A0A" />
+        </linearGradient>
+        <linearGradient id="pz-logo-beam" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#F2F2EC" stop-opacity="0.2" />
+            <stop offset="100%" stop-color="#F2F2EC" />
+        </linearGradient>
+    </defs>
+    <line x1="1" y1="25" x2="16.5" y2="21.5" stroke="url(#pz-logo-beam)" stroke-width="1.8" stroke-linecap="round" />
+    @for (var i = 0; i < Spectrum.Bands.Count; i++)
+    {
+        // віяло з правої грані: від y≈18 до y≈24 на грані — до y 4…38 на правому краї
+        var t = i / (double)(Spectrum.Bands.Count - 1);
+        <line x1="@F(31.5 + t * 1.6)" y1="@F(18 + t * 5.5)" x2="71" y2="@F(4 + t * 34)" stroke="@Spectrum.Bands[i].Color" stroke-width="1.5" stroke-linecap="round" />
+    }
+    <polygon points="24,5 40.5,33.6 7.5,33.6" fill="url(#pz-logo-glass)" stroke="#F2F2EC" stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="24" y1="9" x2="11.5" y2="31" stroke="#F2F2EC" stroke-opacity="0.25" stroke-width="0.8" />
+    <line x1="16.5" y1="21.5" x2="31.5" y2="19.5" stroke="#F2F2EC" stroke-opacity="0.55" stroke-width="1.2" />
+</svg>
+
+@code {
+    [Parameter] public int Width { get; set; } = 44;
+    private static string F(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+}

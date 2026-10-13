@@ -1,0 +1,21 @@
+@inject NavigationManager Nav
+@* Мета-теги для превʼю посилання в соцмережах і месенджерах (Open Graph / Twitter). *@
+
+<HeadContent>
+    <meta name="description" content="@Description" />
+    <meta property="og:site_name" content="ПРИЗМА" />
+    <meta property="og:type" content="@Type" />
+    <meta property="og:title" content="@Title" />
+    <meta property="og:description" content="@Description" />
+    <meta property="og:url" content="@Nav.Uri" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="@Title" />
+    <meta name="twitter:description" content="@Description" />
+</HeadContent>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "article";
+}

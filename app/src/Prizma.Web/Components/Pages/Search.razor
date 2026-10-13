@@ -1,0 +1,72 @@
+@page "/search"
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject NavigationManager Nav
+
+<PageTitle>Пошук — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head"><div><div class="pz-label">Пошук по новинах, джерелах, темах, техніках і наративах</div><h1 class="pz-h1">Пошук</h1></div></header>
+
+    <MudTextField T="string" @bind-Value="_q" @bind-Value:after="Go" Placeholder="Що шукаємо? Наприклад: ТЦК, страх, Інсайдер" Variant="Variant.Outlined"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" DebounceInterval="250"
+                  Class="pz-field pz-search-big" AutoFocus="true" Clearable="true" />
+
+    @if (string.IsNullOrWhiteSpace(_q))
+    {
+        <p class="pz-dim" style="margin-top:20px">Підказка: натисніть <kbd>Ctrl</kbd> + <kbd>K</kbd> на будь-якій сторінці, щоб одразу перейти до пошуку.</p>
+    }
+    else
+    {
+        var q = _q.Trim();
+        var sources = Data.Sources.Where(s => Has(s.Source.Title, q) || Has(s.Source.Handle, q)).ToList();
+        var topics = Data.Topics.Where(t => Has(t.Title, q) || t.Keywords.Any(k => Has(k, q))).ToList();
+        var techs = Technique.All.Where(t => Has(t.Name, q) || Has(t.Description, q)).ToList();
+        var narrs = Narrative.All.Where(n => Has(n.Title, q) || n.Code.Equals(q, StringComparison.OrdinalIgnoreCase)).ToList();
+        var news = Data.News.Where(n => Has(n.Text, q)).ToList();
+        var total = sources.Count + topics.Count + techs.Count + narrs.Count + news.Count;
+
+        <p class="pz-dim" style="margin:16px 0 0">Знайдено: <b class="pz-mono pz-hl">@total</b></p>
+
+        @if (sources.Count + topics.Count + techs.Count + narrs.Count > 0)
+        {
+            <div class="pz-search-groups">
+                @if (sources.Count > 0)
+                {
+                    <div><div class="pz-label">Джерела</div>@foreach (var s in sources) { <a class="pz-search-hit" href="@($"sources/{s.Source.Handle}")">@s.Source.Title</a> }</div>
+                }
+                @if (topics.Count > 0)
+                {
+                    <div><div class="pz-label">Теми</div>@foreach (var t in topics) { <a class="pz-search-hit" href="@($"topics/{t.Id}")">@t.Title</a> }</div>
+                }
+                @if (techs.Count > 0)
+                {
+                    <div><div class="pz-label">Техніки</div>@foreach (var t in techs) { <a class="pz-search-hit" style="--c:@Spectrum.Color(t.Code)" href="@($"techniques/{t.Code}")"><i class="pz-swatch on"></i>@t.Name</a> }</div>
+                }
+                @if (narrs.Count > 0)
+                {
+                    <div><div class="pz-label">Наративи</div>@foreach (var n in narrs) { <a class="pz-search-hit" href="@($"narratives/{n.Code}")"><span class="pz-mono pz-hl">@n.Code</span> @n.Title</a> }</div>
+                }
+            </div>
+        }
+
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Новини · @news.Count</span></header>
+            @if (news.Count == 0) { <p class="pz-dim">У текстах новин збігів немає.</p> }
+            <div class="pz-ncards">@foreach (var n in news) { <NewsCard News="n" /> }</div>
+        </section>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+
+    private string? _q;
+
+    protected override void OnParametersSet() => _q = Q;
+
+    private void Go() => Nav.NavigateTo(Nav.GetUriWithQueryParameter("q", string.IsNullOrWhiteSpace(_q) ? null : _q.Trim()), replace: true);
+
+    private static bool Has(string s, string q) => s.Contains(q, StringComparison.OrdinalIgnoreCase);
+}

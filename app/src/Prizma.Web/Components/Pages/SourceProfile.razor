@@ -1,0 +1,133 @@
+@page "/sources/{Handle}"
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject DraftUser User
+
+@if (_s is null)
+{
+    <div class="pz-page"><p class="pz-dim">Джерело не знайдено. <a class="pz-link" href="sources">До джерел</a></p></div>
+    return;
+}
+
+<PageTitle>@_s.Source.Title — ПРИЗМА</PageTitle>
+<ShareMeta Title="@($"{_s.Source.Title}: індекс якості {Math.Round(_s.Sqi.Value * 100)} — ПРИЗМА")" Description="@_s.Description" Type="website" />
+
+<div class="pz-page">
+    <nav class="pz-crumbs"><a href="sources">Джерела</a> / <span>@_s.Source.Title</span></nav>
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">@(_s.Source.Kind == SourceKind.Website ? "Онлайн-видання" : "Telegram-канал") · @@@_s.Source.Handle</div>
+            <h1 class="pz-h1">@_s.Source.Title</h1>
+            <p class="pz-dim">@_s.Description</p>
+        </div>
+        <div class="pz-head-actions">
+            <GroupTag Group="_s.Source.Group" />
+            <ExportBar FileName="@($"prizma_{_s.Source.Handle}.csv")" BuildCsv="BuildCsv" ReportHref="@($"report/source/{_s.Source.Handle}")" />
+            <ShareBar Path="@($"sources/{_s.Source.Handle}")" Text="@($"{_s.Source.Title}: індекс якості {Math.Round(_s.Sqi.Value * 100)} з 100 — ПРИЗМА")" />
+            <MudButton Variant="@(User.Followed.Contains(_s.Source.Handle) ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                       StartIcon="@(User.Followed.Contains(_s.Source.Handle) ? Icons.Material.Filled.Check : Icons.Material.Outlined.Add)"
+                       OnClick="() => User.ToggleFollow(_s.Source.Handle)">
+                @(User.Followed.Contains(_s.Source.Handle) ? "Стежу" : "Стежити")
+            </MudButton>
+        </div>
+    </header>
+
+    @* ---- Інтегральна характеристика ---- *@
+    <div class="pz-summary pz-summary-3">
+        <div class="pz-stat-box wide">
+            <div class="pz-label">Індекс якості джерела (SQI)</div>
+            <SqiMeter Sqi="_s.Sqi" Large="true" />
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">Новин з ознаками</div>
+            <div class="pz-mono pz-big">@_news.Count(n => n.Analysis.Risk != RiskLevel.Low)<span class="pz-dim pz-small"> / @_news.Count</span></div>
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">Найчастіша техніка</div>
+            @{ var top = Spectrum.Bands.OrderByDescending(b => _share[b.Code]).First(); }
+            @if (_share[top.Code] > 0)
+            {
+                <div class="pz-top-tech" style="--c:@top.Color"><i class="pz-swatch on"></i>@Technique.Get(top.Code).Name</div>
+            }
+            else
+            {
+                <div class="pz-top-tech pz-dim">— технік не виявлено</div>
+            }
+        </div>
+    </div>
+
+    @* ---- Тренд: лінія на кожну техніку ---- *@
+    <section class="pz-block">
+        <header class="pz-panel-head">
+            <span class="pz-label">Тренд технік · скільки разів кожну використано</span>
+            <span class="pz-demo">ДЕМО-ДАНІ</span>
+        </header>
+        @if (_loading) { <Skeleton Rows="3" /> } else { <TrendChart Data="_trend" /> }
+    </section>
+
+    <div class="pz-two">
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Останні новини джерела</span></header>
+            @foreach (var n in _news) { <NewsRow News="n" /> }
+        </section>
+        <aside class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Спектр джерела</span></header>
+            <SpectrumStrip Share="_share" Height="12" />
+            <div class="pz-share-list col">
+                @foreach (var band in Spectrum.Bands.OrderByDescending(b => _share[b.Code]))
+                {
+                    <span style="--c:@band.Color" class="@(_share[band.Code] == 0 ? "zero" : "")">
+                        <i class="pz-swatch on"></i>@Technique.Get(band.Code).Name <b class="pz-mono">@_share[band.Code].ToString("P0")</b>
+                    </span>
+                }
+            </div>
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано</span></header>
+            @{ var targets = _news.SelectMany(n => n.Analysis.Targets).GroupBy(t => t.Actor).OrderByDescending(g => g.Count()).ToList(); }
+            @if (targets.Count == 0) { <p class="pz-dim">Мішеней не визначено.</p> }
+            @foreach (var g in targets)
+            {
+                var neg = g.Count(t => t.Tone == Tone.Negative);
+                <div class="pz-target"><span>@g.Key</span><span class="pz-mono"><span style="color:#FF8A6E">@neg</span><span class="pz-dim"> / @g.Count() негатив</span></span></div>
+            }
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Handle { get; set; } = "";
+
+    private DraftSource? _s;
+    private List<DraftNews> _news = [];
+    private IReadOnlyDictionary<string, double> _share = new Dictionary<string, double>();
+    private IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> _trend = [];
+
+    private bool _loading = true;
+
+    // Чернетка: імітуємо завантаження тренду, щоб було видно скелетон (у робочій версії — запит до БД)
+    protected override async Task OnInitializedAsync() { await Task.Delay(350); _loading = false; }
+
+    private string BuildCsv()
+    {
+        var csv = new Csv().Row("дата", "джерело", "новина", "рівень", "техніки", "наративи");
+        foreach (var n in _news)
+            csv.Row(n.Date, _s!.Source.Title, n.Title, n.Analysis.Risk, string.Join(", ", n.Analysis.Detected.Select(t => Technique.Get(t.Code).Name)),
+                    string.Join(", ", n.Analysis.Narratives.Select(x => x.Code)));
+        csv.Row().Row("дата", "техніка", "кількість (демо-тренд)");
+        foreach (var (day, counts) in _trend)
+            foreach (var kv in counts.Where(kv => kv.Value > 0))
+                csv.Row(day.ToString("yyyy-MM-dd"), Technique.Get(kv.Key).Name, kv.Value);
+        return csv.ToString();
+    }
+
+    protected override void OnParametersSet()
+    {
+        _s = Data.Sources.FirstOrDefault(s => s.Source.Handle == Handle);
+        if (_s is null) return;
+        _news = Data.NewsOf(_s).ToList();
+        _share = DraftData.TechniqueShare(_news);
+        _trend = DraftData.Trend(_s);
+    }
+}

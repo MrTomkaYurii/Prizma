@@ -1,0 +1,78 @@
+@using Prizma.Web.Demo
+@inject DraftComments Comments
+@inject DraftUser User
+@implements IDisposable
+@* Обговорення під новиною. *@
+
+<section class="pz-comments" aria-label="Обговорення">
+    <header class="pz-panel-head">
+        <span class="pz-label">Обговорення · @_list.Count</span>
+    </header>
+
+    @foreach (var c in _list)
+    {
+        <div class="pz-comment @(c.UserId == User.Id ? "mine" : "")">
+            <Avatar ImageUrl="@c.AvatarDataUrl" Initials="@c.Initials" Size="34" />
+            <div>
+                <div class="pz-comment-head">
+                    <b>@c.Author</b><span class="pz-mono pz-dim">@c.Date.ToString("dd.MM HH:mm")</span>
+                    @if (User.SignedIn && c.UserId != User.Id)
+                    {
+                        <button class="pz-report @(c.Reports.Contains(User.Id) ? "done" : "")" @onclick="() => Comments.Report(c, User.Id)"
+                                disabled="@c.Reports.Contains(User.Id)">@(c.Reports.Contains(User.Id) ? "скаргу надіслано" : "поскаржитися")</button>
+                    }
+                </div>
+                <p>@c.Text</p>
+            </div>
+        </div>
+    }
+    @if (_list.Count == 0)
+    {
+        <p class="pz-dim">Поки ніхто не коментував. Будьте першим.</p>
+    }
+
+    @if (!User.SignedIn)
+    {
+        <p class="pz-dim" style="margin-top:18px"><a class="pz-link" href="login">Увійдіть</a>, щоб коментувати.</p>
+    }
+    else
+    {
+    <div class="pz-comment-form">
+        <Avatar ImageUrl="@User.AvatarDataUrl" Initials="@User.Initials" Size="34" />
+        <div>
+            <MudTextField T="string" @bind-Value="_draft" Variant="Variant.Outlined" Lines="3" Placeholder="Ваш коментар…"
+                          Class="pz-field" Immediate="true" MaxLength="@DraftComments.MaxLength" />
+            <div class="pz-comment-bar">
+                <span class="pz-dim pz-small">Пишіть по суті й з повагою. Коментарі проходитимуть модерацію.</span>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_draft)" OnClick="Send">Надіслати</MudButton>
+            </div>
+        </div>
+    </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string NewsId { get; set; } = "";
+
+    private IReadOnlyList<DraftComment> _list = [];
+    private string? _draft;
+
+    protected override void OnInitialized() => Comments.Added += OnAdded;
+    protected override void OnParametersSet() => _list = Comments.For(NewsId);
+
+    private void Send()
+    {
+        if (string.IsNullOrWhiteSpace(_draft)) return;
+        Comments.Add(NewsId, User, _draft);
+        _draft = null;
+    }
+
+    private void OnAdded(string newsId)
+    {
+        if (newsId != NewsId) return;
+        _list = Comments.For(NewsId);
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Comments.Added -= OnAdded;
+}

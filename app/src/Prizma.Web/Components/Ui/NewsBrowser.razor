@@ -1,0 +1,159 @@
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+@* Останні новини з фільтрами: пошук, джерела, еталон, рівень ознак, техніки, фото, сортування. Дві колонки. *@
+
+<section class="pz-nb" aria-label="Останні новини">
+    <header class="pz-panel-head">
+        <span class="pz-label">@Title</span>
+        <span class="pz-dim pz-small">Знайдено <b class="pz-mono pz-hl">@_filtered.Count</b> з @Data.News.Count</span>
+    </header>
+
+    <div class="pz-filters">
+        <div class="pz-frow">
+            <MudTextField T="string" @bind-Value="_q" @bind-Value:after="Apply" Placeholder="Пошук у тексті новин" Variant="Variant.Outlined"
+                          Margin="Margin.Dense" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search"
+                          Immediate="true" DebounceInterval="250" Class="pz-field pz-f-search" Clearable="true" />
+            <MudSelect T="string" Label="Джерела" MultiSelection="true" @bind-SelectedValues="_sources" @bind-SelectedValues:after="Apply"
+                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field pz-f-src" Clearable="true"
+                       MultiSelectionTextFunc="@(v => v.Count == 0 ? "" : v.Count == 1 ? Data.Source(v[0]!).Source.Title : $"Обрано: {v.Count}")">
+                @foreach (var s in Data.Sources.OrderBy(s => s.Source.Title))
+                {
+                    <MudSelectItem T="string" Value="@s.Source.Handle">@s.Source.Title</MudSelectItem>
+                }
+            </MudSelect>
+            <div class="pz-seg" role="group" aria-label="Еталон джерела">
+                @foreach (var (g, title) in Groups)
+                {
+                    <button class="@(_group == g ? "on" : "")" @onclick="() => { _group = g; Apply(); }">@title</button>
+                }
+            </div>
+        </div>
+
+        <div class="pz-frow">
+            <span class="pz-label pz-flabel">Рівень</span>
+            <div class="pz-fchips">
+                @foreach (var (r, title) in Risks)
+                {
+                    <button class="pz-fchip risk-@r.ToString().ToLowerInvariant() @(_risks.Contains(r) ? "on" : "")" @onclick="() => { Flip(_risks, r); Apply(); }">@title</button>
+                }
+            </div>
+            <span class="pz-fsep"></span>
+            <label class="pz-fcheck">
+                <input type="checkbox" checked="@_photo" @onchange="e => { _photo = (bool)e.Value!; Apply(); }" />
+                <span>Лише з фото з ознаками</span>
+            </label>
+            <span class="pz-fspacer"></span>
+            <span class="pz-label pz-flabel">Сортування</span>
+            <div class="pz-seg">
+                <button class="@(!_byRisk ? "on" : "")" @onclick="() => { _byRisk = false; Apply(); }">Нові</button>
+                <button class="@(_byRisk ? "on" : "")" @onclick="() => { _byRisk = true; Apply(); }">Найманіпулятивніші</button>
+            </div>
+        </div>
+
+        <div class="pz-frow">
+            <span class="pz-label pz-flabel">Техніки</span>
+            <div class="pz-fchips">
+                @foreach (var band in Spectrum.Bands)
+                {
+                    <button class="pz-fchip tech @(_tech.Contains(band.Code) ? "on" : "")" style="--c:@band.Color"
+                            title="@Technique.Get(band.Code).Description" @onclick="() => { Flip(_tech, band.Code); Apply(); }">
+                        <i class="pz-swatch on"></i>@Technique.Get(band.Code).Name
+                    </button>
+                }
+            </div>
+            @if (ActiveCount > 0)
+            {
+                <button class="pz-freset" @onclick="Reset"><MudIcon Icon="@Icons.Material.Rounded.Close" Size="Size.Small" />Скинути фільтри (@ActiveCount)</button>
+            }
+        </div>
+    </div>
+
+    @if (_loading)
+    {
+        <Skeleton Rows="6" Cards="true" />
+    }
+    else if (_filtered.Count == 0)
+    {
+        <div class="pz-nb-empty">
+            <b>Нічого не знайдено</b>
+            <span class="pz-dim">Спробуйте прибрати частину фільтрів.</span>
+            <button class="pz-link-btn" @onclick="Reset">Скинути всі фільтри</button>
+        </div>
+    }
+    else
+    {
+        <div class="pz-ncards">
+            @foreach (var n in _filtered.Take(_limit))
+            {
+                <NewsCard News="n" />
+            }
+        </div>
+        @if (_filtered.Count > _limit)
+        {
+            <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _limit += PageSize">Показати ще (@(_filtered.Count - _limit))</MudButton></div>
+        }
+    }
+</section>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Останні новини";
+
+    private const int PageSize = 10;
+    private static readonly (SourceGroup?, string)[] Groups =
+        [(null, "Усі джерела"), (SourceGroup.ImiWhite, "Білий список ІМІ"), (SourceGroup.OfficialList, "СБУ / РНБО"), (SourceGroup.Unlabeled, "Без позначки")];
+    private static readonly (RiskLevel, string)[] Risks =
+        [(RiskLevel.Low, "Низький"), (RiskLevel.Medium, "Помірний"), (RiskLevel.High, "Високий")];
+
+    private string? _q;
+    private IReadOnlyCollection<string> _sources = [];
+    private SourceGroup? _group;
+    private readonly HashSet<RiskLevel> _risks = [];
+    private readonly HashSet<string> _tech = [];
+    private bool _photo, _byRisk;
+    private int _limit = PageSize;
+    private List<DraftNews> _filtered = [];
+
+    private int ActiveCount =>
+        (string.IsNullOrWhiteSpace(_q) ? 0 : 1) + (_sources.Any() ? 1 : 0) + (_group is null ? 0 : 1)
+        + (_risks.Count > 0 ? 1 : 0) + (_tech.Count > 0 ? 1 : 0) + (_photo ? 1 : 0);
+
+    private bool _loading = true;
+
+    // Чернетка: імітуємо завантаження, щоб було видно скелетон (у робочій версії — запит до БД)
+    protected override async Task OnInitializedAsync()
+    {
+        Apply();
+        await Task.Delay(400);
+        _loading = false;
+    }
+
+    private void Apply()
+    {
+        var src = _sources.ToHashSet();
+        IEnumerable<DraftNews> q = Data.News;
+        if (!string.IsNullOrWhiteSpace(_q)) q = q.Where(n => n.Text.Contains(_q.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (src.Count > 0) q = q.Where(n => src.Contains(n.SourceHandle));
+        if (_group is { } g) q = q.Where(n => Data.Source(n.SourceHandle).Source.Group == g);
+        if (_risks.Count > 0) q = q.Where(n => _risks.Contains(n.Analysis.Risk));
+        if (_tech.Count > 0) q = q.Where(n => n.Analysis.Detected.Any(t => _tech.Contains(t.Code)));
+        if (_photo) q = q.Where(n => n.Photo is not null);
+        q = _byRisk
+            ? q.OrderByDescending(n => n.Analysis.Risk).ThenByDescending(n => n.Analysis.Detected.Count()).ThenByDescending(n => n.Date)
+            : q.OrderByDescending(n => n.Date);
+        _filtered = q.ToList();
+        _limit = PageSize;
+    }
+
+    private void Reset()
+    {
+        (_q, _sources, _group, _photo) = (null, [], null, false);
+        _risks.Clear();
+        _tech.Clear();
+        Apply();
+    }
+
+    private static void Flip<T>(HashSet<T> set, T v) { if (!set.Remove(v)) set.Add(v); }
+}

@@ -1,0 +1,10 @@
+@using Prizma.Domain.Analysis
+
+<span class="pz-risk @Cls">@Text</span>
+
+@code {
+    [Parameter] public RiskLevel Risk { get; set; }
+
+    private string Cls => Risk switch { RiskLevel.High => "high", RiskLevel.Medium => "mid", _ => "low" };
+    private string Text => Risk switch { RiskLevel.High => "Високий", RiskLevel.Medium => "Помірний", _ => "Низький" };
+}

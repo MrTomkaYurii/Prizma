@@ -1,0 +1,23 @@
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+@* Експорт: CSV (завантаження в браузері) і звіт для друку / збереження в PDF. *@
+
+<div class="pz-export">
+    <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.TableView" OnClick="DownloadCsv">CSV</MudButton>
+    @if (ReportHref is not null)
+    {
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.PictureAsPdf" Href="@ReportHref" Target="_blank">Звіт PDF</MudButton>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string FileName { get; set; } = "prizma.csv";
+    [Parameter, EditorRequired] public Func<string> BuildCsv { get; set; } = default!;
+    [Parameter] public string? ReportHref { get; set; }
+
+    private async Task DownloadCsv()
+    {
+        await JS.InvokeVoidAsync("prizma.download", FileName, BuildCsv(), "text/csv;charset=utf-8");
+        Snackbar.Add($"Завантажено {FileName}", Severity.Success);
+    }
+}

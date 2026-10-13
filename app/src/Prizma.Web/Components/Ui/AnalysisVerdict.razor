@@ -1,0 +1,19 @@
+@using Prizma.Domain.Analysis
+@* Інтегральна оцінка публікації: рівень ознак маніпуляції і скільки технік виявлено. *@
+
+<div class="pz-verdict @(Analysis is null ? "idle" : Analysis.Risk.ToString().ToLowerInvariant())">
+    <div>
+        <div class="pz-label">Рівень ознак маніпуляції</div>
+        <div class="pz-verdict-value">@(Analysis is null ? "—" : Text(Analysis.Risk))</div>
+    </div>
+    <div class="pz-verdict-count">
+        <span class="pz-mono">@(Analysis?.Detected.Count() ?? 0)</span><span class="pz-dim"> / 10</span>
+        <div class="pz-label">технік виявлено</div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public PostAnalysis? Analysis { get; set; }
+
+    private static string Text(RiskLevel r) => r switch { RiskLevel.High => "Високий", RiskLevel.Medium => "Помірний", _ => "Низький" };
+}

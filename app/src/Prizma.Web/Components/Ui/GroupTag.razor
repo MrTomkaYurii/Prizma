@@ -1,0 +1,14 @@
+@using Prizma.Domain.Sources
+
+<span class="pz-group @Group.ToString().ToLowerInvariant()">@Text</span>
+
+@code {
+    [Parameter] public SourceGroup Group { get; set; }
+
+    private string Text => Group switch
+    {
+        SourceGroup.ImiWhite => "Білий список ІМІ",
+        SourceGroup.OfficialList => "Перелік СБУ / РНБО",
+        _ => "без позначки",
+    };
+}

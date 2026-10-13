@@ -1,0 +1,24 @@
+@using Prizma.Domain.Catalog
+@* «Спектральна смуга»: розподіл технік у темі чи джерелі. Ширина сегмента — частка новин з технікою. *@
+
+<div class="pz-strip" style="height:@(Height)px" role="img" aria-label="Розподіл технік маніпуляції">
+    @{ var total = Share.Values.Sum(); }
+    @if (total <= 0)
+    {
+        <span class="pz-strip-empty"></span>
+    }
+    else
+    {
+        @foreach (var band in Spectrum.Bands.Where(b => Share.GetValueOrDefault(b.Code) > 0))
+        {
+            var v = Share[band.Code];
+            <span style="flex:@v.ToString(System.Globalization.CultureInfo.InvariantCulture); background:@band.Color"
+                  title="@($"{Technique.Get(band.Code).Name}: {v:P0} новин")"></span>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyDictionary<string, double> Share { get; set; } = default!;
+    [Parameter] public int Height { get; set; } = 8;
+}

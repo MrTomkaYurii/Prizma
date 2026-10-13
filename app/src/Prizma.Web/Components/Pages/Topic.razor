@@ -1,0 +1,119 @@
+@page "/topics/{Id}"
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+@if (_topic is null)
+{
+    <div class="pz-page"><p class="pz-dim">Тему не знайдено. <a class="pz-link" href="">До тем</a></p></div>
+    return;
+}
+
+<PageTitle>@_topic.Title — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <nav class="pz-crumbs"><a href="">Теми</a> / <span>@_topic.Title</span></nav>
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Тема · @string.Join(" · ", _topic.Keywords)</div>
+            <h1 class="pz-h1">@_topic.Title</h1>
+        </div>
+        <div class="pz-head-actions">
+        <ExportBar FileName="@($"prizma_topic_{_topic.Id}.csv")" BuildCsv="BuildCsv" ReportHref="@($"report/topic/{_topic.Id}")" />
+        <ShareBar Path="@($"topics/{_topic.Id}")" Text="@($"Тема «{_topic.Title}» у ПРИЗМІ")" />
+        <MudButton Href="@($"topics/{_topic.Id}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">Хронологія події</MudButton>
+        </div>
+    </header>
+
+    @* ---- Зведена характеристика всіх новин теми ---- *@
+    <div class="pz-summary">
+        <div class="pz-stat-box">
+            <div class="pz-label">Новин</div>
+            <div class="pz-mono pz-big">@_news.Count</div>
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">З ознаками маніпуляції</div>
+            <div class="pz-mono pz-big">@_news.Count(n => n.Analysis.Risk != RiskLevel.Low)<span class="pz-dim pz-small"> / @_news.Count</span></div>
+        </div>
+        <div class="pz-stat-box">
+            <div class="pz-label">Джерел</div>
+            <div class="pz-mono pz-big">@_news.Select(n => n.SourceHandle).Distinct().Count()</div>
+        </div>
+        <div class="pz-stat-box wide">
+            <div class="pz-label">Спектр теми — частка новин з технікою</div>
+            <SpectrumStrip Share="_share" Height="12" />
+            <div class="pz-share-list">
+                @foreach (var band in Spectrum.Bands.Where(b => _share[b.Code] > 0).OrderByDescending(b => _share[b.Code]).Take(4))
+                {
+                    <span style="--c:@band.Color"><i class="pz-swatch on"></i>@Technique.Get(band.Code).Name <b class="pz-mono">@_share[band.Code].ToString("P0")</b></span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="pz-two">
+        <section class="pz-block">
+            <header class="pz-panel-head">
+                <span class="pz-label">Новини теми</span>
+                <div class="pz-seg">
+                    <button class="@(_sort == "time" ? "on" : "")" @onclick='() => _sort = "time"'>Нові</button>
+                    <button class="@(_sort == "risk" ? "on" : "")" @onclick='() => _sort = "risk"'>Найманіпулятивніші</button>
+                </div>
+            </header>
+            @foreach (var n in Sorted)
+            {
+                <NewsRow News="n" />
+            }
+        </section>
+
+        <aside class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Як джерела висвітлюють тему</span></header>
+            @foreach (var g in _news.GroupBy(n => n.SourceHandle).OrderBy(g => Data.Source(g.Key).Sqi.Value))
+            {
+                var s = Data.Source(g.Key);
+                <a class="pz-src-line" href="@($"sources/{s.Source.Handle}")">
+                    <span>@s.Source.Title <span class="pz-dim pz-small">· @g.Count() нов.</span></span>
+                    <SpectrumStrip Share="DraftData.TechniqueShare(g)" Height="5" />
+                    <SqiMeter Sqi="s.Sqi" />
+                </a>
+            }
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Наративи в темі</span></header>
+            @{ var narr = _news.SelectMany(n => n.Analysis.Narratives).GroupBy(n => n.Code).OrderByDescending(g => g.Count()).ToList(); }
+            @if (narr.Count == 0) { <p class="pz-dim">Відомих наративів не знайдено.</p> }
+            @foreach (var g in narr)
+            {
+                <div class="pz-narr"><span class="pz-mono pz-hl">@g.Key</span> @Narrative.Get(g.Key).Title <span class="pz-dim pz-mono">×@g.Count()</span></div>
+            }
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private DraftTopic? _topic;
+    private List<DraftNews> _news = [];
+    private IReadOnlyDictionary<string, double> _share = new Dictionary<string, double>();
+    private string _sort = "time";
+
+    private IEnumerable<DraftNews> Sorted => _sort == "risk"
+        ? _news.OrderByDescending(n => n.Analysis.Risk).ThenByDescending(n => n.Analysis.Detected.Count())
+        : _news.OrderByDescending(n => n.Date);
+
+    private string BuildCsv()
+    {
+        var csv = new Csv().Row("дата", "джерело", "новина", "рівень", "техніки", "наративи");
+        foreach (var n in _news.OrderByDescending(n => n.Date))
+            csv.Row(n.Date, Data.Source(n.SourceHandle).Source.Title, n.Title, n.Analysis.Risk,
+                    string.Join(", ", n.Analysis.Detected.Select(t => Technique.Get(t.Code).Name)), string.Join(", ", n.Analysis.Narratives.Select(x => x.Code)));
+        return csv.ToString();
+    }
+
+    protected override void OnParametersSet()
+    {
+        _topic = Data.Topic(Id);
+        _news = _topic is null ? [] : Data.NewsOf(_topic).ToList();
+        _share = DraftData.TechniqueShare(_news);
+    }
+}

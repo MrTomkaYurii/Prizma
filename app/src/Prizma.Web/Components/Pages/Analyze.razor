@@ -1,0 +1,126 @@
+@page "/analyze"
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DemoAnalyzer Analyzer
+
+<PageTitle>Аналіз тексту — ПРИЗМА</PageTitle>
+
+<div class="pz-work">
+    <section class="pz-panel" aria-label="Текст для аналізу">
+        <header class="pz-panel-head">
+            <span class="pz-label">01 · Вхід</span>
+            <div class="pz-seg" role="tablist">
+                <button role="tab" aria-selected="@(!_urlMode)" class="@(!_urlMode ? "on" : "")" @onclick="() => _urlMode = false">Текст</button>
+                <button role="tab" aria-selected="@_urlMode" class="@(_urlMode ? "on" : "")" @onclick="() => _urlMode = true">Посилання</button>
+            </div>
+        </header>
+
+        @if (_urlMode)
+        {
+            <MudTextField T="string" @bind-Value="_url" Variant="Variant.Outlined" Placeholder="https://t.me/channel/1234 або адреса статті"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Link" Class="pz-field" Immediate="true" />
+            <p class="pz-note">Аналіз за посиланням з'явиться разом із сервісом моделей. Поки вставте текст на вкладці «Текст».</p>
+        }
+        else
+        {
+            <MudTextField T="string" @bind-Value="_text" Variant="Variant.Outlined" Lines="9" MaxLines="18" Sizing="InputSizing.Auto"
+                          Placeholder="Вставте текст поста чи статті…" Class="pz-field pz-textarea" Immediate="true"
+                          MaxLength="20000" OnKeyDown="OnKey" />
+        }
+
+        <div class="pz-examples">
+            <span class="pz-label">Приклади</span>
+            @foreach (var (title, sample) in Samples)
+            {
+                <button class="pz-chip" @onclick="() => { _urlMode = false; _text = sample; }">@title</button>
+            }
+        </div>
+
+        <footer class="pz-panel-foot">
+            <span class="pz-mono pz-dim">@(_text?.Length ?? 0) / 20 000</span>
+            <span class="pz-kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="pz-go" OnClick="Run"
+                       Disabled="@(_busy || _urlMode || string.IsNullOrWhiteSpace(_text))">
+                @if (_busy)
+                {
+                    <MudProgressCircular Indeterminate Size="Size.Small" Class="mr-2" Style="color:#0A0A0A" />
+                    <span>Аналізую…</span>
+                }
+                else
+                {
+                    <span>Розкласти текст</span>
+                }
+            </MudButton>
+        </footer>
+
+        @if (_history.Count > 0)
+        {
+            <div class="pz-history">
+                <span class="pz-label">Історія сесії</span>
+                @foreach (var h in _history)
+                {
+                    <button class="pz-history-item" @onclick="() => { _result = h; _text = h.Text; _urlMode = false; }">
+                        <span class="pz-risk-dot @(h.Risk.ToString().ToLowerInvariant())"></span>
+                        <span class="pz-history-text">@(h.Text.Length > 70 ? h.Text[..70] + "…" : h.Text)</span>
+                        <span class="pz-mono pz-dim">@h.Detected.Count()</span>
+                    </button>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="pz-panel" aria-label="Спектр технік">
+        <header class="pz-panel-head">
+            <span class="pz-label">02 · Спектр технік</span>
+            <span class="pz-demo" title="Результати демо-аналізатора за ключовими словами, не моделей">ДЕМО · @DemoAnalyzer.Version</span>
+        </header>
+        <AnalysisVerdict Analysis="_result" />
+        <SpectrumBars Analysis="_result" />
+        <p class="pz-note">Шкала — відкалібрована ймовірність, %. Риска — поріг рішення. Наведіть на назву, щоб побачити пояснення.</p>
+    </section>
+
+    @if (_result is not null)
+    {
+        <section class="pz-panel" aria-label="Текст з підсвіткою">
+            <header class="pz-panel-head"><span class="pz-label">03 · Де саме</span></header>
+            <HighlightedText Analysis="_result" />
+        </section>
+        <section class="pz-panel" aria-label="Мішень, наратив, висновок">
+            <header class="pz-panel-head"><span class="pz-label">04 · Проти кого · яка ідея · до чого підводить</span></header>
+            <AnalysisLayers Analysis="_result" />
+        </section>
+    }
+</div>
+
+@code {
+    private string? _text, _url;
+    private bool _urlMode, _busy;
+    private PostAnalysis? _result;
+    private readonly List<PostAnalysis> _history = [];
+
+    private static readonly (string, string)[] Samples =
+    [
+        ("Нагнітання", "Влада знову мовчить, а насправді все давно вирішено. ТЦК хапають людей на вулицях, як людолови, і ніхто не знає, хто наступний. Всі вже розуміють: країна котиться в прірву, катастрофа неминуча."),
+        ("«А у вас...»", "Захід критикує нас за корупцію? А у вас самих що, все чесно? Краще б подивились на свої проблеми, перш ніж повчати інших. Як завжди, подвійні стандарти."),
+        ("Нейтральна новина", "Кабінет Міністрів ухвалив постанову про зміни до порядку надання житлових субсидій. Нові правила почнуть діяти з 1 листопада, роз'яснення опубліковано на сайті уряду."),
+    ];
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && (e.CtrlKey || e.MetaKey)) await Run();
+    }
+
+    private async Task Run()
+    {
+        if (_busy || _urlMode || string.IsNullOrWhiteSpace(_text)) return;
+        _busy = true;
+        try
+        {
+            _result = await Analyzer.AnalyzeAsync(_text.Trim());
+            _history.Insert(0, _result);
+            if (_history.Count > 8) _history.RemoveAt(_history.Count - 1);
+        }
+        finally { _busy = false; }
+    }
+}

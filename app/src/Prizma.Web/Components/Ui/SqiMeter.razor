@@ -1,0 +1,22 @@
+@using Prizma.Domain.Sources
+@* Індекс якості джерела на шкалі 0–100 з довірчим інтервалом (невизначеність показуємо завжди). *@
+
+<div class="pz-sqi @(Large ? "large" : "")">
+    <span class="pz-mono pz-sqi-value" style="color:@Color">@Math.Round(Sqi.Value * 100)</span>
+    <span class="pz-sqi-scale">
+        <span class="pz-sqi-ci" style="left:@P(Sqi.CiLow); width:@P(Sqi.Width)"></span>
+        <span class="pz-sqi-dot" style="left:@P(Sqi.Value); background:@Color"></span>
+    </span>
+    @if (Large)
+    {
+        <span class="pz-mono pz-dim pz-sqi-range">90 % інтервал: @Math.Round(Sqi.CiLow * 100)–@Math.Round(Sqi.CiHigh * 100)</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SqiScore Sqi { get; set; }
+    [Parameter] public bool Large { get; set; }
+
+    private string Color => Sqi.Value >= 0.7 ? "#3DDC84" : Sqi.Value >= 0.45 ? "#FFD400" : "#FF5A36";
+    private static string P(double v) => $"{Math.Round(v * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}%";
+}

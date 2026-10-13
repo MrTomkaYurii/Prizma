@@ -1,0 +1,47 @@
+@page "/sources"
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+<PageTitle>Джерела — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Рейтинг джерел за індексом якості SQI · вище — надійніше</div>
+            <h1 class="pz-h1">Джерела</h1>
+        </div>
+        <MudButton Href="compare" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CompareArrows">Порівняти джерела</MudButton>
+        <MudTextField T="string" @bind-Value="_q" Placeholder="Пошук джерела" Variant="Variant.Outlined" Margin="Margin.Dense"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Class="pz-field pz-search" />
+    </header>
+
+    <div class="pz-table">
+        <div class="pz-tr pz-th">
+            <span>Джерело</span><span>Еталон</span><span>Спектр технік</span><span>SQI · 90 % інтервал</span><span class="r">Новин</span>
+        </div>
+        @foreach (var s in Filtered)
+        {
+            var news = Data.NewsOf(s).ToList();
+            <a class="pz-tr" href="@($"sources/{s.Source.Handle}")">
+                <span>
+                    <b>@s.Source.Title</b>
+                    <span class="pz-dim pz-small">@(s.Source.Kind == SourceKind.Website ? "онлайн-видання" : "Telegram")</span>
+                </span>
+                <span><GroupTag Group="s.Source.Group" /></span>
+                <span><SpectrumStrip Share="DraftData.TechniqueShare(news)" Height="6" /></span>
+                <span><SqiMeter Sqi="s.Sqi" /></span>
+                <span class="r pz-mono">@news.Count</span>
+            </a>
+        }
+    </div>
+    <p class="pz-note">Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Широкий інтервал — мало даних.</p>
+</div>
+
+@code {
+    private string? _q;
+
+    private IEnumerable<DraftSource> Filtered => Data.Sources
+        .Where(s => string.IsNullOrWhiteSpace(_q) || s.Source.Title.Contains(_q, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(s => s.Sqi.Value);
+}

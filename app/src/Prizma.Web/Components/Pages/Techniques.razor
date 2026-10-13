@@ -1,0 +1,34 @@
+@page "/techniques"
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+<PageTitle>Техніки маніпуляції — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Спектр ПРИЗМИ · 10 технік · таксономія UNLP 2025</div>
+            <h1 class="pz-h1">Техніки маніпуляції</h1>
+        </div>
+    </header>
+
+    @foreach (var family in Spectrum.Bands.GroupBy(b => b.Family))
+    {
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">@family.Key</span></header>
+            <div class="pz-tech-grid">
+                @foreach (var band in family)
+                {
+                    var t = Technique.Get(band.Code);
+                    var n = Data.NewsWithTechnique(band.Code).Count();
+                    <a class="pz-tech-card" href="@($"techniques/{band.Code}")" style="--c:@band.Color">
+                        <div class="pz-tech-card-top"><i class="pz-swatch on"></i><b>@t.Name</b><span class="pz-mono pz-dim">@n нов.</span></div>
+                        <p>@t.Description</p>
+                        <Sparkline Data="Data.TechniqueTrend(band.Code)" Color="@band.Color" Height="40" />
+                    </a>
+                }
+            </div>
+        </section>
+    }
+</div>

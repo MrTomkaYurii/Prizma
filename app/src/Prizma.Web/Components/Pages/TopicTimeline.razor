@@ -1,0 +1,68 @@
+@page "/topics/{Id}/timeline"
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+@if (_topic is null)
+{
+    <div class="pz-page"><p class="pz-dim">Тему не знайдено. <a class="pz-link" href="">До тем</a></p></div>
+    return;
+}
+
+<PageTitle>Хронологія: @_topic.Title — ПРИЗМА</PageTitle>
+
+<div class="pz-page pz-narrow">
+    <nav class="pz-crumbs"><a href="">Теми</a> / <a href="@($"topics/{_topic.Id}")">@_topic.Title</a> / <span>Хронологія</span></nav>
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Хто першим написав · хто підхопив · як змінювалось подання</div>
+            <h1 class="pz-h1">Хронологія події</h1>
+        </div>
+    </header>
+
+    <ol class="pz-timeline">
+        @foreach (var (n, i) in _news.Select((n, i) => (n, i)))
+        {
+            var s = Data.Source(n.SourceHandle);
+            var delta = n.Date - _news[0].Date;
+            <li class="@(i == 0 ? "first" : "")">
+                <div class="pz-tl-time pz-mono">
+                    <b>@n.Date.ToString("HH:mm")</b>
+                    <span class="pz-dim">@n.Date.ToString("dd.MM")</span>
+                    @if (i > 0) { <span class="pz-tl-delta">+@((int)delta.TotalHours) год @delta.Minutes хв</span> }
+                </div>
+                <div class="pz-tl-dot"></div>
+                <a class="pz-tl-card" href="@($"news/{n.Id}")">
+                    <div class="pz-ncard-meta">
+                        <span class="pz-news-src">@s.Source.Title</span>
+                        <GroupTag Group="s.Source.Group" />
+                        <RiskBadge Risk="n.Analysis.Risk" />
+                    </div>
+                    @if (i == 0) { <span class="pz-tl-first">Першоджерело в нашій вибірці</span> }
+                    <div class="pz-ncard-title">@n.Title</div>
+                    <div class="pz-ncard-tech">
+                        @foreach (var t in n.Analysis.Detected)
+                        {
+                            <span style="--c:@Spectrum.Color(t.Code)"><i class="pz-swatch on"></i>@Technique.Get(t.Code).Name</span>
+                        }
+                        @if (!n.Analysis.Detected.Any()) { <span class="pz-dim">технік не виявлено</span> }
+                    </div>
+                </a>
+            </li>
+        }
+    </ol>
+    <p class="pz-note">Порядок — за часом публікації. «Першоджерело» — найраніший пост у наших даних, а не обов'язково справжнє першоджерело події.</p>
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private DraftTopic? _topic;
+    private List<DraftNews> _news = [];
+
+    protected override void OnParametersSet()
+    {
+        _topic = Data.Topic(Id);
+        _news = _topic is null ? [] : Data.NewsOf(_topic).OrderBy(n => n.Date).ToList();
+    }
+}

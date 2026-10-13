@@ -1,0 +1,112 @@
+@page "/news/{Id}"
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject DraftCollections Sets
+@implements IDisposable
+
+@if (_news is null)
+{
+    <div class="pz-page"><p class="pz-dim">Новину не знайдено. <a class="pz-link" href="">До тем</a></p></div>
+    return;
+}
+
+<PageTitle>@_news.Title — ПРИЗМА</PageTitle>
+<ShareMeta Title="@($"{_news.Title} — ПРИЗМА")" Description="@ShareText" />
+
+<div class="pz-page">
+    <nav class="pz-crumbs">
+        <a href="">Теми</a> / <a href="@($"topics/{_topic!.Id}")">@_topic.Title</a> / <span>Новина</span>
+    </nav>
+
+    <div class="pz-read">
+        @* ---- Повний текст з підсвіткою ---- *@
+        <article class="pz-article">
+            <div class="pz-article-meta">
+                <a class="pz-news-src" href="@($"sources/{_source!.Source.Handle}")">@_source.Source.Title</a>
+                <span class="pz-mono pz-dim">@_news.Date.ToString("dd.MM.yyyy HH:mm") · @_news.Views.ToString("N0") переглядів</span>
+            </div>
+            <h1 class="pz-h1 pz-article-title">@_news.Title</h1>
+            <HighlightedText Analysis="_news.Analysis" Large="true" />
+
+            <div class="pz-actions">
+                <MudButton Variant="@(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
+                           StartIcon="@(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? Icons.Material.Filled.Bookmark : Icons.Material.Outlined.BookmarkBorder)"
+                           OnClick="() => Sets.Toggle(DraftCollections.Bookmarks, _news.Id)">
+                    @(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? "У закладках" : "В закладки")
+                </MudButton>
+                <MudMenu Label="До добірки" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PlaylistAdd" Dense="true">
+                    @foreach (var name in Sets.Names.Where(n => n != DraftCollections.Bookmarks))
+                    {
+                        <MudMenuItem OnClick="() => Sets.Toggle(name, _news.Id)">
+                            @(Sets.IsIn(name, _news.Id) ? "✓ " : "")@name
+                        </MudMenuItem>
+                    }
+                    <MudMenuItem Href="me/collections">Нова добірка…</MudMenuItem>
+                </MudMenu>
+                <ShareBar Path="@($"news/{_news.Id}")" Text="@ShareText" />
+            </div>
+
+            <ModelFeedbackPanel NewsId="@_news.Id" Analysis="_news.Analysis" />
+
+            <CommentsSection NewsId="@_news.Id" />
+        </article>
+
+        @* ---- Панель: інтегральна оцінка й шари ---- *@
+        <aside class="pz-side">
+            <AnalysisVerdict Analysis="_news.Analysis" />
+            <SpectrumBars Analysis="_news.Analysis" Compact="true" />
+            <div class="pz-side-block">
+                <AnalysisLayers Analysis="_news.Analysis" />
+            </div>
+            <div class="pz-side-block">
+                <AiExplain Analysis="_news.Analysis" />
+            </div>
+            <a class="pz-side-block pz-src-card" href="@($"sources/{_source.Source.Handle}")">
+                <div class="pz-label">Джерело</div>
+                <div class="pz-src-card-title">@_source.Source.Title</div>
+                <SqiMeter Sqi="_source.Sqi" />
+            </a>
+
+            @if (_news.Photo is { } photo)
+            {
+                <div class="pz-side-block pz-photo">
+                    <div class="pz-label">Фото з ознаками маніпуляції</div>
+                    <div class="pz-photo-frame"><MudIcon Icon="@Icons.Material.Outlined.Image" /></div>
+                    <div class="pz-photo-issue">@photo.Issue</div>
+                    <div class="pz-dim pz-small">Уперше з'являлося <b class="pz-mono">@photo.FirstSeen.ToString("dd.MM.yyyy")</b>: @photo.FirstSeenWhere</div>
+                </div>
+            }
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private DraftNews? _news;
+    private DraftTopic? _topic;
+    private DraftSource? _source;
+
+    protected override void OnInitialized() => Sets.Changed += Refresh;
+
+    protected override void OnParametersSet()
+    {
+        _news = Data.News.FirstOrDefault(n => n.Id == Id);
+        if (_news is null) return;
+        _topic = Data.Topic(_news.TopicId);
+        _source = Data.Source(_news.SourceHandle);
+    }
+
+    private string ShareText => _news is null ? "" :
+        $"ПРИЗМА: рівень ознак маніпуляції — {RiskWord(_news.Analysis.Risk)}, технік: {_news.Analysis.Detected.Count()}";
+
+    private static string RiskWord(Prizma.Domain.Analysis.RiskLevel r) => r switch
+    {
+        Prizma.Domain.Analysis.RiskLevel.High => "високий",
+        Prizma.Domain.Analysis.RiskLevel.Medium => "помірний",
+        _ => "низький",
+    };
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+    public void Dispose() => Sets.Changed -= Refresh;
+}

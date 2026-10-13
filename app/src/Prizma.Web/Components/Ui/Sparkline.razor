@@ -1,0 +1,38 @@
+@using System.Globalization
+@* Компактний графік-спарклайн одного ряду (тренд техніки чи наративу) з заливкою його кольором. *@
+
+@{
+    var max = Math.Max(1, Data.Count == 0 ? 1 : Data.Max(d => d.Count));
+    var step = W / Math.Max(Data.Count - 1, 1);
+    var pts = Data.Select((d, i) => $"{F(i * step)},{F(Height - 4 - d.Count / (double)max * (Height - 8))}").ToList();
+    var id = $"sp-{Guid.NewGuid():N}"[..12];
+}
+<div class="pz-spark">
+    <svg viewBox="0 0 @F(W) @Height" preserveAspectRatio="none" style="height:@(Height)px" aria-hidden="true">
+        <defs>
+            <linearGradient id="@id" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="@Color" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="@Color" stop-opacity="0" />
+            </linearGradient>
+        </defs>
+        @if (pts.Count > 1)
+        {
+            <polygon points="@($"0,{Height} {string.Join(" ", pts)} {F(W)},{Height}")" fill="@($"url(#{id})")" />
+            <polyline points="@string.Join(" ", pts)" fill="none" stroke="@Color" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+        }
+    </svg>
+    @if (ShowAxis && Data.Count > 1)
+    {
+        <div class="pz-spark-axis pz-mono"><span>@Data[0].Day.ToString("dd.MM")</span><span>макс. @max на день</span><span>@Data[^1].Day.ToString("dd.MM")</span></div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(DateOnly Day, int Count)> Data { get; set; } = default!;
+    [Parameter] public string Color { get; set; } = "#FFD400";
+    [Parameter] public int Height { get; set; } = 60;
+    [Parameter] public bool ShowAxis { get; set; }
+
+    private const double W = 300;
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+}
