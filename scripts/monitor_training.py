@@ -27,18 +27,17 @@ from rich.text import Text
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from prizma.config import MODELS_DIR  # noqa: E402
 
-BASELINE_F1 = 0.402  # TF-IDF + LR, Private (модуль 1)
+BASELINE_F1 = 0.402  # для фрагментів (char-F1) орієнтир інший — див. заголовок таблиці  # TF-IDF + LR, Private (модуль 1)
 STATUS = {"start": "запуск", "load": "завантаження моделі", "train": "навчання",
           "eval": "оцінювання на валідації", "test": "прогноз для тесту", "done": "завершено ✔"}
 BLOCKS = "▁▂▃▄▅▆▇█"
 
 
 def find_progress(run: str | None) -> Path | None:
-    root = MODELS_DIR / "m1_text"
+    """Шукає progress.json у всіх задачах (m1_text — техніки, m1_spans — фрагменти)."""
+    files = sorted(MODELS_DIR.glob("*/*/progress.json"), key=lambda p: p.stat().st_mtime)
     if run:
-        p = root / run / "progress.json"
-        return p if p.exists() else None
-    files = sorted(root.glob("*/progress.json"), key=lambda p: p.stat().st_mtime)
+        files = [f for f in files if f.parent.name == run]
     return files[-1] if files else None
 
 
@@ -173,7 +172,7 @@ def render(p: Path | None, s: dict | None, g: dict | None, hist: dict) -> Group:
         all_best = [max(v) for v in val.values() if v]
         if all_best:
             t.caption = f"Середнє найкращих по фолдах: {sum(all_best) / len(all_best):.4f}"
-        parts.append(Panel(t, title=f"macro-F1 на валідації (з порогами) · орієнтир TF-IDF+LR = {BASELINE_F1:.3f}",
+        parts.append(Panel(t, title=(f"macro-F1 на валідації (з порогами) · орієнтир TF-IDF+LR = {BASELINE_F1:.3f}" if s.get("metric", "macro-F1") == "macro-F1" else f"{s['metric']} на валідації (поріг 0,5) · орієнтир XLM-R-large у UNLP ≈ 0,605"),
                            border_style="magenta"))
 
     # --- Відеокарта і система ---
