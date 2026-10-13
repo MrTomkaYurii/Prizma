@@ -1,0 +1,149 @@
+﻿diff --git a/scripts/train_text_techniques.py b/scripts/train_text_techniques.py
+index 2cc99bb..a4e1b6e 100644
+--- a/scripts/train_text_techniques.py
++++ b/scripts/train_text_techniques.py
+@@ -33,6 +33,9 @@ def main():
+     ap.add_argument("--grad-accum", type=int, default=2)
+     ap.add_argument("--max-len", type=int, default=512)
+     ap.add_argument("--folds", type=str, default="all", help="«all» або номери через кому, напр. 0,1")
++    ap.add_argument("--precision", choices=["auto", "bf16", "fp16", "fp32"], default="auto",
++                    help="точність обчислень: auto — bf16 на RTX 30/40/50, fp16 на T4/P100 (Kaggle, Colab)")
++    ap.add_argument("--no-save-model", action="store_true", help="не зберігати ваги моделі (лише логіти) — для хмари")
+     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
+     a = ap.parse_args()
+ 
+@@ -42,18 +45,18 @@ def main():
+     train_texts, test_texts, y = d.train["content"], d.test["content"], d.y_train
+ 
+     cfg = xlmr.XLMRConfig(model_name=a.model, epochs=a.epochs, lr=a.lr, batch_size=a.batch_size,
+-                          grad_accum=a.grad_accum, max_len=a.max_len)
++                          grad_accum=a.grad_accum, max_len=a.max_len, precision=a.precision)
+     folds_to_run = None if a.folds == "all" else [int(x) for x in a.folds.split(",")]
+     if a.smoke:  # крихітна модель і мала підвибірка — лише перевірка, що код працює без помилок
+         cfg = xlmr.XLMRConfig(model_name="hf-tiny-model-private/tiny-random-XLMRobertaXLForSequenceClassification",
+-                              epochs=1, max_len=64, batch_size=4, grad_accum=1, max_steps=3, bf16=False)
++                              epochs=1, max_len=64, batch_size=4, grad_accum=1, max_steps=3, precision="fp32")
+         a.run, folds_to_run = "smoke", [0]
+         n = 200
+         train_texts, y, folds, test_texts = train_texts[:n], y[:n], folds[:n], test_texts[:50]
+ 
+     out = MODELS_DIR / "m1_text" / a.run
+     res = xlmr.run_cv(cfg, train_texts, y, test_texts, folds, out, folds_to_run=folds_to_run,
+-                      save_model_fold=None if a.smoke else 0)
++                      save_model_fold=None if (a.smoke or a.no_save_model) else 0)
+     rep = REPORTS_DIR / "m1_text" / a.run
+     rep.mkdir(parents=True, exist_ok=True)
+     for f in ("logits.npz", "run.json"):
+diff --git a/src/prizma/text/xlmr.py b/src/prizma/text/xlmr.py
+index 8209748..a0f54c2 100644
+--- a/src/prizma/text/xlmr.py
++++ b/src/prizma/text/xlmr.py
+@@ -8,7 +8,8 @@ XLM-RoBERTa — багатомовний трансформер, поперед
+   * зважена бінарна крос-ентропія: рідкісні техніки отримують більшу вагу (з обмеженням зверху);
+   * k-кратна крос-валідація з тими самими фолдами, що й у базової моделі, — для чесного порівняння
+     й отримання OOF-прогнозів для підбору порогів і калібрування;
+-  * bf16 і gradient checkpointing — щоб XLM-R-large поміщалася в 12 ГБ відеопам'яті RTX 5070;
++  * змішана точність і gradient checkpointing — щоб XLM-R-large поміщалася у 12–16 ГБ відеопам'яті:
++    bf16 на нових відеокартах (RTX 30/40/50, A100), fp16 з масштабуванням втрат на старших (T4, P100 у Kaggle/Colab);
+   * прогноз для тесту — середнє логітів моделей усіх фолдів (ансамбль).
+ """
+ from __future__ import annotations
+@@ -40,7 +41,7 @@ class XLMRConfig:
+     warmup_ratio: float = 0.1
+     pos_weight_cap: float = 10.0  # максимальна вага позитивного прикладу для рідкісних класів
+     grad_checkpointing: bool = True
+-    bf16: bool = True
++    precision: str = "auto"   # auto | bf16 | fp16 | fp32 (auto: bf16, якщо підтримується апаратно, інакше fp16)
+     num_workers: int = 0
+     seed: int = 2026
+     max_steps: int | None = None  # лише для швидкої перевірки працездатності (smoke test)
+@@ -72,13 +73,22 @@ def _collate(batch, pad_id):
+     return out
+ 
+ 
++def amp_dtype(precision: str, device) -> torch.dtype | None:
++    """Тип даних для змішаної точності (None — звичайні fp32-обчислення)."""
++    if device.type != "cuda" or precision == "fp32":
++        return None
++    if precision == "auto":  # апаратна підтримка bf16 — з архітектури Ampere (обчислювальна здатність 8.0)
++        return torch.bfloat16 if torch.cuda.get_device_capability(device)[0] >= 8 else torch.float16
++    return {"bf16": torch.bfloat16, "fp16": torch.float16}[precision]
++
++
+ @torch.no_grad()
+-def _predict(model, loader, device, use_bf16):
++def _predict(model, loader, device, dtype):
+     model.eval()
+     outs = []
+     for batch in loader:
+         batch = {k: v.to(device) for k, v in batch.items() if k != "labels"}
+-        with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_bf16):
++        with torch.autocast(device_type=device.type, dtype=dtype or torch.float32, enabled=dtype is not None):
+             outs.append(model(**batch).logits.float().cpu())
+     return torch.cat(outs).numpy()
+ 
+@@ -97,7 +107,9 @@ def train_fold(cfg: XLMRConfig, tok, tr_texts, tr_y, va_texts, va_y, device, log
+         ignore_mismatched_sizes=True).to(device)  # «голова» класифікатора створюється заново
+     if cfg.grad_checkpointing and device.type == "cuda":
+         model.gradient_checkpointing_enable()
+-    use_bf16 = cfg.bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported()
++    dtype = amp_dtype(cfg.precision, device)
++    # для fp16 втрати масштабуються, щоб малі градієнти не обнулялися (для bf16 і fp32 не потрібно)
++    scaler = torch.amp.GradScaler("cuda", enabled=dtype == torch.float16)
+ 
+     # Вага позитивних прикладів: n_neg / n_pos, обмежена зверху (рідкісні техніки важать більше)
+     pos = tr_y.sum(0).clip(min=1)
+@@ -122,18 +134,19 @@ def train_fold(cfg: XLMRConfig, tok, tr_texts, tr_y, va_texts, va_y, device, log
+         for i, batch in enumerate(dl_tr):
+             batch = {k: v.to(device) for k, v in batch.items()}
+             labels = batch.pop("labels")
+-            with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_bf16):
++            with torch.autocast(device_type=device.type, dtype=dtype or torch.float32, enabled=dtype is not None):
+                 logits = model(**batch).logits
+             loss = loss_fn(logits.float(), labels) / cfg.grad_accum
+-            loss.backward()
++            scaler.scale(loss).backward()
+             if (i + 1) % cfg.grad_accum == 0 or i + 1 == len(dl_tr):
++                scaler.unscale_(opt)
+                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+-                opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
++                scaler.step(opt); scaler.update(); sched.step(); opt.zero_grad(set_to_none=True)
+                 step += 1
+                 hist["step"].append(step); hist["loss"].append(float(loss.item() * cfg.grad_accum))
+                 if cfg.max_steps and step >= cfg.max_steps:
+                     break
+-        va_logits = _predict(model, dl_va, device, use_bf16)
++        va_logits = _predict(model, dl_va, device, dtype)
+         probs = pp.sigmoid(va_logits)
+         th = pp.tune_thresholds(va_y, probs)
+         score = macro_f1(va_y, pp.predict(probs, th))
+@@ -153,7 +166,9 @@ def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_d
+     """Крос-валідація: для кожного фолду навчання, OOF-логіти й логіти тесту; збереження результатів."""
+     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
+     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+-    log(f"Пристрій: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else ""))
++    dtype = amp_dtype(cfg.precision, device)
++    log(f"Пристрій: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else "")
++        + f"; точність обчислень: {str(dtype).replace('torch.', '') if dtype else 'fp32'}")
+     tok = AutoTokenizer.from_pretrained(cfg.model_name)
+     train_texts, test_texts = list(train_texts), list(test_texts)
+     k_all = sorted(set(folds.tolist()))
+@@ -169,8 +184,7 @@ def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_d
+         model, best, hist = train_fold(cfg, tok, [train_texts[i] for i in tr], y[tr],
+                                        [train_texts[i] for i in va], y[va], device, log)
+         oof[va] = best["logits"]
+-        use_bf16 = cfg.bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported()
+-        test_sum += _predict(model, dl_te, device, use_bf16); n_done += 1
++        test_sum += _predict(model, dl_te, device, dtype); n_done += 1
+         histories[f"fold{k}"] = {**hist, "best_epoch": best["epoch"], "best_val_macro_f1": best["score"]}
+         if save_model_fold is not None and k == save_model_fold:
+             model.save_pretrained(out_dir / f"model_fold{k}"); tok.save_pretrained(out_dir / f"model_fold{k}")
+@@ -180,6 +194,7 @@ def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_d
+         if device.type == "cuda":
+             torch.cuda.empty_cache()
+     meta = {"config": asdict(cfg), "folds_run": list(map(int, folds_to_run)), "histories": histories,
+-            "device": str(device)}
++            "device": str(device) + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else ""),
++            "amp_dtype": str(dtype) if dtype else "fp32"}
+     (out_dir / "run.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+     return {"oof": oof, "test": test_sum / max(n_done, 1), "meta": meta}

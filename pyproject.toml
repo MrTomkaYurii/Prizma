@@ -16,7 +16,7 @@ dependencies = [
 # Нейромережеві моделі (XLM-R). PyTorch встановлюється окремо — див. README (CUDA 12.8 для RTX 5070).
 nn = ["transformers>=4.44", "accelerate", "sentencepiece", "protobuf", "rich", "psutil", "peft"]
 notebook = ["jupyter", "ipykernel", "nbformat", "nbconvert"]
-collect = ["telethon", "beautifulsoup4", "requests", "networkx", "joblib", "openpyxl"]
+collect = ["telethon", "beautifulsoup4", "requests", "networkx", "joblib", "openpyxl", "qrcode"]
 images = ["pdqhash", "imagehash", "easyocr", "pillow"]
 
 [tool.setuptools.packages.find]

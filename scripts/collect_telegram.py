@@ -45,9 +45,56 @@ def web_sample(handles, reg, pages: int):
     con.close()
 
 
+async def _login_qr(telegram):
+    """Вхід через QR-код: Telegram → Налаштування → Пристрої → «Підключити пристрій» → навести камеру на QR.
+
+    Не потребує коду підтвердження. QR діє ≈ 30 с, тому оновлюється щохвилини. Картинка з QR — це тимчасовий
+    ключ входу, тож вона лежить у SECRETS_DIR і видаляється одразу після входу.
+    """
+    import getpass
+    import os
+
+    import qrcode
+    from telethon.errors import SessionPasswordNeededError
+
+    c = telegram.make_client()
+    await c.connect()
+    try:
+        if not await c.is_user_authorized():
+            import datetime as dt
+            qr = await c.qr_login()
+            pngs = []
+            print("Відкрийте Telegram на телефоні: Налаштування → Пристрої → «Підключити пристрій»\n"
+                  "і одразу наведіть камеру на QR-код у вікні, що відкрилося.")
+            try:
+                for n in range(1, 30):
+                    png = telegram.SECRETS_DIR / f"login_qr_{n}.png"  # новий файл: переглядач не покаже старий QR
+                    qrcode.make(qr.url).save(png); pngs.append(png)
+                    os.startfile(png)  # відкриває картинку у стандартному переглядачі Windows
+                    left = (qr.expires - dt.datetime.now(dt.timezone.utc)).total_seconds()
+                    print(f"QR №{n} дійсний ≈ {left:.0f} с. Скануйте саме останнє вікно; попередні можна закривати.")
+                    try:
+                        await qr.wait(timeout=max(left - 2, 5))
+                        break
+                    except asyncio.TimeoutError:
+                        await qr.recreate()
+                    except SessionPasswordNeededError:
+                        await c.sign_in(password=getpass.getpass("Хмарний пароль Telegram (символи не видно): "))
+                        break
+            finally:
+                for p in pngs:
+                    p.unlink(missing_ok=True)
+        me = await c.get_me()
+        print(f"Вхід виконано: {me.first_name}. Сесію збережено в {telegram.SECRETS_DIR}")
+    finally:
+        await c.disconnect()
+
+
 def main():
     ap = argparse.ArgumentParser(description="Модуль 2: збір постів з Telegram")
     ap.add_argument("--login", action="store_true", help="лише вхід в акаунт і створення сесії")
+    ap.add_argument("--login-qr", action="store_true",
+                    help="вхід через QR-код (якщо код підтвердження не приходить): відсканувати в застосунку Telegram")
     ap.add_argument("--days", type=int, default=90, help="глибина першого збору, днів")
     ap.add_argument("--media", action="store_true", help="завантажувати фото")
     ap.add_argument("--group", choices=["imi_white", "official_list", "unlabeled"], help="лише одна група каналів")
@@ -77,6 +124,9 @@ def main():
             me = await c.get_me(); print(f"Вхід виконано: {me.first_name}. Сесію збережено в {telegram.SECRETS_DIR}")
             await c.disconnect()
         asyncio.run(_login())
+        return
+    if a.login_qr:
+        asyncio.run(_login_qr(telegram))
         return
     print(f"Збір через Telegram API: {len(handles)} каналів, глибина {a.days} днів, фото: {'так' if a.media else 'ні'}")
     asyncio.run(telegram.collect_all(handles, days=a.days, media=a.media))
