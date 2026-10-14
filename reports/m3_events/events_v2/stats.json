@@ -1,0 +1,12 @@
+{
+  "run": "events_v2",
+  "threshold": 0.92,
+  "window_h": 48.0,
+  "posts": 76020,
+  "events": 37560,
+  "singletons_share": 0.771,
+  "events_multi_source": 7542,
+  "posts_in_multi_source_events_share": 0.576,
+  "median_posts_multi": 3.0,
+  "events_ge5_sources": 2237
+}

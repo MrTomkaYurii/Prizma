@@ -1,0 +1,33 @@
+{
+  "events_run": "events_v2",
+  "mode": "naive",
+  "k": 3.0,
+  "posts": 76008,
+  "channels": 27,
+  "share_posts_adjusted": 0.576,
+  "H2_auc_raw": 0.929,
+  "H2_auc_event_adjusted": 0.917,
+  "H1_spearman_SQI_vs_exposure_raw": -0.884,
+  "H1_spearman_SQI_vs_exposure_adjusted": -0.823,
+  "H5_group_effect_raw": {
+    "coef": 0.2148,
+    "lo": 0.0977,
+    "hi": 0.452
+  },
+  "H5_group_effect_adjusted": {
+    "coef": 0.195,
+    "lo": 0.0845,
+    "hi": 0.4202
+  },
+  "H5_language_effect_raw": {
+    "coef": 0.1311,
+    "lo": 0.092,
+    "hi": 0.1876
+  },
+  "H5_language_effect_adjusted": {
+    "coef": 0.0998,
+    "lo": 0.0589,
+    "hi": 0.1518
+  },
+  "kendall_rank_raw_vs_adjusted": 0.937
+}
