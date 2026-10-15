@@ -180,6 +180,7 @@ def main() -> None:
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--augment-translations", action="store_true")
+    ap.add_argument("--save-all-folds", action="store_true", help="зберегти ваги всіх фолдів (ансамбль для оцінювання)")
     a = ap.parse_args()
     out = REPO / "reports" / "m7_political" / a.run
     mdir = MODELS_DIR / "m7_political" / a.run
@@ -262,9 +263,9 @@ def main() -> None:
         oof["rel"][va], oof["narr"][va], oof["act"][va] = best["pred"]
         auth_preds.append(predict(model, enc, auth, a.batch_size * 2, tok.pad_token_id, device, bf16))
         fold_info.append({"fold": k, "best_epoch": best["epoch"], **{kk: round(v, 4) for kk, v in best["scores"].items()}})
-        if k == 0 and not a.smoke:
+        if (k == 0 or a.save_all_folds) and not a.smoke:
             mdir.mkdir(parents=True, exist_ok=True)
-            torch.save(best["state"], mdir / "fold0.pt")
+            torch.save(best["state"], mdir / f"fold{k}.pt")
             (mdir / "config.json").write_text(json.dumps({"model_name": a.model, "max_len": a.max_len,
                                                          "actors": ACTORS, "narratives": NARRATIVES}, indent=2), encoding="utf-8")
         del model, opt, best; torch.cuda.empty_cache()

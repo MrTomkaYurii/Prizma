@@ -38,10 +38,12 @@ def main() -> None:
     ap.add_argument("--model-run", required=True)
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--limit", type=int, default=0, help="лише для перевірки")
+    ap.add_argument("--ensemble", action="store_true", help="середнє ймовірностей усіх fold*.pt (тег моделі <run>_ens)")
     a = ap.parse_args()
     mdir = MODELS_DIR / "m7_political" / a.model_run
     cfg = json.loads((mdir / "config.json").read_text(encoding="utf-8"))
-    model_tag = f"{a.model_run}_fold0"
+    weights = sorted(mdir.glob("fold*.pt")) if a.ensemble else [mdir / "fold0.pt"]
+    model_tag = f"{a.model_run}_ens" if a.ensemble else f"{a.model_run}_fold0"
 
     con = sqlite3.connect(POSTS_DB)
     rows = con.execute("SELECT channel, msg_id, text FROM posts WHERE length(text) >= 20").fetchall()
@@ -60,16 +62,20 @@ def main() -> None:
 
     device = torch.device("cuda")
     tok = AutoTokenizer.from_pretrained(cfg["model_name"])
-    model = TargetModel(cfg["model_name"], grad_ckpt=False)
-    model.load_state_dict(torch.load(mdir / "fold0.pt", map_location="cpu"))
-    model.to(device)
+    model = TargetModel(cfg["model_name"], grad_ckpt=False).to(device)
+    states = [torch.load(w, map_location="cpu") for w in weights]
+    print(f"Ваги: {[w.name for w in weights]}", flush=True)
     rows.sort(key=lambda r: len(r[2]))  # схожі довжини в батчі — менше паддингу
     t0 = time.time()
     chunk = 4096
     for s in range(0, len(rows), chunk):
         part = rows[s:s + chunk]
         enc = tok([r[2] for r in part], truncation=True, max_length=cfg["max_len"])
-        pr, pn, pa = predict(model, enc, list(range(len(part))), a.batch_size, tok.pad_token_id, device, True)
+        outs = []
+        for st in states:  # ансамбль фолдів: середнє ймовірностей
+            model.load_state_dict(st)
+            outs.append(predict(model, enc, list(range(len(part))), a.batch_size, tok.pad_token_id, device, True))
+        pr, pn, pa = (sum(o[j] for o in outs) / len(outs) for j in range(3))
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         recs = [(c, m, model_tag, guess_lang(t), float(pr[i]), float(pn[i].max()), *map(float, pa[i].ravel()), now)
                 for i, (c, m, t) in enumerate(part)]
