@@ -3,9 +3,15 @@
   "configurations": [
     {
       "name": "prizma-web",
-      "runtimeExecutable": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "runtimeExecutable": "C:/Program Files/dotnet/dotnet.exe",
       "runtimeArgs": ["run", "--project", "app/src/Prizma.Web", "--urls", "http://localhost:5093", "--launch-profile", "http"],
       "port": 5093
+    },
+    {
+      "name": "prizma-models",
+      "runtimeExecutable": "C:/prizma/.venv/Scripts/python.exe",
+      "runtimeArgs": ["research/08_app/run_service.py", "--port", "8077", "--interval", "300"],
+      "port": 8077
     }
   ]
 }

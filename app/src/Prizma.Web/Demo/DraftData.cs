@@ -12,6 +12,8 @@ public sealed record DraftNews(
 {
     /// <summary>Політичний пост (relevant_p ≥ 0,7): для нього показуємо політичний шар — мішені, тон, наративи.</summary>
     public bool Political { get; init; }
+    /// <summary>Коли пост оцінив живий конвеєр (null — пакетний експорт).</summary>
+    public DateTime? IngestedAt { get; init; }
 }
 
 /// <summary>Показники джерела з політичного шару й SQI (лише для реальних даних).</summary>
@@ -44,7 +46,30 @@ public sealed class DraftData
     public SourceStats? StatsOf(string handle) => Stats.GetValueOrDefault(handle);
     public IEnumerable<DraftNews> PoliticalNews => News.Where(n => n.Political);
 
-    private static DraftData? _current; // для статичних методів трендів (сервіс — singleton)
+    private static DraftData? _current;
+
+    /// <summary>Останній прочитаний рядок бази застосунку (далі дочитуються лише нові).</summary>
+    public long LastRowId { get; private set; }
+
+    /// <summary>Нові пости від живого конвеєра (викликається з фонового потоку).</summary>
+    public event Action<IReadOnlyList<DraftNews>>? NewsArrived;
+
+    private readonly Lock _appendLock = new();
+
+    /// <summary>Додає нові пости (атомарна заміна списку: сторінки, що вже читають старий список, не ламаються).</summary>
+    public void Append(IReadOnlyList<DraftNews> fresh, long lastRowId)
+    {
+        if (fresh.Count == 0) { LastRowId = Math.Max(LastRowId, lastRowId); return; }
+        lock (_appendLock)
+        {
+            var ids = News.Select(n => n.Id).ToHashSet();
+            var add = fresh.Where(n => !ids.Contains(n.Id)).ToList();
+            News = add.Concat(News).OrderByDescending(n => n.Date).ToList();
+            LastRowId = Math.Max(LastRowId, lastRowId);
+            if (add.Count > 0 && add.Max(n => n.Date) > Now) Now = add.Max(n => n.Date);
+            if (add.Count > 0) NewsArrived?.Invoke(add);
+        }
+    } // для статичних методів трендів (сервіс — singleton)
 
     public DraftData(DemoAnalyzer analyzer, AppDbReader db)
     {
@@ -123,8 +148,9 @@ public sealed class DraftData
 
     internal void SetReal(IReadOnlyList<DraftSource> sources, IReadOnlyList<DraftTopic> topics, IReadOnlyList<DraftNews> news,
                           DateTime now, string modelVersion, IReadOnlyDictionary<string, string> meta,
-                          IReadOnlyDictionary<string, SourceStats> stats)
+                          IReadOnlyDictionary<string, SourceStats> stats, long lastRowId)
     {
+        LastRowId = lastRowId;
         (Sources, Topics, News, Now, ModelVersion, Meta, IsReal, Stats) = (sources, topics, news, now, modelVersion, meta, true, stats);
     }
 

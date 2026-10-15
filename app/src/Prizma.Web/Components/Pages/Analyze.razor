@@ -3,6 +3,7 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
 @inject DemoAnalyzer Analyzer
+@inject Prizma.Infrastructure.ModelService.ModelServiceClient Service
 
 <PageTitle>Аналіз тексту — ПРИЗМА</PageTitle>
 
@@ -73,7 +74,14 @@
     <section class="pz-panel" aria-label="Спектр технік">
         <header class="pz-panel-head">
             <span class="pz-label">02 · Спектр технік</span>
-            <span class="pz-demo" title="Результати демо-аналізатора за ключовими словами, не моделей">ДЕМО · @DemoAnalyzer.Version</span>
+            @if (_result is not null && _real)
+            {
+                <span class="pz-label" title="Власні навчені моделі ПРИЗМИ">моделі · @_result.ModelVersion</span>
+            }
+            else if (_result is not null)
+            {
+                <span class="pz-demo" title="Сервіс моделей не запущено (src/prizma/service/app.py) — показано демо-аналізатор за ключовими словами">ДЕМО · сервіс моделей вимкнено</span>
+            }
         </header>
         <AnalysisVerdict Analysis="_result" />
         <SpectrumBars Analysis="_result" />
@@ -95,7 +103,7 @@
 
 @code {
     private string? _text, _url;
-    private bool _urlMode, _busy;
+    private bool _urlMode, _busy, _real;
     private PostAnalysis? _result;
     private readonly List<PostAnalysis> _history = [];
 
@@ -117,7 +125,12 @@
         _busy = true;
         try
         {
-            _result = await Analyzer.AnalyzeAsync(_text.Trim());
+            var text = _text.Trim();
+            var r = await Service.AnalyzeAsync(text);
+            _real = r is not null;
+            _result = r is null ? await Analyzer.AnalyzeAsync(text)
+                : RealData.ToAnalysis(text, r.Lang, r.Techniques, r.Detected, r.Spans, r.RelevantP, r.Narratives, r.Targets,
+                    $"{r.Models.GetValueOrDefault("techniques")} · {r.Models.GetValueOrDefault("targets")}");
             _history.Insert(0, _result);
             if (_history.Count > 8) _history.RemoveAt(_history.Count - 1);
         }

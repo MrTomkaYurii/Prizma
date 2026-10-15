@@ -15,6 +15,13 @@ var appDb = builder.Configuration["AppDb:Path"] is { Length: > 0 } cfgPath ? cfg
         : ""; // найновіша база app_vN.sqlite
 builder.Services.AddSingleton(new Prizma.Infrastructure.AppDb.AppDbReader(appDb));
 builder.Services.AddSingleton<Prizma.Web.Demo.DemoAnalyzer>();
+builder.Services.AddHostedService<Prizma.Web.Demo.AppDbWatcher>();
+// Python-сервіс моделей (src/prizma/service/app.py): аналіз довільного тексту; адреса — ModelService:Url
+builder.Services.AddHttpClient<Prizma.Infrastructure.ModelService.ModelServiceClient>(c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["ModelService:Url"] ?? "http://127.0.0.1:8077/");
+    c.Timeout = TimeSpan.FromSeconds(120);
+});
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftData>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftCollections>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftUser>();

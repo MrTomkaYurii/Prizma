@@ -16,7 +16,7 @@
         <div class="pz-live-title">
             <span class="pz-live-dot @(_running ? "on" : "")"></span>
             <h1>Живий монітор</h1>
-            <span class="pz-demo">@(Data.IsReal ? "ВІДТВОРЕННЯ останньої доби · оцінки моделей" : "СИМУЛЯЦІЯ · демо-новини")</span>
+            <span class="pz-demo">@(!Data.IsReal ? "СИМУЛЯЦІЯ · демо-новини" : _liveCount > 0 ? $"НАЖИВО · {_liveCount} постів з Telegram оцінено за останні години" : "Очікування нових постів · поки відтворення останньої доби")</span>
         </div>
         <div class="pz-live-ctl">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
@@ -269,6 +269,18 @@
     {
         _sources = Data.Sources.Select(s => new LiveSrc(s.Source.Handle, s.Source.Title)).ToList();
         if (Data.IsReal) _sim = Data.Now.AddDays(-1);
+        Data.NewsArrived += OnArrived;
+        // пости, які живий конвеєр оцінив за останні 6 год (ще до відкриття сторінки)
+        _liveCount = Data.News.Count(n => n.IngestedAt is { } t && t > DateTime.Now.AddHours(-6));
+    }
+
+    /// <summary>Справжні нові пости від живого конвеєра — показуються першими, поперед відтворення архіву.</summary>
+    private readonly System.Collections.Concurrent.ConcurrentQueue<DraftNews> _incoming = new();
+    private int _liveCount;
+    private void OnArrived(IReadOnlyList<DraftNews> fresh)
+    {
+        foreach (var n in fresh.OrderBy(n => n.Date)) _incoming.Enqueue(n);
+        Interlocked.Add(ref _liveCount, fresh.Count);
     }
 
     protected override void OnAfterRender(bool first)
@@ -302,7 +314,12 @@
         if (_sinceEmit < 2500 || _queue.Count >= 6) return;
         _sinceEmit = _rnd.Next(0, 1200);
         DraftNews news;
-        if (Data.IsReal)
+        if (Data.IsReal && _incoming.TryDequeue(out var fresh))
+        {
+            news = fresh;
+            _sim = fresh.Date;
+        }
+        else if (Data.IsReal)
         {   // відтворення реального потоку: пости останньої доби даних у хронологічному порядку, з готовими оцінками моделей
             _replay ??= Data.News.Where(n => n.Date >= Data.Now.AddDays(-1)).OrderBy(n => n.Date).ToList();
             if (_replay.Count == 0) return;
@@ -386,6 +403,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        Data.NewsArrived -= OnArrived;
         _cts.Cancel();
         if (_loop is not null) await _loop;
         _cts.Dispose();

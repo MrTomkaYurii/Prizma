@@ -7,7 +7,13 @@ public sealed record NewsRow(
     string Id, string Channel, long MsgId, DateTime Date, string Text, int Views, string Lang,
     string TechniquesJson, string Detected, string SpansJson, double K1, double? RelevantP, double? NarrP,
     string NarrativesJson, string TargetsJson, string? TopicId,
-    string? PhotoFirstDate, string? PhotoFirstChannel, long? PhotoFirstMsg);
+    string? PhotoFirstDate, string? PhotoFirstChannel, long? PhotoFirstMsg)
+{
+    /// <summary>Номер рядка в базі: нові пости живого конвеєра мають більші номери.</summary>
+    public long RowId { get; init; }
+    /// <summary>Коли пост надійшов живим конвеєром (null — пакетний експорт).</summary>
+    public DateTime? IngestedAt { get; init; }
+}
 
 public sealed record TopicRow(string Id, string Title, string Keywords, DateTime Start, DateTime End, int NPosts, int NSources);
 
@@ -69,21 +75,36 @@ public sealed class AppDbReader(string path)
         return list;
     }
 
-    public List<NewsRow> News()
+    public List<NewsRow> News() => NewsSince(0);
+
+    /// <summary>Пости з номером рядка більшим за <paramref name="afterRowId"/> (для підхоплення нових постів).</summary>
+    public List<NewsRow> NewsSince(long afterRowId)
     {
         using var c = Open();
+        var hasIngest = false;
+        using (var info = c.CreateCommand())
+        {
+            info.CommandText = "SELECT 1 FROM pragma_table_info('news') WHERE name = 'ingested_at'";
+            hasIngest = info.ExecuteScalar() is not null;
+        }
         using var cmd = c.CreateCommand();
-        cmd.CommandText = """
+        cmd.CommandText = $"""
             SELECT id, channel, msg_id, date, text, views, lang, techniques, detected, spans, k1, relevant_p, narr_p,
-                   narratives, targets, topic_id, photo_first_date, photo_first_channel, photo_first_msg FROM news
+                   narratives, targets, topic_id, photo_first_date, photo_first_channel, photo_first_msg, rowid,
+                   {(hasIngest ? "ingested_at" : "NULL")} FROM news WHERE rowid > $after ORDER BY rowid
             """;
+        cmd.Parameters.AddWithValue("$after", afterRowId);
         using var r = cmd.ExecuteReader();
         var list = new List<NewsRow>();
         while (r.Read())
             list.Add(new(r.GetString(0), r.GetString(1), r.GetInt64(2), Dt(r.GetString(3)), r.GetString(4), r.GetInt32(5),
                 r.IsDBNull(6) ? "?" : r.GetString(6), r.GetString(7), r.IsDBNull(8) ? "" : r.GetString(8), r.GetString(9),
                 r.GetDouble(10), D(r, 11), D(r, 12), r.GetString(13), r.GetString(14), S(r, 15), S(r, 16), S(r, 17),
-                r.IsDBNull(18) ? null : (long)r.GetDouble(18)));
+                r.IsDBNull(18) ? null : (long)r.GetDouble(18))
+            {
+                RowId = r.GetInt64(19),
+                IngestedAt = r.IsDBNull(20) ? null : Dt(r.GetString(20)),
+            });
         return list;
     }
 

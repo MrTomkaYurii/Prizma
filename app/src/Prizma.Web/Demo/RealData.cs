@@ -19,11 +19,11 @@ internal static class RealData
     public static void Load(DraftData target, AppDbReader db)
     {
         var meta = db.Meta().ToDictionary(kv => kv.Key, kv => kv.Value.Trim('"'));
-        var model = $"{meta.GetValueOrDefault("technique_model")} · {meta.GetValueOrDefault("target_model")}";
+        var model = ModelTag(meta);
 
-        var rows = db.Sources();
-        var stats = rows.ToDictionary(r => r.Channel, r => new SourceStats(r.Sqi, r.ShareRu, r.SharePolitical, r.K3));
-        var sources = rows.Select(r =>
+        var srcRows = db.Sources();
+        var stats = srcRows.ToDictionary(r => r.Channel, r => new SourceStats(r.Sqi, r.ShareRu, r.SharePolitical, r.K3));
+        var sources = srcRows.Select(r =>
         {
             var group = r.Group switch { "imi_white" => SourceGroup.ImiWhite, "official_list" => SourceGroup.OfficialList, _ => SourceGroup.Unlabeled };
             var v = (r.SqiE ?? r.Sqi ?? 50) / 100.0;
@@ -40,26 +40,46 @@ internal static class RealData
             t.Keywords.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray())).ToList();
 
         var known = sources.Select(s => s.Source.Handle).ToHashSet();
-        var news = db.News().Where(n => known.Contains(n.Channel)).Select(n => ToNews(n, model)).OrderByDescending(n => n.Date).ToList();
+        var rows = db.News();
+        var news = rows.Where(n => known.Contains(n.Channel)).Select(n => ToNews(n, model)).OrderByDescending(n => n.Date).ToList();
         var now = news.Count > 0 ? news.Max(n => n.Date) : DateTime.Now;
-        target.SetReal(sources, topics, news, now, model, meta, stats);
+        target.SetReal(sources, topics, news, now, model, meta, stats, rows.Count == 0 ? 0 : rows.Max(r => r.RowId));
     }
 
-    private static DraftNews ToNews(NewsRow r, string model)
+    /// <summary>Модель-тег для показу (живий конвеєр і пакетний експорт використовують ті самі моделі).</summary>
+    public static string ModelTag(IReadOnlyDictionary<string, string> meta) =>
+        $"{meta.GetValueOrDefault("technique_model")} · {meta.GetValueOrDefault("target_model")}";
+
+    public static DraftNews ToNews(NewsRow r, string model)
     {
-        var probs = JsonSerializer.Deserialize<Dictionary<string, double>>(r.TechniquesJson) ?? [];
-        var detected = r.Detected.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        var analysis = ToAnalysis(r.Text, r.Lang, JsonSerializer.Deserialize<Dictionary<string, double>>(r.TechniquesJson) ?? [],
+            r.Detected.Split(',', StringSplitOptions.RemoveEmptyEntries), JsonSerializer.Deserialize<int[][]>(r.SpansJson) ?? [],
+            r.RelevantP, JsonDocument.Parse(r.NarrativesJson).RootElement, JsonDocument.Parse(r.TargetsJson).RootElement, model);
+        DraftPhoto? photo = r.PhotoFirstDate is { } d && DateOnly.TryParse(d, out var first)
+            ? new("Це фото вже публікувалося раніше", first, $"@{r.PhotoFirstChannel}, пост {r.PhotoFirstMsg}, {first:dd.MM.yyyy}")
+            : null;
+        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo)
+        {
+            Political = r.RelevantP is >= 0.7,
+            IngestedAt = r.IngestedAt,
+        };
+    }
+
+    /// <summary>Результати моделей → картка поста (спільне для бази застосунку й сервісу моделей).</summary>
+    public static PostAnalysis ToAnalysis(string text, string lang, IReadOnlyDictionary<string, double> probs, IEnumerable<string> detectedCodes,
+        IEnumerable<int[]> spans, double? relevantP, JsonElement narrJson, JsonElement targetsJson, string model)
+    {
+        var detected = detectedCodes.ToHashSet();
         var techniques = probs.Select(kv => new TechniqueScore(kv.Key, kv.Value, detected.Contains(kv.Key), [])).ToList();
-        var fragments = (JsonSerializer.Deserialize<int[][]>(r.SpansJson) ?? [])
-            .Where(s => s.Length == 2 && s[1] > s[0]).Select(s => new TextSpan(s[0], s[1] - s[0])).ToList();
+        var fragments = spans.Where(s => s.Length == 2 && s[1] > s[0]).Select(s => new TextSpan(s[0], s[1] - s[0])).ToList();
 
         var narratives = new List<NarrativeHit>();
         var targets = new List<TargetMention>();
-        if (r.RelevantP is >= 0.7)  // політичний шар — лише для політичних постів (поріг з калібрування)
+        if (relevantP is >= 0.7)  // політичний шар — лише для політичних постів (поріг з калібрування)
         {
-            foreach (var e in JsonDocument.Parse(r.NarrativesJson).RootElement.EnumerateArray())
+            foreach (var e in narrJson.EnumerateArray())
                 narratives.Add(new(e.GetProperty("code").GetString()!, e.GetProperty("p").GetDouble()));
-            foreach (var e in JsonDocument.Parse(r.TargetsJson).RootElement.EnumerateArray())
+            foreach (var e in targetsJson.EnumerateArray())
                 targets.Add(new(Actor.Get(e.GetProperty("actor").GetString()!)?.Name ?? e.GetProperty("name").GetString()!, e.GetProperty("tone").GetString() switch
                 {
                     "neg" => Tone.Negative, "pos" => Tone.Positive, _ => Tone.Neutral,
@@ -67,18 +87,10 @@ internal static class RealData
         }
         narratives = narratives.OrderByDescending(n => n.Confidence).ToList();
         targets = targets.OrderBy(t => t.Tone == Tone.Negative ? 0 : t.Tone == Tone.Positive ? 1 : 2).ToList();
-
-        var lang = Langs.GetValueOrDefault(r.Lang, r.Lang);
-        var analysis = new PostAnalysis(r.Text, lang, techniques, narratives, targets, Explain(techniques, targets, narratives, fragments.Count), model)
+        return new PostAnalysis(text, Langs.GetValueOrDefault(lang, lang), techniques, narratives, targets,
+            Explain(techniques, targets, narratives, fragments.Count), model)
         {
             Fragments = fragments,
-        };
-        DraftPhoto? photo = r.PhotoFirstDate is { } d && DateOnly.TryParse(d, out var first)
-            ? new("Це фото вже публікувалося раніше", first, $"@{r.PhotoFirstChannel}, пост {r.PhotoFirstMsg}, {first:dd.MM.yyyy}")
-            : null;
-        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo)
-        {
-            Political = r.RelevantP is >= 0.7,
         };
     }
 
