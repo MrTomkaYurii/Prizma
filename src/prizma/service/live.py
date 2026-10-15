@@ -173,7 +173,7 @@ class LivePipeline:
 
     def _photos(self, rows) -> dict:
         """Фото нових постів: реєструємо, рахуємо PDQ і шукаємо ту саму картинку (відстань ≤ 31, якість ≥ 50)
-        раніше в іншому пості, опублікованому понад добу тому. Повертає {(канал, номер): (дата, канал, номер)}."""
+        раніше в посту ІНШОГО каналу, опублікованому понад добу тому (як міжканальні повтори модуля 4). Повертає {(канал, номер): (дата, канал, номер)}."""
         import numpy as np
         from prizma.images import pipeline as ip
 
@@ -205,7 +205,8 @@ class LivePipeline:
             best = None
             for j in np.where(dist <= 31)[0]:
                 c2, m2, d2 = self._H_meta[j]
-                if (c2, m2) != (c, m) and t - datetime.fromisoformat(d2) > timedelta(hours=24):
+                # лише інший канал: свої шаблонні заставки й логотипи канал перевикористовує постійно — це не маніпуляція
+                if c2 != c and t - datetime.fromisoformat(d2) > timedelta(hours=24):
                     if best is None or d2 < best[0]:
                         best = (d2, c2, m2)
             if best:

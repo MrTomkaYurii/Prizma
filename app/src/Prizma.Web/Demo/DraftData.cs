@@ -73,7 +73,7 @@ public sealed class DraftData
                 var url = n.PhotoUrl ?? RealData.PhotoUrlOf(n.Id);
                 if (tid == n.TopicId && (photo is null) == (n.Photo is null) && url == n.PhotoUrl) return n;
                 changed = true;
-                return n with { TopicId = tid, Photo = photo ?? n.Photo, PhotoUrl = url };
+                return n with { TopicId = tid, Photo = photo, PhotoUrl = url };
             }).ToList();
             if (changed) News = list;
         }

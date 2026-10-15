@@ -52,6 +52,34 @@
         </div>
     </div>
 
+    @{ var photos = _news.Where(n => n.PhotoUrl is not null).OrderByDescending(n => n.Photo is not null).ThenByDescending(n => n.Date).ToList(); }
+    @if (photos.Count > 0)
+    {
+        <section class="pz-block">
+            <header class="pz-panel-head">
+                <span class="pz-label">Фото теми · @photos.Count з @_news.Count постів</span>
+                @if (photos.Count(n => n.Photo is not null) is var rep && rep > 0)
+                {
+                    <span class="pz-label" style="color:#FF8A6E">@rep фото вже публікувались раніше</span>
+                }
+            </header>
+            <div class="pz-photo-grid">
+                @foreach (var n in photos.Take(_photosShown))
+                {
+                    <a class="pz-photo-tile @(n.Photo is not null ? "rep" : "")" href="@($"news/{n.Id}")" title="@n.Title">
+                        <img src="@n.PhotoUrl" alt="" loading="lazy" />
+                        <span class="pz-photo-cap">@Data.Source(n.SourceHandle).Source.Title · @n.Date.ToString("dd.MM HH:mm")</span>
+                        @if (n.Photo is { } ph) { <span class="pz-photo-badge">повтор · уперше @ph.FirstSeen.ToString("dd.MM")</span> }
+                    </a>
+                }
+            </div>
+            @if (photos.Count > _photosShown)
+            {
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _photosShown += 12">Ще фото (@(photos.Count - _photosShown))</MudButton></div>
+            }
+        </section>
+    }
+
     <div class="pz-two">
         <section class="pz-block">
             <header class="pz-panel-head">
@@ -94,6 +122,7 @@
 
     private DraftTopic? _topic;
     private List<DraftNews> _news = [];
+    private int _photosShown = 12;
     private IReadOnlyDictionary<string, double> _share = new Dictionary<string, double>();
     private string _sort = "time";
 

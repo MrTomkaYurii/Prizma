@@ -175,7 +175,7 @@ def main() -> None:
     im = im.sort_values("date")
     first = im.groupby("pdq").head(1).set_index("pdq")
     im = im.merge(first, left_on="pdq", right_index=True, suffixes=("", "_first"))
-    im = im[(im.channel != im.channel_first) | (im.msg_id != im.msg_id_first)]
+    im = im[im.channel != im.channel_first]  # лише інший канал: свої заставки канал перевикористовує — не маніпуляція
     im = im[pd.to_datetime(im.date) - pd.to_datetime(im.date_first) > pd.Timedelta(hours=24)]  # повтор через > добу
     photo = {(r.channel, r.msg_id): (r.date_first[:10], r.channel_first, int(r.msg_id_first)) for r in im.itertuples()}
 
