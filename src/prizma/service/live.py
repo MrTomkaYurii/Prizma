@@ -34,7 +34,9 @@ def _now() -> str:
 
 
 class LivePipeline:
-    def __init__(self, models, app_db: Path, interval: int = 300, max_age_h: int = 48, collect: bool = True, log=print):
+    def __init__(self, models, app_db: Path, interval: int = 300, max_age_h: int = 48, collect: bool = True, log=print,
+                 topics=None):
+        self.topics = topics
         self.models, self.app_db, self.interval, self.max_age_h, self.collect, self.log = models, app_db, interval, max_age_h, collect, log
         self.status = {"app_db": str(app_db), "cycles": 0, "last_cycle": None, "last_collect": None, "last_new": 0,
                        "total_new": 0, "collect_ok": None, "error": None}
@@ -43,6 +45,8 @@ class LivePipeline:
         cols = {r[1] for r in con.execute("PRAGMA table_info(news)")}
         if "ingested_at" not in cols:
             con.execute("ALTER TABLE news ADD COLUMN ingested_at TEXT")
+        if "changed_at" not in cols:  # коли рядок змінено після запису (фрагменти, фото) — застосунок перечитує
+            con.execute("ALTER TABLE news ADD COLUMN changed_at TEXT")
         con.commit(); con.close()
 
     async def run(self):
@@ -62,10 +66,19 @@ class LivePipeline:
         new = self._pending()
         if new:
             res = await asyncio.to_thread(self.models.analyze, [t for _, _, _, t, _ in new])
-            self._write(new, res)
+            photos = await asyncio.to_thread(self._photos, new)
+            self._write(new, res, photos)
+        await asyncio.to_thread(self._recheck_photos)
+        self.status["spans_attributed"] = self.status.get("spans_attributed", 0) + await asyncio.to_thread(self._attribute_old)
+        if self.topics is not None:
+            self.status["topics"] = await asyncio.to_thread(self._topics_locked)
         self.status.update(cycles=self.status["cycles"] + 1, last_cycle=_now(), last_new=len(new),
                            total_new=self.status["total_new"] + len(new))
         self.log(f"[live] цикл {self.status['cycles']}: нових постів {len(new)}")
+
+    def _topics_locked(self) -> dict:
+        with self.models.lock:  # GPU спільний з моделями аналізу
+            return self.topics.update(self.app_db)
 
     async def _collect(self) -> bool:
         from prizma.collect import store
@@ -82,15 +95,43 @@ class LivePipeline:
             try:
                 for h in load_registry()["handle"]:
                     try:
-                        await collect_channel(client, con, h, days=2, media=False, log=lambda *_: None)
+                        await collect_channel(client, con, h, days=2, media=True, log=lambda *_: None)
                     except Exception as e:
                         self.log(f"[live] {h}: {type(e).__name__}: {e}")
                     await asyncio.sleep(1.0)
+                await self._backfill_photos(client, con)
             finally:
                 con.close()
             return True
         finally:
             await client.disconnect()
+
+    async def _backfill_photos(self, client, con, limit: int = 300):
+        """Фото постів за max_age_h, зібраних без медіа (has_photo = 1, файла немає): дозавантажуємо за номерами."""
+        from prizma.collect import store
+        since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
+        rows = con.execute("SELECT channel, msg_id FROM posts WHERE has_photo = 1 AND photo_path IS NULL AND date >= ? "
+                           "ORDER BY date DESC LIMIT ?", (since, limit)).fetchall()
+        by_ch: dict[str, list[int]] = {}
+        for c, m in rows:
+            by_ch.setdefault(c, []).append(m)
+        n = 0
+        for c, ids in by_ch.items():
+            try:
+                for msg in await client.get_messages(c, ids=ids):
+                    if msg is None or msg.photo is None:
+                        continue
+                    dst = store.MEDIA_DIR / c / f"{msg.id}.jpg"
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    if not dst.exists():
+                        await msg.download_media(file=str(dst))
+                    con.execute("UPDATE posts SET photo_path = ? WHERE channel = ? AND msg_id = ?",
+                                (str(dst.relative_to(store.TG_DIR)).replace("\\", "/"), c, msg.id))
+                    n += 1
+            except Exception as e:
+                self.log(f"[live] фото {c}: {type(e).__name__}: {e}")
+        con.commit()
+        self.status["photos_backfilled"] = self.status.get("photos_backfilled", 0) + n
 
     def _pending(self) -> list[tuple]:
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
@@ -105,13 +146,105 @@ class LivePipeline:
         # спершу найновіші (живий потік), решта — у наступних циклах; не більше 600 за цикл
         return [r for r in rows if f"{r[0]}/{r[1]}" not in have and r[0] in known][:600]
 
-    def _write(self, rows, res):
+    _H: "np.ndarray | None" = None   # PDQ усіх фото (по 32 байти), для пошуку повторів
+    _H_meta: list = []
+
+    def _photos(self, rows) -> dict:
+        """Фото нових постів: реєструємо, рахуємо PDQ і шукаємо ту саму картинку (відстань ≤ 31, якість ≥ 50)
+        раніше в іншому пості, опублікованому понад добу тому. Повертає {(канал, номер): (дата, канал, номер)}."""
+        import numpy as np
+        from prizma.images import pipeline as ip
+
+        keys = {(c, m) for c, m, *_ in rows}
+        con = ip.connect()
+        try:
+            for c, m, path in con.execute("SELECT channel, msg_id, photo_path FROM posts WHERE photo_path IS NOT NULL "
+                                          "AND date >= ?", (min(d for _, _, d, _, _ in rows),)).fetchall():
+                if (c, m) in keys:
+                    con.execute("INSERT OR IGNORE INTO images (channel, msg_id, path) VALUES (?, ?, ?)", (c, m, path))
+            con.commit()
+            ip.compute_hashes(con)
+            if self._H is None:  # усі хеші один раз; далі лише дописуємо
+                allh = con.execute("SELECT i.channel, i.msg_id, i.pdq, p.date FROM images i JOIN posts p USING(channel, msg_id) "
+                                   "WHERE i.pdq IS NOT NULL AND i.pdq_quality >= 50").fetchall()
+                self._H = np.array([np.frombuffer(bytes.fromhex(h), np.uint8) for _, _, h, _ in allh])
+                self._H_meta = [(c, m, d) for c, m, _, d in allh]
+            mine = con.execute(f"SELECT i.channel, i.msg_id, i.pdq, p.date FROM images i JOIN posts p USING(channel, msg_id) "
+                               f"WHERE i.pdq IS NOT NULL AND i.pdq_quality >= 50").fetchall()
+        finally:
+            con.close()
+        mine = [r for r in mine if (r[0], r[1]) in keys]
+        pop = np.unpackbits(np.arange(256, dtype=np.uint8)[:, None], axis=1).sum(1)  # кількість одиниць у байті
+        out = {}
+        for c, m, h, d in mine:
+            v = np.frombuffer(bytes.fromhex(h), np.uint8)
+            dist = pop[np.bitwise_xor(self._H, v)].sum(1)
+            t = datetime.fromisoformat(d)
+            best = None
+            for j in np.where(dist <= 31)[0]:
+                c2, m2, d2 = self._H_meta[j]
+                if (c2, m2) != (c, m) and t - datetime.fromisoformat(d2) > timedelta(hours=24):
+                    if best is None or d2 < best[0]:
+                        best = (d2, c2, m2)
+            if best:
+                out[(c, m)] = (best[0][:10], best[1], int(best[2]))
+        new = [(c, m, d) for c, m, _, d in mine if (c, m, d) not in set(self._H_meta)]
+        if new:
+            self._H = np.vstack([self._H] + [np.frombuffer(bytes.fromhex(h), np.uint8)[None] for c, m, h, d in mine
+                                              if (c, m, d) in set(new)])
+            self._H_meta += new
+        return out
+
+    def _attribute_old(self, limit: int = 1500) -> int:
+        """Старі пости (пакетний експорт) мають фрагменти без техніки — доопрацьовуємо поступово, найновіші першими."""
+        app = sqlite3.connect(self.app_db)
+        rows = app.execute("SELECT id, text, spans, detected FROM news WHERE detected != '' AND spans != '[]' "
+                           "AND spans NOT LIKE '%\"%' ORDER BY date DESC LIMIT ?", (limit,)).fetchall()
+        if not rows:
+            app.close(); return 0
+        with self.models.lock:
+            res = self.models.attribute([r[1] for r in rows], [json.loads(r[2]) for r in rows], [r[3].split(",") for r in rows])
+        # фрагменти без приписаної техніки позначаємо порожнім кодом, щоб не обробляти повторно
+        now = _now()
+        upd = [(json.dumps([x if len(x) == 3 else x + [""] for x in sp], ensure_ascii=False), now, r[0]) for sp, r in zip(res, rows)]
+        app.executemany("UPDATE news SET spans = ?, changed_at = ? WHERE id = ?", upd)
+        app.commit(); app.close()
+        return len(rows)
+
+    _photo_checked: set = set()
+
+    def _recheck_photos(self):
+        """Пости, які вже в базі застосунку, але їхнє фото дозавантажилось пізніше: шукаємо повтори й дописуємо."""
+        since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
+        app = sqlite3.connect(self.app_db)
+        cand = app.execute("SELECT channel, msg_id, date FROM news WHERE date >= ? AND photo_first_date IS NULL", (since,)).fetchall()
+        app.close()
+        pc = sqlite3.connect(POSTS_DB)
+        with_photo = {(c, m) for c, m in pc.execute("SELECT channel, msg_id FROM posts WHERE photo_path IS NOT NULL AND date >= ?", (since,))}
+        pc.close()
+        todo = [(c, m, d, "", 0) for c, m, d in cand if (c, m) in with_photo and (c, m) not in self._photo_checked]
+        if not todo:
+            return
+        found = self._photos(todo)
+        self._photo_checked |= {(c, m) for c, m, *_ in todo}
+        if found:
+            app = sqlite3.connect(self.app_db)
+            now = _now()
+            app.executemany("UPDATE news SET photo_first_date = ?, photo_first_channel = ?, photo_first_msg = ?, changed_at = ? "
+                            "WHERE id = ?", [(d, c2, m2, now, f"{c}/{m}") for (c, m), (d, c2, m2) in found.items()])
+            app.commit(); app.close()
+        self.log(f"[live] фото перевірено: {len(todo)}, повторів: {len(found)}")
+
+    def _write(self, rows, res, photos=None):
+        photos = photos or {}
         now = _now()
         con = sqlite3.connect(self.app_db)
         recs = [(f"{c}/{m}", c, m, d, t, int(v or 0), r["lang"], json.dumps(r["techniques"]), ",".join(r["detected"]),
                  json.dumps(r["spans"]), r["k1"], r["relevant_p"], r["narr_p"],
-                 json.dumps(r["narratives"], ensure_ascii=False), json.dumps(r["targets"], ensure_ascii=False), now)
+                 json.dumps(r["narratives"], ensure_ascii=False), json.dumps(r["targets"], ensure_ascii=False), now,
+                 *(photos.get((c, m)) or (None, None, None)))
                 for (c, m, d, t, v), r in zip(rows, res)]
         con.executemany("""INSERT INTO news (id, channel, msg_id, date, text, views, lang, techniques, detected, spans, k1,
-                           relevant_p, narr_p, narratives, targets, ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", recs)
+                           relevant_p, narr_p, narratives, targets, ingested_at, photo_first_date, photo_first_channel,
+                           photo_first_msg) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", recs)
         con.commit(); con.close()

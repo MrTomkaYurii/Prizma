@@ -33,6 +33,50 @@ public sealed class DraftNotifications
 
     public event Action? Changed;
 
+    public DraftNotifications(DraftData data)
+    {
+        if (!data.IsReal) return;
+        _items.Clear();
+        _items.AddRange(FromData(data));
+    }
+
+    /// <summary>
+    /// Сповіщення з реальних даних: сплеск техніки в джерелі (за останню добу ≥ 5 постів з технікою і ≥ 2,5× від
+    /// середнього за попередні дні) і наратив, що набирає обертів (≥ 3 джерела за добу і ≥ 2× від середнього).
+    /// </summary>
+    private static IEnumerable<DraftNotification> FromData(DraftData data)
+    {
+        var dayAgo = data.Now.AddHours(-24);
+        var monthAgo = data.Now.AddDays(-30);
+        var list = new List<DraftNotification>();
+        foreach (var s in data.Sources)
+        {
+            var news = data.NewsOf(s).Where(n => n.Date >= monthAgo).ToList();
+            var prevDays = Math.Max(1, (dayAgo - (news.Count > 0 ? news.Min(n => n.Date) : dayAgo)).TotalDays);
+            foreach (var t in Prizma.Domain.Catalog.Technique.All)
+            {
+                var last = news.Count(n => n.Date >= dayAgo && n.Analysis.Detected.Any(d => d.Code == t.Code));
+                var avg = news.Count(n => n.Date < dayAgo && n.Analysis.Detected.Any(d => d.Code == t.Code)) / prevDays;
+                if (last >= 5 && last >= 2.5 * Math.Max(avg, 0.5))
+                    list.Add(new($"spike-{s.Source.Handle}-{t.Code}", "spike", $"Сплеск: {t.Name.ToLowerInvariant()}",
+                        $"«{s.Source.Title}»: за добу {last} постів з технікою — у {last / Math.Max(avg, 0.5):0.#} раза більше за звичне.",
+                        $"sources/{s.Source.Handle}", data.Now));
+            }
+        }
+        foreach (var n in Prizma.Domain.Catalog.Narrative.All)
+        {
+            var hits = data.NewsWithNarrative(n.Code).Where(x => x.Date >= monthAgo).ToList();
+            var last = hits.Where(x => x.Date >= dayAgo).ToList();
+            var avg = hits.Count(x => x.Date < dayAgo) / 29.0;
+            var srcs = last.Select(x => x.SourceHandle).Distinct().Count();
+            if (srcs >= 3 && last.Count >= 2 * Math.Max(avg, 1))
+                list.Add(new($"narr-{n.Code}", "narrative", "Наратив набирає обертів",
+                    $"{n.Code} «{n.Title}» — {last.Count} постів у {srcs} джерелах за добу (звичайно ≈ {avg:0.#}).",
+                    $"narratives/{n.Code}", data.Now));
+        }
+        return list.OrderByDescending(x => x.Kind == "narrative").Take(12);
+    }
+
     public IReadOnlyList<DraftNotification> Items(ISet<string> kinds) => _items.Where(i => kinds.Contains(i.Kind)).OrderByDescending(i => i.Date).ToList();
     public int Unread(ISet<string> kinds) => _items.Count(i => !i.Read && kinds.Contains(i.Kind));
 

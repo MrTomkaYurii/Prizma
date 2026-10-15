@@ -52,5 +52,15 @@
     private string _period = "24 год";
 
     /// <summary>Теми за кількістю новин (у робочій версії — за «гарячістю»: обсяг, приріст, кількість джерел).</summary>
-    private IEnumerable<DraftTopic> Ranked => Data.Topics.OrderByDescending(t => Data.NewsOf(t).Count());
+    /// <summary>Теми, найактивніші за обраний період (до останнього поста в даних).</summary>
+    private IEnumerable<DraftTopic> Ranked
+    {
+        get
+        {
+            var from = Data.Now - (_period switch { "24 год" => TimeSpan.FromHours(24), "7 днів" => TimeSpan.FromDays(7), _ => TimeSpan.FromDays(30) });
+            var counts = Data.News.Where(n => n.Date >= from && n.TopicId != "").GroupBy(n => n.TopicId).ToDictionary(g => g.Key, g => g.Count());
+            var ranked = Data.Topics.Where(t => counts.ContainsKey(t.Id)).OrderByDescending(t => counts[t.Id]).ToList();
+            return ranked.Count > 0 ? ranked : Data.Topics.OrderByDescending(t => Data.NewsOf(t).Count());
+        }
+    }
 }

@@ -9,6 +9,10 @@
         <span class="pz-mono pz-dim">@News.Date.ToString("dd.MM.yyyy · HH:mm")</span>
         <RiskBadge Risk="News.Analysis.Risk" />
     </div>
+    @if (News.PhotoUrl is { } url)
+    {
+        <img class="pz-ncard-img" src="@url" alt="" loading="lazy" />
+    }
     <div class="pz-ncard-title">@News.Title</div>
     <div class="pz-ncard-tech">
         @foreach (var t in News.Analysis.Detected)

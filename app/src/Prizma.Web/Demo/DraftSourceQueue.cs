@@ -16,6 +16,8 @@ public sealed class CustomSource(string address, string userId, string userName,
 /// <summary>ЧЕРНЕТКА спільної черги власних джерел (singleton): її бачить модератор, свої заявки — користувач.</summary>
 public sealed class DraftSourceQueue
 {
+    public DraftSourceQueue(DraftData data) { if (data.IsReal) _items.Clear(); }
+
     private readonly object _lock = new();
     private readonly List<CustomSource> _items =
     [

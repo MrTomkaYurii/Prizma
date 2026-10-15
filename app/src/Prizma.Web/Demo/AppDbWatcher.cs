@@ -13,15 +13,30 @@ public sealed class AppDbWatcher(DraftData data, AppDbReader db, ILogger<AppDbWa
         if (!data.IsReal) return;
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
         var known = data.Sources.Select(s => s.Source.Handle).ToHashSet();
+        var changedSince = DateTime.UtcNow;
         while (await timer.WaitForNextTickAsync(ct))
         {
             try
             {
                 var rows = db.NewsSince(data.LastRowId);
-                if (rows.Count == 0) continue;
-                var fresh = rows.Where(r => known.Contains(r.Channel)).Select(r => RealData.ToNews(r, data.ModelVersion)).ToList();
-                data.Append(fresh, rows.Max(r => r.RowId));
-                log.LogInformation("Нових постів від живого конвеєра: {Count}", fresh.Count);
+                if (rows.Count > 0)
+                {
+                    var fresh = rows.Where(r => known.Contains(r.Channel)).Select(r => RealData.ToNews(r, data.ModelVersion)).ToList();
+                    data.Append(fresh, rows.Max(r => r.RowId));
+                    log.LogInformation("Нових постів від живого конвеєра: {Count}", fresh.Count);
+                }
+                var check = DateTime.UtcNow.AddSeconds(-5);
+                var changed = db.NewsChanged(changedSince);
+                if (changed.Count > 0)
+                {
+                    data.Replace(changed.Where(r => known.Contains(r.Channel)).Select(r => RealData.ToNews(r, data.ModelVersion)).ToList());
+                    log.LogInformation("Оновлено постів: {Count}", changed.Count);
+                }
+                changedSince = check;
+                // теми живого конвеєра (горизонт 72 год) — ключ поста в базі «канал/номер», у застосунку «канал.номер»
+                var map = db.RecentUpdates(DateTime.UtcNow.AddHours(-80))
+                    .ToDictionary(kv => kv.Key.Replace('/', '.'), kv => kv.Value);
+                data.ApplyUpdates(RealData.Topics(db), map);
             }
             catch (Exception e)
             {

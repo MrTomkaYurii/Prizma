@@ -1,4 +1,4 @@
-"""Сервіс моделей ПРИЗМИ (FastAPI): аналіз довільного тексту + живий конвеєр нових постів Telegram.
+r"""Сервіс моделей ПРИЗМИ (FastAPI): аналіз довільного тексту + живий конвеєр нових постів Telegram.
 
 Запуск (з кореня репозиторію):
     C:\\prizma\\.venv\\Scripts\\python.exe -m prizma.service.app --port 8077
@@ -33,7 +33,9 @@ def create_app(collect: bool, interval: int) -> FastAPI:
     async def lifespan(app: FastAPI):
         models = await asyncio.to_thread(Models)
         STATE["models"] = models
-        live = LivePipeline(models, newest_app_db(), interval=interval, collect=collect)
+        from prizma.service.topics import LiveTopics
+        topics = await asyncio.to_thread(LiveTopics, models.device)
+        live = LivePipeline(models, newest_app_db(), interval=interval, collect=collect, topics=topics)
         STATE["live"] = live
         task = asyncio.create_task(live.run())
         yield

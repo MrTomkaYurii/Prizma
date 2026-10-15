@@ -33,7 +33,11 @@ public sealed class DraftComments
         new("c4", "n1", "seed-4", "anon_777", null, "A", "ВСЕ ЦЕ ФЕЙК!!! переходьте в мій канал t.me/xxxx", new DateTime(2026, 10, 13, 17, 30, 0)),
     ];
 
-    public DraftComments() => _all[3].Reports.AddRange(["seed-1", "seed-2"]);
+    public DraftComments(DraftData data)
+    {
+        if (data.IsReal) { _all.Clear(); return; }  // на реальних даних — без вигаданих коментарів
+        _all[3].Reports.AddRange(["seed-1", "seed-2"]);
+    }
 
     public event Action<string>? Added;
     public event Action? Moderated;

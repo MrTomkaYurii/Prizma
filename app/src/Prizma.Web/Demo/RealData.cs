@@ -14,6 +14,24 @@ namespace Prizma.Web.Demo;
 /// </summary>
 internal static class RealData
 {
+    /// <summary>Тека зібраних фото (PRIZMA_HOME/data/telegram/media); роздається застосунком за адресою /media.</summary>
+    public static string? MediaRoot { get; set; }
+
+    public static DraftPhoto? Photo(string? firstDate, string? channel, long? msg) =>
+        firstDate is { } d && DateOnly.TryParse(d, out var first)
+            ? new("Це фото вже публікувалося раніше", first, $"@{channel}, пост {msg}, {first:dd.MM.yyyy}")
+            : null;
+
+    /// <summary>Адреса фото за id новини в застосунку («канал.номер»).</summary>
+    public static string? PhotoUrlOf(string newsId)
+    {
+        var i = newsId.LastIndexOf('.');
+        return i > 0 && long.TryParse(newsId[(i + 1)..], out var m) ? PhotoUrl(newsId[..i], m) : null;
+    }
+
+    private static string? PhotoUrl(string channel, long msgId) =>
+        MediaRoot is { } root && File.Exists(Path.Combine(root, channel, $"{msgId}.jpg")) ? $"media/{channel}/{msgId}.jpg" : null;
+
     private static readonly Dictionary<string, string> Langs = new() { ["uk"] = "uk", ["ru"] = "ru" };
 
     public static void Load(DraftData target, AppDbReader db)
@@ -36,8 +54,7 @@ internal static class RealData
             return new DraftSource(new Source(r.Channel, r.Title, SourceKind.TelegramChannel, group), sqi, string.Join(" · ", parts));
         }).OrderByDescending(s => s.Sqi.Value).ToList();
 
-        var topics = db.Topics().Select(t => new DraftTopic(t.Id, t.Title,
-            t.Keywords.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray())).ToList();
+        var topics = Topics(db);
 
         var known = sources.Select(s => s.Source.Handle).ToHashSet();
         var rows = db.News();
@@ -46,6 +63,9 @@ internal static class RealData
         target.SetReal(sources, topics, news, now, model, meta, stats, rows.Count == 0 ? 0 : rows.Max(r => r.RowId));
     }
 
+    public static List<DraftTopic> Topics(AppDbReader db) => db.Topics().Select(t => new DraftTopic(t.Id, t.Title,
+        t.Keywords.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray())).DistinctBy(t => t.Id).ToList();
+
     /// <summary>Модель-тег для показу (живий конвеєр і пакетний експорт використовують ті самі моделі).</summary>
     public static string ModelTag(IReadOnlyDictionary<string, string> meta) =>
         $"{meta.GetValueOrDefault("technique_model")} · {meta.GetValueOrDefault("target_model")}";
@@ -53,25 +73,37 @@ internal static class RealData
     public static DraftNews ToNews(NewsRow r, string model)
     {
         var analysis = ToAnalysis(r.Text, r.Lang, JsonSerializer.Deserialize<Dictionary<string, double>>(r.TechniquesJson) ?? [],
-            r.Detected.Split(',', StringSplitOptions.RemoveEmptyEntries), JsonSerializer.Deserialize<int[][]>(r.SpansJson) ?? [],
+            r.Detected.Split(',', StringSplitOptions.RemoveEmptyEntries), JsonDocument.Parse(r.SpansJson).RootElement,
             r.RelevantP, JsonDocument.Parse(r.NarrativesJson).RootElement, JsonDocument.Parse(r.TargetsJson).RootElement, model);
-        DraftPhoto? photo = r.PhotoFirstDate is { } d && DateOnly.TryParse(d, out var first)
-            ? new("Це фото вже публікувалося раніше", first, $"@{r.PhotoFirstChannel}, пост {r.PhotoFirstMsg}, {first:dd.MM.yyyy}")
-            : null;
+        var photo = Photo(r.PhotoFirstDate, r.PhotoFirstChannel, r.PhotoFirstMsg);
         return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo)
         {
             Political = r.RelevantP is >= 0.7,
             IngestedAt = r.IngestedAt,
+            PhotoUrl = PhotoUrl(r.Channel, r.MsgId),
         };
     }
 
     /// <summary>Результати моделей → картка поста (спільне для бази застосунку й сервісу моделей).</summary>
     public static PostAnalysis ToAnalysis(string text, string lang, IReadOnlyDictionary<string, double> probs, IEnumerable<string> detectedCodes,
-        IEnumerable<int[]> spans, double? relevantP, JsonElement narrJson, JsonElement targetsJson, string model)
+        JsonElement spans, double? relevantP, JsonElement narrJson, JsonElement targetsJson, string model)
     {
         var detected = detectedCodes.ToHashSet();
-        var techniques = probs.Select(kv => new TechniqueScore(kv.Key, kv.Value, detected.Contains(kv.Key), [])).ToList();
-        var fragments = spans.Where(s => s.Length == 2 && s[1] > s[0]).Select(s => new TextSpan(s[0], s[1] - s[0])).ToList();
+        // фрагмент: [початок, кінець] або [початок, кінець, техніка] — техніку приписує модель технік за реченням фрагмента
+        var byCode = new Dictionary<string, List<TextSpan>>();
+        var fragments = new List<TextSpan>();
+        foreach (var sp in spans.EnumerateArray())
+        {
+            if (sp.GetArrayLength() < 2) continue;
+            int a = sp[0].GetInt32(), b = sp[1].GetInt32();
+            if (b <= a) continue;
+            var code = sp.GetArrayLength() > 2 ? sp[2].GetString() : null;
+            if (!string.IsNullOrEmpty(code) && detected.Contains(code))
+                (byCode.TryGetValue(code, out var l) ? l : byCode[code] = []).Add(new TextSpan(a, b - a));
+            else fragments.Add(new TextSpan(a, b - a));
+        }
+        var techniques = probs.Select(kv => new TechniqueScore(kv.Key, kv.Value, detected.Contains(kv.Key),
+            byCode.GetValueOrDefault(kv.Key) ?? [])).ToList();
 
         var narratives = new List<NarrativeHit>();
         var targets = new List<TargetMention>();
@@ -88,7 +120,7 @@ internal static class RealData
         narratives = narratives.OrderByDescending(n => n.Confidence).ToList();
         targets = targets.OrderBy(t => t.Tone == Tone.Negative ? 0 : t.Tone == Tone.Positive ? 1 : 2).ToList();
         return new PostAnalysis(text, Langs.GetValueOrDefault(lang, lang), techniques, narratives, targets,
-            Explain(techniques, targets, narratives, fragments.Count), model)
+            Explain(techniques, targets, narratives, fragments.Count + byCode.Values.Sum(l => l.Count)), model)
         {
             Fragments = fragments,
         };

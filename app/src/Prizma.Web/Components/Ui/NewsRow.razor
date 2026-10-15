@@ -18,6 +18,10 @@
         {
             <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-photo-flag" Title="Фото з ознаками маніпуляції" />
         }
+        else if (News.PhotoUrl is not null)
+        {
+            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-dim" Title="Пост з фото" />
+        }
     </span>
     <RiskBadge Risk="News.Analysis.Risk" />
 </a>

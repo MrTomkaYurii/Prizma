@@ -67,11 +67,26 @@
                 <SqiMeter Sqi="_source.Sqi" />
             </a>
 
+            @if (_news.Photo is null && _news.PhotoUrl is { } url)
+            {
+                <div class="pz-side-block pz-photo">
+                    <div class="pz-label">Фото поста</div>
+                    <a href="@url" target="_blank" rel="noopener"><img class="pz-photo-img" src="@url" alt="Фото з поста" loading="lazy" /></a>
+                    <div class="pz-dim pz-small">Повторів цього фото в інших постах не знайдено.</div>
+                </div>
+            }
             @if (_news.Photo is { } photo)
             {
                 <div class="pz-side-block pz-photo">
                     <div class="pz-label">Фото з ознаками маніпуляції</div>
-                    <div class="pz-photo-frame"><MudIcon Icon="@Icons.Material.Outlined.Image" /></div>
+                    @if (_news.PhotoUrl is { } purl)
+                    {
+                        <a href="@purl" target="_blank" rel="noopener"><img class="pz-photo-img" src="@purl" alt="Фото з поста" loading="lazy" /></a>
+                    }
+                    else
+                    {
+                        <div class="pz-photo-frame"><MudIcon Icon="@Icons.Material.Outlined.Image" /></div>
+                    }
                     <div class="pz-photo-issue">@photo.Issue</div>
                     <div class="pz-dim pz-small">Уперше з'являлося <b class="pz-mono">@photo.FirstSeen.ToString("dd.MM.yyyy")</b>: @photo.FirstSeenWhere</div>
                 </div>

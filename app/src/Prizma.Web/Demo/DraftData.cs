@@ -12,6 +12,8 @@ public sealed record DraftNews(
 {
     /// <summary>Політичний пост (relevant_p ≥ 0,7): для нього показуємо політичний шар — мішені, тон, наративи.</summary>
     public bool Political { get; init; }
+    /// <summary>Адреса фото поста (/media/канал/номер.jpg), якщо файл зібрано.</summary>
+    public string? PhotoUrl { get; init; }
     /// <summary>Коли пост оцінив живий конвеєр (null — пакетний експорт).</summary>
     public DateTime? IngestedAt { get; init; }
 }
@@ -55,6 +57,38 @@ public sealed class DraftData
     public event Action<IReadOnlyList<DraftNews>>? NewsArrived;
 
     private readonly Lock _appendLock = new();
+
+    /// <summary>Оновлює теми, належність постів до тем і фото (живий конвеєр змінює їх кожен цикл).</summary>
+    public void ApplyUpdates(IReadOnlyList<DraftTopic> topics, IReadOnlyDictionary<string, RecentUpdate> updates)
+    {
+        lock (_appendLock)
+        {
+            Topics = topics;
+            var changed = false;
+            var list = News.Select(n =>
+            {
+                if (!updates.TryGetValue(n.Id, out var u)) return n;
+                var tid = u.TopicId ?? "";
+                var photo = RealData.Photo(u.PhotoFirstDate, u.PhotoFirstChannel, u.PhotoFirstMsg);
+                var url = n.PhotoUrl ?? RealData.PhotoUrlOf(n.Id);
+                if (tid == n.TopicId && (photo is null) == (n.Photo is null) && url == n.PhotoUrl) return n;
+                changed = true;
+                return n with { TopicId = tid, Photo = photo ?? n.Photo, PhotoUrl = url };
+            }).ToList();
+            if (changed) News = list;
+        }
+    }
+
+    /// <summary>Замінює змінені пости (нові фрагменти з технікою, знайдений повтор фото).</summary>
+    public void Replace(IReadOnlyList<DraftNews> changed)
+    {
+        if (changed.Count == 0) return;
+        lock (_appendLock)
+        {
+            var map = changed.ToDictionary(n => n.Id);
+            News = News.Select(n => map.TryGetValue(n.Id, out var c) ? c with { TopicId = n.TopicId } : n).ToList();
+        }
+    }
 
     /// <summary>Додає нові пости (атомарна заміна списку: сторінки, що вже читають старий список, не ламаються).</summary>
     public void Append(IReadOnlyList<DraftNews> fresh, long lastRowId)

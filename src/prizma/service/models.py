@@ -65,6 +65,34 @@ class Models:
     def version(self) -> dict:
         return {"techniques": f"{TECH_MODEL}_fold0", "spans": f"{SPAN_MODEL}_fold0", "targets": f"{TARGET_RUN}_ens"}
 
+    ATTR_MIN = 0.3  # фрагменту приписуємо техніку, лише якщо модель оцінює її на його реченні ≥ 0,3
+
+    @staticmethod
+    def _sentence(text: str, s: int, e: int) -> str:
+        """Речення (до розділового знака чи нового рядка), що містить фрагмент [s, e)."""
+        stops = ".!?\n"
+        a = max(text.rfind(c, 0, s) for c in stops) + 1
+        ends = [i for i in (text.find(c, e) for c in stops) if i != -1]
+        b = min(ends) + 1 if ends else len(text)
+        return text[a:b].strip() or text[s:e]
+
+    @torch.inference_mode()
+    def attribute(self, texts: list[str], spans: list[list], detected: list[list[str]]) -> list[list]:
+        """Техніка для кожного фрагмента підсвітки: модель технік (Gemma) оцінює речення з фрагментом, обираємо
+        найімовірнішу серед технік, виявлених у всьому пості. Повертає фрагменти як [s, e] або [s, e, код]."""
+        jobs = [(i, j, self._sentence(texts[i], sp[0], sp[1]))
+                for i, sps in enumerate(spans) if detected[i] for j, sp in enumerate(sps)]
+        out = [[list(sp[:2]) for sp in sps] for sps in spans]
+        if not jobs:
+            return out
+        P = infer.score([t for _, _, t in jobs], self.g_tok, self.g_model, self.calib, self.device, batch=16, max_len=256)
+        idx = {x: k for k, x in enumerate(self.techniques)}
+        for (i, j, _), p in zip(jobs, P):
+            best = max(detected[i], key=lambda c: p[idx[c]])
+            if p[idx[best]] >= self.ATTR_MIN:
+                out[i][j] = [out[i][j][0], out[i][j][1], best]
+        return out
+
     @torch.inference_mode()
     def analyze(self, texts: list[str]) -> list[dict]:
         if not texts:
@@ -73,6 +101,10 @@ class Models:
             P = infer.score(texts, self.g_tok, self.g_model, self.calib, self.device, batch=8)
             probs = S.predict_char_probs(self.s_model, self.s_tok, texts, self.s_cfg, self.device, self.device.type == "cuda")
             spans = S.probs_to_spans(texts, probs, self.span_th)
+            det_all = [[x for k, x in enumerate(self.techniques) if P[i, k] >= self.th[k]] for i in range(len(texts))]
+            spans = self.attribute(texts, [[list(sp) for sp in x] for x in spans], det_all)
+            # у постах з техніками непоприсвоєні фрагменти позначаємо "" (уже оброблено)
+            spans = [[x if len(x) == 3 or not det_all[i] else x + [""] for x in sp] for i, sp in enumerate(spans)]
             enc = self.t_tok(texts, truncation=True, max_length=self.t_max)
             outs = []
             for st in self.t_states:
@@ -94,7 +126,7 @@ class Models:
                 "lang": unlp.guess_lang(t),
                 "techniques": {x: round(float(P[i, k]), 4) for k, x in enumerate(self.techniques)},
                 "detected": det, "k1": float(P[i].max()),
-                "spans": [[int(s), int(e)] for s, e in spans[i]],
+                "spans": [[int(x[0]), int(x[1])] + x[2:] for x in spans[i]],
                 "relevant_p": float(pr[i]), "narr_p": float(pn[i].max()),
                 "narratives": narr, "targets": tg,
             })

@@ -124,7 +124,7 @@
         foreach (var n in _news)
             csv.Row(n.Date, _s!.Source.Title, n.Title, n.Analysis.Risk, string.Join(", ", n.Analysis.Detected.Select(t => Technique.Get(t.Code).Name)),
                     string.Join(", ", n.Analysis.Narratives.Select(x => x.Code)));
-        csv.Row().Row("дата", "техніка", "кількість (демо-тренд)");
+        csv.Row().Row("дата", "техніка", Data.IsReal ? "постів з технікою" : "кількість (демо-тренд)");
         foreach (var (day, counts) in _trend)
             foreach (var kv in counts.Where(kv => kv.Value > 0))
                 csv.Row(day.ToString("yyyy-MM-dd"), Technique.Get(kv.Key).Name, kv.Value);

@@ -15,6 +15,9 @@ public sealed record NewsRow(
     public DateTime? IngestedAt { get; init; }
 }
 
+/// <summary>Поля поста, які живий конвеєр може змінити пізніше: тема й повтор фото.</summary>
+public sealed record RecentUpdate(string? TopicId, string? PhotoFirstDate, string? PhotoFirstChannel, long? PhotoFirstMsg);
+
 public sealed record TopicRow(string Id, string Title, string Keywords, DateTime Start, DateTime End, int NPosts, int NSources);
 
 /// <summary>Джерело: група еталону, SQI і SQI-E (шкала 0…100) з бета-інтервалами, асиметрія k3.</summary>
@@ -77,10 +80,22 @@ public sealed class AppDbReader(string path)
 
     public List<NewsRow> News() => NewsSince(0);
 
+    /// <summary>Пости, змінені живим конвеєром після <paramref name="changedAfterUtc"/> (фрагменти, фото).</summary>
+    public List<NewsRow> NewsChanged(DateTime changedAfterUtc) =>
+        Query("changed_at > $p", changedAfterUtc.ToString("yyyy-MM-ddTHH:mm:ss"), needColumn: "changed_at");
+
     /// <summary>Пости з номером рядка більшим за <paramref name="afterRowId"/> (для підхоплення нових постів).</summary>
-    public List<NewsRow> NewsSince(long afterRowId)
+    public List<NewsRow> NewsSince(long afterRowId) => Query("rowid > $p", afterRowId);
+
+    private List<NewsRow> Query(string where, object p, string? needColumn = null)
     {
         using var c = Open();
+        if (needColumn is not null)
+        {
+            using var chk = c.CreateCommand();
+            chk.CommandText = $"SELECT 1 FROM pragma_table_info('news') WHERE name = '{needColumn}'";
+            if (chk.ExecuteScalar() is null) return [];
+        }
         var hasIngest = false;
         using (var info = c.CreateCommand())
         {
@@ -91,9 +106,9 @@ public sealed class AppDbReader(string path)
         cmd.CommandText = $"""
             SELECT id, channel, msg_id, date, text, views, lang, techniques, detected, spans, k1, relevant_p, narr_p,
                    narratives, targets, topic_id, photo_first_date, photo_first_channel, photo_first_msg, rowid,
-                   {(hasIngest ? "ingested_at" : "NULL")} FROM news WHERE rowid > $after ORDER BY rowid
+                   {(hasIngest ? "ingested_at" : "NULL")} FROM news WHERE {where} ORDER BY rowid
             """;
-        cmd.Parameters.AddWithValue("$after", afterRowId);
+        cmd.Parameters.AddWithValue("$p", p);
         using var r = cmd.ExecuteReader();
         var list = new List<NewsRow>();
         while (r.Read())
@@ -106,6 +121,20 @@ public sealed class AppDbReader(string path)
                 IngestedAt = r.IsDBNull(20) ? null : Dt(r.GetString(20)),
             });
         return list;
+    }
+
+    /// <summary>Тема кожного поста, новішого за <paramref name="sinceUtc"/> (теми живого конвеєра змінюються щоцикл).</summary>
+    public Dictionary<string, RecentUpdate> RecentUpdates(DateTime sinceUtc)
+    {
+        using var c = Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT id, topic_id, photo_first_date, photo_first_channel, photo_first_msg FROM news WHERE date >= $since";
+        cmd.Parameters.AddWithValue("$since", sinceUtc.ToString("yyyy-MM-ddTHH:mm:ss"));
+        using var r = cmd.ExecuteReader();
+        var d = new Dictionary<string, RecentUpdate>();
+        while (r.Read())
+            d[r.GetString(0)] = new(S(r, 1), S(r, 2), S(r, 3), r.IsDBNull(4) ? null : (long)r.GetDouble(4));
+        return d;
     }
 
     private static double? D(SqliteDataReader r, int i) => r.IsDBNull(i) ? null : r.GetDouble(i);

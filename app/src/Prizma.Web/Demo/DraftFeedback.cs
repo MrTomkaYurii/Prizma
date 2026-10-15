@@ -13,6 +13,8 @@ public sealed record ModelFeedback(string Id, string NewsId, string Technique, F
 /// </summary>
 public sealed class DraftFeedback
 {
+    public DraftFeedback(DraftData data) { if (data.IsReal) _all.Clear(); }
+
     private readonly object _lock = new();
     private readonly List<ModelFeedback> _all =
     [

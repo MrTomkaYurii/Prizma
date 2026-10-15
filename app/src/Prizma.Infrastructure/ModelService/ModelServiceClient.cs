@@ -9,7 +9,7 @@ public sealed record AnalyzeResult(
     [property: JsonPropertyName("lang")] string Lang,
     [property: JsonPropertyName("techniques")] Dictionary<string, double> Techniques,
     [property: JsonPropertyName("detected")] List<string> Detected,
-    [property: JsonPropertyName("spans")] List<int[]> Spans,
+    [property: JsonPropertyName("spans")] JsonElement Spans,
     [property: JsonPropertyName("relevant_p")] double RelevantP,
     [property: JsonPropertyName("narratives")] JsonElement Narratives,
     [property: JsonPropertyName("targets")] JsonElement Targets,
