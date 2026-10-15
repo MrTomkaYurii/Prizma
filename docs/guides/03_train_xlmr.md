@@ -22,7 +22,7 @@ C:\prizma\.venv\Scripts\activate
 Перевіряє, що все встановлено правильно, на крихітній моделі:
 
 ```powershell
-python scripts/train_text_techniques.py --smoke
+python research/01_techniques/train_text_techniques.py --smoke
 ```
 
 Під час першого запуску автоматично завантажиться набір UNLP 2025 (≈ 10 МБ). Наприкінці має з'явитися
@@ -37,7 +37,7 @@ python scripts/train_text_techniques.py --smoke
 ## Крок 4. Запустити навчання
 
 ```powershell
-python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
+python research/01_techniques/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
 ```
 
 **Що ви побачите:**
@@ -57,7 +57,7 @@ python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_lar
 
 ```powershell
 C:\prizma\.venv\Scripts\activate
-python scripts/monitor_training.py
+python research/_automation/monitor_training.py
 ```
 
 Він показує, що відбувається зараз (навчання / оцінювання), смуги прогресу (загалом, фолд, епоха), скільки часу
@@ -69,12 +69,12 @@ python scripts/monitor_training.py
 **Якщо навчання перервалося** (вимкнулося світло тощо), можна запустити лише фолди, яких бракує, наприклад 3 і 4:
 
 ```powershell
-python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1 --folds 3,4
+python research/01_techniques/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1 --folds 3,4
 ```
 
 > **Відеокарта з 8 ГБ пам'яті.** Якщо з'явилася помилка `CUDA out of memory`, зменште пакет і подовжте накопичення
 > градієнта (ефективний розмір пакета той самий):
-> `python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1 --batch-size 4 --grad-accum 4`
+> `python research/01_techniques/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1 --batch-size 4 --grad-accum 4`
 
 ## Крок 5. Подивитися результати
 

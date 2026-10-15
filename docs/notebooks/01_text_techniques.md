@@ -1,6 +1,6 @@
 # Ноутбук 01. Виявлення технік маніпуляції в тексті
 
-**Файл:** `notebooks/01_text_techniques.ipynb` · **Генератор:** `scripts/build_notebook_m1.py` ·
+**Файл:** `notebooks/01_text_techniques.ipynb` · **Генератор:** `research/01_techniques/build_notebook_m1.py` ·
 **Результати:** `reports/m1_text/` · **У дипломі:** розділ 1 (п. 1.4), розділ 2 (п. 2.1, сигнал $k_1$), розділи 3–4
 
 ---

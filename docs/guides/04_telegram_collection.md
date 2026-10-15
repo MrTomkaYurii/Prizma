@@ -14,7 +14,7 @@
 
 ```powershell
 C:\prizma\.venv\Scripts\activate
-python scripts/collect_telegram.py --web-sample --pages 3
+python research/03_collection/collect_telegram.py --web-sample --pages 3
 ```
 
 Для повноцінного збору (90 днів, фото, кількість переглядів і пересилань) — кроки нижче.
@@ -49,7 +49,7 @@ python scripts/collect_telegram.py --web-sample --pages 3
 
 ```powershell
 C:\prizma\.venv\Scripts\activate
-python scripts/collect_telegram.py --login
+python research/03_collection/collect_telegram.py --login
 ```
 
 Програма по черзі попросить:
@@ -62,7 +62,7 @@ python scripts/collect_telegram.py --login
 увійдіть через QR-код, як під час підключення Telegram Desktop:
 
 ```powershell
-python scripts/collect_telegram.py --login-qr
+python research/03_collection/collect_telegram.py --login-qr
 ```
 
 Відкриється вікно з QR-кодом. На телефоні: Telegram → **Налаштування → Пристрої → «Підключити пристрій»** →
@@ -76,7 +76,7 @@ Telegram «код правильний, пароль неправильний» 
 ## Крок 4. Зібрати пости за 90 днів з фото
 
 ```powershell
-python scripts/collect_telegram.py --days 90 --media
+python research/03_collection/collect_telegram.py --days 90 --media
 ```
 
 * Тривалість: 1–3 години (залежить від активності каналів). Telegram обмежує швидкість, і скрипт сам робить паузи

@@ -121,7 +121,7 @@ def fig_effects():
             ax.text(b.get_x() + b.get_width() / 2, 0.006, f"{v[i]:.3f}".replace(".", ","), ha="center",
                     va="bottom", fontsize=12, color="white", fontweight="bold")
         ax.set_xticks(np.arange(4), [l for _, _, l in conf], fontsize=12.5)
-        ax.set_ylabel("коефіцієнт OLS (95 % ДІ)"); ax.set_title(title, fontsize=14); grid(ax); ax.axhline(0, color=K, lw=1)
+        ax.set_ylabel("коефіцієнт OLS (90 % ДІ)"); ax.set_title(title, fontsize=14); grid(ax); ax.axhline(0, color=K, lw=1)
     save(fig, "fig3_3_index_effects.png")
 
 

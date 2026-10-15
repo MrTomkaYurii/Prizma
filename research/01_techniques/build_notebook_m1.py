@@ -1,6 +1,6 @@
 """Створює ноутбук notebooks/01_text_techniques.ipynb (модуль 1) з поясненнями українською.
 
-Запуск: python scripts/build_notebook_m1.py
+Запуск: python research/01_techniques/build_notebook_m1.py
 Ноутбук можна потім виконати в Jupyter або командою:
     jupyter nbconvert --to notebook --execute --inplace notebooks/01_text_techniques.ipynb
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import nbformat as nbf
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists())  # корінь репозиторію
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip()))
 code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip()))
@@ -314,7 +314,7 @@ md(r"""
 Зручніше запускати з командного рядка (вікно можна закрити — результат збережеться):
 
 ```
-python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
+python research/01_techniques/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
 ```
 
 Після завершення просто перезапустіть цей розділ: клітинка нижче знайде результати й проведе ту саму

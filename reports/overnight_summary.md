@@ -29,7 +29,7 @@
 - Нижня межа ДІ різниці Private −0,017 → формулювати «без значущої втрати якості», а не «без втрати».
 
 ## Нові файли
-`scripts/translate_unlp_train.py`, `scripts/language_bias_check.py`, `scripts/h4_full_eval.py`;
+`research/core/C4_translation_aug/translate_unlp_train.py`, `research/core/C4_translation_aug/language_bias_check.py`, `research/core/C4_translation_aug/h4_full_eval.py`;
 звіти `reports/m1_translation/translation_v1_aug_f0`, `language_bias_*.json`, `h4_full_eval.json`,
 `reports/m1_text/gemma2_2b_lora_aug_v1`, `reports/m3_sqi_e/sqi_e_v3_aug`.
 

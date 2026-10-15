@@ -15,9 +15,14 @@
   Розділ 1 використовує перехресні посилання `[#id]`; матриця робіт — `thesis/04_figures/review_matrix.json`.
 - `src/prizma/` — пакет: `config.py` (шляхи, PRIZMA_HOME), `data/unlp.py`, `text/` (baseline, xlmr,
   postprocess, metrics, evaluate), `viz.py`.
-- `notebooks/01_text_techniques.ipynb` — генерується `scripts/build_notebook_m1.py`; виконання:
+- **`research/` — кроки дослідження (з 15.10.2026; раніше `scripts/`)**: карта й статус — `research/README.md`;
+  теки `01_techniques` … `07_political_layer`, `core/C1…C5` (ядро), `_automation/` (нічний конвеєр, монітор).
+  У кожній теці — скрипти кроку + README (мета · що зроблено · команди · результати · висновок · звіти);
+  **після кожного кроку оновлювати його README і таблицю в `research/README.md`.** Спільний код інференсу —
+  `src/prizma/text/infer.py` (load_gemma, score, translate NLLB/M2M-100). Скрипти знаходять корінь за `pyproject.toml`.
+- `notebooks/01_text_techniques.ipynb` — генерується `research/01_techniques/build_notebook_m1.py`; виконання:
   `jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=prizma <ноутбук>`.
-- `scripts/train_text_techniques.py` — навчання XLM-R (GPU); `--smoke` — перевірка на CPU.
+- `research/01_techniques/train_text_techniques.py` — навчання XLM-R (GPU); `--smoke` — перевірка на CPU.
 - `reports/m1_text/` — метрики, логіти, графіки (у git).
 - `docs/guides/` — покрокові інструкції 01–09 для користувача; оновлювати разом зі зміною скриптів/команд.
 - `docs/тема_диплому/` — назва роботи і концепція застосунку (docx з `spec_app_concept.js`).
@@ -36,20 +41,20 @@
 entity framing є (SemEval-2025 T10, без uk і без агрегації до джерела); **поєднання + тест перекладу для детекторів
 маніпуляцій — не знайдено**. Перед фіксацією теми перевірити ⚪-роботи й роботи автора про мовний зсув.
 При запиті «поясни ядро / новизну» — видавати повну версію з документа.
-**Стан 14.10.2026 (розд. 5а документа):** зібрано 28 каналів / 95 тис. постів; оцінено Gemma (`scripts/score_posts.py` →
-`analysis.sqlite`); події `events_v2` (`scripts/build_events.py`, e5 + очищення + поріг 0,92 + макс. 72 год);
-SQI-E (`src/prizma/index/sqi_e.py`, `scripts/compute_sqi_e.py`, мовно-збалансований μ). Результат: AUC 0,929 → 0,917
+**Стан 14.10.2026 (розд. 5а документа):** зібрано 28 каналів / 95 тис. постів; оцінено Gemma (`research/04_index_sqi/score_posts.py` →
+`analysis.sqlite`); події `events_v2` (`research/core/C1_events/build_events.py`, e5 + очищення + поріг 0,92 + макс. 72 год);
+SQI-E (`src/prizma/index/sqi_e.py`, `research/core/C2_sqi_e/compute_sqi_e.py`, мовно-збалансований μ). Результат: AUC 0,929 → 0,917
 (H2 не підтв.), мовний ефект 0,131 → 0,107 (−19 %), ефект групи збережено → **далі H3 (тест перекладу NLLB) і H4**;
-незалежна міра тематики для H1. **H3 підтверджено** (`scripts/translation_test.py`): той самий зміст Telegram uk→ru
+незалежна міра тематики для H1. **H3 підтверджено** (`research/core/C3_translation_test/translation_test.py`): той самий зміст Telegram uk→ru
 Δk1 +0,096 [0,081; 0,113], ru→uk −0,070 [−0,085; −0,053], знак за мовою в усіх групах → мовний ефект SQI здебільшого
 упередження детектора. **H4 (15.10, фолд 0)**: Gemma на оригінал + переклад NLLB (`gemma2_2b_lora_aug_v1`,
-`scripts/translate_unlp_train.py`, `--augment-translations`): середній |Δk1| Telegram 0,083 → 0,036, розрив FPR нейтральних
-ru−uk 24 → 15 п. п. (`scripts/language_bias_check.py`). **5 фолдів** (`scripts/h4_full_eval.py`): Private 0,468 → 0,464
+`research/core/C4_translation_aug/translate_unlp_train.py`, `--augment-translations`): середній |Δk1| Telegram 0,083 → 0,036, розрив FPR нейтральних
+ru−uk 24 → 15 п. п. (`research/core/C4_translation_aug/language_bias_check.py`). **5 фолдів** (`research/core/C4_translation_aug/h4_full_eval.py`): Private 0,468 → 0,464
 (різниця −0,004 [−0,017; +0,008], не значуща), розрив FPR нейтральних ru−uk 24,4 → 7,4 п. п., uk F1 0,417 → 0,435.
 **SQI-E з новою моделлю** (`sqi_e_v3_aug`): мовний ефект 0,131 → 0,071 (сирий) / 0,048 (SQI-E), ефект групи 0,215 → 0,238,
 AUC 0,929 → 0,952 — **H4 підтверджено**; основна модель постів тепер `gemma2_2b_lora_aug_v1`. OCR усіх 51 897 фото
 виконано 15.10 (текст ≥ 10 симв.: ІМІ 59 % / переліки 70 % / без мітки 64 %). Фото: 51 360 зареєстровано
-(`scripts/process_images.py`), PDQ рахується; OCR (`--ocr`) — на ніч.
+(`research/05_images/process_images.py`), PDQ рахується; OCR (`--ocr`) — на ніч.
 
 ## Підхід: ітерації по модулях
 Дані збираються лише під поточний модуль; кожна ітерація: дані → скрипт → запуск → метрика → рішення.
@@ -63,7 +68,7 @@ AUC 0,929 → 0,952 — **H4 підтверджено**; основна моде
    (ваги за OOF: Gemma 0,5 / XLM-R 0,3 / TF-IDF 0,2): Private **0,475** [0,462; 0,487] — рівень 2-го місця UNLP;
    uk 0,426 / ru 0,448. +0,035 над XLM-R (p < 0,001), але над самою Gemma лише +0,007 [−0,002; +0,015], p ≈ 0,10 —
    НЕ значуще: основну якість дає Gemma; для застосунку можна лишити одну Gemma. Test ECE після Платта: Gemma 0,012.
-   ✅ **Модель фрагментів (підсвітка)** `spans_xlmr_v1` (14.10.2026; `src/prizma/text/spans.py`, `scripts/train_spans.py`):
+   ✅ **Модель фрагментів (підсвітка)** `spans_xlmr_v1` (14.10.2026; `src/prizma/text/spans.py`, `research/02_spans/train_spans.py`):
    XLM-R-large, токени «маніпулятивний / ні» на `trigger_words`, 5 фолдів × 3 епохи, lr 2e-5 (нестабільно: провали до 0,41
    на окремих епохах — для v2 спробувати 1e-5). Поріг 0,35 за OOF (0,622). **Тест Private char-F1 0,624** (P 0,551 / R 0,719),
    Public 0,626, uk 0,607 / ru 0,640. Орієнтир UNLP: XLM-R 0,605, 1-ше місце 0,641 — але офіційна метрика токенна, наша
@@ -167,4 +172,4 @@ AUC 0,929 → 0,952 — **H4 підтверджено**; основна моде
   `C:\prizma\data` перенесено з ноутбука 13.10.2026 (28 каналів, 1 379 постів 02–10.2026, 537 фото, 308 анотацій,
   форма автора) — **далі працюємо з даними лише на десктопі**. Telegram: вхід через `--login-qr` виконано 13.10.2026
   (код підтвердження не приходив). PDF літератури (51) скопійовано в `thesis/01_literature/pdf`; незакомічені
-  Kaggle-скрипти з ноутбука — в `archive/kaggle/`. Монітор навчання: `scripts/monitor_training.py`.
+  Kaggle-скрипти з ноутбука — в `archive/kaggle/`. Монітор навчання: `research/_automation/monitor_training.py`.

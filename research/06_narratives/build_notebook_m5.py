@@ -3,7 +3,7 @@ from pathlib import Path
 
 import nbformat as nbf
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists())  # корінь репозиторію
 cells = []
 md = lambda s: cells.append(nbf.v4.new_markdown_cell(s.strip()))
 code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip()))
@@ -26,7 +26,7 @@ md(r"""
 | Розмітник | Модель | Де запускається | Статус |
 |---|---|---|---|
 | `claude` | Claude Opus 5.5 (`claude-opus-5-5`) | сесія розробки, 2026-10-06 | ✅ пілот 308 постів |
-| `qwen3` | Qwen3 (локально, Ollama) | ПК з RTX 5070, `scripts/annotate_llm.py` | ⏭ |
+| `qwen3` | Qwen3 (локально, Ollama) | ПК з RTX 5070, `research/06_narratives/annotate_llm.py` | ⏭ |
 | `mamaylm` | MamayLM 2.0 (локально) | ПК з RTX 5070 | ⏭ |
 | `author` | автор роботи, сліпа перевірка 200 постів | форма Excel | ⏭ |
 
@@ -260,7 +260,7 @@ print("Розмітники в базі:", ann)
 if len(ann) >= 2:
     display(core.agreement_table(L, ann).round(3))
 else:
-    print("Поки один розмітник — α обчислюється після запуску scripts/annotate_llm.py на ПК з GPU і форми автора.")
+    print("Поки один розмітник — α обчислюється після запуску research/06_narratives/annotate_llm.py на ПК з GPU і форми автора.")
 """)
 
 md("## 10. Висновки й рішення")

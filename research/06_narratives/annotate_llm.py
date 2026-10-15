@@ -1,8 +1,8 @@
 """Розмітка пілотної вибірки локальною мовною моделлю (запускати на ПК з GPU).
 
     ollama pull qwen3:14b
-    python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
-    python scripts/annotate_llm.py --annotator mamaylm --model <назва моделі MamayLM в Ollama>
+    python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
+    python research/06_narratives/annotate_llm.py --annotator mamaylm --model <назва моделі MamayLM в Ollama>
 
 Покрокова інструкція: docs/guides/06_ollama_annotation.md
 """
@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 import pandas as pd  # noqa: E402
 

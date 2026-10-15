@@ -54,7 +54,7 @@ PowerShell у папці проєкту:
 
 ```powershell
 C:\prizma\.venv\Scripts\activate
-python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b --limit 5
+python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b --limit 5
 ```
 
 Має з'явитися `5/5 | успішно 5, помилок 0` і підсумок `{'ok': 5, 'failed': 0, 'skipped': 0}`.
@@ -67,7 +67,7 @@ python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b --limit 5
 ## Крок 4. Повна розмітка (308 постів)
 
 ```powershell
-python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
+python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
 ```
 
 * Перші 5 постів буде пропущено (`skipped`), бо вони вже розмічені.
@@ -102,8 +102,8 @@ MamayLM публікується на Hugging Face у форматі GGUF, як�
 Підставте назву з `ollama list` (без лапок, повністю, разом з `hf.co/…:Q4_K_M`):
 
 ```powershell
-python scripts/annotate_llm.py --annotator mamaylm --model hf.co/INSAIT-Institute/<назва-репозиторію>:Q4_K_M --limit 5
-python scripts/annotate_llm.py --annotator mamaylm --model hf.co/INSAIT-Institute/<назва-репозиторію>:Q4_K_M
+python research/06_narratives/annotate_llm.py --annotator mamaylm --model hf.co/INSAIT-Institute/<назва-репозиторію>:Q4_K_M --limit 5
+python research/06_narratives/annotate_llm.py --annotator mamaylm --model hf.co/INSAIT-Institute/<назва-репозиторію>:Q4_K_M
 ```
 
 ## Крок 7. Подивитися узгодженість

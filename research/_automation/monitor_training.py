@@ -1,8 +1,8 @@
 """Монітор навчання XLM-R у консолі: прогрес фолдів і епох, втрати, macro-F1, стан відеокарти.
 
 Запускається в ОКРЕМОМУ вікні PowerShell, поки в іншому йде навчання:
-    python scripts/monitor_training.py                 # найсвіжіший запуск
-    python scripts/monitor_training.py --run xlmr_large_v1
+    python research/_automation/monitor_training.py                 # найсвіжіший запуск
+    python research/_automation/monitor_training.py --run xlmr_large_v1
 
 Лише читає PRIZMA_HOME/models/m1_text/<run>/progress.json (його пише навчання) і опитує nvidia-smi,
 тому закриття монітора (Ctrl+C) навчанню не шкодить.
@@ -24,7 +24,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 from prizma.config import MODELS_DIR  # noqa: E402
 
 BASELINE_F1 = 0.402  # для фрагментів (char-F1) орієнтир інший — див. заголовок таблиці  # TF-IDF + LR, Private (модуль 1)

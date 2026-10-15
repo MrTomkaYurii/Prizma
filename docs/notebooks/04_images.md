@@ -1,6 +1,6 @@
 # Ноутбук 04. Зображення: повтори, текст на зображеннях, відповідність підпису
 
-**Файл:** `notebooks/04_images.ipynb` · **Генератор:** `scripts/build_notebook_m4.py` ·
+**Файл:** `notebooks/04_images.ipynb` · **Генератор:** `research/05_images/build_notebook_m4.py` ·
 **Код:** `src/prizma/images/pipeline.py` · **Результати:** `reports/m4_images/` ·
 **У дипломі:** розділ 1 (п. 1.6), розділ 2 (сигнали $k_3$–$k_5$), розділи 3–4
 

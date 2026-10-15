@@ -1,7 +1,7 @@
 """Тест перекладу (ядро роботи, гіпотеза H3): чи змінює детектор оцінку того самого змісту іншою мовою.
 
-    python scripts/translation_test.py                    # 600 постів UNLP-тесту + 600 постів Telegram
-    python scripts/translation_test.py --n-unlp 100 --n-tg 100   # швидка проба
+    python research/core/C3_translation_test/translation_test.py                    # 600 постів UNLP-тесту + 600 постів Telegram
+    python research/core/C3_translation_test/translation_test.py --n-unlp 100 --n-tg 100   # швидка проба
 
 Пост перекладається uk→ru або ru→uk моделлю машинного перекладу NLLB-200 (не генеративна LLM), обидві версії
 оцінюються тим самим детектором (Gemma 2-2B + LoRA, фолд 0, Платт, пороги). Якщо детектор оцінює зміст, а не мову,
@@ -24,45 +24,17 @@ import numpy as np
 import pandas as pd
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, REPORTS_DIR  # noqa: E402
 from prizma.data import unlp  # noqa: E402
 from prizma.text import postprocess as pp  # noqa: E402
 from prizma.text.metrics import macro_f1  # noqa: E402
-import score_posts as sp  # noqa: E402
+from prizma.text.infer import M2M, NLLB, NLLB_CODE as CODE, load_gemma, score, translate  # noqa: E402
 
-NLLB = "facebook/nllb-200-distilled-600M"
-CODE = {"uk": "ukr_Cyrl", "ru": "rus_Cyrl"}
 MAX_CHARS = 1500  # довші пости NLLB перекладає гірше (обрізання 512 токенів) — у тест не беремо
 
 
-def translate(texts: list[str], src: str, tgt: str, device, batch: int = 8) -> list[str]:
-    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-
-    tok = AutoTokenizer.from_pretrained(NLLB, src_lang=CODE[src])
-    model = AutoModelForSeq2SeqLM.from_pretrained(NLLB, dtype=torch.bfloat16).to(device).eval()
-    out = []
-    for i in range(0, len(texts), batch):
-        enc = tok(texts[i:i + batch], return_tensors="pt", padding=True, truncation=True, max_length=512).to(device)
-        with torch.no_grad():
-            gen = model.generate(**enc, forced_bos_token_id=tok.convert_tokens_to_ids(CODE[tgt]), max_new_tokens=600, num_beams=4)
-        out += tok.batch_decode(gen, skip_special_tokens=True)
-        if (i // batch) % 10 == 0:
-            print(f"    переклад {src}→{tgt}: {min(i + batch, len(texts))}/{len(texts)}", flush=True)
-    del model
-    torch.cuda.empty_cache()
-    return out
-
-
-def score(texts: list[str], tok, model, calib, device, batch: int = 16) -> np.ndarray:
-    probs = []
-    for i in range(0, len(texts), batch):
-        enc = tok(texts[i:i + batch], truncation=True, max_length=512, padding=True, return_tensors="pt").to(device)
-        with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.bfloat16):
-            probs.append(pp.apply_platt(model(**enc).logits.float().cpu().numpy(), calib))
-    return np.concatenate(probs)
 
 
 def main():
@@ -74,6 +46,8 @@ def main():
     ap.add_argument("--model-run", default=None,
                     help="H4: інша модель (папка в models/m1_text, фолд 0); калібрування й пороги — з її OOF фолду 0")
     ap.add_argument("--reuse-pairs", default=None, help="взяти тексти й переклади з pairs.csv попереднього запуску")
+    ap.add_argument("--mt", choices=["nllb", "m2m100"], default="nllb", help="перекладач")
+    ap.add_argument("--retranslate", action="store_true", help="з --reuse-pairs: ті самі тексти, але перекласти заново (--mt)")
     a = ap.parse_args()
     rng = np.random.default_rng(2026)
     device = torch.device("cuda")
@@ -104,11 +78,11 @@ def main():
         pairs["y"] = [te_all.get(t) if st == "unlp" else None for st, t in zip(pairs["set"], pairs["text"])]
         s = pairs
         print(f"Пари з {a.reuse_pairs}: {len(s)}")
-    else:
+    if not a.reuse_pairs or a.retranslate:
         s["translated"] = ""
         for src_l, tgt_l in (("uk", "ru"), ("ru", "uk")):
             m = s["lang"] == src_l
-            s.loc[m, "translated"] = translate(s.loc[m, "text"].tolist(), src_l, tgt_l, device)
+            s.loc[m, "translated"] = translate(s.loc[m, "text"].tolist(), src_l, tgt_l, device, mt=a.mt)
 
     # ---- оцінка тим самим детектором ----
     if a.model_run:
@@ -117,21 +91,21 @@ def main():
         f0 = ~np.isnan(z["oof"]).any(1)
         calib = pp.fit_platt(z["oof"][f0], d.y_train[f0])
         th = pp.tune_thresholds(d.y_train[f0], pp.apply_platt(z["oof"][f0], calib))
-        tok, model = sp.load_model(device, a.model_run)
+        tok, model = load_gemma(device, a.model_run)
         res_model = a.model_run
     else:
         post = json.loads((REPORTS_DIR / "m1_text" / "postprocess_Gemma_2-2B_plus_LoRA.json").read_text(encoding="utf-8"))
         calib = np.stack([post["platt_a"], post["platt_b"]], axis=1)
         th = np.array(post["thresholds"])
-        tok, model = sp.load_model(device)
-        res_model = sp.MODEL_TAG
+        tok, model = load_gemma(device)
+        res_model = "gemma2_2b_lora_v1_fold0"
     P0 = score(s["text"].tolist(), tok, model, calib, device)
     P1 = score(s["translated"].tolist(), tok, model, calib, device)
     s["k1_orig"], s["k1_tr"] = P0.max(1), P1.max(1)
     s["det_orig"], s["det_tr"] = (P0 >= th).any(1), (P1 >= th).any(1)
     s["delta"] = s["k1_tr"] - s["k1_orig"]
 
-    res = {"run": a.run, "nllb": NLLB, "detector": res_model}
+    res = {"run": a.run, "mt": M2M if a.mt == "m2m100" else NLLB, "detector": res_model}
     for set_name, g in s.groupby("set"):
         for lang, gg in g.groupby("lang"):
             key = f"{set_name}_{lang}_to_{'ru' if lang == 'uk' else 'uk'}"

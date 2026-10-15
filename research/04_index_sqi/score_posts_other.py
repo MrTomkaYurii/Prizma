@@ -1,7 +1,7 @@
 """Оцінка постів Telegram іншими детекторами технік — для перевірки стійкості висновків ядра (абляції SQI-E).
 
-    python scripts/score_posts_other.py --detector tfidf      # TF-IDF + LR (CPU, ≈ 5 хв)
-    python scripts/score_posts_other.py --detector xlmr       # XLM-R-large, фолд 0 (GPU)
+    python research/04_index_sqi/score_posts_other.py --detector tfidf      # TF-IDF + LR (CPU, ≈ 5 хв)
+    python research/04_index_sqi/score_posts_other.py --detector xlmr       # XLM-R-large, фолд 0 (GPU)
 
 Як і для Gemma: модель фолду 0 (навчена без фолду 0), Платт і пороги — з повних OOF цієї моделі
 (reports/m1_text/<run>/logits.npz). Пише в analysis.sqlite → technique_scores з тегом <run>_fold0.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, MODELS_DIR, REPORTS_DIR  # noqa: E402
 from prizma.data import unlp  # noqa: E402

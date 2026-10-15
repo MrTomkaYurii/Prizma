@@ -1,6 +1,6 @@
 # Ноутбук 03. Інтегральний індекс якості джерела (SQI)
 
-**Файл:** `notebooks/03_source_index.ipynb` · **Генератор:** `scripts/build_notebook_m3.py` ·
+**Файл:** `notebooks/03_source_index.ipynb` · **Генератор:** `research/04_index_sqi/build_notebook_m3.py` ·
 **Код:** `src/prizma/index/sqi.py`, `validate.py` · **Результати:** `reports/m3_index/` ·
 **У дипломі:** розділ 2, п. 2.1 (формальна модель), розділи 3–4
 

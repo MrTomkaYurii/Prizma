@@ -1,6 +1,6 @@
 """H5: залишковий мовний ефект у межах двомовних каналів — упередження детектора чи різниця змісту?
 
-    python scripts/h5_within_channel.py --model-run gemma2_2b_lora_aug_v1
+    python research/core/C5_residual_ablations/h5_within_channel.py --model-run gemma2_2b_lora_aug_v1
 
 У двомовних каналах (той самий автор) рос. пости мають вищий k1. Пояснень два: (а) детектор усе ще реагує на мову;
 (б) рос. і укр. пости каналу різні за змістом. Розділяємо контрфактично: перекладаємо пости на одну мову і
@@ -22,14 +22,14 @@ import numpy as np
 import pandas as pd
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, REPORTS_DIR  # noqa: E402
 from prizma.data import unlp  # noqa: E402
 from prizma.text import postprocess as pp  # noqa: E402
-import score_posts as sp  # noqa: E402
-from translation_test import MAX_CHARS, score, translate  # noqa: E402
+from prizma.text.infer import load_gemma, score, translate  # noqa: E402
+
+MAX_CHARS = 1500  # як у тесті перекладу (core/C3)
 
 MIXED = (0.03, 0.97)
 
@@ -60,10 +60,10 @@ def main():
         s.loc[m, "translated"] = translate(s.loc[m, "text"].tolist(), sl, tl, device, mt=a.mt)
 
     d = unlp.load()
-    z = np.load(Path(__file__).resolve().parents[1] / "reports" / "m1_text" / a.model_run / "logits.npz")
+    z = np.load(REPORTS_DIR / "m1_text" / a.model_run / "logits.npz")
     ok = ~np.isnan(z["oof"]).any(1)
     calib = pp.fit_platt(z["oof"][ok], d.y_train[ok])
-    tok, model = sp.load_model(device, a.model_run)
+    tok, model = load_gemma(device, a.model_run)
     s["k1"] = score(s["text"].tolist(), tok, model, calib, device).max(1)
     s["k1_tr"] = score(s["translated"].tolist(), tok, model, calib, device).max(1)
 

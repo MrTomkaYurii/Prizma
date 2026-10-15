@@ -10,7 +10,7 @@ Windows за замовчуванням забороняє PowerShell запус
 **Варіант А (не змінює налаштувань):** не активуйте середовище, а пишіть повний шлях до Python, наприклад:
 
 ```powershell
-C:\prizma\.venv\Scripts\python.exe scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
+C:\prizma\.venv\Scripts\python.exe research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
 ```
 
 (тобто `python` у всіх командах замінюєте на `C:\prizma\.venv\Scripts\python.exe`; `pip` — на `C:\prizma\.venv\Scripts\python.exe -m pip`,

@@ -1,6 +1,6 @@
 """H4: порівняння моделей технік за якістю і мовним зсувом на UNLP (фолд 0, однакове калібрування).
 
-    python scripts/language_bias_check.py gemma2_2b_lora_v1 gemma2_2b_lora_aug_v1
+    python research/core/C4_translation_aug/language_bias_check.py gemma2_2b_lora_v1 gemma2_2b_lora_aug_v1
 
 Для кожної моделі: Платт і пороги з OOF фолду 0 → macro-F1 на валідації фолду 0 і на всьому тесті (модель фолду 0),
 частка хибних спрацювань на нейтральних постах (немає жодної техніки) окремо для uk і ru — на валідації фолду 0
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import REPORTS_DIR  # noqa: E402
 from prizma.data import unlp  # noqa: E402

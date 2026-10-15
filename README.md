@@ -15,7 +15,7 @@
 | `thesis/` | тексти диплома (.docx), робочі нотатки, рисунки, генератор документів |
 | `src/prizma/` | код системи (пакет Python), спільний для всіх модулів |
 | `notebooks/` | Jupyter-ноутбуки з поясненнями — по одному на модуль |
-| `scripts/` | запуск довгого навчання з командного рядка, побудова ноутбуків |
+| `research/` | **кроки дослідження**: тека на кожен крок (скрипти + README: мета, команди, результати, висновок); карта — `research/README.md` |
 | `reports/` | метрики та графіки (невеликі файли, зберігаються в git) |
 | `docs/guides/` | покрокові інструкції «для чайника» |
 | `docs/notebooks/` | пояснення до ноутбуків: мета, логіка кожного кроку, результати |
@@ -64,13 +64,13 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 Навчання XLM-R-large (5 фолдів, орієнтовно 1,5–2 год):
 
 ```powershell
-python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
+python research/01_techniques/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
 ```
 
 Потім відкрийте ноутбук `notebooks/01_text_techniques.ipynb` (ядро «Python (prizma)») і виконайте всі клітинки:
 розділ 9 автоматично підхопить результати XLM-R.
 
-Швидка перевірка, що все працює (на процесорі, ~1 хв): `python scripts/train_text_techniques.py --smoke`
+Швидка перевірка, що все працює (на процесорі, ~1 хв): `python research/01_techniques/train_text_techniques.py --smoke`
 
 ## Запуск модуля 5 (розмітка наративів)
 
@@ -79,7 +79,7 @@ python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_lar
 
 ```powershell
 ollama pull qwen3:14b
-python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
+python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
 ```
 
 Аналогічно для MamayLM (`--annotator mamaylm --model <назва моделі в Ollama>`).
@@ -99,16 +99,16 @@ python -m prizma.annotate.author_form import
 2. Вхід (один раз; номер телефону й код з Telegram вводите ви):
 
 ```powershell
-python scripts/collect_telegram.py --login
+python research/03_collection/collect_telegram.py --login
 ```
 
 3. Збір за 90 днів з фото (повторні запуски додають лише нові пости):
 
 ```powershell
-python scripts/collect_telegram.py --days 90 --media
+python research/03_collection/collect_telegram.py --days 90 --media
 ```
 
-Пробна вибірка без ключів: `python scripts/collect_telegram.py --web-sample --pages 3`.
+Пробна вибірка без ключів: `python research/03_collection/collect_telegram.py --web-sample --pages 3`.
 Реєстр каналів — `configs/channels_seed.csv`.
 
 ## Документи диплома

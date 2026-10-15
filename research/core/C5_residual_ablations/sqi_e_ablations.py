@@ -1,7 +1,7 @@
 """Абляції й стійкість SQI-E (ядро роботи, H5): що дає кожен компонент і чи тримаються висновки з різними детекторами.
 
-    python scripts/sqi_e_ablations.py                                   # Gemma база і Gemma + переклади
-    python scripts/sqi_e_ablations.py --models gemma2_2b_lora_aug_v1_fold0 xlmr_large_v1_fold0
+    python research/core/C5_residual_ablations/sqi_e_ablations.py                                   # Gemma база і Gemma + переклади
+    python research/core/C5_residual_ablations/sqi_e_ablations.py --models gemma2_2b_lora_aug_v1_fold0 xlmr_large_v1_fold0
 
 Для кожної моделі (тег у analysis.sqlite → technique_scores) і кожної конфігурації індексу рахує:
   * AUC розрізнення білого списку ІМІ і переліків СБУ/РНБО за індексом каналу;
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, REPORTS_DIR  # noqa: E402
 from prizma.index import sqi, validate  # noqa: E402

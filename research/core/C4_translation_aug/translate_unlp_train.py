@@ -1,7 +1,7 @@
 """Переклад навчальних постів UNLP 2025 на іншу мову (uk→ru, ru→uk) для H4 — донавчання детектора на парах перекладів.
 
-    python scripts/translate_unlp_train.py              # усі 3 822 пости (≈ 1 год на RTX 5070)
-    python scripts/translate_unlp_train.py --limit 50   # проба
+    python research/core/C4_translation_aug/translate_unlp_train.py              # усі 3 822 пости (≈ 1 год на RTX 5070)
+    python research/core/C4_translation_aug/translate_unlp_train.py --limit 50   # проба
 
 Довгі пости ріжуться на шматки (абзаци → речення, ≤ CHUNK символів), кожен перекладається NLLB-200 окремо й
 склеюється назад — щоб не обрізати текст на 512 токенах. Результат: PRIZMA_HOME/data/processed/unlp_train_translated.parquet
@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR  # noqa: E402
 from prizma.data import unlp  # noqa: E402

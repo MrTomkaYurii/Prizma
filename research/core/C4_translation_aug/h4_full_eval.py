@@ -1,6 +1,6 @@
 """H4: повне порівняння (5 фолдів) базової Gemma і Gemma з перекладами на тесті UNLP.
 
-    python scripts/h4_full_eval.py
+    python research/core/C4_translation_aug/h4_full_eval.py
 
 Платт і пороги — з повних OOF кожної моделі; тест — середнє логітів 5 моделей фолдів (як у модулі 1).
 Метрики: macro-F1 Private з бутстреп-ДІ, парна різниця з бутстрепом, uk/ru, FPR нейтральних постів за мовою.
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import REPORTS_DIR  # noqa: E402
 from prizma.data import unlp  # noqa: E402

@@ -39,11 +39,11 @@ python -c "import prizma.config; from huggingface_hub import hf_hub_download as 
 Спершу переконуємося, що модель поміщається в пам'ять, і дізнаємося час епохи:
 
 ```powershell
-python scripts/train_text_techniques.py --model google/gemma-2-2b --run gemma2_2b_lora_v1 --lora-r 16 --lr 1e-4 --epochs 3 --batch-size 4 --grad-accum 4 --dtype bfloat16 --attn eager --folds 0
+python research/01_techniques/train_text_techniques.py --model google/gemma-2-2b --run gemma2_2b_lora_v1 --lora-r 16 --lr 1e-4 --epochs 3 --batch-size 4 --grad-accum 4 --dtype bfloat16 --attn eager --folds 0
 ```
 
 **Що ви побачите:** завантаження моделі (≈ 5 ГБ, один раз), рядок `LoRA r=16: навчається … (≈ 1 %)`, далі епохи з
-`val macro-F1`. Паралельно можна відкрити монітор ([03](03_train_xlmr.md), `python scripts/monitor_training.py`).
+`val macro-F1`. Паралельно можна відкрити монітор ([03](03_train_xlmr.md), `python research/_automation/monitor_training.py`).
 
 * `CUDA out of memory` → зменште пакет: `--batch-size 2 --grad-accum 8`.
 * Якщо F1 після 1-ї епохи помітно нижчий за 0,30 — напишіть Claude, підберемо `--lr`.
@@ -53,7 +53,7 @@ python scripts/train_text_techniques.py --model google/gemma-2-2b --run gemma2_2
 Якщо пробний фолд пройшов нормально, дозапустіть інші (результати фолду 0 збережуться):
 
 ```powershell
-python scripts/train_text_techniques.py --model google/gemma-2-2b --run gemma2_2b_lora_v1 --lora-r 16 --lr 1e-4 --epochs 3 --batch-size 4 --grad-accum 4 --dtype bfloat16 --attn eager --folds 1,2,3,4
+python research/01_techniques/train_text_techniques.py --model google/gemma-2-2b --run gemma2_2b_lora_v1 --lora-r 16 --lr 1e-4 --epochs 3 --batch-size 4 --grad-accum 4 --dtype bfloat16 --attn eager --folds 1,2,3,4
 ```
 
 > Результати фолдів, навчених раніше (тут — фолду 0), автоматично зберігаються й об'єднуються з новими.

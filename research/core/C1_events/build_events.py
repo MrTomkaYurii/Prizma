@@ -1,8 +1,8 @@
 """Побудова подій із постів Telegram (ядро роботи, крок 3.1; також модуль «Теми» застосунку).
 
-    python scripts/build_events.py                        # усі пости, параметри за замовчуванням
-    python scripts/build_events.py --threshold 0.88       # суворіше (дрібніші події)
-    python scripts/build_events.py --sample 3000          # швидка проба на випадковій вибірці
+    python research/core/C1_events/build_events.py                        # усі пости, параметри за замовчуванням
+    python research/core/C1_events/build_events.py --threshold 0.88       # суворіше (дрібніші події)
+    python research/core/C1_events/build_events.py --sample 3000          # швидка проба на випадковій вибірці
 
 Пише в C:\\prizma\\data\\analysis.sqlite таблиці events (подія: час, кількість постів і джерел, ключові слова)
 і post_events (пост → подія), а також reports/m3_events/<run>/ — статистику й вибірку подій для ручної перевірки.
@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import CACHE_DIR, DATA_DIR, REPORTS_DIR  # noqa: E402
 from prizma import events as ev  # noqa: E402

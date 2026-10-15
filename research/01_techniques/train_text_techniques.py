@@ -1,10 +1,10 @@
 """Навчання XLM-RoBERTa для виявлення технік маніпуляції (модуль 1) з командного рядка.
 
 Для довгого навчання на десктопі з RTX 5070 зручніше запускати цей скрипт, а не ноутбук:
-    python scripts/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
+    python research/01_techniques/train_text_techniques.py --model xlm-roberta-large --run xlmr_large_v1
 
 Швидка перевірка працездатності на процесорі (крихітна модель, кілька кроків):
-    python scripts/train_text_techniques.py --smoke
+    python research/01_techniques/train_text_techniques.py --smoke
 
 Результати (логіти OOF і тесту, історія навчання) зберігаються в PRIZMA_HOME/models/m1_text/<run>/,
 а копія невеликих файлів — у reports/m1_text/<run>/ (для ноутбука й git).
@@ -16,7 +16,7 @@ import shutil
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import MODELS_DIR, REPORTS_DIR, ensure_dirs, set_seed  # noqa: E402
 from prizma.data import unlp  # noqa: E402
@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--dtype", default=None, help="«bfloat16» — ваги в bf16 (для LLM на кшталт Gemma)")
     ap.add_argument("--attn", default=None, help="реалізація уваги; для Gemma 2 — «eager»")
     ap.add_argument("--augment-translations", action="store_true",
-                    help="H4: додати до навчання переклади постів іншою мовою (scripts/translate_unlp_train.py)")
+                    help="H4: додати до навчання переклади постів іншою мовою (research/core/C4_translation_aug/translate_unlp_train.py)")
     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
     a = ap.parse_args()
 

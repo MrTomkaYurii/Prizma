@@ -1,7 +1,7 @@
 """Обробка фото з Telegram (модуль 4) на повному архіві: реєстрація → PDQ-хеші → (за бажанням) OCR.
 
-    python scripts/process_images.py            # реєстрація фото, зібраних через API, і хеші PDQ (хвилини)
-    python scripts/process_images.py --ocr      # + розпізнавання тексту на фото (години — краще на ніч)
+    python research/05_images/process_images.py            # реєстрація фото, зібраних через API, і хеші PDQ (хвилини)
+    python research/05_images/process_images.py --ocr      # + розпізнавання тексту на фото (години — краще на ніч)
 
 Фото, зібрані через API, лежать у posts.photo_path; конвеєр prizma.images.pipeline раніше реєстрував лише ті,
 що скачував сам за photo_url (веб-режим). Повторний запуск обробляє лише нове.
@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.collect import store  # noqa: E402
 from prizma.images import pipeline as ip  # noqa: E402

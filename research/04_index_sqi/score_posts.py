@@ -1,7 +1,7 @@
 """Пакетна оцінка постів Telegram власною моделлю технік (Gemma 2-2B + LoRA, фолд 0) — для SQI та ядра роботи (SQI-E).
 
-    python scripts/score_posts.py                 # оцінити всі ще не оцінені пости
-    python scripts/score_posts.py --limit 500     # пробний запуск
+    python research/04_index_sqi/score_posts.py                 # оцінити всі ще не оцінені пости
+    python research/04_index_sqi/score_posts.py --limit 500     # пробний запуск
 
 Читає C:\\prizma\\data\\telegram\\posts.sqlite лише на читання (збір може йти паралельно) і пише в окрему базу
 C:\\prizma\\data\\analysis.sqlite, таблиця technique_scores: відкалібровані (Платт) імовірності 10 технік, k1 (максимум),
@@ -20,11 +20,12 @@ from pathlib import Path
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, MODELS_DIR, REPORTS_DIR  # noqa: E402
 from prizma.data.unlp import guess_lang  # noqa: E402
 from prizma.text import postprocess as pp  # noqa: E402
+from prizma.text.infer import load_gemma  # noqa: E402
 
 MODEL_TAG = "gemma2_2b_lora_v1_fold0"
 POSTS_DB = DATA_DIR / "telegram" / "posts.sqlite"
@@ -33,17 +34,7 @@ MIN_CHARS = 20  # коротші пости (підписи до фото, «�
 
 
 def load_model(device, run: str = "gemma2_2b_lora_v1"):
-    from peft import PeftModel
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-    adapter = MODELS_DIR / "m1_text" / run / "model_fold0"
-    tok = AutoTokenizer.from_pretrained(adapter)
-    base = AutoModelForSequenceClassification.from_pretrained(
-        "google/gemma-2-2b", num_labels=10, problem_type="multi_label_classification",
-        dtype=torch.bfloat16, attn_implementation="eager")
-    base.config.pad_token_id = tok.pad_token_id
-    model = PeftModel.from_pretrained(base, adapter).to(device).eval()
-    return tok, model
+    return load_gemma(device, run)
 
 
 def main():

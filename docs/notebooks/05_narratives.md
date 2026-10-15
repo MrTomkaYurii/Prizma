@@ -1,6 +1,6 @@
 # Ноутбук 05. Політична релевантність і наративи
 
-**Файл:** `notebooks/05_narratives.ipynb` · **Генератор:** `scripts/build_notebook_m5.py` ·
+**Файл:** `notebooks/05_narratives.ipynb` · **Генератор:** `research/06_narratives/build_notebook_m5.py` ·
 **Код:** `src/prizma/annotate/` · **Результати:** `reports/m5_narratives/` ·
 **У дипломі:** розділ 1 (табл. 1.6, таксономія), розділ 2 (п. 2.1, 2.2.3–2.2.4), розділи 3–4
 

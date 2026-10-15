@@ -1,16 +1,16 @@
 """Збір постів з Telegram-каналів реєстру (модуль 2).
 
 Перший запуск (вхід в акаунт; вводите номер телефону й код з застосунку Telegram):
-    python scripts/collect_telegram.py --login
+    python research/03_collection/collect_telegram.py --login
 
 Повний збір за останні 90 днів для всіх каналів реєстру (з фото):
-    python scripts/collect_telegram.py --days 90 --media
+    python research/03_collection/collect_telegram.py --days 90 --media
 
 Лише одна група каналів:
-    python scripts/collect_telegram.py --group official_list --days 30
+    python research/03_collection/collect_telegram.py --group official_list --days 30
 
 Пробна вибірка без ключів (останні ≈ 60 постів кожного каналу з публічної сторінки t.me/s):
-    python scripts/collect_telegram.py --web-sample --pages 3
+    python research/03_collection/collect_telegram.py --web-sample --pages 3
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.collect import store, web  # noqa: E402
 from prizma.collect.registry import load_registry  # noqa: E402

@@ -1,0 +1,209 @@
+{
+  "events_run": "events_v2",
+  "n_boot": 300,
+  "ci": 0.9,
+  "mixed_channels": {
+    "insiderUKR": {
+      "uk": 279,
+      "ru": 2214
+    },
+    "openukraine": {
+      "uk": 165,
+      "ru": 2517
+    },
+    "uniannet": {
+      "uk": 364,
+      "ru": 5357
+    },
+    "vanek_nikolaev": {
+      "uk": 233,
+      "ru": 1000
+    },
+    "znua_live": {
+      "uk": 6058,
+      "ru": 330
+    }
+  },
+  "rows": [
+    {
+      "model": "gemma2_2b_lora_v1_fold0",
+      "config": "SQI (сирий)",
+      "auc": 0.9286,
+      "group": 0.2148,
+      "group_lo": 0.1049,
+      "group_hi": 0.4342,
+      "lang": 0.1311,
+      "lang_lo": 0.096,
+      "lang_hi": 0.1907,
+      "lang_within": 0.0685,
+      "lang_within_lo": 0.0067,
+      "lang_within_hi": 0.1442,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "gemma2_2b_lora_v1_fold0",
+      "config": "SQI (сирий, без згладжування)",
+      "auc": 0.9286,
+      "group": 0.2148,
+      "group_lo": 0.1049,
+      "group_hi": 0.4342,
+      "lang": 0.1311,
+      "lang_lo": 0.096,
+      "lang_hi": 0.1907,
+      "lang_within": 0.0685,
+      "lang_within_lo": 0.0067,
+      "lang_within_hi": 0.1442,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "gemma2_2b_lora_v1_fold0",
+      "config": "SQI-E наївний μ, k=3",
+      "auc": 0.9167,
+      "group": 0.195,
+      "group_lo": 0.0896,
+      "group_hi": 0.4049,
+      "lang": 0.0998,
+      "lang_lo": 0.0668,
+      "lang_hi": 0.1577,
+      "lang_within": 0.0568,
+      "lang_within_lo": 0.0067,
+      "lang_within_hi": 0.1187,
+      "kendall_vs_raw": 0.9373
+    },
+    {
+      "model": "gemma2_2b_lora_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=1",
+      "auc": 0.9167,
+      "group": 0.1871,
+      "group_lo": 0.0828,
+      "group_hi": 0.3935,
+      "lang": 0.0975,
+      "lang_lo": 0.0629,
+      "lang_hi": 0.1536,
+      "lang_within": 0.0574,
+      "lang_within_lo": 0.005,
+      "lang_within_hi": 0.1166,
+      "kendall_vs_raw": 0.9202
+    },
+    {
+      "model": "gemma2_2b_lora_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=3",
+      "auc": 0.9167,
+      "group": 0.1964,
+      "group_lo": 0.0905,
+      "group_hi": 0.4071,
+      "lang": 0.1067,
+      "lang_lo": 0.0716,
+      "lang_hi": 0.165,
+      "lang_within": 0.0618,
+      "lang_within_lo": 0.0064,
+      "lang_within_hi": 0.1251,
+      "kendall_vs_raw": 0.9544
+    },
+    {
+      "model": "gemma2_2b_lora_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=10",
+      "auc": 0.9167,
+      "group": 0.2055,
+      "group_lo": 0.0972,
+      "group_hi": 0.4203,
+      "lang": 0.1172,
+      "lang_lo": 0.0823,
+      "lang_hi": 0.1765,
+      "lang_within": 0.0658,
+      "lang_within_lo": 0.0068,
+      "lang_within_hi": 0.134,
+      "kendall_vs_raw": 0.9772
+    },
+    {
+      "model": "gemma2_2b_lora_aug_v1_fold0",
+      "config": "SQI (сирий)",
+      "auc": 0.9524,
+      "group": 0.2564,
+      "group_lo": 0.13,
+      "group_hi": 0.5242,
+      "lang": 0.0706,
+      "lang_lo": 0.0314,
+      "lang_hi": 0.121,
+      "lang_within": 0.0653,
+      "lang_within_lo": 0.0122,
+      "lang_within_hi": 0.1274,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "gemma2_2b_lora_aug_v1_fold0",
+      "config": "SQI (сирий, без згладжування)",
+      "auc": 0.9524,
+      "group": 0.2564,
+      "group_lo": 0.13,
+      "group_hi": 0.5242,
+      "lang": 0.0706,
+      "lang_lo": 0.0314,
+      "lang_hi": 0.121,
+      "lang_within": 0.0653,
+      "lang_within_lo": 0.0122,
+      "lang_within_hi": 0.1274,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "gemma2_2b_lora_aug_v1_fold0",
+      "config": "SQI-E наївний μ, k=3",
+      "auc": 0.9524,
+      "group": 0.2371,
+      "group_lo": 0.1141,
+      "group_hi": 0.4847,
+      "lang": 0.0431,
+      "lang_lo": 0.0038,
+      "lang_hi": 0.0927,
+      "lang_within": 0.0544,
+      "lang_within_lo": 0.0114,
+      "lang_within_hi": 0.1069,
+      "kendall_vs_raw": 0.9202
+    },
+    {
+      "model": "gemma2_2b_lora_aug_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=1",
+      "auc": 0.9405,
+      "group": 0.2288,
+      "group_lo": 0.1055,
+      "group_hi": 0.4698,
+      "lang": 0.0402,
+      "lang_lo": -0.0024,
+      "lang_hi": 0.0917,
+      "lang_within": 0.0553,
+      "lang_within_lo": 0.0123,
+      "lang_within_hi": 0.1052,
+      "kendall_vs_raw": 0.8974
+    },
+    {
+      "model": "gemma2_2b_lora_aug_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=3",
+      "auc": 0.9524,
+      "group": 0.2381,
+      "group_lo": 0.1138,
+      "group_hi": 0.4863,
+      "lang": 0.0478,
+      "lang_lo": 0.007,
+      "lang_hi": 0.0986,
+      "lang_within": 0.0586,
+      "lang_within_lo": 0.0123,
+      "lang_within_hi": 0.1115,
+      "kendall_vs_raw": 0.9259
+    },
+    {
+      "model": "gemma2_2b_lora_aug_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=10",
+      "auc": 0.9524,
+      "group": 0.2474,
+      "group_lo": 0.1222,
+      "group_hi": 0.5042,
+      "lang": 0.0571,
+      "lang_lo": 0.0176,
+      "lang_hi": 0.1073,
+      "lang_within": 0.062,
+      "lang_within_lo": 0.0123,
+      "lang_within_hi": 0.1186,
+      "kendall_vs_raw": 0.9544
+    }
+  ]
+}

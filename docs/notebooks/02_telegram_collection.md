@@ -1,6 +1,6 @@
 # Ноутбук 02. Збір постів з Telegram і перший погляд на канали
 
-**Файл:** `notebooks/02_telegram_collection.ipynb` · **Генератор:** `scripts/build_notebook_m2.py` ·
+**Файл:** `notebooks/02_telegram_collection.ipynb` · **Генератор:** `research/03_collection/build_notebook_m2.py` ·
 **Код:** `src/prizma/collect/` · **Результати:** `reports/m2_collection/` · **У дипломі:** розділ 2 (п. 2.2.2), розділи 3–4
 
 ---
@@ -23,7 +23,7 @@
 
 | | |
 |---|---|
-| **Вхід** | реєстр каналів `configs/channels_seed.csv`; пости, зібрані скриптом `scripts/collect_telegram.py` |
+| **Вхід** | реєстр каналів `configs/channels_seed.csv`; пости, зібрані скриптом `research/03_collection/collect_telegram.py` |
 | **Вихід** | база `C:\prizma\data\telegram\posts.sqlite` (таблиці `channels`, `posts`), графіки в `reports/m2_collection/figures/` |
 
 ---

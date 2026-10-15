@@ -1,11 +1,11 @@
 """Навчання моделі фрагментів (підсвітки) на UNLP 2025: XLM-RoBERTa позначає маніпулятивні фрагменти тексту.
 
-    python scripts/train_spans.py --run spans_xlmr_v1            # повне навчання на GPU (5 фолдів)
-    python scripts/train_spans.py --smoke                        # швидка перевірка на крихітній моделі
+    python research/02_spans/train_spans.py --run spans_xlmr_v1            # повне навчання на GPU (5 фолдів)
+    python research/02_spans/train_spans.py --smoke                        # швидка перевірка на крихітній моделі
 
 Результати: PRIZMA_HOME/models/m1_spans/<run>/ (імовірності символів, ваги фолду 0) і
 reports/m1_spans/<run>/metrics.json (поріг, F1 на OOF і тесті Public/Private, за мовами).
-Монітор: python scripts/monitor_training.py --run <run>
+Монітор: python research/_automation/monitor_training.py --run <run>
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, MODELS_DIR, REPORTS_DIR, ensure_dirs, set_seed  # noqa: E402
 from prizma.data import unlp  # noqa: E402

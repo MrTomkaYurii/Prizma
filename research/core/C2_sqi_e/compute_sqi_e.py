@@ -1,6 +1,6 @@
 """Порівняння сирого SQI і SQI-E (з поправкою на подію) на постах Telegram — гіпотези H1, H2, H5 ядра роботи.
 
-    python scripts/compute_sqi_e.py --events-run events_v2
+    python research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v2
 
 Потрібні: analysis.sqlite (technique_scores — score_posts.py; post_events — build_events.py) і posts.sqlite.
 Результат: reports/m3_sqi_e/<run>/ — metrics.json (AUC, ефекти групи й мови, залежність від тематики) і sources.csv.
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "src"))  # корінь репозиторію
 
 from prizma.config import DATA_DIR, REPORTS_DIR  # noqa: E402
 from prizma.index import sqi, validate  # noqa: E402
