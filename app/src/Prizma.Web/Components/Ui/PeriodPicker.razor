@@ -25,8 +25,8 @@
                 <b class="pz-mono">@first.AddDays(_b).ToString("dd.MM.yyyy")</b>
                 <span class="pz-dim pz-small">(@(_b - _a + 1) дн.)</span>
             </div>
-            <div class="pz-range">
-                <div class="pz-range-track"><span style="left:@Pct(_a, days);width:@Pct(_b - _a, days)"></span></div>
+            <div class="pz-drange">
+                <div class="pz-drange-track"><span style="left:@Pct(_a, days);width:@Pct(_b - _a, days)"></span></div>
                 <input type="range" min="0" max="@days" value="@_a" aria-label="Початок періоду"
                        @oninput="e => { _a = Math.Min(int.Parse(e.Value!.ToString()!), _b); }" />
                 <input type="range" min="0" max="@days" value="@_b" aria-label="Кінець періоду"

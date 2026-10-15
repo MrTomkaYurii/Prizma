@@ -223,13 +223,13 @@ a.pz-tr:hover { background: var(--pz-surface); }
 .pz-period-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 340px; background: var(--pz-surface); border: 1px solid var(--pz-line-2); border-radius: 12px; padding: 14px 16px; box-shadow: 0 12px 32px rgba(0,0,0,.5); display: grid; gap: 12px; }
 .pz-period-dates { display: flex; gap: 8px; align-items: baseline; }
 .pz-period-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.pz-range { position: relative; height: 28px; }
-.pz-range-track { position: absolute; left: 0; right: 0; top: 12px; height: 4px; background: var(--pz-surface-2); border-radius: 2px; }
-.pz-range-track span { position: absolute; top: 0; height: 100%; background: var(--pz-yellow); border-radius: 2px; }
-.pz-range input[type=range] { position: absolute; left: 0; right: 0; top: 4px; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; height: 20px; }
-.pz-range input[type=range]::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pz-yellow); border: 2px solid var(--pz-black); cursor: pointer; }
-.pz-range input[type=range]::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: var(--pz-yellow); border: 2px solid var(--pz-black); cursor: pointer; }
-.pz-range input[type=range]::-webkit-slider-runnable-track { background: none; }
+.pz-drange { position: relative; height: 28px; }
+.pz-drange-track { position: absolute; left: 0; right: 0; top: 12px; height: 4px; background: var(--pz-surface-2); border-radius: 2px; }
+.pz-drange-track span { position: absolute; top: 0; height: 100%; background: var(--pz-yellow); border-radius: 2px; }
+.pz-drange input[type=range] { position: absolute; left: 0; right: 0; top: 4px; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; height: 20px; }
+.pz-drange input[type=range]::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--pz-yellow); border: 2px solid var(--pz-black); cursor: pointer; }
+.pz-drange input[type=range]::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: var(--pz-yellow); border: 2px solid var(--pz-black); cursor: pointer; }
+.pz-drange input[type=range]::-webkit-slider-runnable-track { background: none; }
 .pz-period-note { font-size: 12px; color: var(--pz-dim); }
 @media (max-width: 700px) { .pz-period-pop { right: auto; left: 0; width: min(340px, calc(100vw - 32px)); } }
 .pz-periodbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; padding: 10px 24px 0; max-width: 1480px; margin: 0 auto; }
