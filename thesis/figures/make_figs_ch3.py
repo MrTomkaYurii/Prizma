@@ -189,6 +189,78 @@ def fig_natural_pairs():
     save(fig, "fig3_6_natural_pairs.png")
 
 
+ACT = {"A1": "Президент і ОП", "A2": "Уряд", "A3": "Рада й політики", "A4": "Сили оборони / ТЦК", "A5": "Правоохоронці й суди",
+       "A6": "Суспільство", "A7": "США", "A8": "ЄС і НАТО", "A9": "Росія", "A10": "Інші держави"}
+
+
+# ---------- Рис. 3.7 Модель фрагментів і таблиця лідерів UNLP 2025 ----------
+def fig_spans_leaderboard():
+    m = load("m1_spans", "spans_metric_v1", "metrics.json")
+    rows = [(k.split(". ", 1)[1], v, GRID) for k, v in m["leaderboard_private"].items()]
+    for name, key, col in [("ПРИЗМА (char-F1)", "char", AUG), ("ПРИЗМА (word-F1)", "word", "#174f91")]:
+        rows.append((name, m["models"]["spans_xlmr_v1"]["private"][key]["micro"], col))
+    rows.sort(key=lambda r: r[1])
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    bars = ax.barh([r[0] for r in rows], [r[1] for r in rows], color=[r[2] for r in rows], edgecolor=K, lw=0.5)
+    for b, r in zip(bars, rows):
+        ax.text(r[1] + 0.003, b.get_y() + b.get_height() / 2, f"{r[1]:.3f}".replace(".", ","), va="center", fontsize=12)
+    ax.set_xlim(0.55, 0.66); ax.set_xlabel("F1 на прихованій тестовій вибірці (Private)")
+    grid(ax, "x"); save(fig, "fig3_7_spans_leaderboard.png")
+
+
+# ---------- Рис. 3.8 Узгодженість розмітників політичного шару ----------
+def fig_agreement():
+    m = load("m7_political", "agreement_v3", "metrics.json")["pairs"]
+    fields = [("relevant", "політичність"), ("any_narrative", "є наратив"), ("target_tone_all_actors", "мішень + тон"),
+              ("tone_given_both_target", "тон за спільної" + chr(10) + "мішені")]
+    pairs = [("author~claude", "автор ~ Claude", AUG), ("author~qwen3", "автор ~ Qwen3-14B", BASE), ("claude~qwen3", "Claude ~ Qwen3-14B", "#d6d4ce")]
+    x = np.arange(len(fields)); w = 0.27
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    for i, (key, lab, col) in enumerate(pairs):
+        vals = [m[key][f]["alpha"] for f, _ in fields]
+        label_bars(ax, ax.bar(x + (i - 1) * w, vals, w, color=col, edgecolor=K, lw=0.5, label=lab), dy=0.02)
+    ax.axhline(0, color=K, lw=0.8); ax.axhline(0.667, color=K, lw=0.8, ls="--")
+    ax.text(len(fields) - 0.5, 0.68, "α = 0,667", ha="right", va="bottom", fontsize=11)
+    ax.set_xticks(x, [f for _, f in fields]); ax.set_ylabel("α Кріппендорфа"); ax.set_ylim(-0.85, 1.1)
+    ax.legend(frameon=False, fontsize=12, loc="lower left"); grid(ax); save(fig, "fig3_8_agreement.png")
+
+
+# ---------- Рис. 3.9 Профіль негативу щодо мішеней за групами каналів ----------
+def fig_political_profile():
+    with open(os.path.join(REP, "m7_political", "asymmetry_aug_v2", "channels.csv"), encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    acts = list(ACT)
+    fig, ax = plt.subplots(figsize=(10, 6))
+    y = np.arange(len(acts)); h = 0.38
+    for i, g in enumerate(["imi_white", "official_list"]):
+        col, lab = GRP[g]
+        rs = [r for r in rows if r["grp"] == g]
+        vals = [np.mean([float(r[f"{a}_s"]) for r in rs]) for a in acts]
+        bars = ax.barh(y + (0.5 - i) * h, vals, h, color=col, edgecolor=K, lw=0.5, label=f"{lab} ({len(rs)} кан.)")
+        for b, v in zip(bars, vals):
+            ax.text(v + 0.01, b.get_y() + b.get_height() / 2, f"{v:.2f}".replace(".", ","), va="center", fontsize=11)
+    ax.set_yticks(y, [ACT[a] for a in acts]); ax.invert_yaxis()
+    ax.set_xlabel("згладжена частка негативних згадок s_ca (середнє по каналах)"); ax.set_xlim(0, 0.9)
+    ax.legend(frameon=False, fontsize=12, loc="lower right"); grid(ax, "x"); save(fig, "fig3_9_political_profile.png")
+
+
+# ---------- Рис. 3.10 Мовний ярлик класифікатора мішеней до і після донавчання на перекладах ----------
+def fig_targets_lang():
+    before = load("m7_political", "targets_lang_v1", "metrics.json")["by_actor_neg"]
+    after = load("m7_political", "targets_lang_aug_v2", "metrics.json")["by_actor_neg"]
+    acts = list(ACT); y = np.arange(len(acts)); h = 0.38
+    fig, ax = plt.subplots(figsize=(10, 6))
+    for i, (d, lab, col) in enumerate([(before, "без перекладів (v1)", BASE), (after, "з перекладами (v2, ансамбль)", AUG)]):
+        m = np.array([d[a]["mean"] for a in acts])
+        lo = m - np.array([d[a]["ci90"][0] for a in acts]); hi = np.array([d[a]["ci90"][1] for a in acts]) - m
+        ax.barh(y + (i - 0.5) * h, m, h, color=col, edgecolor=K, lw=0.5, xerr=[lo, hi], ecolor=K, capsize=2, label=lab)
+    ax.axvline(0, color=K, lw=0.8)
+    ax.set_yticks(y, [ACT[a] for a in acts]); ax.invert_yaxis()
+    ax.set_xlabel("P(негатив, ru) − P(негатив, uk) на природних парах, 90 % ДІ")
+    ax.legend(frameon=False, fontsize=12, loc="lower left"); grid(ax, "x"); save(fig, "fig3_10_targets_lang.png")
+
+
 if __name__ == "__main__":
     fig_translation(); fig_fpr_quality(); fig_effects(); fig_channels(); fig_learning(); fig_natural_pairs()
-    print("Готово: fig3_1 … fig3_6")
+    fig_spans_leaderboard(); fig_agreement(); fig_political_profile(); fig_targets_lang()
+    print("Готово: fig3_1 … fig3_10")

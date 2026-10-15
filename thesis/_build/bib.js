@@ -232,4 +232,18 @@ module.exports = {
     text: `Kaushik D., Hovy E., Lipton Z. C. Learning the Difference that Makes a Difference with Counterfactually-Augmented Data. International Conference on Learning Representations (ICLR 2020). 2020. URL: https://arxiv.org/abs/1909.12434 ${ACC}.` },
   libovicky2020: { v: "🟡", topic: "models",
     text: `Libovický J., Rosa R., Fraser A. On the Language Neutrality of Pre-trained Multilingual Representations. Findings of the Association for Computational Linguistics: EMNLP 2020. Online, 2020. P. 1663–1674. DOI: 10.18653/v1/2020.findings-emnlp.150.` },
+
+  // ---------- Розділи 3–4: калібрування, вирівнювання слів, видобування тексту, розмітник, програмні засоби (додано 15.10.2026) ----------
+  platt1999: { v: "🟡", topic: "models",
+    text: `Platt J. Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods. Advances in Large Margin Classifiers / ed. by A. Smola et al. Cambridge, MA : MIT Press, 1999. P. 61–74.` },
+  jalili2020: { v: "🟡", topic: "models",
+    text: `Jalili Sabet M., Dufter P., Yvon F., Schütze H. SimAlign: High Quality Word Alignments Without Parallel Training Data Using Static and Contextualized Embeddings. Findings of the Association for Computational Linguistics: EMNLP 2020. Online, 2020. P. 1627–1643. DOI: 10.18653/v1/2020.findings-emnlp.147.` },
+  barbaresi2021: { v: "🟡", topic: "tools",
+    text: `Barbaresi A. Trafilatura: A Web Scraping Library and Command-Line Tool for Text Discovery and Extraction. Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics: System Demonstrations. Online, 2021. P. 122–131. DOI: 10.18653/v1/2021.acl-demo.15.` },
+  claude2026: { v: "🟡", topic: "models",
+    text: `Claude Opus 5.5 : model card / Anthropic. 2026. URL: https://www.anthropic.com/claude ${ACC}.` },
+  fastapi: { v: "🟡", topic: "tools",
+    text: `FastAPI : documentation. URL: https://fastapi.tiangolo.com/ ${ACC}.` },
+  blazor: { v: "🟡", topic: "tools",
+    text: `ASP.NET Core Blazor : documentation / Microsoft. URL: https://learn.microsoft.com/aspnet/core/blazor/ ${ACC}.` },
 };
