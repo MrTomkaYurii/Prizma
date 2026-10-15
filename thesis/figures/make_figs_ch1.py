@@ -264,7 +264,7 @@ def fig_taxonomy():
         box(ax, x, 0.22, W, 0.31, body, fc="white", ec=ec, fs=12, lw=1.2)
         ax.annotate("", xy=(x + W / 2, 0.69), xytext=(0.5, 0.84), arrowprops=dict(arrowstyle="-|>", color=K, lw=1.1))
         ax.annotate("", xy=(x + W / 2, 0.135), xytext=(x + W / 2, 0.22), arrowprops=dict(arrowstyle="-|>", color=K, lw=1.1))
-    box(ax, 0.02, 0.02, 0.96, 0.11, "Ваги шкідливості (експертні попарні порівняння)\n→ сигнал маніпулятивності в індексі джерела", fc="#f3f2ee", ec=K, fs=12)
+    box(ax, 0.02, 0.02, 0.96, 0.11, "Ваги шкідливості (попарні порівняння: автор + панель мовних моделей)\n→ сигнал маніпулятивності в індексі джерела", fc="#f3f2ee", ec=K, fs=12)
     save(fig, "fig1_10_taxonomy.png")
 
 

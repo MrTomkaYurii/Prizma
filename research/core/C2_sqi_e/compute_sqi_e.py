@@ -1,6 +1,6 @@
 """Порівняння сирого SQI і SQI-E (з поправкою на подію) на постах Telegram — гіпотези H1, H2, H5 ядра роботи.
 
-    python research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v2
+    python research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v2 --model-tag gemma2_2b_lora_aug_v1_fold0 --run sqi_e_v4
 
 Потрібні: analysis.sqlite (technique_scores — score_posts.py; post_events — build_events.py) і posts.sqlite.
 Результат: reports/m3_sqi_e/<run>/ — metrics.json (AUC, ефекти групи й мови, залежність від тематики) і sources.csv.
@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser(description="SQI vs SQI-E")
     ap.add_argument("--events-run", default="events_v2")
     ap.add_argument("--k", type=float, default=3.0, help="сила згладжування очікуваного рівня події")
-    ap.add_argument("--run", default="sqi_e_v1")
+    ap.add_argument("--run", required=True, help="назва запуску (нова для кожного експерименту) — існуючі результати не перезаписуються")
     ap.add_argument("--model-tag", default=MODEL_TAG, help="модель у technique_scores (напр. gemma2_2b_lora_aug_v1_fold0)")
     ap.add_argument("--mode", choices=["naive", "lang_balanced"], default="lang_balanced",
                     help="naive — усі інші джерела події; lang_balanced — рівні ваги мов (див. sqi_e.py)")

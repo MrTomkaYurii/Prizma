@@ -26,7 +26,7 @@ from prizma.text import baseline, xlmr  # noqa: E402
 def main():
     ap = argparse.ArgumentParser(description="Модуль 1: навчання XLM-R на UNLP 2025")
     ap.add_argument("--model", default="xlm-roberta-large")
-    ap.add_argument("--run", default="xlmr_large_v1", help="назва запуску (папка з результатами)")
+    ap.add_argument("--run", default=None, help="назва запуску (папка з результатами; нова для кожного експерименту)")
     ap.add_argument("--epochs", type=int, default=4)
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--batch-size", type=int, default=8)
@@ -40,6 +40,8 @@ def main():
                     help="H4: додати до навчання переклади постів іншою мовою (research/core/C4_translation_aug/translate_unlp_train.py)")
     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
     a = ap.parse_args()
+    if not a.run and not a.smoke:
+        ap.error("вкажіть --run (нова назва запуску, напр. xlmr_large_v2) — щоб не перезаписати існуючі результати")
 
     ensure_dirs(); set_seed(2026)
     d = unlp.load()

@@ -1,7 +1,7 @@
 """Тест перекладу (ядро роботи, гіпотеза H3): чи змінює детектор оцінку того самого змісту іншою мовою.
 
-    python research/core/C3_translation_test/translation_test.py                    # 600 постів UNLP-тесту + 600 постів Telegram
-    python research/core/C3_translation_test/translation_test.py --n-unlp 100 --n-tg 100   # швидка проба
+    python research/core/C3_translation_test/translation_test.py --run translation_v2   # 600 постів UNLP-тесту + 600 постів Telegram
+    python research/core/C3_translation_test/translation_test.py --n-unlp 100 --n-tg 100 --run translation_probe2   # швидка проба
 
 Пост перекладається uk→ru або ru→uk моделлю машинного перекладу NLLB-200 (не генеративна LLM), обидві версії
 оцінюються тим самим детектором (Gemma 2-2B + LoRA, фолд 0, Платт, пороги). Якщо детектор оцінює зміст, а не мову,
@@ -42,7 +42,7 @@ def main():
     ap = argparse.ArgumentParser(description="Тест перекладу uk↔ru для детектора технік")
     ap.add_argument("--n-unlp", type=int, default=600)
     ap.add_argument("--n-tg", type=int, default=600)
-    ap.add_argument("--run", default="translation_v1")
+    ap.add_argument("--run", required=True, help="назва запуску (нова для кожного експерименту) — існуючі результати не перезаписуються")
     ap.add_argument("--model-run", default=None,
                     help="H4: інша модель (папка в models/m1_text, фолд 0); калібрування й пороги — з її OOF фолду 0")
     ap.add_argument("--reuse-pairs", default=None, help="взяти тексти й переклади з pairs.csv попереднього запуску")

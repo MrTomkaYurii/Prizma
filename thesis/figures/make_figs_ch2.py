@@ -53,7 +53,7 @@ def fig_method():
             bbox=dict(fc="white", ec="none", pad=2), zorder=5)
     box(ax, 0.005, 0.395, 0.99, 0.105, "Байєсівське згладжування (емпіричний Баєс):\n" + r"$\hat{r}_k(s,t)=\left(\alpha_k+\Sigma_i \omega_i\,\tilde{x}_k(p_i)\right)\,/\,\left(\alpha_k+\beta_k+\Sigma_i \omega_i\right)$", fc=L1, ec=S1, fs=13)
     arrow(ax, 0.5, 0.395, 0.5, 0.355)
-    box(ax, 0.005, 0.245, 0.99, 0.105, r"Агрегування:   $\mathrm{SQI}(s,t)=100\cdot\left(1-\Sigma_k w_k\,\hat{r}_k(s,t)\right)$" + "\nваги $w_k$: експертні (AHP) → навчені за еталонами", fc=L1, ec=S1, fs=13)
+    box(ax, 0.005, 0.245, 0.99, 0.105, r"Агрегування:   $\mathrm{SQI}(s,t)=100\cdot\left(1-\Sigma_k w_k\,\hat{r}_k(s,t)\right)$" + "\nваги $w_k$: апріорні (рівні) → навчені за еталонами", fc=L1, ec=S1, fs=13)
     for x in (0.15, 0.5, 0.85): arrow(ax, x, 0.245, x, 0.175)
     box(ax, 0.005, 0.03, 0.29, 0.14, "Оцінка SQI\n(0–100)", fs=12.5, bold=True)
     box(ax, 0.355, 0.03, 0.29, 0.14, "Довірчий інтервал\n(бутстреп / Beta)", fs=12.5, bold=True)

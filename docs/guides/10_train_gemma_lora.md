@@ -67,3 +67,22 @@ python research/01_techniques/train_text_techniques.py --model google/gemma-2-2b
 ---
 
 ✅ **Готово, якщо** в `reports\m1_text\gemma2_2b_lora_v1` є `logits.npz` і `run.json` з усіма 5 фолдами.
+
+## Варіант з перекладами (основна модель з 15.10.2026)
+
+Та сама Gemma, але кожен навчальний пост додається ще й у перекладі іншою мовою з тими самими мітками.
+Так модель перестає вважати російську мову ознакою маніпуляції (детально — `research/core/C4_translation_aug/README.md`).
+
+1. Один раз перекласти навчальні пости UNLP (GPU, ≈ 20 хв):
+
+   ```powershell
+   python research/core/C4_translation_aug/translate_unlp_train.py --batch 32
+   ```
+
+2. Навчити (≈ 40 хв на фолд — даних удвічі більше):
+
+   ```powershell
+   python research/01_techniques/train_text_techniques.py --model google/gemma-2-2b --run gemma2_2b_lora_aug_v1 --lora-r 16 --lr 1e-4 --epochs 3 --batch-size 4 --grad-accum 4 --dtype bfloat16 --attn eager --augment-translations
+   ```
+
+Зручніше — нічною чергою ([12](12_night_queues.md)).

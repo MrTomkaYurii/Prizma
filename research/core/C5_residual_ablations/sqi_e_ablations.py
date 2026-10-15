@@ -1,7 +1,7 @@
 """Абляції й стійкість SQI-E (ядро роботи, H5): що дає кожен компонент і чи тримаються висновки з різними детекторами.
 
-    python research/core/C5_residual_ablations/sqi_e_ablations.py                                   # Gemma база і Gemma + переклади
-    python research/core/C5_residual_ablations/sqi_e_ablations.py --models gemma2_2b_lora_aug_v1_fold0 xlmr_large_v1_fold0
+    python research/core/C5_residual_ablations/sqi_e_ablations.py --run ablations_v2               # Gemma база і Gemma + переклади
+    python research/core/C5_residual_ablations/sqi_e_ablations.py --models gemma2_2b_lora_aug_v1_fold0 xlmr_large_v1_fold0 --run ablations_x
 
 Для кожної моделі (тег у analysis.sqlite → technique_scores) і кожної конфігурації індексу рахує:
   * AUC розрізнення білого списку ІМІ і переліків СБУ/РНБО за індексом каналу;
@@ -73,7 +73,7 @@ def main():
     ap.add_argument("--models", nargs="+", default=["gemma2_2b_lora_v1_fold0", "gemma2_2b_lora_aug_v1_fold0"])
     ap.add_argument("--events-run", default="events_v2")
     ap.add_argument("--n-boot", type=int, default=300)
-    ap.add_argument("--run", default="ablations_v1")
+    ap.add_argument("--run", required=True, help="назва запуску (нова для кожного експерименту) — існуючі результати не перезаписуються")
     a = ap.parse_args()
 
     an = sqlite3.connect(DATA_DIR / "analysis.sqlite")

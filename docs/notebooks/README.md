@@ -13,6 +13,7 @@
 | `notebooks/03_source_index.ipynb` | [03_source_index.md](03_source_index.md) | Як із оцінок окремих постів отримати чесну оцінку всього каналу? |
 | `notebooks/04_images.ipynb` | [04_images.md](04_images.md) | Що дають зображення: повтори, текст на картинках, відповідність підпису? |
 | `notebooks/05_narratives.ipynb` | [05_narratives.md](05_narratives.md) | Які пости політичні і які пропагандистські наративи вони просувають? |
+| `notebooks/06_core_sqi_e.ipynb` | [06_core_sqi_e.md](06_core_sqi_e.md) | ⭐ Ядро: як оцінити канал чесно — з поправкою на подію та мову? |
 
 ## Як ноутбуки пов'язані між собою
 

@@ -39,7 +39,7 @@ def gold_test(d) -> list[list[tuple[int, int]]]:
 def main():
     ap = argparse.ArgumentParser(description="Модель фрагментів (підсвітки) на UNLP 2025")
     ap.add_argument("--model", default="xlm-roberta-large")
-    ap.add_argument("--run", default="spans_xlmr_v1")
+    ap.add_argument("--run", default=None, help="назва запуску (нова для кожного експерименту) — існуючі результати не перезаписуються")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--batch-size", type=int, default=8)
@@ -57,6 +57,8 @@ def main():
 
     cfg = spans.SpanConfig(model_name=a.model, epochs=a.epochs, lr=a.lr, batch_size=a.batch_size, grad_accum=a.grad_accum)
     folds_to_run = None if a.folds == "all" else [int(x) for x in a.folds.split(",")]
+    if not a.run and not a.smoke:
+        ap.error("вкажіть --run (нова назва запуску, напр. spans_xlmr_v2)")
     if a.smoke:
         cfg = spans.SpanConfig(model_name="hf-tiny-model-private/tiny-random-XLMRobertaXLForSequenceClassification",
                                epochs=1, max_len=64, stride=16, batch_size=4, grad_accum=1, max_steps=3, bf16=False)

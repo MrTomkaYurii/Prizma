@@ -29,6 +29,6 @@ TF-IDF (`baseline_tfidf_fold0`) і XLM-R (`xlmr_large_v1_fold0`) оцінюют�
 
 ## Як запустити
 ```
-python research/core/C5_residual_ablations/sqi_e_ablations.py
+python research/core/C5_residual_ablations/sqi_e_ablations.py --run ablations_v1
 python research/core/C5_residual_ablations/h5_within_channel.py --model-run gemma2_2b_lora_aug_v1
 ```

@@ -1,12 +1,12 @@
 """Побудова подій із постів Telegram (ядро роботи, крок 3.1; також модуль «Теми» застосунку).
 
-    python research/core/C1_events/build_events.py                        # усі пости, параметри за замовчуванням
-    python research/core/C1_events/build_events.py --threshold 0.88       # суворіше (дрібніші події)
-    python research/core/C1_events/build_events.py --sample 3000          # швидка проба на випадковій вибірці
+    python research/core/C1_events/build_events.py --run events_v3         # усі пости, параметри за замовчуванням
+    python research/core/C1_events/build_events.py --run events_t088 --threshold 0.88   # суворіше (дрібніші події)
+    python research/core/C1_events/build_events.py --run events_probe --sample 3000    # швидка проба на випадковій вибірці
 
 Пише в C:\\prizma\\data\\analysis.sqlite таблиці events (подія: час, кількість постів і джерел, ключові слова)
 і post_events (пост → подія), а також reports/m3_events/<run>/ — статистику й вибірку подій для ручної перевірки.
-Ембедінги кешуються в C:\\prizma\\cache\\events_e5.npz (повторний запуск з іншим порогом — без перерахунку).
+Ембедінги кешуються в C:\\prizma\\cache\\events_e5_clean.npz (повторний запуск з іншим порогом — без перерахунку).
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--max-span-h", type=float, default=ev.EventParams.max_span_h)
     ap.add_argument("--sweep", action="store_true", help="лише перебір порогів на кешованих ембедінгах, без запису")
     ap.add_argument("--sample", type=int, default=None)
-    ap.add_argument("--run", default="events_v1")
+    ap.add_argument("--run", required=True, help="назва запуску (нова для кожного перерахунку: events_v3 …) — старі не перезаписуються")
     a = ap.parse_args()
     p = ev.EventParams(threshold=a.threshold, window_h=a.window_h, max_span_h=a.max_span_h)
 

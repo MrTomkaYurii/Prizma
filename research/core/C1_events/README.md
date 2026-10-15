@@ -15,8 +15,8 @@
 
 ## Як запустити
 ```
-python research/core/C1_events/build_events.py                 # основний запуск
-python research/core/C1_events/build_events.py --sweep         # перебір порогів
+python research/core/C1_events/build_events.py --run events_v3   # новий перерахунок (events_v2 — основний, не перезаписувати)
+python research/core/C1_events/build_events.py --run sweep --sweep   # перебір порогів (без запису)
 ```
 
 ## Звіти

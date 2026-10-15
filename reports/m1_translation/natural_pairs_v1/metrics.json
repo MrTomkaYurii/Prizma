@@ -1,0 +1,129 @@
+{
+  "run": "natural_pairs_v1",
+  "events_run": "events_v2",
+  "by_threshold": {
+    "0.9": {
+      "pairs": 1931,
+      "events": 1497,
+      "pair_groups": {
+        "unlabeled→unlabeled": 680,
+        "unlabeled→imi_white": 560,
+        "imi_white→imi_white": 319,
+        "official_list→imi_white": 243,
+        "official_list→unlabeled": 102,
+        "imi_white→unlabeled": 13,
+        "unlabeled→official_list": 11,
+        "official_list→official_list": 3
+      },
+      "gemma2_2b_lora_v1_fold0": {
+        "n": 1931,
+        "mean_k1_ru_minus_uk": 0.0948,
+        "ci90": [
+          0.0876,
+          0.1026
+        ],
+        "share_ru_higher": 0.755
+      },
+      "gemma2_2b_lora_aug_v1_fold0": {
+        "n": 1931,
+        "mean_k1_ru_minus_uk": 0.0366,
+        "ci90": [
+          0.0297,
+          0.044
+        ],
+        "share_ru_higher": 0.576
+      },
+      "baseline_tfidf_fold0": {
+        "n": 1931,
+        "mean_k1_ru_minus_uk": 0.1301,
+        "ci90": [
+          0.1221,
+          0.1378
+        ],
+        "share_ru_higher": 0.775
+      }
+    },
+    "0.93": {
+      "pairs": 1038,
+      "events": 884,
+      "pair_groups": {
+        "unlabeled→unlabeled": 453,
+        "unlabeled→imi_white": 300,
+        "imi_white→imi_white": 133,
+        "official_list→imi_white": 91,
+        "official_list→unlabeled": 49,
+        "imi_white→unlabeled": 5,
+        "unlabeled→official_list": 4,
+        "official_list→official_list": 3
+      },
+      "gemma2_2b_lora_v1_fold0": {
+        "n": 1038,
+        "mean_k1_ru_minus_uk": 0.0825,
+        "ci90": [
+          0.0738,
+          0.0913
+        ],
+        "share_ru_higher": 0.74
+      },
+      "gemma2_2b_lora_aug_v1_fold0": {
+        "n": 1038,
+        "mean_k1_ru_minus_uk": 0.0299,
+        "ci90": [
+          0.0208,
+          0.0392
+        ],
+        "share_ru_higher": 0.557
+      },
+      "baseline_tfidf_fold0": {
+        "n": 1038,
+        "mean_k1_ru_minus_uk": 0.1176,
+        "ci90": [
+          0.1069,
+          0.127
+        ],
+        "share_ru_higher": 0.758
+      }
+    },
+    "0.95": {
+      "pairs": 224,
+      "events": 202,
+      "pair_groups": {
+        "unlabeled→unlabeled": 139,
+        "unlabeled→imi_white": 47,
+        "imi_white→imi_white": 12,
+        "official_list→unlabeled": 12,
+        "official_list→imi_white": 10,
+        "imi_white→unlabeled": 2,
+        "official_list→official_list": 1,
+        "unlabeled→official_list": 1
+      },
+      "gemma2_2b_lora_v1_fold0": {
+        "n": 224,
+        "mean_k1_ru_minus_uk": 0.0658,
+        "ci90": [
+          0.048,
+          0.0824
+        ],
+        "share_ru_higher": 0.696
+      },
+      "gemma2_2b_lora_aug_v1_fold0": {
+        "n": 224,
+        "mean_k1_ru_minus_uk": 0.0171,
+        "ci90": [
+          0.0002,
+          0.0354
+        ],
+        "share_ru_higher": 0.571
+      },
+      "baseline_tfidf_fold0": {
+        "n": 224,
+        "mean_k1_ru_minus_uk": 0.0921,
+        "ci90": [
+          0.0731,
+          0.1108
+        ],
+        "share_ru_higher": 0.705
+      }
+    }
+  }
+}

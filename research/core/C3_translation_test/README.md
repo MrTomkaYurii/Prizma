@@ -35,11 +35,27 @@
 Знак за напрямом відтворюється з обома перекладачами в усіх чотирьох зрізах (з M2M — і на UNLP uk→ru, де з NLLB
 було ≈ 0) → **мовний ярлик — властивість детектора, а не перекладача.**
 
+## Природні пари перекладів — без машинного перекладу (15.10.2026, `natural_pairs.py`, `natural_pairs_v1`)
+Канали передруковують одне одного іншою мовою: та сама новина, але переклад зробив редактор, а не модель.
+Пари — пости однієї події з різних каналів, uk і ru, косинусна близькість очищених текстів ≥ поріг, взаємно найкращий
+збіг, довжини співмірні. Δ = k1(ru) − k1(uk); 90 % ДІ — бутстреп за подіями.
+
+| Поріг близькості | пар | Gemma база | Gemma + переклади | TF-IDF |
+|---|---|---|---|---|
+| 0,90 | 1 931 | +0,095 [0,088; 0,103] | **+0,037** [0,030; 0,044] | +0,130 [0,122; 0,138] |
+| 0,93 | 1 038 | +0,083 [0,074; 0,091] | **+0,030** [0,021; 0,039] | +0,118 [0,107; 0,127] |
+| 0,95 | 224 | +0,066 [0,048; 0,082] | **+0,017** [0,000; 0,035] | +0,092 [0,073; 0,111] |
+
+Частка пар, де рос. версія оцінена вище: база 74 %, + переклади 56 % (ідеал — 50 %), TF-IDF 76 %.
+**H3 підтверджено на природних текстах, H4 — теж:** зсув утричі менший; чим ближчі тексти (поріг 0,95), тим ближче до 0.
+TF-IDF має найбільший ярлик (рахує слова — а слова в мовах різні). Приклади пар — `pairs_sample.csv` (для перевірки автором).
+
 ## Як запустити
 ```
-python research/core/C3_translation_test/translation_test.py --run translation_v1
+python research/core/C3_translation_test/natural_pairs.py --run natural_pairs_v1
+python research/core/C3_translation_test/translation_test.py --run translation_v1        # (уже є — для нового запуску інша назва)
 python research/core/C3_translation_test/translation_test.py --reuse-pairs reports/m1_translation/translation_v1/pairs.csv --model-run gemma2_2b_lora_aug_v1 --run translation_v1_aug
-python research/core/C3_translation_test/translation_test.py --reuse-pairs reports/m1_translation/translation_v1/pairs.csv --retranslate --mt m2m100 --model-run gemma2_2b_lora_v1 --run translation_m2m_base_f0
+python research/core/C3_translation_test/translation_test.py --reuse-pairs reports/m1_translation/translation_v1/pairs.csv --retranslate --mt m2m100 --model-run gemma2_2b_lora_v1 --run translation_m2m_base
 ```
 
 ## Звіти
