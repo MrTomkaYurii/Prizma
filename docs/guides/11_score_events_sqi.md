@@ -27,20 +27,20 @@ python research/04_index_sqi/score_posts.py --model-run gemma2_2b_lora_aug_v1 --
 ## Крок 2. Перебудувати події (CPU; хвилини)
 
 ```powershell
-python research/core/C1_events/build_events.py --run events_v3
+python research/core/C1_events/build_events.py --run events_v4 --lang-center --threshold 0.60
 ```
 
-Нова назва запуску (`events_v3`, `events_v4`…) — щоб не перезаписати події, на яких пораховані результати диплома.
+`--lang-center --threshold 0.60` — мовно-нейтральні події (рос. і укр. пости про ту саму новину частіше потрапляють в одну подію). Нова назва запуску (`events_v4`, `events_v5`…; `events_v2` і `events_v3` вже є) — щоб не перезаписати події, на яких пораховані результати диплома.
 Перевірка якості: файл `reports/m3_events/<запуск>/review_sample.md` — випадкові події; пости в кожній мають бути
 про одне й те саме.
 
 ## Крок 3. Порахувати SQI-E (CPU; ≈ 5 хв)
 
 ```powershell
-python research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v3 --mode lang_balanced --k 3 --model-tag gemma2_2b_lora_aug_v1_fold0 --run sqi_e_v4
+python research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v4 --mode lang_balanced --k 3 --model-tag gemma2_2b_lora_aug_v1_fold0 --run sqi_e_v5
 ```
 
-Наприкінці — таблиця каналів (SQI сирий і SQI-E) і рядок `Звіт: …\reports\m3_sqi_e\sqi_e_v4`.
+Наприкінці — таблиця каналів (SQI сирий і SQI-E) і рядок `Звіт: …\reports\m3_sqi_e\sqi_e_v5`.
 У `metrics.json`: `H2_auc_*` — наскільки індекс розрізняє білий список ІМІ і переліки СБУ/РНБО (1,0 — ідеально),
 `H5_language_effect_*` — скільки ще впливає мова (ближче до 0 — краще).
 
