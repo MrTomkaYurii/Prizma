@@ -45,6 +45,8 @@ def main():
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--grad-accum", type=int, default=2)
     ap.add_argument("--folds", default="all", help="«all» або номери через кому, напр. 0,1")
+    ap.add_argument("--augment-translations", action="store_true",
+                    help="H4 для фрагментів: + переклади з перенесеною розміткою (research/02_spans/project_translations.py)")
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
 
@@ -68,8 +70,17 @@ def main():
         test_texts, test_gold, usage, lang = test_texts[:60], test_gold[:60], usage[:60], lang[:60]
 
     out = MODELS_DIR / "m1_spans" / a.run
+    aug = None
+    if a.augment_translations:
+        import json as _json
+        import pandas as pd
+        from prizma.config import DATA_DIR
+        t = pd.read_parquet(DATA_DIR / "processed" / "unlp_train_translated_spans.parquet").set_index("id")
+        aug = [(t.translated[i], [tuple(x) for x in _json.loads(t.spans[i])]) if i in t.index else None
+               for i in d.train["id"][:len(texts)]]
+        print(f"Переклади з перенесеною розміткою: {sum(x is not None for x in aug)} з {len(aug)}")
     res = spans.run_cv(cfg, texts, gold, test_texts, folds, out, folds_to_run=folds_to_run,
-                       save_model_fold=None if a.smoke else 0)
+                       save_model_fold=None if a.smoke else 0, aug=aug)
 
     # Поріг — за OOF (тестові мітки не використовуються); потім оцінка на тесті
     have = [i for i, p in enumerate(res["oof"]) if p is not None and len(p) == len(texts[i])]

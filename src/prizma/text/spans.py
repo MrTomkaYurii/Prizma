@@ -230,8 +230,11 @@ def train_fold(cfg: SpanConfig, tok, tr_texts, tr_gold, va_texts, va_gold, devic
 
 
 def run_cv(cfg: SpanConfig, texts, gold, test_texts, folds: np.ndarray, out_dir: Path,
-           folds_to_run=None, save_model_fold: int | None = 0, log=print) -> dict:
-    """5 фолдів: OOF-імовірності символів (для порогу), прогноз тесту — середнє фолдів. Зберігає результати після кожного фолду."""
+           folds_to_run=None, save_model_fold: int | None = 0, log=print, aug: list | None = None) -> dict:
+    """5 фолдів: OOF-імовірності символів (для порогу), прогноз тесту — середнє фолдів. Зберігає результати після кожного фолду.
+
+    aug — для кожного навчального поста None або (переклад, фрагменти перекладу): додається лише до навчальної частини
+    фолду (валідація й тест — тільки оригінали), як для детектора технік (H4)."""
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     log(f"Пристрій: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device.type == "cuda" else ""))
@@ -260,7 +263,12 @@ def run_cv(cfg: SpanConfig, texts, gold, test_texts, folds: np.ndarray, out_dir:
         log(f"Фолд {k + 1}/{len(k_all)}")
         prog.update(force=True, status="load", fold=int(k) + 1, fold_idx=j, epoch=0, step_in_epoch=0, loss=[])
         tr, va = np.where(folds != k)[0], np.where(folds == k)[0]
-        model, best, hist = train_fold(cfg, tok, [texts[i] for i in tr], [gold[i] for i in tr],
+        tr_texts, tr_gold = [texts[i] for i in tr], [gold[i] for i in tr]
+        if aug is not None:
+            extra = [i for i in tr if aug[i] is not None]
+            tr_texts += [aug[i][0] for i in extra]; tr_gold += [aug[i][1] for i in extra]
+            log(f"  + перекладів у навчанні: {len(extra)}")
+        model, best, hist = train_fold(cfg, tok, tr_texts, tr_gold,
                                        [texts[i] for i in va], [gold[i] for i in va], device, log, prog)
         for i, p in zip(va, best["probs"]):
             oof[i] = p
