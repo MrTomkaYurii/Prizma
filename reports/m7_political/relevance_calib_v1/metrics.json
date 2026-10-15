@@ -1,0 +1,32 @@
+{
+ "n": 400,
+ "share_political_claude": 0.92,
+ "auc": 0.943,
+ "by_threshold": {
+  "0.5": {
+   "f1_pol": 0.981,
+   "f1_nonpol": 0.72,
+   "share_pred_pol": 0.955
+  },
+  "0.7": {
+   "f1_pol": 0.983,
+   "f1_nonpol": 0.755,
+   "share_pred_pol": 0.948
+  },
+  "0.8": {
+   "f1_pol": 0.981,
+   "f1_nonpol": 0.741,
+   "share_pred_pol": 0.945
+  },
+  "0.9": {
+   "f1_pol": 0.98,
+   "f1_nonpol": 0.754,
+   "share_pred_pol": 0.927
+  },
+  "0.95": {
+   "f1_pol": 0.969,
+   "f1_nonpol": 0.667,
+   "share_pred_pol": 0.907
+  }
+ }
+}
