@@ -15,7 +15,7 @@
 
 <div class="pz-page">
     <nav class="pz-crumbs">
-        <a href="">Теми</a> / <a href="@($"topics/{_topic!.Id}")">@_topic.Title</a> / <span>Новина</span>
+        <a href="">Теми</a> / @if (_topic is not null) { <a href="@($"topics/{_topic.Id}")">@_topic.Title</a> <text> / </text> } else { <a href="@($"sources/{_news.SourceHandle}")">@_source?.Source.Title</a> <text> / </text> }<span>Новина</span>
     </nav>
 
     <div class="pz-read">

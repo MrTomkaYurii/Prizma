@@ -12,7 +12,7 @@
 
 <header class="pz-r-head">
     <div class="pz-r-brand"><PrismLogo Width="40" /> <b>ПРИЗМА</b> · звіт про ознаки маніпуляцій</div>
-    <div>Сформовано: @DateTime.Now.ToString("dd.MM.yyyy HH:mm") · модель: @DemoAnalyzer.Version (чернетка)</div>
+    <div>Сформовано: @DateTime.Now.ToString("dd.MM.yyyy HH:mm") · модель: @(Data.IsReal ? Data.ModelVersion : DemoAnalyzer.Version + " (чернетка)")</div>
 </header>
 
 <h1>@_title</h1>
@@ -55,9 +55,10 @@
 }
 
 <h2>Новини</h2>
+@if (_news.Count > 300) { <p>Показано 300 найновіших з @_news.Count.ToString("N0"); повний перелік — у CSV.</p> }
 <table class="pz-r-table pz-r-news">
     <tr><th>Дата</th><th>Джерело</th><th>Новина</th><th>Рівень</th><th>Техніки</th></tr>
-    @foreach (var n in _news)
+    @foreach (var n in _news.Take(300))
     {
         <tr>
             <td>@n.Date.ToString("dd.MM HH:mm")</td>

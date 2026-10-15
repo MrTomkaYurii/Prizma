@@ -7,6 +7,13 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddMudServices();
 // ЧЕРНЕТКА: демо-аналізатор і вигадані дані для макетів сторінок; замінять запити через Application → Infrastructure
+// База застосунку з результатами моделей (research/08_app/export_app_db.py); якщо її немає — чернеткові дані
+var appDb = builder.Configuration["AppDb:Path"] is { Length: > 0 } cfgPath ? cfgPath
+    : Directory.Exists(Path.Combine(Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma", "data", "app"))
+        ? Directory.GetFiles(Path.Combine(Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma", "data", "app"), "app_v*.sqlite")
+            .OrderBy(f => int.TryParse(Path.GetFileNameWithoutExtension(f)[5..], out var v) ? v : 0).LastOrDefault() ?? ""
+        : ""; // найновіша база app_vN.sqlite
+builder.Services.AddSingleton(new Prizma.Infrastructure.AppDb.AppDbReader(appDb));
 builder.Services.AddSingleton<Prizma.Web.Demo.DemoAnalyzer>();
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftData>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftCollections>();

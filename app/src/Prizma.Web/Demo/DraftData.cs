@@ -1,6 +1,7 @@
 using Prizma.Domain.Analysis;
 using Prizma.Domain.Catalog;
 using Prizma.Domain.Sources;
+using Prizma.Infrastructure.AppDb;
 
 namespace Prizma.Web.Demo;
 
@@ -22,12 +23,27 @@ public sealed record DraftSource(Source Source, SqiScore Sqi, string Description
 /// </summary>
 public sealed class DraftData
 {
-    public IReadOnlyList<DraftSource> Sources { get; }
-    public IReadOnlyList<DraftTopic> Topics { get; }
-    public IReadOnlyList<DraftNews> News { get; }
+    public IReadOnlyList<DraftSource> Sources { get; private set; } = [];
+    public IReadOnlyList<DraftTopic> Topics { get; private set; } = [];
+    public IReadOnlyList<DraftNews> News { get; private set; } = [];
 
-    public DraftData(DemoAnalyzer analyzer)
+    /// <summary>Чи завантажено реальні результати моделей (база app_*.sqlite), а не вигадані чернеткові дані.</summary>
+    public bool IsReal { get; private set; }
+    /// <summary>«Зараз» для інтерфейсу: кінець вікна даних (у демо — фіксована дата).</summary>
+    public DateTime Now { get; private set; } = new(2026, 10, 13, 18, 0, 0);
+    public string ModelVersion { get; private set; } = DemoAnalyzer.Version;
+    public IReadOnlyDictionary<string, string> Meta { get; private set; } = new Dictionary<string, string>();
+
+    private static DraftData? _current; // для статичних методів трендів (сервіс — singleton)
+
+    public DraftData(DemoAnalyzer analyzer, AppDbReader db)
     {
+        _current = this;
+        if (db.Exists)
+        {
+            RealData.Load(this, db);
+            return;
+        }
         Topics =
         [
             new("mobilization", "Мобілізація і ТЦК", ["мобілізація", "ТЦК", "повістки", "відстрочка"]),
@@ -95,6 +111,12 @@ public sealed class DraftData
         }).OrderByDescending(n => n.Date).ToList();
     }
 
+    internal void SetReal(IReadOnlyList<DraftSource> sources, IReadOnlyList<DraftTopic> topics, IReadOnlyList<DraftNews> news,
+                          DateTime now, string modelVersion, IReadOnlyDictionary<string, string> meta)
+    {
+        (Sources, Topics, News, Now, ModelVersion, Meta, IsReal) = (sources, topics, news, now, modelVersion, meta, true);
+    }
+
     public DraftSource Source(string handle) => Sources.First(s => s.Source.Handle == handle);
     public DraftTopic? Topic(string id) => Topics.FirstOrDefault(t => t.Id == id);
     public IEnumerable<DraftNews> NewsOf(DraftTopic t) => News.Where(n => n.TopicId == t.Id);
@@ -133,6 +155,19 @@ public sealed class DraftData
     public IReadOnlyList<(string Label, int Count)> NarrativeSeries(string code, Period p)
     {
         var n = p switch { Period.Day => 24, Period.Week => 7, _ => 30 };
+        if (IsReal)
+        {
+            var hits = NewsWithNarrative(code).ToList();
+            if (p == Period.Day)
+            {
+                var lastHour = new DateTime(Now.Year, Now.Month, Now.Day, Now.Hour, 0, 0);
+                return Enumerable.Range(0, n).Select(i => lastHour.AddHours(i - n + 1))
+                    .Select(h => (h.ToString("HH:00"), hits.Count(x => x.Date >= h && x.Date < h.AddHours(1)))).ToList();
+            }
+            var endDay = DateOnly.FromDateTime(Now);
+            return Enumerable.Range(0, n).Select(i => endDay.AddDays(i - n + 1))
+                .Select(d => (d.ToString("dd.MM"), hits.Count(x => DateOnly.FromDateTime(x.Date) == d))).ToList();
+        }
         var rnd = new Random(code.Sum(c => c) * 31 + (int)p * 7);
         var weight = (p == Period.Day ? 0.4 : 1.0) * (0.6 + NewsWithNarrative(code).Count());
         var slope = ((code.Sum(c => c) % 5) - 2) / 4.0; // різні наративи — різна тенденція
@@ -157,6 +192,12 @@ public sealed class DraftData
     /// <summary>Скільки постів з наративом по днях (демо: детермінована генерація, сильніше в джерелах з переліків).</summary>
     public IReadOnlyList<(DateOnly Day, int Count)> NarrativeTrend(string code, int days = 30)
     {
+        if (IsReal)
+        {
+            var end = DateOnly.FromDateTime(Now);
+            var byDay = NewsWithNarrative(code).GroupBy(n => DateOnly.FromDateTime(n.Date)).ToDictionary(g => g.Key, g => g.Count());
+            return Enumerable.Range(0, days).Select(i => end.AddDays(i - days + 1)).Select(d => (d, byDay.GetValueOrDefault(d))).ToList();
+        }
         var rnd = new Random(code.Sum(c => c) * 31);
         var weight = 0.6 + NewsWithNarrative(code).Count();
         var start = new DateOnly(2026, 10, 13).AddDays(-days + 1);
@@ -164,9 +205,25 @@ public sealed class DraftData
             (start.AddDays(d), (int)Math.Round(rnd.NextDouble() * weight * (1.2 + Math.Sin(d / 5.0 + code.Length))))).ToList();
     }
 
+
+    /// <summary>Реальний тренд: скільки постів з кожною виявленою технікою по днях (кінець — останній день даних).</summary>
+    private IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> RealTrend(IEnumerable<DraftNews> news, int days)
+    {
+        var end = DateOnly.FromDateTime(Now);
+        var byDay = news.GroupBy(n => DateOnly.FromDateTime(n.Date)).ToDictionary(g => g.Key, g => g.ToList());
+        return Enumerable.Range(0, days).Select(i => end.AddDays(i - days + 1)).Select(d =>
+        {
+            var list = byDay.GetValueOrDefault(d) ?? [];
+            IReadOnlyDictionary<string, int> counts = Technique.All.ToDictionary(t => t.Code,
+                t => list.Count(n => n.Analysis.Detected.Any(x => x.Code == t.Code)));
+            return (d, counts);
+        }).ToList();
+    }
+
     /// <summary>Тренд джерела: скільки разів кожну техніку використано по днях (демо: детермінована генерація).</summary>
     public static IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> Trend(DraftSource s, int days = 30)
     {
+        if (_current is { IsReal: true } cur) return cur.RealTrend(cur.NewsOf(s), days);
         var rnd = new Random(s.Source.Handle.Sum(c => c)); // стабільне зерно: string.GetHashCode змінюється між запусками
         var intensity = 1 - s.Sqi.Value;
         var start = new DateOnly(2026, 10, 13).AddDays(-days + 1);

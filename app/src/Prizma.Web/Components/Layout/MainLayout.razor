@@ -3,6 +3,7 @@
 @inject Prizma.Web.Demo.DraftUser User
 @inject Prizma.Web.Demo.DraftNotifications Alerts
 @inject NavigationManager Nav
+@inject Prizma.Web.Demo.DraftData Data
 
 <MudThemeProvider Theme="PrizmaTheme.Theme" IsDarkMode="true" />
 <MudPopoverProvider />
@@ -99,6 +100,9 @@
                 @if (User.SignedIn && User.Role == Prizma.Web.Demo.UserRole.Moderator) { <a href="admin">Модерація</a> }
             </nav>
             <span>Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026</span>
+            <span class="pz-mono pz-dim pz-small">@(Data.IsReal
+                ? $"Дані: {Data.Sources.Count} Telegram-каналів, {Data.News.Count:N0} постів до {Data.Now:dd.MM.yyyy} · моделі {Data.ModelVersion}"
+                : "Чернеткові дані: джерела вигадані")</span>
         </div>
     </footer>
 </MudLayout>

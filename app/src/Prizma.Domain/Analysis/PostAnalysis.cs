@@ -31,6 +31,11 @@ public sealed record PostAnalysis(
     string? Explanation,
     string ModelVersion)
 {
+    /// <summary>
+    /// Маніпулятивні фрагменти від окремої моделі підсвітки (span-модель): вона знаходить фрази, але не називає техніку.
+    /// </summary>
+    public IReadOnlyList<TextSpan> Fragments { get; init; } = [];
+
     public IEnumerable<TechniqueScore> Detected =>
         Techniques.Where(t => t.Detected).OrderByDescending(t => t.Probability);
 

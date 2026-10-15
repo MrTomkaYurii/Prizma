@@ -8,13 +8,20 @@
         if (code is null || (_only is not null && code != _only)) { @seg }
         else
         {
-            <mark style="--c:@Spectrum.Color(code)" title="@Technique.Get(code).Name">@seg</mark>
+            <mark style="--c:@(code == Fragment ? "#FFD400" : Spectrum.Color(code))"
+                  title="@(code == Fragment ? "маніпулятивний фрагмент (модель підсвітки)" : Technique.Get(code).Name)">@seg</mark>
         }
     }
 </div>
-@if (Analysis.Detected.Any())
+@if (Analysis.Detected.Any() || Analysis.Fragments.Count > 0)
 {
     <div class="pz-legend">
+        @if (Analysis.Fragments.Count > 0 && _only is null)
+        {
+            <span class="pz-legend-note" title="Модель підсвітки знаходить маніпулятивні фрази, але не називає техніку">
+                <i class="pz-swatch" style="--c:#FFD400"></i>фрагмент, позначений моделлю підсвітки
+            </span>
+        }
         @foreach (var t in Analysis.Detected)
         {
             <button class="@(_only == t.Code ? "on" : _only is null ? "" : "off")" style="--c:@Spectrum.Color(t.Code)"
@@ -37,6 +44,7 @@
     [Parameter] public string? Only { get; set; }
 
     private string? _only;
+    private const string Fragment = "*";
 
     protected override void OnParametersSet() => _only ??= Only;
 
@@ -49,6 +57,9 @@
         foreach (var t in Analysis.Detected)
             foreach (var sp in t.Evidence)
                 for (var i = sp.Start; i < Math.Min(sp.End, marks.Length); i++) marks[i] ??= t.Code;
+        if (_only is null)
+            foreach (var sp in Analysis.Fragments)
+                for (var i = sp.Start; i < Math.Min(sp.End, marks.Length); i++) marks[i] ??= Fragment;
         var start = 0;
         for (var i = 1; i <= text.Length; i++)
             if (i == text.Length || marks[i] != marks[start])

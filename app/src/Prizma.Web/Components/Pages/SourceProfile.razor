@@ -71,7 +71,11 @@
     <div class="pz-two">
         <section class="pz-block">
             <header class="pz-panel-head"><span class="pz-label">Останні новини джерела</span></header>
-            @foreach (var n in _news) { <NewsRow News="n" /> }
+            @foreach (var n in _news.Take(_shown)) { <NewsRow News="n" /> }
+            @if (_news.Count > _shown)
+            {
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 30">Показати ще (@(_news.Count - _shown))</MudButton></div>
+            }
         </section>
         <aside class="pz-block">
             <header class="pz-panel-head"><span class="pz-label">Спектр джерела</span></header>
@@ -101,6 +105,7 @@
 
     private DraftSource? _s;
     private List<DraftNews> _news = [];
+    private int _shown = 30;
     private IReadOnlyDictionary<string, double> _share = new Dictionary<string, double>();
     private IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> _trend = [];
 
@@ -127,6 +132,7 @@
         _s = Data.Sources.FirstOrDefault(s => s.Source.Handle == Handle);
         if (_s is null) return;
         _news = Data.NewsOf(_s).ToList();
+        _shown = 30;
         _share = DraftData.TechniqueShare(_news);
         _trend = DraftData.Trend(_s);
     }

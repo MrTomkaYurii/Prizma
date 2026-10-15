@@ -1,0 +1,61 @@
+Постів у вікні 2026-09-14 … 2026-10-14: 26516
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  13%|#2        | 49/391 [00:00<00:00, 487.08it/s]Loading weights:  29%|##9       | 115/391 [00:00<00:00, 572.98it/s]Loading weights:  47%|####7     | 184/391 [00:00<00:00, 624.92it/s]Loading weights:  63%|######3   | 247/391 [00:00<00:00, 529.16it/s]Loading weights:  77%|#######7  | 302/391 [00:00<00:00, 475.05it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 621.21it/s]
+  підсвітка: 2000/26516
+  підсвітка: 4000/26516
+  підсвітка: 6000/26516
+  підсвітка: 8000/26516
+  підсвітка: 10000/26516
+  підсвітка: 12000/26516
+  підсвітка: 14000/26516
+  підсвітка: 16000/26516
+  підсвітка: 18000/26516
+  підсвітка: 20000/26516
+  підсвітка: 22000/26516
+  підсвітка: 24000/26516
+  підсвітка: 26000/26516
+  підсвітка: 26516/26516
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:   9%|8         | 35/391 [00:00<00:01, 341.10it/s]Loading weights:  27%|##6       | 105/391 [00:00<00:00, 523.48it/s]Loading weights:  40%|####      | 157/391 [00:00<00:00, 491.50it/s]Loading weights:  53%|#####2    | 207/391 [00:00<00:00, 483.34it/s]Loading weights:  65%|######5   | 256/391 [00:00<00:00, 372.97it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 612.77it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Наративи: 551 постів
+{
+ "run": "app_v1",
+ "window_from": "2026-09-14T19:02:21+00:00",
+ "window_to": "2026-10-14 19:02:21+00:00",
+ "posts": 26516,
+ "topics": 24,
+ "technique_model": "gemma2_2b_lora_aug_v1_fold0",
+ "technique_thresholds": {
+  "straw_man": 0.11,
+  "appeal_to_fear": 0.22,
+  "fud": 0.26,
+  "bandwagon": 0.15,
+  "whataboutism": 0.1,
+  "loaded_language": 0.37,
+  "glittering_generalities": 0.26,
+  "euphoria": 0.28,
+  "cherry_picking": 0.27,
+  "cliche": 0.16
+ },
+ "span_model": "spans_xlmr_aug_v1_fold0",
+ "span_threshold": 0.35,
+ "target_model": "targets_xlmr_claude_aug_v2_ens",
+ "relevant_threshold": 0.7,
+ "events": "events_v2",
+ "sqi": "sqi_e_v3_aug",
+ "asymmetry": "asymmetry_aug_v2",
+ "photo_repeats": 387,
+ "posts_with_detected": 5241,
+ "posts_with_spans": 5733,
+ "posts_with_narratives": 551,
+ "minutes": 3.3
+}

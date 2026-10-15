@@ -38,11 +38,12 @@
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">У темах</div>
-            @foreach (var g in _news.GroupBy(n => n.TopicId))
+            @{ var inTopics = _news.Select(n => (n, t: Data.Topic(n.TopicId))).Where(x => x.t is not null).GroupBy(x => x.t!).ToList(); }
+            @foreach (var g in inTopics.OrderByDescending(g => g.Count()).Take(8))
             {
-                <a class="pz-link" href="@($"topics/{g.Key}")">@Data.Topic(g.Key)!.Title (@g.Count())</a>
+                <a class="pz-link" href="@($"topics/{g.Key.Id}")">@g.Key.Title (@g.Count())</a>
             }
-            @if (_news.Count == 0) { <span class="pz-dim">—</span> }
+            @if (inTopics.Count == 0) { <span class="pz-dim">—</span> }
         </div>
     </div>
 
@@ -51,7 +52,11 @@
             <header class="pz-panel-head"><span class="pz-label">Новини з наративом</span></header>
             @if (_news.Count == 0) { <p class="pz-dim">Зараз у новинах цей наратив не виявлено.</p> }
             <div class="pz-ncards one">
-                @foreach (var n in _news) { <NewsCard News="n" /> }
+                @foreach (var n in _news.Take(_shown)) { <NewsCard News="n" /> }
+                @if (_news.Count > _shown)
+                {
+                    <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 24">Показати ще (@(_news.Count - _shown))</MudButton></div>
+                }
             </div>
         </section>
         <aside class="pz-block">
@@ -75,6 +80,7 @@
     private Narrative _n = default!;
     private NarrativeText.Info _info = default!;
     private List<DraftNews> _news = [];
+    private int _shown = 24;
     private DraftData.Period _period = DraftData.Period.Week;
 
     protected override void OnParametersSet()
@@ -82,5 +88,6 @@
         _n = Narrative.Get(Code);
         _info = NarrativeText.Get(Code);
         _news = Data.NewsWithNarrative(Code).OrderByDescending(n => n.Date).ToList();
+        _shown = 24;
     }
 }

@@ -176,3 +176,4 @@ a.pz-tr:hover { background: var(--pz-surface); }
     .pz-tr { grid-template-columns: 1fr 1fr; }
     .pz-side { position: static; }
 }
+.pz-legend-note { display: inline-flex; align-items: center; color: var(--pz-soft); font-size: 13px; padding: 2px 0; }

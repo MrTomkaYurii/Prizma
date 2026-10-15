@@ -1,0 +1,110 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Prizma.Domain.Analysis;
+using Prizma.Domain.Catalog;
+using Prizma.Domain.Sources;
+using Prizma.Infrastructure.AppDb;
+
+namespace Prizma.Web.Demo;
+
+/// <summary>
+/// Переводить базу застосунку (research/08_app/export_app_db.py) у моделі сторінок. Усі оцінки — від власних моделей:
+/// техніки (Gemma 2-2B + LoRA з перекладами, Платт, пороги за OOF), фрагменти (span-модель), мішень/тон/наративи
+/// (XLM-R, ансамбль 5 фолдів), SQI-E джерел. Пояснення — шаблон зі структурованих виходів, без LLM.
+/// </summary>
+internal static class RealData
+{
+    private static readonly Dictionary<string, string> Langs = new() { ["uk"] = "uk", ["ru"] = "ru" };
+
+    public static void Load(DraftData target, AppDbReader db)
+    {
+        var meta = db.Meta().ToDictionary(kv => kv.Key, kv => kv.Value.Trim('"'));
+        var model = $"{meta.GetValueOrDefault("technique_model")} · {meta.GetValueOrDefault("target_model")}";
+
+        var sources = db.Sources().Select(r =>
+        {
+            var group = r.Group switch { "imi_white" => SourceGroup.ImiWhite, "official_list" => SourceGroup.OfficialList, _ => SourceGroup.Unlabeled };
+            var v = (r.SqiE ?? r.Sqi ?? 50) / 100.0;
+            var sqi = new SqiScore(Math.Clamp(v, 0, 1), Math.Min(v, (r.SqiELo ?? r.SqiLo ?? v * 100) / 100.0),
+                Math.Max(v, (r.SqiEHi ?? r.SqiHi ?? v * 100) / 100.0));
+            var parts = new List<string> { $"{r.WindowPosts:N0} постів за 30 днів" };
+            if (r.ShareRu is { } ru) parts.Add($"рос. мовою {ru:P0}");
+            if (r.SharePolitical is { } sp) parts.Add($"політичних {sp:P0}");
+            if (r.Sqi is { } raw) parts.Add($"сирий SQI {raw:0.0}");
+            return new DraftSource(new Source(r.Channel, r.Title, SourceKind.TelegramChannel, group), sqi, string.Join(" · ", parts));
+        }).OrderByDescending(s => s.Sqi.Value).ToList();
+
+        var topics = db.Topics().Select(t => new DraftTopic(t.Id, t.Title,
+            t.Keywords.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(5).ToArray())).ToList();
+
+        var known = sources.Select(s => s.Source.Handle).ToHashSet();
+        var news = db.News().Where(n => known.Contains(n.Channel)).Select(n => ToNews(n, model)).OrderByDescending(n => n.Date).ToList();
+        var now = news.Count > 0 ? news.Max(n => n.Date) : DateTime.Now;
+        target.SetReal(sources, topics, news, now, model, meta);
+    }
+
+    private static DraftNews ToNews(NewsRow r, string model)
+    {
+        var probs = JsonSerializer.Deserialize<Dictionary<string, double>>(r.TechniquesJson) ?? [];
+        var detected = r.Detected.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        var techniques = probs.Select(kv => new TechniqueScore(kv.Key, kv.Value, detected.Contains(kv.Key), [])).ToList();
+        var fragments = (JsonSerializer.Deserialize<int[][]>(r.SpansJson) ?? [])
+            .Where(s => s.Length == 2 && s[1] > s[0]).Select(s => new TextSpan(s[0], s[1] - s[0])).ToList();
+
+        var narratives = new List<NarrativeHit>();
+        var targets = new List<TargetMention>();
+        if (r.RelevantP is >= 0.7)  // політичний шар — лише для політичних постів (поріг з калібрування)
+        {
+            foreach (var e in JsonDocument.Parse(r.NarrativesJson).RootElement.EnumerateArray())
+                narratives.Add(new(e.GetProperty("code").GetString()!, e.GetProperty("p").GetDouble()));
+            foreach (var e in JsonDocument.Parse(r.TargetsJson).RootElement.EnumerateArray())
+                targets.Add(new(e.GetProperty("name").GetString()!, e.GetProperty("tone").GetString() switch
+                {
+                    "neg" => Tone.Negative, "pos" => Tone.Positive, _ => Tone.Neutral,
+                }));
+        }
+        narratives = narratives.OrderByDescending(n => n.Confidence).ToList();
+        targets = targets.OrderBy(t => t.Tone == Tone.Negative ? 0 : t.Tone == Tone.Positive ? 1 : 2).ToList();
+
+        var lang = Langs.GetValueOrDefault(r.Lang, r.Lang);
+        var analysis = new PostAnalysis(r.Text, lang, techniques, narratives, targets, Explain(techniques, targets, narratives, fragments.Count), model)
+        {
+            Fragments = fragments,
+        };
+        DraftPhoto? photo = r.PhotoFirstDate is { } d && DateOnly.TryParse(d, out var first)
+            ? new("Це фото вже публікувалося раніше", first, $"@{r.PhotoFirstChannel}, пост {r.PhotoFirstMsg}, {first:dd.MM.yyyy}")
+            : null;
+        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo);
+    }
+
+    /// <summary>Пояснення-шаблон зі структурованих виходів моделей (не LLM).</summary>
+    private static string Explain(List<TechniqueScore> t, List<TargetMention> targets, List<NarrativeHit> narr, int fragments)
+    {
+        var det = t.Where(x => x.Detected).OrderByDescending(x => x.Probability).ToList();
+        if (det.Count == 0 && targets.Count == 0)
+            return "Моделі не виявили технік маніпуляції в цьому тексті.";
+        var parts = new List<string>();
+        if (det.Count > 0)
+            parts.Add($"Виявлено {det.Count} {Plural(det.Count, "техніку", "техніки", "технік")}: " +
+                      string.Join(", ", det.Take(3).Select(x => $"{Technique.Get(x.Code).Name.ToLowerInvariant()} ({x.Probability:P0})")) + ".");
+        if (fragments > 0) parts.Add($"Модель підсвітки позначила {fragments} {Plural(fragments, "фрагмент", "фрагменти", "фрагментів")}.");
+        var neg = targets.Where(x => x.Tone == Tone.Negative).Select(x => x.Actor).ToList();
+        var pos = targets.Where(x => x.Tone == Tone.Positive).Select(x => x.Actor).ToList();
+        if (neg.Count > 0) parts.Add($"Негатив спрямовано на: {string.Join(", ", neg)}.");
+        if (pos.Count > 0) parts.Add($"Позитивно подано: {string.Join(", ", pos)}.");
+        if (narr.Count > 0) parts.Add($"Текст відповідає наративу «{Narrative.Get(narr[0].Code).Title}».");
+        return string.Join(" ", parts);
+    }
+
+    private static string Plural(int n, string one, string few, string many) =>
+        (n % 10 == 1 && n % 100 != 11) ? one : (n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14) ? few : many;
+
+    private static string Title(string text)
+    {
+        var line = text.Trim().Split('\n')[0];
+        line = Regex.Replace(line, @"^[^\p{L}\p{N}«""]+", "").Trim();
+        var m = Regex.Match(line, @"^(.{25,}?[.!?])(\s|$)");
+        var s = m.Success ? m.Groups[1].Value : line;
+        return s.Length <= 140 ? s : s[..140].TrimEnd() + "…";
+    }
+}
