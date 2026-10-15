@@ -63,7 +63,7 @@
     <section class="pz-block">
         <header class="pz-panel-head">
             <span class="pz-label">Тренд технік · скільки разів кожну використано</span>
-            <span class="pz-demo">ДЕМО-ДАНІ</span>
+            @if (!Data.IsReal) { <span class="pz-demo">ДЕМО-ДАНІ</span> }
         </header>
         @if (_loading) { <Skeleton Rows="3" /> } else { <TrendChart Data="_trend" /> }
     </section>
@@ -88,7 +88,11 @@
                     </span>
                 }
             </div>
-            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано</span></header>
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано</span><a class="pz-link pz-small" href="politics">політична аналітика →</a></header>
+            @if (Data.StatsOf(_s.Source.Handle) is { } st)
+            {
+                <p class="pz-dim pz-small">Політичних постів @(st.SharePolitical?.ToString("P0") ?? "—") · асиметрія k3 @(st.K3?.ToString("0.00") ?? "—") · рос. мовою @(st.ShareRu?.ToString("P0") ?? "—")</p>
+            }
             @{ var targets = _news.SelectMany(n => n.Analysis.Targets).GroupBy(t => t.Actor).OrderByDescending(g => g.Count()).ToList(); }
             @if (targets.Count == 0) { <p class="pz-dim">Мішеней не визначено.</p> }
             @foreach (var g in targets)

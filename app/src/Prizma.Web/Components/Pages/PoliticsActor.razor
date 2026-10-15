@@ -1,0 +1,115 @@
+@page "/politics/actors/{Code}"
+@using System.Globalization
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+@if (_a is null)
+{
+    <div class="pz-page"><p class="pz-dim">Мішень не знайдено. <a class="pz-link" href="politics">До політичної аналітики</a></p></div>
+    return;
+}
+
+<PageTitle>@_a.Name — політична аналітика — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <div class="pz-crumbs"><a href="politics">Політична аналітика</a> / <span>Мішень</span></div>
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">@_a.Code · мішень · @_a.Examples</div>
+            <h1 class="pz-h1">@_a.Name</h1>
+        </div>
+    </header>
+
+    <div class="pz-pol-kpi">
+        <div><span class="pz-label">Згадок як мішені</span><b class="pz-mono">@_total.N.ToString("N0")</b><span class="pz-dim pz-small">за 30 днів</span></div>
+        <div><span class="pz-label">Негатив</span><b class="pz-mono" style="color:#FF8A6E">@_total.NegShare.ToString("P0")</b><span class="pz-dim pz-small">@_total.Neg згадок</span></div>
+        <div><span class="pz-label">Нейтрально</span><b class="pz-mono">@((_total.N == 0 ? 0 : _total.Neu / (double)_total.N).ToString("P0"))</b></div>
+        <div><span class="pz-label">Позитив</span><b class="pz-mono" style="color:#7BD88F">@_total.PosShare.ToString("P0")</b><span class="pz-dim pz-small">@_total.Pos згадок</span></div>
+    </div>
+
+    <section class="pz-block">
+        <header class="pz-panel-head"><span class="pz-label">Частка негативних згадок по днях · за групами джерел</span></header>
+        <svg viewBox="0 0 900 220" class="pz-tc-svg" role="img" aria-label="Тон щодо мішені в часі">
+            @for (var g = 0; g <= 4; g++)
+            {
+                var y = 200 - g * 45;
+                <line x1="0" x2="900" y1="@y" y2="@y" class="pz-tc-grid" />
+                @((MarkupString)$"<text x=\"2\" y=\"{y - 4}\" class=\"pz-tc-axis\">{g * 25}%</text>")
+            }
+            @foreach (var (g, ser) in _series)
+            {
+                var pts = ser.Select((d, k) => (d, k)).Where(x => x.d.Neg is not null)
+                    .Select(x => $"{F(x.k * 900.0 / (ser.Count - 1))},{F(200 - x.d.Neg!.Value * 180)}").ToList();
+                if (pts.Count > 1)
+                {
+                    <polyline points="@string.Join(" ", pts)" fill="none" stroke="@PoliticsStats.GroupColor(g)" stroke-width="2.5" stroke-linejoin="round" />
+                }
+            }
+        </svg>
+        <div class="pz-legend">
+            @foreach (var g in PoliticsStats.Groups)
+            {
+                <span style="--c:@PoliticsStats.GroupColor(g)"><i class="pz-swatch on"></i>@PoliticsStats.GroupName(g) (@_byGroup[g].N згадок, негатив @_byGroup[g].NegShare.ToString("P0"))</span>
+            }
+        </div>
+        <p class="pz-note">Точка дня — лише коли згадок у групі ≥ 3; лінія з пропусками означає дні з малою кількістю даних.</p>
+    </section>
+
+    <div class="pz-two">
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Найновіші пости з негативом щодо мішені</span></header>
+            @foreach (var n in _neg.Take(_shown)) { <NewsRow News="n" /> }
+            @if (_neg.Count == 0) { <p class="pz-dim">Немає.</p> }
+            @if (_neg.Count > _shown)
+            {
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 20">Показати ще (@(_neg.Count - _shown))</MudButton></div>
+            }
+        </section>
+        <aside class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Канали · частка негативу</span></header>
+            @foreach (var (s, t) in _channels)
+            {
+                <a class="pz-pol-chan" href="@($"sources/{s.Source.Handle}")">
+                    <span><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(s.Source.Group)"></i>@s.Source.Title</span>
+                    <span class="pz-pol-bar"><span class="neg" style="width:@Pct(t.NegShare)"></span><span class="pos" style="width:@Pct(t.PosShare)"></span></span>
+                    <span class="pz-mono">@t.NegShare.ToString("P0") <span class="pz-dim pz-small">n=@t.N</span></span>
+                </a>
+            }
+            <p class="pz-note">Лише канали з ≥ @PoliticsStats.MinMentions згадками.</p>
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+
+    private Actor? _a;
+    private ToneCount _total = new(0, 0, 0, 0);
+    private Dictionary<SourceGroup, ToneCount> _byGroup = [];
+    private List<(SourceGroup, IReadOnlyList<(DateOnly Day, int N, double? Neg)>)> _series = [];
+    private List<DraftNews> _neg = [];
+    private List<(DraftSource, ToneCount)> _channels = [];
+    private int _shown = 20;
+
+    protected override void OnParametersSet()
+    {
+        _a = Actor.Get(Code);
+        if (_a is null) return;
+        var pol = Data.PoliticalNews.ToList();
+        _total = PoliticsStats.Tone(pol, _a);
+        _byGroup = PoliticsStats.ByGroup(Data, _a);
+        _series = PoliticsStats.Groups.Select(g => (g, PoliticsStats.Daily(Data, _a, g))).ToList();
+        _neg = pol.Where(n => n.Analysis.Targets.Any(t => t.Actor == _a.Name && t.Tone == Tone.Negative)).OrderByDescending(n => n.Date).ToList();
+        _channels = pol.GroupBy(n => n.SourceHandle)
+            .Select(g => (Data.Source(g.Key), PoliticsStats.Tone(g, _a)))
+            .Where(x => x.Item2.N >= PoliticsStats.MinMentions)
+            .OrderByDescending(x => x.Item2.NegShare).ToList();
+        _shown = 20;
+    }
+
+    private static string Pct(double v) => (v * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+}

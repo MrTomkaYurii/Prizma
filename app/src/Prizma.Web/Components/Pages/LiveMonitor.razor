@@ -16,7 +16,7 @@
         <div class="pz-live-title">
             <span class="pz-live-dot @(_running ? "on" : "")"></span>
             <h1>Живий монітор</h1>
-            <span class="pz-demo">СИМУЛЯЦІЯ · демо-новини</span>
+            <span class="pz-demo">@(Data.IsReal ? "ВІДТВОРЕННЯ останньої доби · оцінки моделей" : "СИМУЛЯЦІЯ · демо-новини")</span>
         </div>
         <div class="pz-live-ctl">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
@@ -70,6 +70,7 @@
                                 <span class="pz-mono pz-dim">@c.At.ToString("HH:mm:ss")</span>
                                 @if (c.Stage >= LiveStage.Disperse) { <RiskBadge Risk="c.Analysis.Risk" /> }
                             </div>
+                            <div class="pz-live-title">@c.News.Title</div>
                             <div class="pz-live-text">
                                 @if (c.Stage >= LiveStage.Disperse)
                                 {
@@ -255,6 +256,8 @@
     private string? _focus;
     private DraftData.Period? _narrMode;
     private DateTime _sim = new(2026, 10, 13, 18, 0, 0);
+    private List<DraftNews>? _replay;
+    private int _replayAt;
     private double _sinceEmit, _sinceBucket;
     private readonly Random _rnd = new(2026);
     private readonly CancellationTokenSource _cts = new();
@@ -262,8 +265,11 @@
 
     private string SimClock => _sim.ToString("HH:mm:ss");
 
-    protected override void OnInitialized() =>
+    protected override void OnInitialized()
+    {
         _sources = Data.Sources.Select(s => new LiveSrc(s.Source.Handle, s.Source.Title)).ToList();
+        if (Data.IsReal) _sim = Data.Now.AddDays(-1);
+    }
 
     protected override void OnAfterRender(bool first)
     {
@@ -295,11 +301,20 @@
         _sinceEmit += dt;
         if (_sinceEmit < 2500 || _queue.Count >= 6) return;
         _sinceEmit = _rnd.Next(0, 1200);
-        var news = Data.News[_rnd.Next(Data.News.Count)];
-        var src = _sources.First(s => s.Handle == news.SourceHandle);
+        DraftNews news;
+        if (Data.IsReal)
+        {   // відтворення реального потоку: пости останньої доби даних у хронологічному порядку, з готовими оцінками моделей
+            _replay ??= Data.News.Where(n => n.Date >= Data.Now.AddDays(-1)).OrderBy(n => n.Date).ToList();
+            if (_replay.Count == 0) return;
+            news = _replay[_replayAt++ % _replay.Count];
+            _sim = news.Date;
+        }
+        else news = Data.News[_rnd.Next(Data.News.Count)];
+        var src = _sources.FirstOrDefault(s => s.Handle == news.SourceHandle);
+        if (src is null) return;
         src.Emitted++;
         src.Pulse++;
-        _queue.Enqueue(new LiveItem(++_nextId, news, Analyzer.Analyze(news.Text), _sim));
+        _queue.Enqueue(new LiveItem(++_nextId, news, Data.IsReal ? news.Analysis : Analyzer.Analyze(news.Text), _sim));
     }
 
     private void Advance(double dt)

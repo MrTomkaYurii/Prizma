@@ -8,7 +8,14 @@ namespace Prizma.Web.Demo;
 /// <summary>Новина в чернетці: пост з джерела, віднесений до теми, з результатом (демо-)аналізу.</summary>
 public sealed record DraftNews(
     string Id, string SourceHandle, string TopicId, DateTime Date, string Title, string Text, int Views,
-    PostAnalysis Analysis, DraftPhoto? Photo);
+    PostAnalysis Analysis, DraftPhoto? Photo)
+{
+    /// <summary>Політичний пост (relevant_p ≥ 0,7): для нього показуємо політичний шар — мішені, тон, наративи.</summary>
+    public bool Political { get; init; }
+}
+
+/// <summary>Показники джерела з політичного шару й SQI (лише для реальних даних).</summary>
+public sealed record SourceStats(double? SqiRaw, double? ShareRu, double? SharePolitical, double? K3);
 
 /// <summary>Фото з ознаками маніпуляції: що з ним не так і де воно вже з'являлося.</summary>
 public sealed record DraftPhoto(string Issue, DateOnly FirstSeen, string FirstSeenWhere);
@@ -33,6 +40,9 @@ public sealed class DraftData
     public DateTime Now { get; private set; } = new(2026, 10, 13, 18, 0, 0);
     public string ModelVersion { get; private set; } = DemoAnalyzer.Version;
     public IReadOnlyDictionary<string, string> Meta { get; private set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, SourceStats> Stats { get; private set; } = new Dictionary<string, SourceStats>();
+    public SourceStats? StatsOf(string handle) => Stats.GetValueOrDefault(handle);
+    public IEnumerable<DraftNews> PoliticalNews => News.Where(n => n.Political);
 
     private static DraftData? _current; // для статичних методів трендів (сервіс — singleton)
 
@@ -112,9 +122,10 @@ public sealed class DraftData
     }
 
     internal void SetReal(IReadOnlyList<DraftSource> sources, IReadOnlyList<DraftTopic> topics, IReadOnlyList<DraftNews> news,
-                          DateTime now, string modelVersion, IReadOnlyDictionary<string, string> meta)
+                          DateTime now, string modelVersion, IReadOnlyDictionary<string, string> meta,
+                          IReadOnlyDictionary<string, SourceStats> stats)
     {
-        (Sources, Topics, News, Now, ModelVersion, Meta, IsReal) = (sources, topics, news, now, modelVersion, meta, true);
+        (Sources, Topics, News, Now, ModelVersion, Meta, IsReal, Stats) = (sources, topics, news, now, modelVersion, meta, true, stats);
     }
 
     public DraftSource Source(string handle) => Sources.First(s => s.Source.Handle == handle);

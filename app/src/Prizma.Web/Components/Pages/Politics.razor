@@ -1,0 +1,151 @@
+@page "/politics"
+@using System.Globalization
+@using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+
+<PageTitle>Політична аналітика — ПРИЗМА</PageTitle>
+
+<div class="pz-page">
+    <header class="pz-page-head">
+        <div>
+            <div class="pz-label">Надбудова над аналізом маніпуляцій · лише політичні пости</div>
+            <h1 class="pz-h1">Політична аналітика</h1>
+            <p class="pz-dim" style="max-width:760px">
+                На кого спрямовано політичні тексти і в якому тоні. Це не політична орієнтація джерела, а спостережуваний
+                розподіл: мішені й тон визначає власна модель (XLM-R, ансамбль 5 фолдів), узгодженість з ручною
+                перевіркою автора α = 0,59 (мішень + тон) — тож окремий пост може бути оцінений помилково, надійні лише великі числа.
+            </p>
+        </div>
+    </header>
+
+    @if (!Data.IsReal)
+    {
+        <div class="pz-nb-empty"><b>Політичний шар доступний лише на реальних даних</b><span class="pz-dim">Зберіть базу застосунку: research/08_app/export_app_db.py</span></div>
+    }
+    else
+    {
+        <div class="pz-pol-kpi">
+            <div><span class="pz-label">Політичних постів</span><b class="pz-mono">@_political.ToString("N0")</b><span class="pz-dim pz-small">з @Data.News.Count.ToString("N0") (@(((double)_political / Math.Max(1, Data.News.Count)).ToString("P0")))</span></div>
+            <div><span class="pz-label">З мішенню</span><b class="pz-mono">@_withTarget.ToString("N0")</b><span class="pz-dim pz-small">хоча б один актор</span></div>
+            <div><span class="pz-label">З негативом до когось</span><b class="pz-mono">@_withNeg.ToString("N0")</b><span class="pz-dim pz-small">@(((double)_withNeg / Math.Max(1, _political)).ToString("P0")) політичних</span></div>
+            <div><span class="pz-label">Період</span><b class="pz-mono">30 днів</b><span class="pz-dim pz-small">до @Data.Now.ToString("dd.MM.yyyy")</span></div>
+        </div>
+
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Мішені й тон за групами джерел · частка негативних згадок</span></header>
+            <div class="pz-pol-table">
+                <div class="pz-pol-th">Мішень</div>
+                <div class="pz-pol-th pz-num">Згадок</div>
+                @foreach (var g in PoliticsStats.Groups)
+                {
+                    <div class="pz-pol-th"><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(g)"></i>@PoliticsStats.GroupName(g)</div>
+                }
+                @foreach (var a in _actors)
+                {
+                    <a class="pz-pol-actor" href="@($"politics/actors/{a.Actor.Code}")"><b>@a.Actor.Name</b><span class="pz-dim pz-small">@a.Actor.Examples</span></a>
+                    <div class="pz-mono pz-num">@a.Total.N.ToString("N0")</div>
+                    @foreach (var g in PoliticsStats.Groups)
+                    {
+                        var t = a.ByGroup[g];
+                        <div class="pz-pol-cell">
+                            @if (t.N >= PoliticsStats.MinMentions)
+                            {
+                                <span class="pz-pol-bar"><span class="neg" style="width:@Pct(t.NegShare)"></span><span class="pos" style="width:@Pct(t.PosShare)"></span></span>
+                                <span class="pz-mono">@t.NegShare.ToString("P0")</span><span class="pz-dim pz-small"> · n=@t.N</span>
+                            }
+                            else { <span class="pz-dim pz-small">замало (n=@t.N)</span> }
+                        </div>
+                    }
+                }
+            </div>
+            <p class="pz-note">Смужка: червоне — частка негативних згадок, зелене — позитивних (решта — нейтральні). Показано, коли згадок ≥ @PoliticsStats.MinMentions.
+                Мовний ярлик моделі перевірено на 1 038 парах «та сама новина двома мовами»: різниця в негативі ru − uk −0,004 (не значуща).</p>
+        </section>
+
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Карта «канал × мішень» · частка негативу</span></header>
+            <div class="pz-heat" style="grid-template-columns: minmax(170px, 1.4fr) 70px repeat(@Actor.All.Count, minmax(44px, 1fr))">
+                <div class="pz-pol-th">Канал</div>
+                <div class="pz-pol-th pz-num" title="Асиметрія k3: наскільки нерівно канал розподіляє негатив між акторами">k3</div>
+                @foreach (var a in Actor.All) { <div class="pz-pol-th pz-heat-h" title="@a.Name">@a.Name</div> }
+                @foreach (var s in _heatSources)
+                {
+                    <a class="pz-heat-src" href="@($"sources/{s.Source.Handle}")"><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(s.Source.Group)"></i>@s.Source.Title</a>
+                    <div class="pz-mono pz-num">@(Data.StatsOf(s.Source.Handle)?.K3 is { } k ? k.ToString("0.00") : "—")</div>
+                    @foreach (var a in Actor.All)
+                    {
+                        var t = _heat[(s.Source.Handle, a.Code)];
+                        if (t.N >= PoliticsStats.MinMentions)
+                        {
+                            <div class="pz-heat-c" style="--v:@F(t.NegShare)" title="@($"{s.Source.Title} → {a.Name}: {t.NegShare:P0} негативу з {t.N} згадок")">@Math.Round(t.NegShare * 100)</div>
+                        }
+                        else { <div class="pz-heat-c empty" title="замало згадок (@t.N)">·</div> }
+                    }
+                }
+            </div>
+            <p class="pz-note">Число — % негативних згадок актора в політичних постах каналу (порожньо — менше @PoliticsStats.MinMentions згадок).
+                <b>k3</b> — індекс асиметрії: стандартне відхилення частки негативу між акторами. У каналах з переліків СБУ / РНБО він вищий,
+                ніж у білому списку ІМІ (AUC 0,89), але до індексу надійності SQI-E k3 нічого не додає — тому показується як профіль, а не як оцінка.</p>
+        </section>
+
+        <section class="pz-block">
+            <header class="pz-panel-head"><span class="pz-label">Наративи · останні 7 днів</span><a class="pz-link" href="narratives">усі наративи →</a></header>
+            <div class="pz-pol-narr">
+                @foreach (var (n, week, prev, byGroup) in _narr)
+                {
+                    <a class="pz-pol-narr-row" href="@($"narratives/{n.Code}")">
+                        <span class="pz-mono pz-hl">@n.Code</span>
+                        <span>@n.Title</span>
+                        <span class="pz-mono">@week</span>
+                        <span class="pz-mono @(week > prev ? "up" : week < prev ? "down" : "")">@(week > prev ? "▲" : week < prev ? "▼" : "=") @prev</span>
+                        <span class="pz-dim pz-small">@string.Join(" · ", byGroup.Where(x => x.Value > 0).Select(x => $"{PoliticsStats.GroupName(x.Key)}: {x.Value}"))</span>
+                    </a>
+                }
+            </div>
+            <p class="pz-note">Тиждень проти попереднього тижня. Наратив показується, коли ймовірність моделі ≥ 0,6 (точність на сліпій перевірці автора 0,89).
+                Окремі наративи N5–N10 мали лише 1–10 навчальних прикладів — їх кількості орієнтовні.</p>
+        </section>
+    }
+</div>
+
+@code {
+    private sealed record ActorRow(Actor Actor, ToneCount Total, Dictionary<SourceGroup, ToneCount> ByGroup);
+
+    private int _political, _withTarget, _withNeg;
+    private List<ActorRow> _actors = [];
+    private List<DraftSource> _heatSources = [];
+    private Dictionary<(string, string), ToneCount> _heat = [];
+    private List<(Narrative N, int Week, int Prev, Dictionary<SourceGroup, int> ByGroup)> _narr = [];
+
+    protected override void OnInitialized()
+    {
+        if (!Data.IsReal) return;
+        var pol = Data.PoliticalNews.ToList();
+        _political = pol.Count;
+        _withTarget = pol.Count(n => n.Analysis.Targets.Count > 0);
+        _withNeg = pol.Count(n => n.Analysis.Targets.Any(t => t.Tone == Prizma.Domain.Analysis.Tone.Negative));
+        _actors = Actor.All.Select(a => new ActorRow(a, PoliticsStats.Tone(pol, a), PoliticsStats.ByGroup(Data, a)))
+            .OrderByDescending(r => r.Total.N).ToList();
+
+        var bySrc = pol.GroupBy(n => n.SourceHandle).ToDictionary(g => g.Key, g => g.ToList());
+        _heatSources = Data.Sources.Where(s => bySrc.ContainsKey(s.Source.Handle))
+            .OrderBy(s => Array.IndexOf(PoliticsStats.Groups, s.Source.Group)).ThenByDescending(s => Data.StatsOf(s.Source.Handle)?.K3 ?? 0).ToList();
+        foreach (var s in Data.Sources)
+            foreach (var a in Actor.All)
+                _heat[(s.Source.Handle, a.Code)] = PoliticsStats.Tone(bySrc.GetValueOrDefault(s.Source.Handle) ?? [], a);
+
+        var weekStart = Data.Now.AddDays(-7);
+        _narr = Narrative.All.Select(n =>
+        {
+            var hits = Data.NewsWithNarrative(n.Code).ToList();
+            var week = hits.Where(x => x.Date > weekStart).ToList();
+            var byGroup = PoliticsStats.Groups.ToDictionary(g => g, g => week.Count(x => Data.Source(x.SourceHandle).Source.Group == g));
+            return (n, week.Count, hits.Count(x => x.Date <= weekStart && x.Date > weekStart.AddDays(-7)), byGroup);
+        }).Where(x => x.Item2 + x.Item3 > 0).OrderByDescending(x => x.Item2).ToList();
+    }
+
+    private static string Pct(double v) => (v * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    private static string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+}

@@ -56,7 +56,7 @@
         </div>
 
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Загальна кількість застосувань технік по днях · 30 днів</span><span class="pz-demo">ДЕМО-ДАНІ</span></header>
+            <header class="pz-panel-head"><span class="pz-label">Кількість виявлених технік по днях (усі пости джерела) · 30 днів</span>@if (!Data.IsReal) { <span class="pz-demo">ДЕМО-ДАНІ</span> }</header>
             @{
                 var series = Chosen.Select(s => DraftData.DailyTotal(s)).ToList();
                 var max = Math.Max(4, series.SelectMany(x => x.Select(d => d.Count)).Max());
@@ -93,7 +93,7 @@
     private List<DraftSource> Chosen => _sel.Select(h => Data.Sources.FirstOrDefault(s => s.Source.Handle == h)).OfType<DraftSource>().Take(4).ToList();
 
     protected override void OnParametersSet() =>
-        _sel = string.IsNullOrWhiteSpace(S) ? ["novyny_247", "insider_z"] : S.Split(',', StringSplitOptions.RemoveEmptyEntries).Take(4).ToList();
+        _sel = string.IsNullOrWhiteSpace(S) ? new List<string> { Data.Sources[0].Source.Handle, Data.Sources[^1].Source.Handle } : S.Split(',', StringSplitOptions.RemoveEmptyEntries).Take(4).ToList();
 
     private void Sync()
     {

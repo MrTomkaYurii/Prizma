@@ -21,7 +21,9 @@ internal static class RealData
         var meta = db.Meta().ToDictionary(kv => kv.Key, kv => kv.Value.Trim('"'));
         var model = $"{meta.GetValueOrDefault("technique_model")} · {meta.GetValueOrDefault("target_model")}";
 
-        var sources = db.Sources().Select(r =>
+        var rows = db.Sources();
+        var stats = rows.ToDictionary(r => r.Channel, r => new SourceStats(r.Sqi, r.ShareRu, r.SharePolitical, r.K3));
+        var sources = rows.Select(r =>
         {
             var group = r.Group switch { "imi_white" => SourceGroup.ImiWhite, "official_list" => SourceGroup.OfficialList, _ => SourceGroup.Unlabeled };
             var v = (r.SqiE ?? r.Sqi ?? 50) / 100.0;
@@ -40,7 +42,7 @@ internal static class RealData
         var known = sources.Select(s => s.Source.Handle).ToHashSet();
         var news = db.News().Where(n => known.Contains(n.Channel)).Select(n => ToNews(n, model)).OrderByDescending(n => n.Date).ToList();
         var now = news.Count > 0 ? news.Max(n => n.Date) : DateTime.Now;
-        target.SetReal(sources, topics, news, now, model, meta);
+        target.SetReal(sources, topics, news, now, model, meta, stats);
     }
 
     private static DraftNews ToNews(NewsRow r, string model)
@@ -58,7 +60,7 @@ internal static class RealData
             foreach (var e in JsonDocument.Parse(r.NarrativesJson).RootElement.EnumerateArray())
                 narratives.Add(new(e.GetProperty("code").GetString()!, e.GetProperty("p").GetDouble()));
             foreach (var e in JsonDocument.Parse(r.TargetsJson).RootElement.EnumerateArray())
-                targets.Add(new(e.GetProperty("name").GetString()!, e.GetProperty("tone").GetString() switch
+                targets.Add(new(Actor.Get(e.GetProperty("actor").GetString()!)?.Name ?? e.GetProperty("name").GetString()!, e.GetProperty("tone").GetString() switch
                 {
                     "neg" => Tone.Negative, "pos" => Tone.Positive, _ => Tone.Neutral,
                 }));
@@ -74,7 +76,10 @@ internal static class RealData
         DraftPhoto? photo = r.PhotoFirstDate is { } d && DateOnly.TryParse(d, out var first)
             ? new("Це фото вже публікувалося раніше", first, $"@{r.PhotoFirstChannel}, пост {r.PhotoFirstMsg}, {first:dd.MM.yyyy}")
             : null;
-        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo);
+        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo)
+        {
+            Political = r.RelevantP is >= 0.7,
+        };
     }
 
     /// <summary>Пояснення-шаблон зі структурованих виходів моделей (не LLM).</summary>

@@ -1,0 +1,35 @@
+Постів у вікні 2026-09-14 … 2026-10-14: 26516
+Підсвітка й наративи — з кешу
+Наративи: 551 постів
+{
+ "run": "app_v3",
+ "window_from": "2026-09-14T19:02:21+00:00",
+ "window_to": "2026-10-14 19:02:21+00:00",
+ "posts": 26516,
+ "topics": 24,
+ "technique_model": "gemma2_2b_lora_aug_v1_fold0",
+ "technique_thresholds": {
+  "straw_man": 0.11,
+  "appeal_to_fear": 0.22,
+  "fud": 0.26,
+  "bandwagon": 0.15,
+  "whataboutism": 0.1,
+  "loaded_language": 0.37,
+  "glittering_generalities": 0.26,
+  "euphoria": 0.28,
+  "cherry_picking": 0.27,
+  "cliche": 0.16
+ },
+ "span_model": "spans_xlmr_aug_v1_fold0",
+ "span_threshold": 0.35,
+ "target_model": "targets_xlmr_claude_aug_v2_ens",
+ "relevant_threshold": 0.7,
+ "events": "events_v2",
+ "sqi": "sqi_e_v3_aug",
+ "asymmetry": "asymmetry_aug_v2",
+ "photo_repeats": 387,
+ "posts_with_detected": 5241,
+ "posts_with_spans": 5733,
+ "posts_with_narratives": 486,
+ "minutes": 0.1
+}

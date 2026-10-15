@@ -43,7 +43,8 @@ SQI_RUN = "sqi_e_v3_aug"
 ASYM_RUN = "asymmetry_aug_v2"
 REL_TH = 0.7      # поріг політичності (калібрування relevance_calib_v1)
 TARGET_TH = 0.5   # мішень: P(не мішень) < 0,5
-NARR_TH = 0.5
+NARR_TH = 0.5     # з якого narr_p рахувати окремі наративи
+NARR_SHOW = 0.6   # поріг показу: на сліпій перевірці автора точність 0,75 (0,5) → 0,89 (0,6)
 ACTOR_NAMES = {"A1": "Президент і ОП", "A2": "Уряд і держоргани", "A3": "Рада й політики", "A4": "Сили оборони / ТЦК",
                "A5": "Правоохоронці й суди", "A6": "Суспільство", "A7": "США", "A8": "ЄС і НАТО",
                "A9": "Росія", "A10": "Інші держави"}
@@ -105,25 +106,29 @@ WORD = re.compile(r"[a-zа-яіїєґ'’]{5,}")
 
 
 def topic_keywords(D: pd.DataFrame, events: list, k: int = 5) -> dict:
-    """Ключові слова теми: слова, які вжили різні канали цієї події, але не «підписи» каналів і не загальновживані.
-
-    Підпис — слово, що трапляється в ≥ 20 % постів самого каналу (напр. «підпишись», «youtube»);
-    вага слова = кількість каналів події з ним × log(N / частота слова в усьому вікні).
+    """Ключові слова теми (c-TF-IDF за каналами): слово має вжити ≥ 25 % каналів події (мінімум 2),
+    і воно має бути рідкісним серед інших подій вікна. «Підписи» каналів (слово в ≥ 20 % постів каналу) відкидаємо.
     """
     words = D.text.str.lower().map(lambda t: set(WORD.findall(t)))
-    df = pd.Series([w for ws in words for w in ws]).value_counts()
     sig = {}
     for chn, ws in words.groupby(D.channel):
         c = pd.Series([w for x in ws for w in x]).value_counts()
         sig[chn] = set(c[c >= 0.2 * len(ws)].index)
+    ev_words = {}  # подія → {слово: множина каналів}
+    for e, chn, ws in zip(D.event, D.channel, words):
+        if e != e or e is None:
+            continue
+        d = ev_words.setdefault(e, {})
+        for w in ws - sig[chn]:
+            d.setdefault(w, set()).add(chn)
+    n_ev = len(ev_words)
+    ev_df = pd.Series([w for d in ev_words.values() for w in d]).value_counts()
     out = {}
     for e in events:
-        m = (D.event == e).to_numpy()
-        per = {}
-        for chn, ws in zip(D.channel[m], words[m]):
-            for w in ws - sig[chn]:
-                per.setdefault(w, set()).add(chn)
-        score = {w: len(c) * np.log(len(D) / df[w]) for w, c in per.items() if len(c) >= 2}
+        d = ev_words.get(e, {})
+        n_ch = D.loc[D.event == e, "channel"].nunique()
+        need = max(2, int(np.ceil(0.25 * n_ch)))
+        score = {w: len(c) / n_ch * np.log(n_ev / ev_df[w]) for w, c in d.items() if len(c) >= need}
         out[e] = ", ".join(sorted(score, key=score.get, reverse=True)[:k])
     return out
 
@@ -226,7 +231,7 @@ def main() -> None:
                 if none < TARGET_TH:
                     tone = max(["neg", "neu", "pos"], key=lambda s: getattr(r, f"{ac}_{s}"))
                     tg.append({"actor": ac, "name": ACTOR_NAMES[ac], "tone": tone, "p": round(1 - none, 3)})
-        narr = [{"code": n, "p": round(float(NP[i, k]), 3)} for k, n in enumerate(NARRATIVES) if NP[i, k] >= NARR_TH]
+        narr = [{"code": n, "p": round(float(NP[i, k]), 3)} for k, n in enumerate(NARRATIVES) if NP[i, k] >= NARR_SHOW]
         ph = photo.get((r.channel, r.msg_id))
         ev_id = int(r.event) if r.event == r.event and r.event is not None else None
         rows.append({

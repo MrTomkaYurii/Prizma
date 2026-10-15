@@ -177,3 +177,38 @@ a.pz-tr:hover { background: var(--pz-surface); }
     .pz-side { position: static; }
 }
 .pz-legend-note { display: inline-flex; align-items: center; color: var(--pz-soft); font-size: 13px; padding: 2px 0; }
+
+/* ---- Політична аналітика ---- */
+.pz-pol-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 8px 0 24px; }
+.pz-pol-kpi > div { background: var(--pz-surface); border: 1px solid var(--pz-line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; }
+.pz-pol-kpi b { font-size: 26px; color: var(--pz-text); }
+.pz-pol-table { display: grid; grid-template-columns: minmax(200px, 1.6fr) 80px repeat(3, minmax(150px, 1fr)); gap: 0; overflow-x: auto; }
+.pz-pol-table > * { padding: 10px 8px; border-bottom: 1px solid var(--pz-line); min-width: 0; }
+.pz-pol-th { font-family: var(--pz-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--pz-dim); display: flex; align-items: center; gap: 6px; }
+.pz-num { text-align: right; justify-content: flex-end; }
+.pz-pol-actor { display: grid; color: var(--pz-text); text-decoration: none; }
+.pz-pol-actor:hover b { color: var(--pz-yellow); }
+.pz-pol-cell { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pz-pol-bar { display: inline-flex; width: 90px; height: 8px; background: var(--pz-surface-2); border-radius: 4px; overflow: hidden; flex: none; }
+.pz-pol-bar .neg { background: #FF5A36; }
+.pz-pol-bar .pos { background: #7BD88F; }
+.pz-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: 6px; flex: none; }
+.pz-heat { display: grid; gap: 2px; overflow-x: auto; font-size: 13px; }
+.pz-heat > * { padding: 6px; min-width: 0; }
+.pz-heat-h { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; height: 120px; align-items: flex-start; }
+.pz-heat-src { color: var(--pz-text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+.pz-heat-src:hover { color: var(--pz-yellow); }
+.pz-heat-c { text-align: center; font-family: var(--pz-mono); border-radius: 4px; background: rgba(255, 90, 54, calc(0.08 + var(--v) * 0.9)); color: var(--pz-text); }
+.pz-heat-c.empty { background: none; color: var(--pz-dim); }
+.pz-pol-narr { display: grid; }
+.pz-pol-narr-row { display: grid; grid-template-columns: 48px minmax(0, 2fr) 50px 70px minmax(0, 2fr); gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--pz-line); color: var(--pz-text); text-decoration: none; align-items: center; }
+.pz-pol-narr-row:hover { background: var(--pz-surface-2); }
+.pz-pol-narr-row .up { color: #FF8A6E; }
+.pz-pol-narr-row .down { color: #7BD88F; }
+.pz-pol-chan { display: grid; grid-template-columns: minmax(0, 1fr) 90px 80px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--pz-line); color: var(--pz-text); text-decoration: none; font-size: 13.5px; }
+.pz-pol-chan > span:first-child { display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-pol-chan:hover { color: var(--pz-yellow); }
+@media (max-width: 700px) {
+    .pz-pol-narr-row { grid-template-columns: 40px 1fr 40px 60px; }
+    .pz-pol-narr-row > :last-child { grid-column: 1 / -1; }
+}
