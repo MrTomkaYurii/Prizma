@@ -1,0 +1,659 @@
+
+
+===== [1] Класифікатор мішені й тону з перекладами (5 фолдів, усі ваги) · 2026-10-15 17:18
+$ C:\prizma\.venv\Scripts\python.exe research/07_political_layer/train_targets.py --run targets_xlmr_claude_aug_v2 --labels labels_claude_v3 --augment-translations --save-all-folds
+
+Loading weights:   0%|          | 0/512 [00:00<?, ?it/s]
+Loading weights:  62%|██████▏   | 317/512 [00:00<00:00, 2759.39it/s]
+Loading weights: 100%|██████████| 512/512 [00:00<00:00, 2886.45it/s]
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+    переклад uk→ru (nllb): 8/207
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+    переклад uk→ru (nllb): 88/207
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+    переклад uk→ru (nllb): 168/207
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+Loading weights:   0%|          | 0/512 [00:00<?, ?it/s]
+Loading weights:  88%|████████▊ | 451/512 [00:00<00:00, 4448.90it/s]
+Loading weights: 100%|██████████| 512/512 [00:00<00:00, 3589.11it/s]
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+    переклад ru→uk (nllb): 8/193
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+    переклад ru→uk (nllb): 88/193
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+    переклад ru→uk (nllb): 168/193
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[transformers] Both `max_new_tokens` (=600) and `max_length`(=200) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  20%|█▉        | 77/391 [00:00<00:00, 767.49it/s]
+Loading weights:  39%|███▉      | 154/391 [00:00<00:00, 736.70it/s]
+Loading weights:  58%|█████▊    | 228/391 [00:00<00:00, 686.98it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 952.61it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+фолд 0 епоха 1: втрата 1.784 · вал. composite 0.692 (rel 0.825, наратив 0.787, актор+тон 0.465) · 61 с
+фолд 0 епоха 2: втрата 0.798 · вал. composite 0.799 (rel 0.904, наратив 0.847, актор+тон 0.645) · 57 с
+фолд 0 епоха 3: втрата 0.446 · вал. composite 0.768 (rel 0.925, наратив 0.746, актор+тон 0.634) · 57 с
+фолд 0 епоха 4: втрата 0.265 · вал. composite 0.810 (rel 0.894, наратив 0.862, актор+тон 0.673) · 57 с
+фолд 0 епоха 5: втрата 0.162 · вал. composite 0.803 (rel 0.886, наратив 0.854, актор+тон 0.671) · 57 с
+фолд 0 епоха 6: втрата 0.102 · вал. composite 0.798 (rel 0.904, наратив 0.846, актор+тон 0.644) · 57 с
+фолд 0 епоха 7: втрата 0.063 · вал. composite 0.793 (rel 0.912, наратив 0.811, актор+тон 0.657) · 57 с
+фолд 0 епоха 8: втрата 0.043 · вал. composite 0.812 (rel 0.931, наратив 0.824, актор+тон 0.681) · 57 с
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  15%|█▍        | 57/391 [00:00<00:00, 569.74it/s]
+Loading weights:  29%|██▉       | 114/391 [00:00<00:00, 543.68it/s]
+Loading weights:  48%|████▊     | 188/391 [00:00<00:00, 620.97it/s]
+Loading weights:  64%|██████▍   | 251/391 [00:00<00:00, 620.83it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 939.29it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 1 епоха 1: втрата 1.677 · вал. composite 0.587 (rel 0.772, наратив 0.561, актор+тон 0.429) · 57 с
+фолд 1 епоха 2: втрата 0.739 · вал. composite 0.758 (rel 0.830, наратив 0.820, актор+тон 0.623) · 58 с
+фолд 1 епоха 3: втрата 0.420 · вал. composite 0.798 (rel 0.841, наратив 0.842, актор+тон 0.709) · 58 с
+фолд 1 епоха 4: втрата 0.251 · вал. composite 0.801 (rel 0.849, наратив 0.833, актор+тон 0.721) · 58 с
+фолд 1 епоха 5: втрата 0.146 · вал. composite 0.811 (rel 0.861, наратив 0.848, актор+тон 0.723) · 58 с
+фолд 1 епоха 6: втрата 0.092 · вал. composite 0.795 (rel 0.841, наратив 0.829, актор+тон 0.715) · 58 с
+фолд 1 епоха 7: втрата 0.059 · вал. composite 0.800 (rel 0.849, наратив 0.816, актор+тон 0.735) · 58 с
+фолд 1 епоха 8: втрата 0.038 · вал. composite 0.804 (rel 0.861, наратив 0.822, актор+тон 0.730) · 58 с
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  16%|█▌        | 61/391 [00:00<00:00, 609.56it/s]
+Loading weights:  31%|███       | 122/391 [00:00<00:00, 551.74it/s]
+Loading weights:  49%|████▊     | 190/391 [00:00<00:00, 603.58it/s]
+Loading weights:  64%|██████▍   | 251/391 [00:00<00:00, 582.86it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 745.66it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 2 епоха 1: втрата 1.745 · вал. composite 0.618 (rel 0.552, наратив 0.795, актор+тон 0.508) · 57 с
+фолд 2 епоха 2: втрата 0.800 · вал. composite 0.774 (rel 0.878, наратив 0.795, актор+тон 0.648) · 57 с
+фолд 2 епоха 3: втрата 0.446 · вал. composite 0.790 (rel 0.902, наратив 0.792, актор+тон 0.678) · 58 с
+фолд 2 епоха 4: втрата 0.258 · вал. composite 0.807 (rel 0.937, наратив 0.810, актор+тон 0.674) · 57 с
+фолд 2 епоха 5: втрата 0.152 · вал. composite 0.799 (rel 0.912, наратив 0.796, актор+тон 0.688) · 57 с
+фолд 2 епоха 6: втрата 0.095 · вал. composite 0.812 (rel 0.937, наратив 0.806, актор+тон 0.694) · 57 с
+фолд 2 епоха 7: втрата 0.062 · вал. composite 0.809 (rel 0.912, наратив 0.806, актор+тон 0.708) · 57 с
+фолд 2 епоха 8: втрата 0.045 · вал. composite 0.807 (rel 0.912, наратив 0.806, актор+тон 0.704) · 57 с
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  19%|█▊        | 73/391 [00:00<00:00, 695.04it/s]
+Loading weights:  37%|███▋      | 143/391 [00:00<00:00, 581.43it/s]
+Loading weights:  52%|█████▏    | 203/391 [00:00<00:00, 584.93it/s]
+Loading weights:  67%|██████▋   | 263/391 [00:00<00:00, 543.35it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 763.33it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 3 епоха 1: втрата 1.609 · вал. composite 0.616 (rel 0.634, наратив 0.766, актор+тон 0.447) · 60 с
+фолд 3 епоха 2: втрата 0.756 · вал. composite 0.769 (rel 0.823, наратив 0.854, актор+тон 0.629) · 61 с
+фолд 3 епоха 3: втрата 0.427 · вал. composite 0.730 (rel 0.780, наратив 0.789, актор+тон 0.622) · 61 с
+фолд 3 епоха 4: втрата 0.268 · вал. composite 0.768 (rel 0.780, наратив 0.842, актор+тон 0.683) · 61 с
+фолд 3 епоха 5: втрата 0.159 · вал. composite 0.783 (rel 0.780, наратив 0.869, актор+тон 0.701) · 61 с
+фолд 3 епоха 6: втрата 0.101 · вал. composite 0.783 (rel 0.810, наратив 0.851, актор+тон 0.687) · 60 с
+фолд 3 епоха 7: втрата 0.062 · вал. composite 0.779 (rel 0.780, наратив 0.862, актор+тон 0.697) · 61 с
+фолд 3 епоха 8: втрата 0.044 · вал. composite 0.776 (rel 0.780, наратив 0.851, актор+тон 0.698) · 61 с
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 71/391 [00:00<00:00, 685.12it/s]
+Loading weights:  36%|███▌      | 140/391 [00:00<00:00, 675.18it/s]
+Loading weights:  53%|█████▎    | 208/391 [00:00<00:00, 627.28it/s]
+Loading weights:  70%|██████▉   | 272/391 [00:00<00:00, 625.21it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 834.65it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 4 епоха 1: втрата 1.783 · вал. composite 0.732 (rel 0.863, наратив 0.818, актор+тон 0.516) · 61 с
+фолд 4 епоха 2: втрата 0.755 · вал. composite 0.774 (rel 0.868, наратив 0.869, актор+тон 0.586) · 62 с
+фолд 4 епоха 3: втрата 0.394 · вал. composite 0.791 (rel 0.852, наратив 0.893, актор+тон 0.629) · 61 с
+фолд 4 епоха 4: втрата 0.225 · вал. composite 0.792 (rel 0.868, наратив 0.853, актор+тон 0.654) · 61 с
+фолд 4 епоха 5: втрата 0.136 · вал. composite 0.815 (rel 0.868, наратив 0.887, актор+тон 0.688) · 61 с
+фолд 4 епоха 6: втрата 0.083 · вал. composite 0.806 (rel 0.824, наратив 0.900, актор+тон 0.693) · 61 с
+фолд 4 епоха 7: втрата 0.052 · вал. composite 0.810 (rel 0.857, наратив 0.883, актор+тон 0.691) · 61 с
+фолд 4 епоха 8: втрата 0.034 · вал. composite 0.805 (rel 0.840, наратив 0.880, актор+тон 0.694) · 61 с
+{
+ "oof": {
+  "relevant_f1": 0.8744,
+  "any_narrative_f1": 0.8487,
+  "narratives_macro_f1": 0.325,
+  "actor_tone_macro_f1": 0.6969,
+  "target_presence_f1": 0.7341,
+  "tone_given_target_acc": 0.8147,
+  "composite": 0.8067
+ },
+ "author_ensemble": {
+  "scores": {
+   "relevant_f1": 0.9053,
+   "any_narrative_f1": 0.8232,
+   "narratives_macro_f1": 0.625,
+   "actor_tone_macro_f1": 0.6257,
+   "target_presence_f1": 0.6971,
+   "tone_given_target_acc": 0.7705,
+   "composite": 0.7847
+  },
+  "alpha_vs_author": {
+   "relevant": {
+    "n": 100,
+    "alpha": 0.812,
+    "agree": 0.96
+   },
+   "any_narrative": {
+    "n": 86,
+    "alpha": 0.64,
+    "agree": 0.907
+   },
+   "target_tone_all_actors": {
+    "n": 860,
+    "alpha": 0.59,
+    "agree": 0.923
+   },
+   "target_presence": {
+    "n": 860,
+    "alpha": 0.668,
+    "agree": 0.94
+   },
+   "tone_given_both_target": {
+    "n": 61,
+    "alpha": 0.582,
+    "agree": 0.77
+   }
+  }
+ },
+ "author_fold0": {
+  "scores": {
+   "relevant_f1": 0.8772,
+   "any_narrative_f1": 0.7486,
+   "narratives_macro_f1": 0.5333,
+   "actor_tone_macro_f1": 0.5702,
+   "target_presence_f1": 0.6742,
+   "tone_given_target_acc": 0.7167,
+   "composite": 0.732
+  },
+  "alpha_vs_author": {
+   "relevant": {
+    "n": 100,
+    "alpha": 0.756,
+    "agree": 0.95
+   },
+   "any_narrative": {
+    "n": 86,
+    "alpha": 0.488,
+    "agree": 0.872
+   },
+   "target_tone_all_actors": {
+    "n": 860,
+    "alpha": 0.548,
+    "agree": 0.914
+   },
+   "target_presence": {
+    "n": 860,
+    "alpha": 0.641,
+    "agree": 0.934
+   },
+   "tone_given_both_target": {
+    "n": 60,
+    "alpha": 0.481,
+    "agree": 0.717
+   }
+  }
+ }
+}
+
+
+===== [2] Оцінювання всіх постів ансамблем фолдів · 2026-10-15 18:02
+$ C:\prizma\.venv\Scripts\python.exe research/07_political_layer/score_targets.py --model-run targets_xlmr_claude_aug_v2 --ensemble
+До оцінювання: 77675 постів (уже є 0)
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  13%|█▎        | 51/391 [00:00<00:00, 505.41it/s]
+Loading weights:  31%|███▏      | 123/391 [00:00<00:00, 609.51it/s]
+Loading weights:  48%|████▊     | 189/391 [00:00<00:00, 626.35it/s]
+Loading weights:  64%|██████▍   | 252/391 [00:00<00:00, 615.43it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 898.48it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Ваги: ['fold0.pt', 'fold1.pt', 'fold2.pt', 'fold3.pt', 'fold4.pt']
+  4096/77675 · 14 с
+  8192/77675 · 29 с
+  12288/77675 · 46 с
+  16384/77675 · 66 с
+  20480/77675 · 87 с
+  24576/77675 · 111 с
+  28672/77675 · 138 с
+  32768/77675 · 167 с
+  36864/77675 · 200 с
+  40960/77675 · 236 с
+  45056/77675 · 276 с
+  49152/77675 · 321 с
+  53248/77675 · 372 с
+  57344/77675 · 428 с
+  61440/77675 · 493 с
+  65536/77675 · 566 с
+  69632/77675 · 653 с
+  73728/77675 · 759 с
+  77675/77675 · 866 с
+
+
+===== [3] Тест мовного ярлика · 2026-10-15 18:17
+$ C:\prizma\.venv\Scripts\python.exe research/07_political_layer/targets_language_test.py --run targets_lang_aug_v2 --model targets_xlmr_claude_aug_v2_ens
+{
+ "run": "targets_lang_aug_v2",
+ "model": "targets_xlmr_claude_aug_v2_ens",
+ "pairs": 1038,
+ "events": 884,
+ "metrics": {
+  "relevant_p": {
+   "ru": 0.9533,
+   "uk": 0.9521,
+   "mean": 0.0012,
+   "ci90": [
+    -0.0018,
+    0.0041
+   ],
+   "share_pairs_ru_higher": 0.036
+  },
+  "narr_p": {
+   "ru": 0.0193,
+   "uk": 0.0157,
+   "mean": 0.0036,
+   "ci90": [
+    0.0015,
+    0.0058
+   ],
+   "share_pairs_ru_higher": 0.038
+  },
+  "target_any": {
+   "ru": 0.83,
+   "uk": 0.8333,
+   "mean": -0.0033,
+   "ci90": [
+    -0.0097,
+    0.0026
+   ],
+   "share_pairs_ru_higher": 0.176
+  },
+  "neg_sum": {
+   "ru": 0.1357,
+   "uk": 0.1396,
+   "mean": -0.0039,
+   "ci90": [
+    -0.0131,
+    0.0054
+   ],
+   "share_pairs_ru_higher": 0.168
+  },
+  "pos_sum": {
+   "ru": 0.0511,
+   "uk": 0.0577,
+   "mean": -0.0066,
+   "ci90": [
+    -0.0106,
+    -0.0025
+   ],
+   "share_pairs_ru_higher": 0.039
+  },
+  "relevant_bin": {
+   "ru": 0.9547,
+   "uk": 0.9605,
+   "mean": -0.0058,
+   "ci90": [
+    -0.0127,
+    0.001
+   ]
+  },
+  "neg_target_bin": {
+   "ru": 0.0684,
+   "uk": 0.0838,
+   "mean": -0.0154,
+   "ci90": [
+    -0.027,
+    -0.0039
+   ]
+  }
+ },
+ "by_actor_neg": {
+  "A1": {
+   "ru": 0.0109,
+   "uk": 0.0087,
+   "mean": 0.0021,
+   "ci90": [
+    0.0002,
+    0.0043
+   ]
+  },
+  "A2": {
+   "ru": 0.0051,
+   "uk": 0.0042,
+   "mean": 0.0008,
+   "ci90": [
+    0.0002,
+    0.0016
+   ]
+  },
+  "A3": {
+   "ru": 0.0047,
+   "uk": 0.0044,
+   "mean": 0.0002,
+   "ci90": [
+    -0.0004,
+    0.0009
+   ]
+  },
+  "A4": {
+   "ru": 0.008,
+   "uk": 0.0065,
+   "mean": 0.0015,
+   "ci90": [
+    -0.0002,
+    0.0031
+   ]
+  },
+  "A5": {
+   "ru": 0.0045,
+   "uk": 0.0027,
+   "mean": 0.0018,
+   "ci90": [
+    0.0004,
+    0.0034
+   ]
+  },
+  "A6": {
+   "ru": 0.0008,
+   "uk": 0.0006,
+   "mean": 0.0001,
+   "ci90": [
+    0.0,
+    0.0002
+   ]
+  },
+  "A7": {
+   "ru": 0.0135,
+   "uk": 0.0116,
+   "mean": 0.0019,
+   "ci90": [
+    0.0005,
+    0.0035
+   ]
+  },
+  "A8": {
+   "ru": 0.0108,
+   "uk": 0.0101,
+   "mean": 0.0007,
+   "ci90": [
+    -0.0004,
+    0.002
+   ]
+  },
+  "A9": {
+   "ru": 0.0735,
+   "uk": 0.0866,
+   "mean": -0.0131,
+   "ci90": [
+    -0.0203,
+    -0.0056
+   ]
+  },
+  "A10": {
+   "ru": 0.0039,
+   "uk": 0.004,
+   "mean": -0.0001,
+   "ci90": [
+    -0.0005,
+    0.0004
+   ]
+  }
+ }
+}
+
+
+===== [4] Індекс асиметрії k3 · 2026-10-15 18:17
+$ C:\prizma\.venv\Scripts\python.exe research/07_political_layer/asymmetry.py --run asymmetry_aug_v2 --model targets_xlmr_claude_aug_v2_ens
+C:\Prizma-main\research\07_political_layer\asymmetry.py:119: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  C["k3_gap"] = (C[["A1_s", "A4_s"]].mean(1) - C["A9_s"]).abs()
+{
+ "run": "asymmetry_aug_v2",
+ "model": "targets_xlmr_claude_aug_v2_ens",
+ "m_smooth": 20.0,
+ "n_min": 20.0,
+ "political_posts": 73222,
+ "posts": 77675,
+ "corpus_neg_share": {
+  "A1": 0.2419,
+  "A2": 0.1397,
+  "A3": 0.3805,
+  "A4": 0.0741,
+  "A5": 0.1116,
+  "A6": 0.0593,
+  "A7": 0.1218,
+  "A8": 0.1054,
+  "A9": 0.2695,
+  "A10": 0.1652
+ },
+ "variants": {
+  "k3_sd": {
+   "auc": 0.8889,
+   "raw_diff_low_minus_high": 0.0846,
+   "raw_diff_ci90": [
+    0.0417,
+    0.1278
+   ],
+   "coef_official_lang_controlled": 0.0814,
+   "coef_ci90_unstable": [
+    -1.4027,
+    0.1216
+   ],
+   "coef_share_ru": 0.0035,
+   "n_boot": 2000,
+   "ru_only": {
+    "n_low": 6,
+    "n_high": 1,
+    "auc": 0.8333,
+    "high_channels": {
+     "radiosvoboda": 0.1014
+    },
+    "low_min": 0.0972
+   },
+   "mean_low": 0.188,
+   "mean_high": 0.1034
+  },
+  "k3_dev": {
+   "auc": 0.9722,
+   "raw_diff_low_minus_high": 0.2225,
+   "raw_diff_ci90": [
+    0.1123,
+    0.3295
+   ],
+   "coef_official_lang_controlled": 0.2395,
+   "coef_ci90_unstable": [
+    -4.4717,
+    0.3473
+   ],
+   "coef_share_ru": -0.019,
+   "n_boot": 2000,
+   "ru_only": {
+    "n_low": 6,
+    "n_high": 1,
+    "auc": 1.0,
+    "high_channels": {
+     "radiosvoboda": 0.0429
+    },
+    "low_min": 0.0959
+   },
+   "mean_low": 0.2955,
+   "mean_high": 0.073
+  },
+  "k3_gap": {
+   "auc": 0.5833,
+   "raw_diff_low_minus_high": 0.1033,
+   "raw_diff_ci90": [
+    -0.0211,
+    0.2393
+   ],
+   "coef_official_lang_controlled": 0.0905,
+   "coef_ci90_unstable": [
+    -4.6317,
+    0.2189
+   ],
+   "coef_share_ru": 0.0144,
+   "n_boot": 2000,
+   "ru_only": {
+    "n_low": 6,
+    "n_high": 1,
+    "auc": 0.5,
+    "high_channels": {
+     "radiosvoboda": 0.1494
+    },
+    "low_min": 0.0492
+   },
+   "mean_low": 0.2582,
+   "mean_high": 0.1549
+  },
+  "share_political": {
+   "auc": 0.75,
+   "raw_diff_low_minus_high": 0.0517,
+   "raw_diff_ci90": [
+    0.0056,
+    0.1108
+   ],
+   "coef_official_lang_controlled": 0.0011,
+   "coef_ci90_unstable": [
+    -1.4305,
+    0.0199
+   ],
+   "coef_share_ru": 0.0566,
+   "n_boot": 2000,
+   "ru_only": {
+    "n_low": 6,
+    "n_high": 1,
+    "auc": 0.6667,
+    "high_channels": {
+     "radiosvoboda": 0.9628
+    },
+    "low_min": 0.917
+   },
+   "mean_low": 0.9687,
+   "mean_high": 0.917
+  }
+ },
+ "n_channels_low_high": {
+  "low": 6,
+  "high": 12
+ },
+ "auc_share_ru_only": 0.9306,
+ "sqi_e": {
+  "auc_sqi_e": 0.9861,
+  "k3_sd": {
+   "auc_equal_weight_sum": 0.9583,
+   "auc_loo_logreg_sqi_e_only": 0.8889,
+   "auc_loo_logreg_sqi_e_plus_k3": 0.8472,
+   "spearman_k3_vs_sqi_e": -0.6739
+  },
+  "k3_dev": {
+   "auc_equal_weight_sum": 1.0,
+   "auc_loo_logreg_sqi_e_only": 0.8889,
+   "auc_loo_logreg_sqi_e_plus_k3": 0.8611,
+   "spearman_k3_vs_sqi_e": -0.5356
+  },
+  "k3_gap": {
+   "auc_equal_weight_sum": 0.8889,
+   "auc_loo_logreg_sqi_e_only": 0.8889,
+   "auc_loo_logreg_sqi_e_plus_k3": 0.8889,
+   "spearman_k3_vs_sqi_e": -0.3705
+  }
+ }
+}

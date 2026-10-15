@@ -1,0 +1,152 @@
+{
+  "run": "asymmetry_aug_v2",
+  "model": "targets_xlmr_claude_aug_v2_ens",
+  "m_smooth": 20.0,
+  "n_min": 20.0,
+  "political_posts": 73222,
+  "posts": 77675,
+  "corpus_neg_share": {
+    "A1": 0.2419,
+    "A2": 0.1397,
+    "A3": 0.3805,
+    "A4": 0.0741,
+    "A5": 0.1116,
+    "A6": 0.0593,
+    "A7": 0.1218,
+    "A8": 0.1054,
+    "A9": 0.2695,
+    "A10": 0.1652
+  },
+  "variants": {
+    "k3_sd": {
+      "auc": 0.8889,
+      "raw_diff_low_minus_high": 0.0846,
+      "raw_diff_ci90": [
+        0.0417,
+        0.1278
+      ],
+      "coef_official_lang_controlled": 0.0814,
+      "coef_ci90_unstable": [
+        -1.4027,
+        0.1216
+      ],
+      "coef_share_ru": 0.0035,
+      "n_boot": 2000,
+      "ru_only": {
+        "n_low": 6,
+        "n_high": 1,
+        "auc": 0.8333,
+        "high_channels": {
+          "radiosvoboda": 0.1014
+        },
+        "low_min": 0.0972
+      },
+      "mean_low": 0.188,
+      "mean_high": 0.1034
+    },
+    "k3_dev": {
+      "auc": 0.9722,
+      "raw_diff_low_minus_high": 0.2225,
+      "raw_diff_ci90": [
+        0.1123,
+        0.3295
+      ],
+      "coef_official_lang_controlled": 0.2395,
+      "coef_ci90_unstable": [
+        -4.4717,
+        0.3473
+      ],
+      "coef_share_ru": -0.019,
+      "n_boot": 2000,
+      "ru_only": {
+        "n_low": 6,
+        "n_high": 1,
+        "auc": 1.0,
+        "high_channels": {
+          "radiosvoboda": 0.0429
+        },
+        "low_min": 0.0959
+      },
+      "mean_low": 0.2955,
+      "mean_high": 0.073
+    },
+    "k3_gap": {
+      "auc": 0.5833,
+      "raw_diff_low_minus_high": 0.1033,
+      "raw_diff_ci90": [
+        -0.0211,
+        0.2393
+      ],
+      "coef_official_lang_controlled": 0.0905,
+      "coef_ci90_unstable": [
+        -4.6317,
+        0.2189
+      ],
+      "coef_share_ru": 0.0144,
+      "n_boot": 2000,
+      "ru_only": {
+        "n_low": 6,
+        "n_high": 1,
+        "auc": 0.5,
+        "high_channels": {
+          "radiosvoboda": 0.1494
+        },
+        "low_min": 0.0492
+      },
+      "mean_low": 0.2582,
+      "mean_high": 0.1549
+    },
+    "share_political": {
+      "auc": 0.75,
+      "raw_diff_low_minus_high": 0.0517,
+      "raw_diff_ci90": [
+        0.0056,
+        0.1108
+      ],
+      "coef_official_lang_controlled": 0.0011,
+      "coef_ci90_unstable": [
+        -1.4305,
+        0.0199
+      ],
+      "coef_share_ru": 0.0566,
+      "n_boot": 2000,
+      "ru_only": {
+        "n_low": 6,
+        "n_high": 1,
+        "auc": 0.6667,
+        "high_channels": {
+          "radiosvoboda": 0.9628
+        },
+        "low_min": 0.917
+      },
+      "mean_low": 0.9687,
+      "mean_high": 0.917
+    }
+  },
+  "n_channels_low_high": {
+    "low": 6,
+    "high": 12
+  },
+  "auc_share_ru_only": 0.9306,
+  "sqi_e": {
+    "auc_sqi_e": 0.9861,
+    "k3_sd": {
+      "auc_equal_weight_sum": 0.9583,
+      "auc_loo_logreg_sqi_e_only": 0.8889,
+      "auc_loo_logreg_sqi_e_plus_k3": 0.8472,
+      "spearman_k3_vs_sqi_e": -0.6739
+    },
+    "k3_dev": {
+      "auc_equal_weight_sum": 1.0,
+      "auc_loo_logreg_sqi_e_only": 0.8889,
+      "auc_loo_logreg_sqi_e_plus_k3": 0.8611,
+      "spearman_k3_vs_sqi_e": -0.5356
+    },
+    "k3_gap": {
+      "auc_equal_weight_sum": 0.8889,
+      "auc_loo_logreg_sqi_e_only": 0.8889,
+      "auc_loo_logreg_sqi_e_plus_k3": 0.8889,
+      "spearman_k3_vs_sqi_e": -0.3705
+    }
+  }
+}

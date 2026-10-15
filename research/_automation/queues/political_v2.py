@@ -16,7 +16,7 @@ TAG = f"{RUN}_ens"
 def gate_train():
     a = json.loads((REP / "targets_xlmr_claude_aug_v1" / "metrics.json").read_text(encoding="utf-8"))
     b = json.loads((REP / RUN / "metrics.json").read_text(encoding="utf-8"))
-    ka, kb = a["author_ensemble"], b["author_ensemble"]
+    ka, kb = a["author_ensemble"]["scores"], b["author_ensemble"]["scores"]
     keys = [k for k in ["relevant_f1", "actor_tone_macro_f1", "narratives_macro_f1", "composite"] if k in kb]
     return True, "проти автора (ансамбль): " + "; ".join(f"{k} {ka.get(k)} → {kb[k]}" for k in keys)
 
