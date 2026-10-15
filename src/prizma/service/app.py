@@ -32,14 +32,14 @@ class AnalyzeUrlIn(BaseModel):
     url: str
 
 
-def create_app(collect: bool, interval: int) -> FastAPI:
+def create_app(collect: bool, interval: int, poll: int = 60) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         models = await asyncio.to_thread(Models)
         STATE["models"] = models
         from prizma.service.topics import LiveTopics
         topics = await asyncio.to_thread(LiveTopics, models.device)
-        live = LivePipeline(models, newest_app_db(), interval=interval, collect=collect, topics=topics)
+        live = LivePipeline(models, newest_app_db(), interval=interval, collect=collect, topics=topics, poll=poll)
         STATE["live"] = live
         task = asyncio.create_task(live.run())
         yield
@@ -121,11 +121,12 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8077)
-    ap.add_argument("--interval", type=int, default=300)
+    ap.add_argument("--interval", type=int, default=300, help="повільний цикл: теми, фото, кольори, с")
+    ap.add_argument("--poll", type=int, default=60, help="швидкий цикл: збір і аналіз нових постів, с")
     ap.add_argument("--no-collect", action="store_true")
     a = ap.parse_args()
     import uvicorn
-    uvicorn.run(create_app(not a.no_collect, a.interval), host="127.0.0.1", port=a.port)
+    uvicorn.run(create_app(not a.no_collect, a.interval, a.poll), host="127.0.0.1", port=a.port)
 
 
 if __name__ == "__main__":

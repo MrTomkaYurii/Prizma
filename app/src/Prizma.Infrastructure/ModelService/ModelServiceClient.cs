@@ -28,6 +28,9 @@ public sealed record UrlSource(
 /// <summary>Аналіз за посиланням: текст, звідки він, на скільки частин поділено, і результат моделей (або помилка).</summary>
 public sealed record UrlAnalysis(string? Text, UrlSource? Source, int Chunks, AnalyzeResult? Result, string? Error);
 
+/// <summary>Стан живого конвеєра (час — UTC).</summary>
+public sealed record LiveStatus(DateTime? LastCollect, DateTime? NextPoll, DateTime? LastNewAt, bool CollectOk);
+
 /// <summary>Клієнт Python-сервісу моделей. Якщо сервіс не запущено — повертає null (інтерфейс показує це явно).</summary>
 public sealed class ModelServiceClient(HttpClient http)
 {
@@ -57,6 +60,21 @@ public sealed class ModelServiceClient(HttpClient http)
         {
             return new(null, null, 0, null, "Сервіс моделей не запущено — аналіз за посиланням недоступний.");
         }
+    }
+
+    /// <summary>Стан живого конвеєра: коли востаннє збирали, коли наступна перевірка каналів, коли надійшов новий пост.</summary>
+    public async Task<LiveStatus?> StatusAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var j = await http.GetFromJsonAsync<JsonElement>("status", ct);
+            if (!j.TryGetProperty("live", out var l) || l.ValueKind != JsonValueKind.Object) return null;
+            DateTime? T(string k) => l.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String
+                && DateTimeOffset.TryParse(v.GetString(), out var d) ? d.UtcDateTime : null;
+            return new(T("last_collect"), T("next_fast"), T("last_new_at"),
+                l.TryGetProperty("collect_ok", out var ok) && ok.ValueKind == JsonValueKind.True);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException) { return null; }
     }
 
     public async Task<bool> IsUpAsync(CancellationToken ct = default)

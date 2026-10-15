@@ -6,6 +6,7 @@
 @using Prizma.Web.Demo
 @inject DraftData Data
 @inject DemoAnalyzer Analyzer
+@inject Prizma.Infrastructure.ModelService.ModelServiceClient Service
 @implements IAsyncDisposable
 
 <PageTitle>Живий монітор — ПРИЗМА</PageTitle>
@@ -16,19 +17,22 @@
         <div class="pz-live-title">
             <span class="pz-live-dot @(_running ? "on" : "")"></span>
             <h1>Живий монітор</h1>
-            <span class="pz-demo">@(!Data.IsReal ? "СИМУЛЯЦІЯ · демо-новини" : _liveCount > 0 ? $"НАЖИВО · {_liveCount} постів з Telegram оцінено за останні години" : "Очікування нових постів · поки відтворення останньої доби")</span>
+            <span class="pz-demo">@LiveLabel</span>
         </div>
         <div class="pz-live-ctl">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
                        StartIcon="@(_running ? Icons.Material.Rounded.Pause : Icons.Material.Rounded.PlayArrow)" OnClick="() => _running = !_running">
                 @(_running ? "Пауза" : "Старт")
             </MudButton>
-            <div class="pz-seg">
-                @foreach (var s in new[] { 1, 2, 5 })
-                {
-                    <button class="@(_speed == s ? "on" : "")" @onclick="() => _speed = s">×@s</button>
-                }
-            </div>
+            @if (!Data.IsReal)
+            {
+                <div class="pz-seg">
+                    @foreach (var s in new[] { 1, 2, 5 })
+                    {
+                        <button class="@(_speed == s ? "on" : "")" @onclick="() => _speed = s">×@s</button>
+                    }
+                </div>
+            }
             <span class="pz-mono pz-dim pz-small">оброблено <b class="pz-hl">@_processed</b> · у черзі <b>@_queue.Count</b> · @SimClock</span>
         </div>
     </header>
@@ -53,6 +57,15 @@
 
         @* ---------- Конвеєр: картка → призма → спектр ---------- *@
         <section class="pz-live-panel pz-live-stage">
+            @if (Data.IsReal)
+            {
+                <div class="pz-live-kpi">
+                    <span><b class="pz-mono">@_hourN</b> постів за годину</span>
+                    <span><b class="pz-mono">@P(_hourManip)</b> з ознаками маніпуляції</span>
+                    <span><b class="pz-mono">@_dayN.ToString("N0")</b> за добу</span>
+                    <span class="pz-dim">@NextCheck</span>
+                </div>
+            }
             <ol class="pz-live-steps">
                 @foreach (var (st, title) in Steps)
                 {
@@ -91,7 +104,7 @@
                     }
                     else
                     {
-                        <div class="pz-live-idle">Очікую нові пости…</div>
+                        <div class="pz-live-idle">@(Data.IsReal ? $"Чекаю нових постів з Telegram. {NextCheck}" : "Очікую нові пости…")</div>
                     }
                 </div>
 
@@ -112,6 +125,30 @@
                     }
                 </ol>
             </div>
+
+            @if (Data.IsReal)
+            {
+                <div class="pz-live-feed">
+                    <div class="pz-live-feed-head">
+                        <span class="pz-label">Стрічка надходжень · найновіші зверху</span>
+                        <span class="pz-label">публікація → у ПРИЗМІ</span>
+                    </div>
+                    @foreach (var n in _feed)
+                    {
+                        <a class="pz-live-feed-row" href="@($"news/{n.Id}")" @key="n.Id">
+                            <span class="pz-mono">@n.Date.ToString("HH:mm")</span>
+                            <span class="pz-mono pz-dim" title="Скільки минуло від публікації в Telegram до появи в ПРИЗМІ">@Delay(n)</span>
+                            <span class="pz-news-src">@Data.Source(n.SourceHandle).Source.Title</span>
+                            <span class="pz-live-log-title">@n.Title</span>
+                            <span class="pz-news-tech">
+                                @foreach (var t in n.Analysis.Detected) { <i class="pz-swatch on" style="--c:@Spectrum.Color(t.Code)" title="@Technique.Get(t.Code).Name"></i> }
+                            </span>
+                            <RiskBadge Risk="n.Analysis.Risk" />
+                        </a>
+                    }
+                    @if (_feed.Count == 0) { <p class="pz-dim">Ще немає постів, оцінених живим конвеєром.</p> }
+                </div>
+            }
         </section>
 
     </div>
@@ -149,6 +186,8 @@
         </section>
     </div>
 
+    @if (!Data.IsReal)
+    {
     <section class="pz-live-panel pz-live-log">
         <div class="pz-label">Журнал оброблених новин</div>
         @foreach (var it in _log)
@@ -164,6 +203,7 @@
             </a>
         }
     </section>
+    }
         </div>
         @* ---------- Наративи: наживо або тенденція за період ---------- *@
         <aside class="pz-live-panel pz-live-narr pz-live-narr-full">
@@ -256,20 +296,70 @@
     private string? _focus;
     private DraftData.Period? _narrMode;
     private DateTime _sim = new(2026, 10, 13, 18, 0, 0);
-    private List<DraftNews>? _replay;
-    private int _replayAt;
     private double _sinceEmit, _sinceBucket;
     private readonly Random _rnd = new(2026);
     private readonly CancellationTokenSource _cts = new();
     private Task? _loop;
 
-    private string SimClock => _sim.ToString("HH:mm:ss");
+    private string SimClock => Data.IsReal ? DateTime.Now.ToString("HH:mm:ss") : _sim.ToString("HH:mm:ss");
+
+    // ---- Реальний режим: статистика за годину/добу, стрічка надходжень, стан збору ----
+    private List<DraftNews> _feed = [];
+    private int _hourN, _dayN;
+    private double _hourManip;
+    private Prizma.Infrastructure.ModelService.LiveStatus? _status;
+    private bool _statusChecked;
+    private double _sinceStatus = 1e9;
+
+    /// <summary>Шкали технік і стрічка одразу мають зміст: статистика останньої доби та останні оцінені пости.</summary>
+    private void SeedReal()
+    {
+        var day = Data.News.Where(n => n.Date >= DateTime.Now.AddDays(-1)).ToList();
+        _processed = day.Count;
+        foreach (var n in day)
+            foreach (var t in n.Analysis.Detected) _tech[t.Code]++;
+        _feed = Data.News.Where(n => n.IngestedAt is not null).OrderByDescending(n => n.IngestedAt).ThenByDescending(n => n.Date).Take(15).ToList();
+        if (_feed.Count == 0) _feed = Data.News.Take(15).ToList();
+        RecountWindows();
+    }
+
+    private void RecountWindows()
+    {
+        var hour = Data.News.Where(n => n.Date >= DateTime.Now.AddHours(-1)).ToList();
+        _hourN = hour.Count;
+        _hourManip = hour.Count == 0 ? 0 : hour.Count(n => n.Analysis.Risk != RiskLevel.Low) / (double)hour.Count;
+        _dayN = Data.News.Count(n => n.Date >= DateTime.Now.AddDays(-1));
+    }
+
+    private string LiveLabel => !Data.IsReal ? "СИМУЛЯЦІЯ · демо-новини"
+        : !_statusChecked ? "НАЖИВО · перевіряю сервіс моделей…"
+        : _status is null ? "Сервіс моделей вимкнено — нові пости не надходять"
+        : !_status.CollectOk ? "Збір з Telegram недоступний (сесія?) — показано вже оцінені пости"
+        : _status.LastNewAt is { } t ? $"НАЖИВО · канали перевіряються щохвилини · останній новий пост о {t.ToLocalTime():HH:mm}"
+        : "НАЖИВО · канали перевіряються щохвилини";
+
+    private string NextCheck
+    {
+        get
+        {
+            if (_status?.NextPoll is not { } np) return "";
+            var sec = (np - DateTime.UtcNow).TotalSeconds;
+            return sec > 1 ? $"Наступна перевірка каналів ≈ за {Math.Ceiling(sec)} с." : "Перевіряю канали…";
+        }
+    }
+
+    private static string Delay(DraftNews n)
+    {
+        if (n.IngestedAt is not { } t) return "архів";
+        var m = (t - n.Date).TotalMinutes;
+        return m < 1 ? "< 1 хв" : m < 60 ? $"+{Math.Round(m)} хв" : m < 60 * 48 ? $"+{Math.Round(m / 60)} год" : "архів";
+    }
 
     protected override void OnInitialized()
     {
         _sources = Data.Sources.Select(s => new LiveSrc(s.Source.Handle, s.Source.Title)).ToList();
-        if (Data.IsReal) _sim = Data.Now.AddDays(-1);
         Data.NewsArrived += OnArrived;
+        if (Data.IsReal) SeedReal();
         // пости, які живий конвеєр оцінив за останні 6 год (ще до відкриття сторінки)
         _liveCount = Data.News.Count(n => n.IngestedAt is { } t && t > DateTime.Now.AddHours(-6));
     }
@@ -296,7 +386,15 @@
         {
             while (await timer.WaitForNextTickAsync(ct))
             {
-                if (!_running) continue;
+                _sinceStatus += 100;
+                if (Data.IsReal && _sinceStatus >= 10_000)
+                {
+                    _sinceStatus = 0;
+                    _status = await Service.StatusAsync(ct);
+                    _statusChecked = true;
+                    RecountWindows();
+                }
+                if (!_running) { await InvokeAsync(StateHasChanged); continue; }
                 var dt = 100.0 * _speed;
                 _sim = _sim.AddMilliseconds(dt * 6); // симуляційний час іде вшестеро швидше
                 Emit(dt);
@@ -319,13 +417,7 @@
             news = fresh;
             _sim = fresh.Date;
         }
-        else if (Data.IsReal)
-        {   // відтворення реального потоку: пости останньої доби даних у хронологічному порядку, з готовими оцінками моделей
-            _replay ??= Data.News.Where(n => n.Date >= Data.Now.AddDays(-1)).OrderBy(n => n.Date).ToList();
-            if (_replay.Count == 0) return;
-            news = _replay[_replayAt++ % _replay.Count];
-            _sim = news.Date;
-        }
+        else if (Data.IsReal) return;  // лише справжні нові пости — архів по колу не крутимо
         else news = Data.News[_rnd.Next(Data.News.Count)];
         var src = _sources.FirstOrDefault(s => s.Handle == news.SourceHandle);
         if (src is null) return;
@@ -385,6 +477,12 @@
         Push(_pulseAll, _manipAll / (double)_processed);
         _log.Insert(0, it);
         if (_log.Count > 12) _log.RemoveAt(_log.Count - 1);
+        if (Data.IsReal)
+        {
+            _feed.RemoveAll(n => n.Id == it.News.Id);
+            _feed.Insert(0, it.News);
+            if (_feed.Count > 15) _feed.RemoveAt(_feed.Count - 1);
+        }
     }
 
     private static void Push(List<double> l, double v) { l.Add(v); if (l.Count > 40) l.RemoveAt(0); }

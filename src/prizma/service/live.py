@@ -35,8 +35,8 @@ def _now() -> str:
 
 class LivePipeline:
     def __init__(self, models, app_db: Path, interval: int = 300, max_age_h: int = 48, collect: bool = True, log=print,
-                 topics=None):
-        self.topics = topics
+                 topics=None, poll: int = 60):
+        self.topics, self.poll = topics, poll
         self.models, self.app_db, self.interval, self.max_age_h, self.collect, self.log = models, app_db, interval, max_age_h, collect, log
         self.status = {"app_db": str(app_db), "cycles": 0, "last_cycle": None, "last_collect": None, "last_new": 0,
                        "total_new": 0, "collect_ok": None, "error": None}
@@ -50,16 +50,24 @@ class LivePipeline:
         con.commit(); con.close()
 
     async def run(self):
+        """Два цикли: швидкий (щохвилини: збір нових постів → моделі → база) і повільний (раз на interval:
+        дозавантаження фото, повтори фото, кольори фрагментів старих постів, теми)."""
+        await asyncio.gather(self._loop(self.fast, self.poll, "fast"), self._loop(self.slow, self.interval, "slow"))
+
+    async def _loop(self, fn, every: int, name: str):
         while True:
+            t0 = asyncio.get_event_loop().time()
             try:
-                await self.cycle()
+                await fn()
                 self.status["error"] = None
             except Exception as e:  # цикл не зупиняється через одну помилку
-                self.status["error"] = f"{type(e).__name__}: {e}"
+                self.status["error"] = f"{name}: {type(e).__name__}: {e}"
                 self.log(f"[live] помилка: {self.status['error']}")
-            await asyncio.sleep(self.interval)
+            wait = max(5.0, every - (asyncio.get_event_loop().time() - t0))
+            self.status[f"next_{name}"] = (datetime.now(timezone.utc) + timedelta(seconds=wait)).isoformat(timespec="seconds")
+            await asyncio.sleep(wait)
 
-    async def cycle(self):
+    async def fast(self):
         if self.collect:
             self.status["collect_ok"] = await self._collect()
             self.status["last_collect"] = _now()
@@ -68,43 +76,57 @@ class LivePipeline:
             res = await asyncio.to_thread(self.models.analyze, [t for _, _, _, t, _ in new])
             photos = await asyncio.to_thread(self._photos, new)
             self._write(new, res, photos)
+            self.status["last_new_at"] = _now()
+        self.status.update(cycles=self.status["cycles"] + 1, last_cycle=_now(), last_new=len(new),
+                           total_new=self.status["total_new"] + len(new))
+        if new:
+            self.log(f"[live] нових постів {len(new)}")
+
+    async def slow(self):
+        if self.collect and self._client is not None:
+            from prizma.collect import store
+            con = store.connect()
+            try:
+                await self._backfill_photos(self._client, con)
+            finally:
+                con.close()
         await asyncio.to_thread(self._recheck_photos)
         self.status["spans_attributed"] = self.status.get("spans_attributed", 0) + await asyncio.to_thread(self._attribute_old)
         if self.topics is not None:
             self.status["topics"] = await asyncio.to_thread(self._topics_locked)
-        self.status.update(cycles=self.status["cycles"] + 1, last_cycle=_now(), last_new=len(new),
-                           total_new=self.status["total_new"] + len(new))
-        self.log(f"[live] цикл {self.status['cycles']}: нових постів {len(new)}")
+        self.status["last_slow"] = _now()
 
     def _topics_locked(self) -> dict:
         with self.models.lock:  # GPU спільний з моделями аналізу
             return self.topics.update(self.app_db)
 
+    _client = None
+
     async def _collect(self) -> bool:
+        """Нові пости всіх каналів (з номера, більшого за останній збережений) через постійне з'єднання Telethon."""
         from prizma.collect import store
         from prizma.collect.registry import load_registry
         from prizma.collect.telegram import collect_channel, make_client
 
-        client = make_client()
-        await client.connect()
-        try:
-            if not await client.is_user_authorized():
+        if self._client is None or not self._client.is_connected():
+            self._client = make_client()
+            await self._client.connect()
+            if not await self._client.is_user_authorized():
                 self.log("[live] сесія Telegram недійсна — увійдіть заново (--login-qr); збір пропущено")
+                await self._client.disconnect()
+                self._client = None
                 return False
-            con = store.connect()
-            try:
-                for h in load_registry()["handle"]:
-                    try:
-                        await collect_channel(client, con, h, days=2, media=True, log=lambda *_: None)
-                    except Exception as e:
-                        self.log(f"[live] {h}: {type(e).__name__}: {e}")
-                    await asyncio.sleep(1.0)
-                await self._backfill_photos(client, con)
-            finally:
-                con.close()
-            return True
+        con = store.connect()
+        try:
+            for h in load_registry()["handle"]:
+                try:
+                    await collect_channel(self._client, con, h, days=2, media=True, log=lambda *_: None)
+                except Exception as e:
+                    self.log(f"[live] {h}: {type(e).__name__}: {e}")
+                await asyncio.sleep(0.3)
         finally:
-            await client.disconnect()
+            con.close()
+        return True
 
     async def _backfill_photos(self, client, con, limit: int = 80):
         """Фото постів за max_age_h, зібраних без медіа (has_photo = 1, файла немає): дозавантажуємо за номерами."""

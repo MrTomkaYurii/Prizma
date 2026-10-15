@@ -120,3 +120,19 @@
     .pz-live-log-row { grid-template-columns: 60px 1fr 80px; }
     .pz-live-log-row .pz-news-src, .pz-live-log-row .pz-news-tech { display: none; }
 }
+
+/* ---- Реальний режим: показники й стрічка надходжень ---- */
+.pz-live-kpi { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-size: 13px; color: var(--pz-soft); }
+.pz-live-kpi b { color: var(--pz-text); font-size: 18px; margin-right: 4px; }
+.pz-live-feed { border-top: 1px solid var(--pz-line); padding-top: 10px; display: grid; gap: 2px; }
+.pz-live-feed-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.pz-live-feed-row { display: grid; grid-template-columns: 46px 64px 140px minmax(0, 1fr) auto 92px; gap: 12px; align-items: center; padding: 6px; border-radius: 6px; color: var(--pz-text); text-decoration: none; font-size: 13px; animation: pz-row-in .5s ease-out; }
+.pz-live-feed-row:hover { background: var(--pz-surface-2); }
+.pz-live-feed-row .pz-news-src { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pz-live-grid { align-items: start; }
+.pz-live-sources { max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 78px; }
+@media (max-width: 900px) {
+    .pz-live-feed-row { grid-template-columns: 46px 1fr 80px; }
+    .pz-live-feed-row > :nth-child(2), .pz-live-feed-row .pz-news-src, .pz-live-feed-row .pz-news-tech { display: none; }
+    .pz-live-sources { position: static; max-height: none; }
+}
