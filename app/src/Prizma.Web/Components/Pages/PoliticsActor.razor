@@ -4,6 +4,7 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Domain.Sources
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 @if (_a is null)
@@ -98,7 +99,7 @@
     {
         _a = Actor.Get(Code);
         if (_a is null) return;
-        var pol = Data.PoliticalNews.ToList();
+        var pol = Period.Filter(Data.PoliticalNews).ToList();
         _total = PoliticsStats.Tone(pol, _a);
         _byGroup = PoliticsStats.ByGroup(Data, _a);
         _series = PoliticsStats.Groups.Select(g => (g, PoliticsStats.Daily(Data, _a, g))).ToList();

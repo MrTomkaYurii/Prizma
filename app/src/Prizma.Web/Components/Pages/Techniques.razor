@@ -1,6 +1,7 @@
 @page "/techniques"
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 <PageTitle>Техніки маніпуляції — ПРИЗМА</PageTitle>
@@ -21,7 +22,7 @@
                 @foreach (var band in family)
                 {
                     var t = Technique.Get(band.Code);
-                    var n = Data.NewsWithTechnique(band.Code).Count();
+                    var n = Period.Filter(Data.NewsWithTechnique(band.Code)).Count();
                     <a class="pz-tech-card" href="@($"techniques/{band.Code}")" style="--c:@band.Color">
                         <div class="pz-tech-card-top"><i class="pz-swatch on"></i><b>@t.Name</b><span class="pz-mono pz-dim">@n нов.</span></div>
                         <p>@t.Description</p>

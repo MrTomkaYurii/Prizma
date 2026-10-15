@@ -3,6 +3,7 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Domain.Sources
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 <PageTitle>Політична аналітика — ПРИЗМА</PageTitle>
@@ -27,10 +28,10 @@
     else
     {
         <div class="pz-pol-kpi">
-            <div><span class="pz-label">Політичних постів</span><b class="pz-mono">@_political.ToString("N0")</b><span class="pz-dim pz-small">з @Data.News.Count.ToString("N0") (@(((double)_political / Math.Max(1, Data.News.Count)).ToString("P0")))</span></div>
+            <div><span class="pz-label">Політичних постів</span><b class="pz-mono">@_political.ToString("N0")</b><span class="pz-dim pz-small">з @_all.ToString("N0") (@(((double)_political / Math.Max(1, _all)).ToString("P0")))</span></div>
             <div><span class="pz-label">З мішенню</span><b class="pz-mono">@_withTarget.ToString("N0")</b><span class="pz-dim pz-small">хоча б один актор</span></div>
             <div><span class="pz-label">З негативом до когось</span><b class="pz-mono">@_withNeg.ToString("N0")</b><span class="pz-dim pz-small">@(((double)_withNeg / Math.Max(1, _political)).ToString("P0")) політичних</span></div>
-            <div><span class="pz-label">Період</span><b class="pz-mono">30 днів</b><span class="pz-dim pz-small">до @Data.Now.ToString("dd.MM.yyyy")</span></div>
+            <div><span class="pz-label">Період</span><b class="pz-mono">@Period.Title</b><span class="pz-dim pz-small">до @Data.Now.ToString("dd.MM.yyyy")</span></div>
         </div>
 
         <section class="pz-block">
@@ -113,7 +114,7 @@
 @code {
     private sealed record ActorRow(Actor Actor, ToneCount Total, Dictionary<SourceGroup, ToneCount> ByGroup);
 
-    private int _political, _withTarget, _withNeg;
+    private int _political, _withTarget, _withNeg, _all;
     private List<ActorRow> _actors = [];
     private List<DraftSource> _heatSources = [];
     private Dictionary<(string, string), ToneCount> _heat = [];
@@ -122,8 +123,9 @@
     protected override void OnInitialized()
     {
         if (!Data.IsReal) return;
-        var pol = Data.PoliticalNews.ToList();
+        var pol = Period.Filter(Data.PoliticalNews).ToList();
         _political = pol.Count;
+        _all = Period.Filter(Data.News).Count();
         _withTarget = pol.Count(n => n.Analysis.Targets.Count > 0);
         _withNeg = pol.Count(n => n.Analysis.Targets.Any(t => t.Tone == Prizma.Domain.Analysis.Tone.Negative));
         _actors = Actor.All.Select(a => new ActorRow(a, PoliticsStats.Tone(pol, a), PoliticsStats.ByGroup(Data, a)))

@@ -4,6 +4,7 @@
 @inject Prizma.Web.Demo.DraftNotifications Alerts
 @inject NavigationManager Nav
 @inject Prizma.Web.Demo.DraftData Data
+@inject Prizma.Web.Demo.PeriodState Period
 
 <MudThemeProvider Theme="PrizmaTheme.Theme" IsDarkMode="true" />
 <MudPopoverProvider />
@@ -74,6 +75,14 @@
     </MudAppBar>
 
     <MudMainContent Class="pz-main">
+        @if (Data.IsReal && ShowPeriod)
+        {
+            <div class="pz-periodbar">
+                <span class="pz-label">Період</span>
+                <PeriodPicker />
+                <span class="pz-dim pz-small pz-mono">@Period.Filter(Data.News).Count().ToString("N0") постів @Period.Title</span>
+            </div>
+        }
         <ErrorBoundary @ref="_boundary">
             <ChildContent>@Body</ChildContent>
             <ErrorContent>
@@ -111,6 +120,17 @@
 
 @code {
     private string? _q;
+
+    /// <summary>Сторінки, де діє спільний період (на «Наживо», новині, темі, сторінках довідки — ні).</summary>
+    private bool ShowPeriod
+    {
+        get
+        {
+            var path = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+            string[] on = ["/", "/sources", "/techniques", "/narratives", "/politics", "/search", "/compare"];
+            return on.Any(x => x == "/" ? path == "/" : path == x || path.StartsWith(x + "/"));
+        }
+    }
     private bool _menu;
     private ErrorBoundary? _boundary;
 

@@ -2,6 +2,7 @@
 @using System.Globalization
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @inject NavigationManager Nav
 
@@ -40,14 +41,14 @@
             @foreach (var s in Chosen) { <div class="pz-cmp-v"><SqiMeter Sqi="s.Sqi" Large="true" /></div> }
 
             <div class="pz-cmp-k">Спектр технік</div>
-            @foreach (var s in Chosen) { <div class="pz-cmp-v"><SpectrumStrip Share="DraftData.TechniqueShare(Data.NewsOf(s))" Height="12" /></div> }
+            @foreach (var s in Chosen) { <div class="pz-cmp-v"><SpectrumStrip Share="DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))" Height="12" /></div> }
 
             @foreach (var band in Spectrum.Bands)
             {
                 <div class="pz-cmp-k pz-cmp-tech" style="--c:@band.Color"><i class="pz-swatch on"></i>@Technique.Get(band.Code).Name</div>
                 @foreach (var s in Chosen)
                 {
-                    var v = DraftData.TechniqueShare(Data.NewsOf(s))[band.Code];
+                    var v = DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))[band.Code];
                     <div class="pz-cmp-v pz-cmp-bar" style="--c:@band.Color">
                         <span><span style="width:@($"{Math.Round(v * 100)}%")"></span></span><b class="pz-mono">@v.ToString("P0")</b>
                     </div>

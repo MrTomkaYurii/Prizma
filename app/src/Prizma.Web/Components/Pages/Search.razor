@@ -1,6 +1,7 @@
 @page "/search"
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @inject NavigationManager Nav
 
@@ -24,7 +25,7 @@
         var topics = Data.Topics.Where(t => Has(t.Title, q) || t.Keywords.Any(k => Has(k, q))).ToList();
         var techs = Technique.All.Where(t => Has(t.Name, q) || Has(t.Description, q)).ToList();
         var narrs = Narrative.All.Where(n => Has(n.Title, q) || n.Code.Equals(q, StringComparison.OrdinalIgnoreCase)).ToList();
-        var news = Data.News.Where(n => Has(n.Text, q)).ToList();
+        var news = Period.Filter(Data.News).Where(n => Has(n.Text, q)).ToList();
         var total = sources.Count + topics.Count + techs.Count + narrs.Count + news.Count;
 
         <p class="pz-dim" style="margin:16px 0 0">Знайдено: <b class="pz-mono pz-hl">@total</b></p>

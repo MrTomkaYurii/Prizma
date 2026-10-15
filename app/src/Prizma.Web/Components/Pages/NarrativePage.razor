@@ -1,6 +1,7 @@
 @page "/narratives/{Code}"
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 <PageTitle>@Code — ПРИЗМА</PageTitle>
@@ -87,7 +88,7 @@
     {
         _n = Narrative.Get(Code);
         _info = NarrativeText.Get(Code);
-        _news = Data.NewsWithNarrative(Code).OrderByDescending(n => n.Date).ToList();
+        _news = Period.Filter(Data.NewsWithNarrative(Code)).OrderByDescending(n => n.Date).ToList();
         _shown = 24;
     }
 }

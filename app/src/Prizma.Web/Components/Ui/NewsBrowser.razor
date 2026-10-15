@@ -2,13 +2,14 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Domain.Sources
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @* Останні новини з фільтрами: пошук, джерела, еталон, рівень ознак, техніки, фото, сортування. Дві колонки. *@
 
 <section class="pz-nb" aria-label="Останні новини">
     <header class="pz-panel-head">
         <span class="pz-label">@Title</span>
-        <span class="pz-dim pz-small">Знайдено <b class="pz-mono pz-hl">@_filtered.Count</b> з @Data.News.Count</span>
+        <span class="pz-dim pz-small">Знайдено <b class="pz-mono pz-hl">@_filtered.Count</b> з @Period.Filter(Data.News).Count() · @Period.Title</span>
     </header>
 
     <div class="pz-filters">
@@ -133,7 +134,7 @@
     private void Apply()
     {
         var src = _sources.ToHashSet();
-        IEnumerable<DraftNews> q = Data.News;
+        IEnumerable<DraftNews> q = Period.Filter(Data.News);
         if (!string.IsNullOrWhiteSpace(_q)) q = q.Where(n => n.Text.Contains(_q.Trim(), StringComparison.OrdinalIgnoreCase));
         if (src.Count > 0) q = q.Where(n => src.Contains(n.SourceHandle));
         if (_group is { } g) q = q.Where(n => Data.Source(n.SourceHandle).Source.Group == g);

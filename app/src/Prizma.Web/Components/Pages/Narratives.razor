@@ -1,6 +1,7 @@
 @page "/narratives"
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 <PageTitle>Наративи — ПРИЗМА</PageTitle>
@@ -23,7 +24,7 @@
     <div class="pz-narr-list">
         @foreach (var n in Ranked)
         {
-            var news = Data.NewsWithNarrative(n.Code).ToList();
+            var news = Period.Filter(Data.NewsWithNarrative(n.Code)).ToList();
             <a class="pz-narr-row" href="@($"narratives/{n.Code}")">
                 <span class="pz-mono pz-hl pz-narr-code">@n.Code</span>
                 <span class="pz-narr-title"><b>@n.Title</b><span class="pz-dim pz-small">@NarrativeText.Get(n.Code).Signs</span></span>

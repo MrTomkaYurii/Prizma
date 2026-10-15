@@ -1,0 +1,63 @@
+@using Prizma.Web.Demo
+@inject PeriodState Period
+@implements IDisposable
+@inject NavigationManager Nav
+@* Перемикач періоду для всього застосунку: готові варіанти + «свій період» повзунком з двома ручками. *@
+
+<div class="pz-period">
+    <div class="pz-seg pz-seg-sm" role="group" aria-label="Період">
+        @foreach (var (code, title) in PeriodState.Presets)
+        {
+            <button class="@(Period.Code == code ? "on" : "")" @onclick="() => Period.Set(code)">@title</button>
+        }
+        <button class="@(Period.IsCustom || _open ? "on" : "")" @onclick="Toggle" title="Свій період">
+            @(Period.IsCustom ? Period.Title : "Свій")
+        </button>
+    </div>
+    @if (_open)
+    {
+        var (first, last) = Period.Bounds;
+        var days = Math.Max(1, last.DayNumber - first.DayNumber);
+        <div class="pz-period-pop">
+            <div class="pz-period-dates">
+                <b class="pz-mono">@first.AddDays(_a).ToString("dd.MM.yyyy")</b>
+                <span class="pz-dim">—</span>
+                <b class="pz-mono">@first.AddDays(_b).ToString("dd.MM.yyyy")</b>
+                <span class="pz-dim pz-small">(@(_b - _a + 1) дн.)</span>
+            </div>
+            <div class="pz-range">
+                <div class="pz-range-track"><span style="left:@Pct(_a, days);width:@Pct(_b - _a, days)"></span></div>
+                <input type="range" min="0" max="@days" value="@_a" aria-label="Початок періоду"
+                       @oninput="e => { _a = Math.Min(int.Parse(e.Value!.ToString()!), _b); }" />
+                <input type="range" min="0" max="@days" value="@_b" aria-label="Кінець періоду"
+                       @oninput="e => { _b = Math.Max(int.Parse(e.Value!.ToString()!), _a); }" />
+            </div>
+            <div class="pz-period-foot">
+                <span class="pz-dim pz-small">Дані є з @first.ToString("dd.MM") по @last.ToString("dd.MM")</span>
+                <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary"
+                           OnClick="() => { _open = false; Period.Set(PeriodState.Custom(first.AddDays(_a), first.AddDays(_b))); }">Застосувати</MudButton>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _open;
+    private int _a, _b;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLoc;
+    private void OnLoc(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+    public void Dispose() => Nav.LocationChanged -= OnLoc;
+
+    private void Toggle()
+    {
+        _open = !_open;
+        if (!_open) return;
+        var (first, last) = Period.Bounds;
+        var (f, t) = Period.Range;
+        _a = Math.Clamp(DateOnly.FromDateTime(f < first.ToDateTime(TimeOnly.MinValue) ? first.ToDateTime(TimeOnly.MinValue) : f).DayNumber - first.DayNumber, 0, last.DayNumber - first.DayNumber);
+        _b = Math.Clamp(DateOnly.FromDateTime(t > last.ToDateTime(TimeOnly.MaxValue) ? last.ToDateTime(TimeOnly.MinValue) : t).DayNumber - first.DayNumber, _a, last.DayNumber - first.DayNumber);
+    }
+
+    private static string Pct(int v, int total) => (v * 100.0 / total).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}

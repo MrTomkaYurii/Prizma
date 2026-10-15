@@ -1,6 +1,7 @@
 @page "/"
 @using Prizma.Domain.Analysis
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @inject DraftUser User
 
@@ -9,15 +10,9 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Актуальні теми · @Data.News.Count новин · @Data.Sources.Count джерел ·
+            <div class="pz-label">Актуальні теми @Period.Title · @Period.Filter(Data.News).Count() новин · @Data.Sources.Count джерел ·
                 <a class="pz-link" href="me/settings">показувати @User.TopicsOnHome тем</a></div>
             <h1 class="pz-h1">Що обговорюють зараз</h1>
-        </div>
-        <div class="pz-seg">
-            @foreach (var p in new[] { "24 год", "7 днів", "30 днів" })
-            {
-                <button class="@(_period == p ? "on" : "")" @onclick="() => _period = p">@p</button>
-            }
         </div>
     </header>
 
@@ -49,7 +44,6 @@
 </div>
 
 @code {
-    private string _period = "24 год";
 
     /// <summary>Теми за кількістю новин (у робочій версії — за «гарячістю»: обсяг, приріст, кількість джерел).</summary>
     /// <summary>Теми, найактивніші за обраний період (до останнього поста в даних).</summary>
@@ -57,8 +51,7 @@
     {
         get
         {
-            var from = Data.Now - (_period switch { "24 год" => TimeSpan.FromHours(24), "7 днів" => TimeSpan.FromDays(7), _ => TimeSpan.FromDays(30) });
-            var counts = Data.News.Where(n => n.Date >= from && n.TopicId != "").GroupBy(n => n.TopicId).ToDictionary(g => g.Key, g => g.Count());
+            var counts = Period.Filter(Data.News).Where(n => n.TopicId != "").GroupBy(n => n.TopicId).ToDictionary(g => g.Key, g => g.Count());
             var ranked = Data.Topics.Where(t => counts.ContainsKey(t.Id)).OrderByDescending(t => counts[t.Id]).ToList();
             return ranked.Count > 0 ? ranked : Data.Topics.OrderByDescending(t => Data.NewsOf(t).Count());
         }

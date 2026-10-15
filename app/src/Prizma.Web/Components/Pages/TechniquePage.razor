@@ -1,6 +1,7 @@
 @page "/techniques/{Code}"
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 @if (_band is null)
@@ -29,7 +30,7 @@
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">Новин з технікою</div>
-            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Data.News.Count</span></div>
+            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Period.Filter(Data.News).Count() @Period.Title</span></div>
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">Найчастіше поруч</div>
@@ -87,9 +88,9 @@
         _band = Spectrum.Bands.FirstOrDefault(b => b.Code == Code);
         if (_band is null) return;
         _t = Technique.Get(Code);
-        _news = Data.NewsWithTechnique(Code).OrderByDescending(n => n.Date).ToList();
+        _news = Period.Filter(Data.NewsWithTechnique(Code)).OrderByDescending(n => n.Date).ToList();
         _trend = Data.TechniqueTrend(Code);
-        _bySource = Data.Sources.Select(s => (s, DraftData.TechniqueShare(Data.NewsOf(s))[Code]))
+        _bySource = Data.Sources.Select(s => (s, DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))[Code]))
             .Where(x => x.Item2 > 0).OrderByDescending(x => x.Item2).ToList();
         _together = _news.SelectMany(n => n.Analysis.Detected.Select(d => d.Code)).Where(c => c != Code)
             .GroupBy(c => c).Select(g => (g.Key, g.Count())).OrderByDescending(x => x.Item2).ToList();

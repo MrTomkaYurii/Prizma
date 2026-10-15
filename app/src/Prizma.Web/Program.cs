@@ -29,6 +29,7 @@ builder.Services.AddHttpClient<Prizma.Infrastructure.ModelService.ModelServiceCl
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftData>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftCollections>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftUser>();
+builder.Services.AddScoped<Prizma.Web.Demo.PeriodState>();
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftComments>();
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftSourceQueue>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftNotifications>();

@@ -3,6 +3,7 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Domain.Sources
 @using Prizma.Web.Demo
+@inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @inject DraftUser User
 
@@ -135,7 +136,7 @@
     {
         _s = Data.Sources.FirstOrDefault(s => s.Source.Handle == Handle);
         if (_s is null) return;
-        _news = Data.NewsOf(_s).ToList();
+        _news = Period.Filter(Data.NewsOf(_s)).ToList();
         _shown = 30;
         _share = DraftData.TechniqueShare(_news);
         _trend = DraftData.Trend(_s);
