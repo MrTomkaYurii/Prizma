@@ -1,0 +1,13 @@
+{
+  "run": "events_v3",
+  "threshold": 0.6,
+  "window_h": 48.0,
+  "lang_center": true,
+  "posts": 76020,
+  "events": 38692,
+  "singletons_share": 0.731,
+  "events_multi_source": 8999,
+  "posts_in_multi_source_events_share": 0.569,
+  "median_posts_multi": 3.0,
+  "events_ge5_sources": 2560
+}

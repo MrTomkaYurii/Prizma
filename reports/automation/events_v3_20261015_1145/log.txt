@@ -23,3 +23,381 @@ $ C:\prizma\.venv\Scripts\python.exe research/core/C1_events/build_events.py --r
 
 ===== [2] SQI-E на events_v3 (Gemma + переклади) · 2026-10-15 11:46
 $ C:\prizma\.venv\Scripts\python.exe research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v3 --mode lang_balanced --k 3 --model-tag gemma2_2b_lora_aug_v1_fold0 --run sqi_e_v4_events_v3
+Постів: 76008 · каналів: 27 · подій: 38680 · постів з поправкою (n_other > 0): 57%
+{
+  "events_run": "events_v3",
+  "mode": "lang_balanced",
+  "k": 3.0,
+  "model_tag": "gemma2_2b_lora_aug_v1_fold0",
+  "posts": 76008,
+  "channels": 27,
+  "share_posts_adjusted": 0.569,
+  "H2_auc_raw": 0.952,
+  "H2_auc_event_adjusted": 0.952,
+  "H1_spearman_SQI_vs_exposure_raw": -0.752,
+  "H1_spearman_SQI_vs_exposure_adjusted": -0.658,
+  "H5_group_effect_raw": {
+    "coef": 0.2564,
+    "lo": 0.1143,
+    "hi": 0.5115
+  },
+  "H5_group_effect_adjusted": {
+    "coef": 0.2386,
+    "lo": 0.0982,
+    "hi": 0.4922
+  },
+  "H5_language_effect_raw": {
+    "coef": 0.0706,
+    "lo": 0.033,
+    "hi": 0.1359
+  },
+  "H5_language_effect_adjusted": {
+    "coef": 0.0597,
+    "lo": 0.021,
+    "hi": 0.1243
+  },
+  "kendall_rank_raw_vs_adjusted": 0.932
+}
+       channel           grp  posts    SQI  SQI_E  exposure  share_ru
+    legitimniy official_list    478 20.693 20.975     0.198     0.994
+    spletnicca official_list    673 27.429 29.219     0.214     0.999
+   rezident_ua official_list    637 28.210 29.756     0.208     0.994
+    textyorgua     imi_white     67 31.594 31.610     0.197     0.000
+       zerada1 official_list    900 42.770 43.014     0.198     0.982
+vanek_nikolaev     unlabeled   1233 57.032 57.424     0.198     0.811
+   openukraine official_list   2682 60.493 60.937     0.199     0.938
+      uniannet     unlabeled   5721 71.717 70.948     0.188     0.936
+     znua_live     imi_white   6388 76.758 75.380     0.181     0.052
+     lachentyt     unlabeled   2468 77.388 75.402     0.175     0.000
+  truexanewsua     unlabeled   3872 78.199 77.198     0.185     0.004
+    Tsaplienko     unlabeled   3292 78.890 77.517     0.182     0.000
+   nabludatels official_list   1874 79.389 79.305     0.196     0.987
+    insiderUKR     unlabeled   2493 79.939 79.986     0.196     0.888
+ operativnoZSU     unlabeled   5572 84.501 82.460     0.176     0.001
+    novynarnia     imi_white   3209 85.728 82.997     0.168     0.000
+  radiosvoboda     imi_white   4027 84.392 83.176     0.184     0.999
+         babel     imi_white   2851 87.830 85.443     0.173     0.000
+     espresotb     imi_white   4117 87.766 85.849     0.177     0.000
+ nvua_official     imi_white   6627 88.724 86.424     0.174     0.000
+  hromadske_ua     imi_white   3519 89.600 87.374     0.174     0.000
+  suspilnenews     imi_white   4584 91.664 87.528     0.157     0.000
+ukrpravda_news     imi_white   2975 90.560 88.058     0.173     0.000
+     tyzhdenua     imi_white    287 88.265 88.345     0.196     0.000
+  slovo_i_dilo     imi_white   1855 92.011 89.452     0.170     0.000
+ukrinform_news     imi_white   3389 92.332 89.718     0.171     0.000
+       rubryka     imi_white    218 89.683 89.743     0.199     0.000
+Звіт: C:\Prizma-main\reports\m3_sqi_e\sqi_e_v4_events_v3
+
+
+===== [3] SQI-E на events_v3 (Gemma база, для порівняння) · 2026-10-15 11:46
+$ C:\prizma\.venv\Scripts\python.exe research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v3 --mode lang_balanced --k 3 --model-tag gemma2_2b_lora_v1_fold0 --run sqi_e_v4_events_v3_base
+Постів: 76008 · каналів: 27 · подій: 38680 · постів з поправкою (n_other > 0): 57%
+{
+  "events_run": "events_v3",
+  "mode": "lang_balanced",
+  "k": 3.0,
+  "model_tag": "gemma2_2b_lora_v1_fold0",
+  "posts": 76008,
+  "channels": 27,
+  "share_posts_adjusted": 0.569,
+  "H2_auc_raw": 0.929,
+  "H2_auc_event_adjusted": 0.917,
+  "H1_spearman_SQI_vs_exposure_raw": -0.855,
+  "H1_spearman_SQI_vs_exposure_adjusted": -0.823,
+  "H5_group_effect_raw": {
+    "coef": 0.2148,
+    "lo": 0.0977,
+    "hi": 0.452
+  },
+  "H5_group_effect_adjusted": {
+    "coef": 0.1977,
+    "lo": 0.0861,
+    "hi": 0.4301
+  },
+  "H5_language_effect_raw": {
+    "coef": 0.1311,
+    "lo": 0.092,
+    "hi": 0.1876
+  },
+  "H5_language_effect_adjusted": {
+    "coef": 0.1202,
+    "lo": 0.0791,
+    "hi": 0.1725
+  },
+  "kendall_rank_raw_vs_adjusted": 0.966
+}
+       channel           grp  posts    SQI  SQI_E  exposure  share_ru
+    legitimniy official_list    478 17.583 17.895     0.232     0.994
+    textyorgua     imi_white     67 24.303 24.313     0.230     0.000
+    spletnicca official_list    673 26.428 28.111     0.247     0.999
+   rezident_ua official_list    637 27.495 29.109     0.244     0.994
+       zerada1 official_list    900 41.100 41.332     0.232     0.982
+vanek_nikolaev     unlabeled   1233 48.937 49.776     0.237     0.811
+   openukraine official_list   2682 57.572 57.924     0.232     0.938
+      uniannet     unlabeled   5721 66.208 65.445     0.221     0.936
+  radiosvoboda     imi_white   4027 70.294 69.178     0.217     0.999
+     znua_live     imi_white   6388 72.682 71.377     0.215     0.052
+   nabludatels official_list   1874 71.445 71.414     0.229     0.987
+    insiderUKR     unlabeled   2493 74.013 74.213     0.230     0.888
+  truexanewsua     unlabeled   3872 75.812 74.900     0.219     0.004
+ operativnoZSU     unlabeled   5572 76.914 74.971     0.210     0.001
+     lachentyt     unlabeled   2468 79.037 77.145     0.210     0.000
+    Tsaplienko     unlabeled   3292 78.464 77.330     0.219     0.000
+     espresotb     imi_white   4117 83.170 81.266     0.210     0.000
+    novynarnia     imi_white   3209 83.952 81.558     0.205     0.000
+         babel     imi_white   2851 84.826 82.710     0.208     0.000
+     tyzhdenua     imi_white    287 84.209 84.259     0.229     0.000
+ nvua_official     imi_white   6627 87.961 85.711     0.209     0.000
+  hromadske_ua     imi_white   3519 89.087 86.808     0.207     0.000
+       rubryka     imi_white    218 87.515 87.417     0.230     0.000
+  slovo_i_dilo     imi_white   1855 90.142 87.633     0.204     0.000
+  suspilnenews     imi_white   4584 91.773 87.652     0.191     0.000
+ukrpravda_news     imi_white   2975 90.888 88.467     0.207     0.000
+ukrinform_news     imi_white   3389 92.676 90.206     0.206     0.000
+Звіт: C:\Prizma-main\reports\m3_sqi_e\sqi_e_v4_events_v3_base
+
+
+===== [4] H6 на events_v3 · 2026-10-15 11:46
+$ C:\prizma\.venv\Scripts\python.exe research/core/C2_sqi_e/h6_selectivity.py --events-run events_v3 --run h6_selectivity_v3
+C:\Prizma-main\research\core\C2_sqi_e\h6_selectivity.py:122: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  cov.sort_values("diff", ascending=False).round(3).to_csv(rep / "events_gap.csv", index=False, encoding="utf-8-sig")
+Великих подій (≥ 8 джерел): 1027 · пар «подія × активний канал»: 27130 · частка висвітлених 39.7%
+{
+  "run": "h6_selectivity_v3",
+  "events_run": "events_v3",
+  "min_sources": 8,
+  "big_events": 1027,
+  "pairs": 27130,
+  "coverage_rate": 0.397,
+  "omission_by_group": {
+    "imi_white": -0.0633,
+    "official_list": 0.0931,
+    "unlabeled": 0.0577
+  },
+  "auc_omission": 0.905,
+  "auc_sqi_e": 0.952,
+  "auc_sqi_e_plus_omission": 0.952,
+  "spearman_omission_vs_sqi_e": -0.547,
+  "omission_by_main_lang": {
+    "ru": 0.1105,
+    "uk": -0.0606
+  },
+  "omission_lang_by_group": {
+    "imi_white": -0.013,
+    "official_list": -0.0023,
+    "unlabeled": 0.0287
+  },
+  "auc_omission_lang": 0.607,
+  "auc_sqi_e_plus_omission_lang": 0.821,
+  "ru_channels_omission_lists_vs_other": {
+    "other_ru": -0.0465,
+    "official_list": -0.0023
+  },
+  "events_mean_cov_imi_minus_lists": 0.375
+}
+       channel           grp main_lang  coverage  omission  omission_lang  SQI_E
+ukrpravda_news     imi_white        uk     0.690    -0.219         -0.131 87.499
+  hromadske_ua     imi_white        uk     0.707    -0.190         -0.107 86.729
+         babel     imi_white        uk     0.631    -0.151         -0.064 84.764
+  suspilnenews     imi_white        uk     0.720    -0.142         -0.065 87.141
+    novynarnia     imi_white        uk     0.632    -0.114         -0.031 82.312
+     espresotb     imi_white        uk     0.610    -0.105         -0.020 85.361
+  slovo_i_dilo     imi_white        uk     0.407    -0.102         -0.010 89.089
+     lachentyt     unlabeled        uk     0.486    -0.076          0.016 74.922
+ operativnoZSU     unlabeled        uk     0.680    -0.048          0.019 81.858
+ukrinform_news     imi_white        uk     0.564    -0.048          0.036 88.821
+ nvua_official     imi_white        uk     0.757    -0.045          0.007 85.876
+     znua_live     imi_white        uk     0.745    -0.042          0.014 74.916
+    Tsaplienko     unlabeled        uk     0.447     0.016          0.105 76.501
+    textyorgua     imi_white        uk     0.000     0.017          0.034 31.700
+      uniannet     unlabeled        ru     0.610     0.018         -0.201 71.394
+   nabludatels official_list        ru     0.308     0.020         -0.124 79.840
+     tyzhdenua     imi_white        uk     0.005     0.049          0.091 88.169
+       zerada1 official_list        ru     0.125     0.050         -0.031 43.900
+  truexanewsua     unlabeled        uk     0.439     0.079          0.162 75.620
+       rubryka     imi_white        uk     0.010     0.093          0.149 89.175
+    spletnicca official_list        ru     0.033     0.096          0.036 29.899
+   rezident_ua official_list        ru     0.028     0.101          0.041 30.953
+    legitimniy official_list        ru     0.006     0.108          0.055 22.885
+  radiosvoboda     imi_white        ru     0.384     0.113         -0.086 83.692
+    insiderUKR     unlabeled        ru     0.369     0.161         -0.036 80.633
+   openukraine official_list        ru     0.227     0.183          0.009 61.223
+vanek_nikolaev     unlabeled        ru     0.008     0.254          0.137 57.621
+
+Події, які переліки пропускають найчастіше порівняно з ІМІ:
+                    start  n_sources  imi_white  official_list                                             keywords
+2026-08-18 06:44:36+00:00         14   0.846154            0.0           кафе, печенігах, пошту, магазин, приватних
+2026-07-28 15:25:10+00:00         14   0.785714            0.0   patriot, обговорили, зеленський, наші, виробництво
+2026-08-16 09:35:18+00:00         14   0.785714            0.0          каменский, смерч, торнадо, ураган, комбинат
+2026-07-27 02:25:11+00:00         12   0.785714            0.0              stone, бернем, британія, британії, енді
+2026-08-28 06:44:50+00:00         14   0.785714            0.0                 король, норвегії, помер, гокон, осло
+2026-07-17 14:36:21+00:00         15   0.785714            0.0          виконувачем, міністра, хмару, сибігу, язків
+2026-08-31 15:45:33+00:00         15   0.785714            0.0 кушнером, віткоффом, командами, візиту, напрацювання
+2026-09-25 08:05:12+00:00         13   0.785714            0.0            правосуддя, вищої, ради, будівля, будівлю
+2026-09-15 10:19:41+00:00         14   0.785714            0.0          санкції, законопроєкт, проти, грема, палата
+2026-08-03 16:49:22+00:00         15   0.785714            0.0       стефанішину, ольгу, посла, стефанішина, посади
+Звіт: C:\Prizma-main\reports\m3_sqi_e\h6_selectivity_v3
+
+
+===== [5] Природні пари на events_v3 · 2026-10-15 11:46
+$ C:\prizma\.venv\Scripts\python.exe research/core/C3_translation_test/natural_pairs.py --events-run events_v3 --run natural_pairs_v3_events_v3
+поріг 0.9: 3146 пар {'gemma2_2b_lora_v1_fold0': 0.0991, 'gemma2_2b_lora_aug_v1_fold0': 0.0398, 'xlmr_large_v1_fold0': 0.0926, 'baseline_tfidf_fold0': 0.1461}
+поріг 0.93: 1240 пар {'gemma2_2b_lora_v1_fold0': 0.087, 'gemma2_2b_lora_aug_v1_fold0': 0.0319, 'xlmr_large_v1_fold0': 0.083, 'baseline_tfidf_fold0': 0.1212}
+поріг 0.95: 267 пар {'gemma2_2b_lora_v1_fold0': 0.0617, 'gemma2_2b_lora_aug_v1_fold0': 0.0139, 'xlmr_large_v1_fold0': 0.0783, 'baseline_tfidf_fold0': 0.0882}
+{
+  "run": "natural_pairs_v3_events_v3",
+  "events_run": "events_v3",
+  "by_threshold": {
+    "0.9": {
+      "pairs": 3146,
+      "events": 2662,
+      "pair_groups": {
+        "unlabeled→unlabeled": 984,
+        "unlabeled→imi_white": 971,
+        "imi_white→imi_white": 547,
+        "official_list→imi_white": 481,
+        "official_list→unlabeled": 133,
+        "imi_white→unlabeled": 28,
+        "official_list→official_list": 1,
+        "unlabeled→official_list": 1
+      },
+      "gemma2_2b_lora_v1_fold0": {
+        "n": 3146,
+        "mean_k1_ru_minus_uk": 0.0991,
+        "ci90": [
+          0.0934,
+          0.1042
+        ],
+        "share_ru_higher": 0.775
+      },
+      "gemma2_2b_lora_aug_v1_fold0": {
+        "n": 3146,
+        "mean_k1_ru_minus_uk": 0.0398,
+        "ci90": [
+          0.034,
+          0.0457
+        ],
+        "share_ru_higher": 0.582
+      },
+      "xlmr_large_v1_fold0": {
+        "n": 3146,
+        "mean_k1_ru_minus_uk": 0.0926,
+        "ci90": [
+          0.0887,
+          0.0972
+        ],
+        "share_ru_higher": 0.867
+      },
+      "baseline_tfidf_fold0": {
+        "n": 3146,
+        "mean_k1_ru_minus_uk": 0.1461,
+        "ci90": [
+          0.1404,
+          0.152
+        ],
+        "share_ru_higher": 0.789
+      }
+    },
+    "0.93": {
+      "pairs": 1240,
+      "events": 1100,
+      "pair_groups": {
+        "unlabeled→unlabeled": 541,
+        "unlabeled→imi_white": 366,
+        "imi_white→imi_white": 154,
+        "official_list→imi_white": 115,
+        "official_list→unlabeled": 57,
+        "imi_white→unlabeled": 5,
+        "official_list→official_list": 1,
+        "unlabeled→official_list": 1
+      },
+      "gemma2_2b_lora_v1_fold0": {
+        "n": 1240,
+        "mean_k1_ru_minus_uk": 0.087,
+        "ci90": [
+          0.0788,
+          0.0951
+        ],
+        "share_ru_higher": 0.751
+      },
+      "gemma2_2b_lora_aug_v1_fold0": {
+        "n": 1240,
+        "mean_k1_ru_minus_uk": 0.0319,
+        "ci90": [
+          0.0241,
+          0.0403
+        ],
+        "share_ru_higher": 0.568
+      },
+      "xlmr_large_v1_fold0": {
+        "n": 1240,
+        "mean_k1_ru_minus_uk": 0.083,
+        "ci90": [
+          0.0767,
+          0.0895
+        ],
+        "share_ru_higher": 0.856
+      },
+      "baseline_tfidf_fold0": {
+        "n": 1240,
+        "mean_k1_ru_minus_uk": 0.1212,
+        "ci90": [
+          0.1124,
+          0.1302
+        ],
+        "share_ru_higher": 0.753
+      }
+    },
+    "0.95": {
+      "pairs": 267,
+      "events": 250,
+      "pair_groups": {
+        "unlabeled→unlabeled": 167,
+        "unlabeled→imi_white": 56,
+        "official_list→unlabeled": 18,
+        "imi_white→imi_white": 13,
+        "official_list→imi_white": 10,
+        "official_list→official_list": 1,
+        "imi_white→unlabeled": 1,
+        "unlabeled→official_list": 1
+      },
+      "gemma2_2b_lora_v1_fold0": {
+        "n": 267,
+        "mean_k1_ru_minus_uk": 0.0617,
+        "ci90": [
+          0.0452,
+          0.0793
+        ],
+        "share_ru_higher": 0.682
+      },
+      "gemma2_2b_lora_aug_v1_fold0": {
+        "n": 267,
+        "mean_k1_ru_minus_uk": 0.0139,
+        "ci90": [
+          -0.0015,
+          0.0298
+        ],
+        "share_ru_higher": 0.566
+      },
+      "xlmr_large_v1_fold0": {
+        "n": 267,
+        "mean_k1_ru_minus_uk": 0.0783,
+        "ci90": [
+          0.0633,
+          0.0935
+        ],
+        "share_ru_higher": 0.85
+      },
+      "baseline_tfidf_fold0": {
+        "n": 267,
+        "mean_k1_ru_minus_uk": 0.0882,
+        "ci90": [
+          0.0715,
+          0.1053
+        ],
+        "share_ru_higher": 0.689
+      }
+    }
+  }
+}
+Звіт: C:\Prizma-main\reports\m1_translation\natural_pairs_v3_events_v3
