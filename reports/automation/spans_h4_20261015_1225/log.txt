@@ -1,0 +1,247 @@
+
+
+===== [1] Перенесення розмітки фрагментів у переклади · 2026-10-15 12:25
+$ C:\prizma\.venv\Scripts\python.exe research/02_spans/project_translations.py
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  15%|█▌        | 59/391 [00:00<00:00, 586.59it/s]
+Loading weights:  33%|███▎      | 130/391 [00:00<00:00, 624.36it/s]
+Loading weights:  50%|████▉     | 195/391 [00:00<00:00, 632.91it/s]
+Loading weights:  68%|██████▊   | 264/391 [00:00<00:00, 637.82it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 773.60it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  0/3822 · 0.0 хв
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (543 > 512). Running this sequence through the model will result in indexing errors
+  300/3822 · 0.2 хв
+  600/3822 · 0.3 хв
+  900/3822 · 0.5 хв
+  1200/3822 · 0.6 хв
+  1800/3822 · 0.9 хв
+  2100/3822 · 1.1 хв
+  2400/3822 · 1.2 хв
+  2700/3822 · 1.3 хв
+  3000/3822 · 1.5 хв
+  3300/3822 · 1.6 хв
+  3600/3822 · 1.8 хв
+{
+  "posts": 3822,
+  "posts_with_gold_spans": 2589,
+  "spans_projected_share": 0.838,
+  "posts_with_any_projected": 0.954,
+  "mean_word_cover": 0.803,
+  "char_share_src": 0.42,
+  "char_share_tgt": 0.385,
+  "align_config": {
+    "model_name": "xlm-roberta-large",
+    "layer": 16,
+    "distortion": 0.3,
+    "window": 400,
+    "stride": 200,
+    "min_cover": 0.5,
+    "max_stretch": 1.6
+  }
+}
+
+
+===== [2] Модель підсвітки з перекладами (5 фолдів) · 2026-10-15 12:27
+$ C:\prizma\.venv\Scripts\python.exe research/02_spans/train_spans.py --run spans_xlmr_aug_v1 --augment-translations
+Переклади з перенесеною розміткою: 3822 з 3822
+Пристрій: cuda (NVIDIA GeForce RTX 5070)
+Фолд 1/5
+  + перекладів у навчанні: 3057
+
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 67/389 [00:00<00:00, 624.89it/s]
+Loading weights:  38%|███▊      | 147/389 [00:00<00:00, 709.82it/s]
+Loading weights:  56%|█████▋    | 219/389 [00:00<00:00, 707.93it/s]
+Loading weights:  75%|███████▍  | 290/389 [00:00<00:00, 575.71it/s]
+Loading weights: 100%|██████████| 389/389 [00:00<00:00, 819.26it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: xlm-roberta-large
+Key                         | Status     | 
+----------------------------+------------+-
+roberta.pooler.dense.weight | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+classifier.bias             | MISSING    | 
+classifier.weight           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  епоха 1: val char-F1 (поріг 0,5) = 0.4008; час 218 с
+  епоха 2: val char-F1 (поріг 0,5) = 0.5532; час 223 с
+  епоха 3: val char-F1 (поріг 0,5) = 0.5685; час 222 с
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.73s/it]
+Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.73s/it]
+Фолд 2/5
+  + перекладів у навчанні: 3057
+
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]
+Loading weights:  14%|█▍        | 56/389 [00:00<00:00, 535.75it/s]
+Loading weights:  30%|███       | 118/389 [00:00<00:00, 576.40it/s]
+Loading weights:  45%|████▌     | 176/389 [00:00<00:00, 546.42it/s]
+Loading weights:  65%|██████▍   | 252/389 [00:00<00:00, 589.52it/s]
+Loading weights: 100%|██████████| 389/389 [00:00<00:00, 833.56it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: xlm-roberta-large
+Key                         | Status     | 
+----------------------------+------------+-
+roberta.pooler.dense.weight | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+classifier.bias             | MISSING    | 
+classifier.weight           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  епоха 1: val char-F1 (поріг 0,5) = 0.6288; час 221 с
+  епоха 2: val char-F1 (поріг 0,5) = 0.6038; час 219 с
+  епоха 3: val char-F1 (поріг 0,5) = 0.5665; час 217 с
+Фолд 3/5
+  + перекладів у навчанні: 3058
+
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]
+Loading weights:  16%|█▌        | 61/389 [00:00<00:00, 571.19it/s]
+Loading weights:  31%|███       | 119/389 [00:00<00:00, 516.71it/s]
+Loading weights:  44%|████▍     | 171/389 [00:00<00:00, 512.67it/s]
+Loading weights:  61%|██████    | 236/389 [00:00<00:00, 562.40it/s]
+Loading weights: 100%|██████████| 389/389 [00:00<00:00, 858.75it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: xlm-roberta-large
+Key                         | Status     | 
+----------------------------+------------+-
+roberta.pooler.dense.weight | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+classifier.bias             | MISSING    | 
+classifier.weight           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  епоха 1: val char-F1 (поріг 0,5) = 0.5544; час 222 с
+  епоха 2: val char-F1 (поріг 0,5) = 0.6126; час 224 с
+  епоха 3: val char-F1 (поріг 0,5) = 0.5907; час 221 с
+Фолд 4/5
+  + перекладів у навчанні: 3058
+
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]
+Loading weights:  17%|█▋        | 66/389 [00:00<00:00, 624.39it/s]
+Loading weights:  33%|███▎      | 129/389 [00:00<00:00, 565.76it/s]
+Loading weights:  48%|████▊     | 186/389 [00:00<00:00, 529.64it/s]
+Loading weights:  62%|██████▏   | 240/389 [00:00<00:00, 527.83it/s]
+Loading weights: 100%|██████████| 389/389 [00:00<00:00, 824.44it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: xlm-roberta-large
+Key                         | Status     | 
+----------------------------+------------+-
+roberta.pooler.dense.weight | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+classifier.bias             | MISSING    | 
+classifier.weight           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  епоха 1: val char-F1 (поріг 0,5) = 0.5145; час 455 с
+  епоха 2: val char-F1 (поріг 0,5) = 0.5701; час 463 с
+  епоха 3: val char-F1 (поріг 0,5) = 0.5484; час 449 с
+Фолд 5/5
+  + перекладів у навчанні: 3058
+
+Loading weights:   0%|          | 0/389 [00:00<?, ?it/s]
+Loading weights:  19%|█▉        | 73/389 [00:00<00:00, 725.94it/s]
+Loading weights:  38%|███▊      | 146/389 [00:00<00:00, 677.50it/s]
+Loading weights:  55%|█████▌    | 214/389 [00:00<00:00, 551.08it/s]
+Loading weights:  70%|██████▉   | 272/389 [00:00<00:00, 477.21it/s]
+Loading weights: 100%|██████████| 389/389 [00:00<00:00, 745.31it/s]
+[transformers] [1mXLMRobertaForTokenClassification LOAD REPORT[0m from: xlm-roberta-large
+Key                         | Status     | 
+----------------------------+------------+-
+roberta.pooler.dense.weight | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+classifier.bias             | MISSING    | 
+classifier.weight           | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  епоха 1: val char-F1 (поріг 0,5) = 0.5895; час 211 с
+  епоха 2: val char-F1 (поріг 0,5) = 0.5809; час 211 с
+  епоха 3: val char-F1 (поріг 0,5) = 0.5482; час 210 с
+{
+  "threshold": 0.35,
+  "oof_char_f1_micro_tuned": 0.6127,
+  "oof_posts": 3822,
+  "test_all_char_f1_micro": 0.6184,
+  "test_all_char_f1_post": 0.6273,
+  "test_all_precision": 0.5635,
+  "test_all_recall": 0.6852,
+  "test_public_char_f1_micro": 0.617,
+  "test_public_char_f1_post": 0.6279,
+  "test_public_precision": 0.5699,
+  "test_public_recall": 0.6726,
+  "test_private_char_f1_micro": 0.6191,
+  "test_private_char_f1_post": 0.627,
+  "test_private_precision": 0.5604,
+  "test_private_recall": 0.6917,
+  "test_uk_char_f1_micro": 0.6031,
+  "test_uk_char_f1_post": 0.6441,
+  "test_uk_precision": 0.5245,
+  "test_uk_recall": 0.7095,
+  "test_ru_char_f1_micro": 0.6321,
+  "test_ru_char_f1_post": 0.6057,
+  "test_ru_precision": 0.6016,
+  "test_ru_recall": 0.6658
+}
+Готово. Результати: C:\prizma\models\m1_spans\spans_xlmr_aug_v1
+Звіт: C:\Prizma-main\reports\m1_spans\spans_xlmr_aug_v1
+
+
+===== [3] Тест мовного ярлика нової моделі · 2026-10-15 13:38
+$ C:\prizma\.venv\Scripts\python.exe research/02_spans/spans_language_test.py --model-run spans_xlmr_aug_v1 --run spans_lang_aug_v1
+
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]
+Loading weights:  19%|█▉        | 74/391 [00:00<00:00, 695.14it/s]
+Loading weights:  37%|███▋      | 144/391 [00:00<00:00, 588.20it/s]
+Loading weights:  53%|█████▎    | 206/391 [00:00<00:00, 591.59it/s]
+Loading weights: 100%|██████████| 391/391 [00:00<00:00, 944.61it/s]
+translation_telegram_ru_to_uk {'n': 300, 'mean_delta_share': 0.0003, 'ci90': [-0.0128, 0.0129], 'share_orig_mean': 0.1072}
+translation_telegram_uk_to_ru {'n': 300, 'mean_delta_share': 0.0034, 'ci90': [-0.0118, 0.0187], 'share_orig_mean': 0.1078}
+translation_unlp_ru_to_uk {'n': 300, 'mean_delta_share': -0.0011, 'ci90': [-0.0175, 0.0154], 'share_orig_mean': 0.2549}
+translation_unlp_uk_to_ru {'n': 300, 'mean_delta_share': 0.0218, 'ci90': [0.0061, 0.0366], 'share_orig_mean': 0.2105}
+natural_pairs_0.93 {'n': 1038, 'mean_share_ru_minus_uk': 0.0065, 'ci90': [0.0022, 0.0106], 'share_ru_mean': 0.0301, 'share_uk_mean': 0.0236, 'share_pairs_ru_higher': 0.158}
+Звіт: C:\Prizma-main\reports\m1_spans\spans_lang_aug_v1

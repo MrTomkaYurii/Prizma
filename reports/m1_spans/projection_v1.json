@@ -1,0 +1,18 @@
+{
+  "posts": 3822,
+  "posts_with_gold_spans": 2589,
+  "spans_projected_share": 0.838,
+  "posts_with_any_projected": 0.954,
+  "mean_word_cover": 0.803,
+  "char_share_src": 0.42,
+  "char_share_tgt": 0.385,
+  "align_config": {
+    "model_name": "xlm-roberta-large",
+    "layer": 16,
+    "distortion": 0.3,
+    "window": 400,
+    "stride": 200,
+    "min_cover": 0.5,
+    "max_stretch": 1.6
+  }
+}
