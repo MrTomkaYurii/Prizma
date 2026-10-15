@@ -1,0 +1,185 @@
+{
+ "run": "spans_metric_v1",
+ "leaderboard_private": {
+  "1. GA": 0.64058,
+  "2. CVisBetter_SEU": 0.60456,
+  "3. MolodiAmbitni": 0.60001,
+  "4. OpenBabylon": 0.59096,
+  "5. KCRL": 0.58434,
+  "6. CUET_DuoVation": 0.58023
+ },
+ "models": {
+  "spans_xlmr_v1": {
+   "private": {
+    "char": {
+     "micro": 0.624,
+     "ci90": [
+      0.6124,
+      0.6354
+     ],
+     "macro_posts": 0.6264,
+     "n_posts": 3824
+    },
+    "word": {
+     "micro": 0.6288,
+     "ci90": [
+      0.6171,
+      0.6404
+     ],
+     "macro_posts": 0.6286,
+     "n_posts": 3824
+    }
+   },
+   "public": {
+    "char": {
+     "micro": 0.6258,
+     "ci90": [
+      0.6099,
+      0.6408
+     ],
+     "macro_posts": 0.6295,
+     "n_posts": 1911
+    },
+    "word": {
+     "micro": 0.6347,
+     "ci90": [
+      0.6194,
+      0.6492
+     ],
+     "macro_posts": 0.6324,
+     "n_posts": 1911
+    }
+   },
+   "private_uk": {
+    "char": {
+     "micro": 0.6032,
+     "ci90": [
+      0.5869,
+      0.6191
+     ],
+     "macro_posts": 0.6418,
+     "n_posts": 2158
+    },
+    "word": {
+     "micro": 0.6069,
+     "ci90": [
+      0.5901,
+      0.6231
+     ],
+     "macro_posts": 0.6444,
+     "n_posts": 2158
+    }
+   },
+   "private_ru": {
+    "char": {
+     "micro": 0.641,
+     "ci90": [
+      0.6244,
+      0.6571
+     ],
+     "macro_posts": 0.6065,
+     "n_posts": 1666
+    },
+    "word": {
+     "micro": 0.6474,
+     "ci90": [
+      0.6308,
+      0.6637
+     ],
+     "macro_posts": 0.6082,
+     "n_posts": 1666
+    }
+   },
+   "rank_private": {
+    "char": 2,
+    "word": 2
+   }
+  },
+  "spans_xlmr_aug_v1": {
+   "private": {
+    "char": {
+     "micro": 0.6191,
+     "ci90": [
+      0.6067,
+      0.631
+     ],
+     "macro_posts": 0.627,
+     "n_posts": 3824
+    },
+    "word": {
+     "micro": 0.6244,
+     "ci90": [
+      0.6128,
+      0.6359
+     ],
+     "macro_posts": 0.629,
+     "n_posts": 3824
+    }
+   },
+   "public": {
+    "char": {
+     "micro": 0.617,
+     "ci90": [
+      0.6007,
+      0.6328
+     ],
+     "macro_posts": 0.6279,
+     "n_posts": 1911
+    },
+    "word": {
+     "micro": 0.6265,
+     "ci90": [
+      0.6105,
+      0.6421
+     ],
+     "macro_posts": 0.6302,
+     "n_posts": 1911
+    }
+   },
+   "private_uk": {
+    "char": {
+     "micro": 0.6015,
+     "ci90": [
+      0.5849,
+      0.6174
+     ],
+     "macro_posts": 0.6433,
+     "n_posts": 2158
+    },
+    "word": {
+     "micro": 0.6056,
+     "ci90": [
+      0.5891,
+      0.6215
+     ],
+     "macro_posts": 0.6457,
+     "n_posts": 2158
+    }
+   },
+   "private_ru": {
+    "char": {
+     "micro": 0.6344,
+     "ci90": [
+      0.6185,
+      0.6518
+     ],
+     "macro_posts": 0.6059,
+     "n_posts": 1666
+    },
+    "word": {
+     "micro": 0.6411,
+     "ci90": [
+      0.6241,
+      0.658
+     ],
+     "macro_posts": 0.6073,
+     "n_posts": 1666
+    }
+   },
+   "rank_private": {
+    "char": 2,
+    "word": 2
+   }
+  }
+ }
+}
