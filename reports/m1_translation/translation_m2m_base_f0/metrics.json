@@ -1,0 +1,55 @@
+{
+  "run": "translation_m2m_base_f0",
+  "mt": "facebook/m2m100_1.2B",
+  "detector": "gemma2_2b_lora_v1",
+  "telegram_ru_to_uk": {
+    "n": 300,
+    "mean_delta_k1": -0.0458,
+    "ci90": [
+      -0.0589,
+      -0.0325
+    ],
+    "decision_flip_share": 0.167,
+    "k1_orig_mean": 0.3483
+  },
+  "telegram_uk_to_ru": {
+    "n": 300,
+    "mean_delta_k1": 0.0899,
+    "ci90": [
+      0.0778,
+      0.1027
+    ],
+    "decision_flip_share": 0.21,
+    "k1_orig_mean": 0.2468
+  },
+  "unlp_ru_to_uk": {
+    "n": 300,
+    "mean_delta_k1": -0.0921,
+    "ci90": [
+      -0.1085,
+      -0.0767
+    ],
+    "decision_flip_share": 0.187,
+    "k1_orig_mean": 0.6249
+  },
+  "unlp_uk_to_ru": {
+    "n": 300,
+    "mean_delta_k1": 0.0328,
+    "ci90": [
+      0.0183,
+      0.0475
+    ],
+    "decision_flip_share": 0.167,
+    "k1_orig_mean": 0.5144
+  },
+  "unlp_macro_f1_orig": 0.4491,
+  "unlp_macro_f1_translated": 0.4033,
+  "telegram_by_group": {
+    "imi_white_ru": -0.0505,
+    "imi_white_uk": 0.1454,
+    "official_list_ru": -0.028,
+    "official_list_uk": 0.0131,
+    "unlabeled_ru": -0.0588,
+    "unlabeled_uk": 0.1112
+  }
+}

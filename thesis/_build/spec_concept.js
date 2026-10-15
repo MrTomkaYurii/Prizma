@@ -1,6 +1,6 @@
 // Концепція системи — робочі матеріали до розділу 2.
 const path = require("path");
-const F = (n) => `../../04_figures/${n}`;
+const F = (n) => `../figures/${n}`;
 
 const blocks = [
   { h1: "КОНЦЕПЦІЯ ІНФОРМАЦІЙНОЇ ТЕХНОЛОГІЇ\nІНТЕГРАЛЬНОГО ОЦІНЮВАННЯ НОВИННИХ ДЖЕРЕЛ\n(робочі матеріали до розділу 2)" },
@@ -178,7 +178,7 @@ const blocks = [
 module.exports = {
   ch: 2,
   title: "Концепція системи (робочі матеріали до розділу 2)",
-  out: path.join(__dirname, "..", "..", "03_concept", "Концепція_системи_ПРИЗМА.docx"),
+  out: path.join(__dirname, "..", "concept", "Концепція_системи_ПРИЗМА.docx"),
   bibTitle: "СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ",
   registry: null,
   blocks,

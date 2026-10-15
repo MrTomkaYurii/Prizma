@@ -3,6 +3,10 @@
 /models/
 /cache/
 reports/**/smoke/
+reports/**/smoke_*/
+reports/**/*_smoke/
+reports/**/*_codecheck/
+.claude/settings.local.json
 *.parquet
 *.safetensors
 *.bin
@@ -22,7 +26,7 @@ venv/
 node_modules/
 
 # --- Статті у PDF (авторське право: у репозиторії лише перелік) ---
-thesis/01_literature/pdf/
+thesis/literature/pdf/
 
 # --- Тимчасові файли Office / ОС ---
 ~$*

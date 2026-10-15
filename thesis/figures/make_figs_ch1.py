@@ -76,7 +76,7 @@ CAT = {"text": "Маніпуляції в тексті", "text-ua": "Маніп�
 
 def fig_corpus():
     js = subprocess.run(["node", "-e", "const b=require(process.argv[1]);console.log(JSON.stringify(Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.topic]))))",
-                         os.path.join(ROOT, "02_chapter1", "build", "bib.js")], capture_output=True, text=True, encoding="utf-8").stdout
+                         os.path.join(ROOT, "_build", "bib.js")], capture_output=True, text=True, encoding="utf-8").stdout
     topics = json.loads(js)
     cats = ["Маніпуляції в тексті", "Зображення та мультимодальність", "Фактчекінг і перевірка тверджень", "Джерело та мережа", "Моделі та інструменти", "Контекст, наративи, огляди"]
     cols = [S1, S2, "#e87ba4", S3, S4, NEUT]

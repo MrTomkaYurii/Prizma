@@ -1,6 +1,6 @@
 // Концепція застосунку «ПРИЗМА» (docs/тема_диплому). Збирання: node build.js spec_app_concept.js
 const path = require("path");
-const F = (n) => `../../04_figures/${n}`;
+const F = (n) => `../figures/${n}`;
 
 const TITLE = "Розроблення гібридного нейромережевого конвеєра для оцінювання надійності новинних джерел за ознаками політичних маніпуляцій";
 
@@ -157,7 +157,7 @@ const blocks = [
 module.exports = {
   ch: 1,
   title: "Концепція застосунку «ПРИЗМА»",
-  out: path.join(__dirname, "..", "..", "..", "docs", "тема_диплому", "Концепція_застосунку_ПРИЗМА.docx"),
+  out: path.join(__dirname, "..", "..", "docs", "тема_диплому", "Концепція_застосунку_ПРИЗМА.docx"),
   bibTitle: "ПЕРЕЛІК ДЖЕРЕЛ",
   registry: null,
   blocks,

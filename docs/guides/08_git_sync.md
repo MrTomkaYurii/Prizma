@@ -9,7 +9,7 @@ Git зберігає історію змін: завжди можна подив
 |---|---|
 | код (`src/`, `research/`), ноутбуки, інструкції | `C:\prizma` — дані, моделі, Python |
 | `reports/` — метрики й графіки (невеликі) | файл `.env` з ключами Telegram |
-| тексти диплома (.docx), рисунки | статті PDF (`thesis/01_literature/pdf`) |
+| тексти диплома (.docx), рисунки | статті PDF (`thesis/literature/pdf`) |
 
 Це налаштовано у файлі `.gitignore`, тому випадково викласти ключі чи великі дані не вийде.
 
@@ -36,10 +36,10 @@ GitHub Desktop покаже повідомлення про конфлікт. Н
 
 ## Збирання текстів диплома (.docx)
 
-Тексти розділів генеруються з файлів у `thesis/02_chapter1/build/` (потрібен Node.js, [01](01_install_programs.md), крок 6):
+Тексти розділів генеруються з файлів у `thesis/_build/` (потрібен Node.js, [01](01_install_programs.md), крок 6):
 
 ```powershell
-cd thesis/02_chapter1/build
+cd thesis/_build
 npm install
 node build.js spec_ch1.js
 node build.js spec_ch2.js

@@ -36,4 +36,4 @@ python research/core/C4_translation_aug/h4_full_eval.py
 
 ## Звіти
 `reports/m1_translation/h4_full_eval.json`, `language_bias_*.json`, `translation_v1_aug_f0/`;
-`reports/m1_text/gemma2_2b_lora_aug_v1/`; підсумок ночі — `reports/overnight_summary.md`.
+`reports/m1_text/gemma2_2b_lora_aug_v1/`; підсумок ночі — `reports/automation/2026-10-15_overnight_H4.md`.

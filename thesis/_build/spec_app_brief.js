@@ -42,7 +42,7 @@ const blocks = [
 module.exports = {
   ch: 1,
   title: "Концепція застосунку «ПРИЗМА» (коротко)",
-  out: path.join(__dirname, "..", "..", "..", "docs", "тема_диплому", "Концепція_застосунку_ПРИЗМА_коротко.docx"),
+  out: path.join(__dirname, "..", "..", "docs", "тема_диплому", "Концепція_застосунку_ПРИЗМА_коротко.docx"),
   bibTitle: null,
   registry: null,
   blocks,

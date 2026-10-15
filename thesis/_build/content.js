@@ -1,8 +1,8 @@
 // Зміст розділу 1 (версія 2: аналітична). Посилання: [@key] або [@key1; @key2].
 // Типи блоків: h1, h2, p, list, table, fig, note. **жирний**; x_k — нижній індекс; \\_ — буквальне підкреслення.
 const path = require("path");
-const F = (n) => `../../04_figures/${n}`;
-const MX = require(path.join(__dirname, "..", "..", "04_figures", "review_matrix.json"));
+const F = (n) => `../figures/${n}`;
+const MX = require(path.join(__dirname, "..", "figures", "review_matrix.json"));
 
 module.exports = [
   { h1: "РОЗДІЛ 1\nАНАЛІЗ ПРЕДМЕТНОЇ ОБЛАСТІ ТА СУЧАСНОГО СТАНУ МЕТОДІВ ВИЯВЛЕННЯ ПОЛІТИЧНИХ МАНІПУЛЯЦІЙ У НОВИННИХ ПОТОКАХ" },

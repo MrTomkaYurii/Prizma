@@ -9,10 +9,11 @@
 ноутбуках — **українська**. Оформлення диплома: ДСТУ 8302:2015, TNR 14, інтервал 1,5, поля 30/15/20/20 мм.
 
 ## Структура
-- `thesis/` — диплом: `00_notes` (нотатки, реєстр джерел, прогалини G1–G10), `01_literature/pdf` (не в git),
-  `02_chapter1/` (розділ 1 + **генератор docx у `build/`**: `bib.js`, `content.js`, `spec_ch1/ch2/concept.js`,
-  `build.js`; `npm install` там же), `03_concept/`, `04_figures/` (скрипти рисунків), `05_chapter2/`.
-  Розділ 1 використовує перехресні посилання `[#id]`; матриця робіт — `thesis/04_figures/review_matrix.json`.
+- `thesis/` — диплом (карта й стан розділів — `thesis/README.md`): `chapters/1_review` (розділ 1), `chapters/2_design`
+  (розділ 2), `chapters/3_experiments` (план розділу 3), `concept/`, `figures/` (рисунки + `make_figs_*.py`),
+  `notes/` (⭐ `05_core_contribution.md`, реєстр джерел, журнал пошуку, прогалини G1–G10), `literature/pdf` (не в git),
+  **`_build/` — генератор docx** (`bib.js`, `content.js`, `spec_ch1/ch2/concept/app_*.js`, `build.js`; `npm install` там же;
+  Node.js на десктопі не встановлено). Розділ 1 — перехресні посилання `[#id]`; матриця робіт — `thesis/figures/review_matrix.json`.
 - `src/prizma/` — пакет: `config.py` (шляхи, PRIZMA_HOME), `data/unlp.py`, `text/` (baseline, xlmr,
   postprocess, metrics, evaluate), `viz.py`.
 - **`research/` — кроки дослідження (з 15.10.2026; раніше `scripts/`)**: карта й статус — `research/README.md`;
@@ -30,7 +31,7 @@
 - **Поза репозиторієм:** `C:\prizma` = PRIZMA_HOME: `.venv` (Python проєкту), `data/`, `models/`, `cache/`.
   Python проєкту: `C:\prizma\.venv\Scripts\python.exe`; ядро Jupyter — `prizma`.
 
-## ⭐ ЯДРО РОБОТИ (рішення автора 13.10.2026) — повністю: `thesis/00_notes/05_core_contribution.md`
+## ⭐ ЯДРО РОБОТИ (рішення автора 13.10.2026) — повністю: `thesis/notes/05_core_contribution.md`
 **Оцінка надійності джерела з поправкою на подію та мову.** Сирий SQI змішує поведінку джерела з тематикою подій
 (воєнні новини закономірно «страшніші») і мовою (детектор завищує рос. пости: +0,13). Метод: **SQI-E** — агрегуємо
 не сирий сигнал, а **надлишкову маніпулятивність** r = x(пост) − μ(подія; інші джерела на тій самій події) у чинній
@@ -171,5 +172,5 @@ AUC 0,929 → 0,952 — **H4 підтверджено**; основна моде
   і torchvision з того ж індексу (інакше easyocr ставить CPU-torch); Ollama встановлено, моделі ще не завантажені;
   `C:\prizma\data` перенесено з ноутбука 13.10.2026 (28 каналів, 1 379 постів 02–10.2026, 537 фото, 308 анотацій,
   форма автора) — **далі працюємо з даними лише на десктопі**. Telegram: вхід через `--login-qr` виконано 13.10.2026
-  (код підтвердження не приходив). PDF літератури (51) скопійовано в `thesis/01_literature/pdf`; незакомічені
+  (код підтвердження не приходив). PDF літератури (51) скопійовано в `thesis/literature/pdf`; незакомічені
   Kaggle-скрипти з ноутбука — в `archive/kaggle/`. Монітор навчання: `research/_automation/monitor_training.py`.
