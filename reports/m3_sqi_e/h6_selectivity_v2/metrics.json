@@ -1,0 +1,33 @@
+{
+  "run": "h6_selectivity_v2",
+  "events_run": "events_v2",
+  "min_sources": 8,
+  "big_events": 991,
+  "pairs": 26221,
+  "coverage_rate": 0.404,
+  "omission_by_group": {
+    "imi_white": -0.0867,
+    "official_list": 0.1461,
+    "unlabeled": 0.0627
+  },
+  "auc_omission": 0.929,
+  "auc_sqi_e": 0.952,
+  "auc_sqi_e_plus_omission": 0.976,
+  "spearman_omission_vs_sqi_e": -0.583,
+  "omission_by_main_lang": {
+    "ru": 0.1828,
+    "uk": -0.1016
+  },
+  "omission_lang_by_group": {
+    "imi_white": -0.011,
+    "official_list": 0.0034,
+    "unlabeled": 0.0187
+  },
+  "auc_omission_lang": 0.631,
+  "auc_sqi_e_plus_omission_lang": 0.845,
+  "ru_channels_omission_lists_vs_other": {
+    "other_ru": -0.0337,
+    "official_list": 0.0034
+  },
+  "events_mean_cov_imi_minus_lists": 0.447
+}
