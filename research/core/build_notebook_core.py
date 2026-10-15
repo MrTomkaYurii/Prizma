@@ -153,7 +153,7 @@ md(r"""
 різних каналів, uk і ru, косинусна близькість ≥ поріг, взаємно найкращий збіг. Δ = k1(ru) − k1(uk).
 """)
 code(r"""
-npm = load("m1_translation", "natural_pairs_v1", "metrics.json")
+npm = load("m1_translation", "natural_pairs_v2", "metrics.json")
 names = {"gemma2_2b_lora_v1_fold0": "Gemma база", "gemma2_2b_lora_aug_v1_fold0": "Gemma + переклади",
          "xlmr_large_v1_fold0": "XLM-R", "baseline_tfidf_fold0": "TF-IDF"}
 if npm is None:
@@ -167,7 +167,7 @@ else:
                 r[n] = f'{fmt(o[m]["mean_k1_ru_minus_uk"])} [{fmt(o[m]["ci90"][0])}; {fmt(o[m]["ci90"][1])}]'
         rows[f"поріг {thr}"] = r
     display(pd.DataFrame(rows).T)
-    sp = pd.read_csv(REP / "m1_translation" / "natural_pairs_v1" / "pairs_sample.csv", encoding="utf-8-sig")
+    sp = pd.read_csv(REP / "m1_translation" / "natural_pairs_v2" / "pairs_sample.csv", encoding="utf-8-sig")
     display(Markdown("**Приклад пари:**")); display(sp[["ru_channel", "uk_channel", "sim", "ru_text", "uk_text"]].head(2))
 fig("fig3_6_natural_pairs.png")
 """)

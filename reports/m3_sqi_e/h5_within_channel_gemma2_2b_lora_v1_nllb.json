@@ -1,0 +1,63 @@
+{
+  "model": "gemma2_2b_lora_v1",
+  "mt": "nllb",
+  "per_lang": 200,
+  "channels": {
+    "insiderUKR": {
+      "n_uk": 200,
+      "n_ru": 200,
+      "gap_orig": 0.007,
+      "gap_content": -0.0487,
+      "gap_language": 0.0557
+    },
+    "openukraine": {
+      "n_uk": 165,
+      "n_ru": 200,
+      "gap_orig": 0.029,
+      "gap_content": -0.0053,
+      "gap_language": 0.0343
+    },
+    "uniannet": {
+      "n_uk": 200,
+      "n_ru": 200,
+      "gap_orig": -0.0169,
+      "gap_content": -0.0426,
+      "gap_language": 0.0256
+    },
+    "vanek_nikolaev": {
+      "n_uk": 200,
+      "n_ru": 200,
+      "gap_orig": -0.005,
+      "gap_content": -0.0303,
+      "gap_language": 0.0252
+    },
+    "znua_live": {
+      "n_uk": 200,
+      "n_ru": 200,
+      "gap_orig": 0.2437,
+      "gap_content": 0.1501,
+      "gap_language": 0.0936
+    }
+  },
+  "gap_orig": {
+    "mean": 0.0515,
+    "ci90": [
+      0.0362,
+      0.07
+    ]
+  },
+  "gap_content": {
+    "mean": 0.0046,
+    "ci90": [
+      -0.0108,
+      0.0215
+    ]
+  },
+  "gap_language": {
+    "mean": 0.0469,
+    "ci90": [
+      0.0407,
+      0.054
+    ]
+  }
+}

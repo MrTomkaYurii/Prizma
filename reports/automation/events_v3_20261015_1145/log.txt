@@ -1,0 +1,25 @@
+
+
+===== [1] Події events_v3 (мовне центрування, поріг 0,60) · 2026-10-15 11:45
+$ C:\prizma\.venv\Scripts\python.exe research/core/C1_events/build_events.py --run events_v3 --lang-center --threshold 0.60
+Постів: 76020 · каналів: 28 · 05.02.2026–14.10.2026
+Ембедінги: з кешу 76020, рахуємо 0
+Мовне центрування: ru 19971, uk 56049
+{
+  "run": "events_v3",
+  "threshold": 0.6,
+  "window_h": 48.0,
+  "lang_center": true,
+  "posts": 76020,
+  "events": 38692,
+  "singletons_share": 0.731,
+  "events_multi_source": 8999,
+  "posts_in_multi_source_events_share": 0.569,
+  "median_posts_multi": 3.0,
+  "events_ge5_sources": 2560
+}
+Готово → C:\prizma\data\analysis.sqlite (events, post_events), звіт: C:\Prizma-main\reports\m3_events\events_v3
+
+
+===== [2] SQI-E на events_v3 (Gemma + переклади) · 2026-10-15 11:46
+$ C:\prizma\.venv\Scripts\python.exe research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v3 --mode lang_balanced --k 3 --model-tag gemma2_2b_lora_aug_v1_fold0 --run sqi_e_v4_events_v3

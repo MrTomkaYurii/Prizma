@@ -167,24 +167,24 @@ def fig_learning():
 
 # ---------- Рис. 3.6 Природні пари перекладів: k1(ru) − k1(uk) ----------
 def fig_natural_pairs():
-    m = load("m1_translation", "natural_pairs_v1", "metrics.json")["by_threshold"]
-    models = [("baseline_tfidf_fold0", "TF-IDF", "#c9c7c1"), ("gemma2_2b_lora_v1_fold0", "Gemma база", BASE),
-              ("gemma2_2b_lora_aug_v1_fold0", "Gemma + переклади", AUG)]
+    m = load("m1_translation", "natural_pairs_v2", "metrics.json")["by_threshold"]
+    models = [("baseline_tfidf_fold0", "TF-IDF", "#dcdad4"), ("xlmr_large_v1_fold0", "XLM-R", "#c3c1bb"),
+              ("gemma2_2b_lora_v1_fold0", "Gemma база", BASE), ("gemma2_2b_lora_aug_v1_fold0", "Gemma + переклади", AUG)]
     thrs = list(m)
-    x, w = np.arange(len(thrs)), 0.26
+    x, w = np.arange(len(thrs)), 0.2
     fig, ax = plt.subplots(figsize=(9.5, 5))
     for i, (key, name, col) in enumerate(models):
         if key not in m[thrs[0]]:
             continue
         v = np.array([m[t][key]["mean_k1_ru_minus_uk"] for t in thrs])
         lo = np.array([m[t][key]["ci90"][0] for t in thrs]); hi = np.array([m[t][key]["ci90"][1] for t in thrs])
-        bars = ax.bar(x + (i - 1) * w, v, w, color=col, label=name, yerr=[v - lo, hi - v], capsize=3, ecolor=K)
+        bars = ax.bar(x + (i - 1.5) * w, v, w, color=col, label=name, yerr=[v - lo, hi - v], capsize=3, ecolor=K)
         for b, val, h in zip(bars, v, hi):
             ax.text(b.get_x() + b.get_width() / 2, h + 0.003, f"{val:+.3f}".replace(".", ",").replace("-", "−"),
-                    ha="center", va="bottom", fontsize=11)
+                    ha="center", va="bottom", fontsize=9.5)
     ax.set_xticks(x, [f"поріг {t.replace('.', ',')}\n({m[t]['pairs']} пар)" for t in thrs])
     ax.set_ylabel("k₁(ru) − k₁(uk), 90 % ДІ"); ax.axhline(0, color=K, lw=1); grid(ax)
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=4)
     ax.set_title("Природні пари: та сама новина двома мовами в різних каналах", fontsize=14)
     save(fig, "fig3_6_natural_pairs.png")
 

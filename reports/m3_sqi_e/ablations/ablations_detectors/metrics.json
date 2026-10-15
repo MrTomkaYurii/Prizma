@@ -1,0 +1,209 @@
+{
+  "events_run": "events_v2",
+  "n_boot": 300,
+  "ci": 0.9,
+  "mixed_channels": {
+    "insiderUKR": {
+      "uk": 279,
+      "ru": 2214
+    },
+    "openukraine": {
+      "uk": 165,
+      "ru": 2517
+    },
+    "uniannet": {
+      "uk": 364,
+      "ru": 5357
+    },
+    "vanek_nikolaev": {
+      "uk": 233,
+      "ru": 1000
+    },
+    "znua_live": {
+      "uk": 6058,
+      "ru": 330
+    }
+  },
+  "rows": [
+    {
+      "model": "baseline_tfidf_fold0",
+      "config": "SQI (сирий)",
+      "auc": 0.9405,
+      "group": 0.1169,
+      "group_lo": 0.0556,
+      "group_hi": 0.263,
+      "lang": 0.1673,
+      "lang_lo": 0.0676,
+      "lang_hi": 0.2038,
+      "lang_within": 0.0817,
+      "lang_within_lo": 0.0446,
+      "lang_within_hi": 0.1257,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "baseline_tfidf_fold0",
+      "config": "SQI (сирий, без згладжування)",
+      "auc": 0.9405,
+      "group": 0.1169,
+      "group_lo": 0.0556,
+      "group_hi": 0.263,
+      "lang": 0.1673,
+      "lang_lo": 0.0676,
+      "lang_hi": 0.2038,
+      "lang_within": 0.0817,
+      "lang_within_lo": 0.0446,
+      "lang_within_hi": 0.1257,
+      "kendall_vs_raw": 0.9943
+    },
+    {
+      "model": "baseline_tfidf_fold0",
+      "config": "SQI-E наївний μ, k=3",
+      "auc": 0.9405,
+      "group": 0.1014,
+      "group_lo": 0.0395,
+      "group_hi": 0.2449,
+      "lang": 0.137,
+      "lang_lo": 0.0319,
+      "lang_hi": 0.1739,
+      "lang_within": 0.0665,
+      "lang_within_lo": 0.0376,
+      "lang_within_hi": 0.0994,
+      "kendall_vs_raw": 0.943
+    },
+    {
+      "model": "baseline_tfidf_fold0",
+      "config": "SQI-E мовно-збаланс., k=1",
+      "auc": 0.9405,
+      "group": 0.0963,
+      "group_lo": 0.0336,
+      "group_hi": 0.242,
+      "lang": 0.137,
+      "lang_lo": 0.0302,
+      "lang_hi": 0.1746,
+      "lang_within": 0.0678,
+      "lang_within_lo": 0.0384,
+      "lang_within_hi": 0.0985,
+      "kendall_vs_raw": 0.9088
+    },
+    {
+      "model": "baseline_tfidf_fold0",
+      "config": "SQI-E мовно-збаланс., k=3",
+      "auc": 0.9405,
+      "group": 0.1034,
+      "group_lo": 0.0413,
+      "group_hi": 0.2484,
+      "lang": 0.1452,
+      "lang_lo": 0.0392,
+      "lang_hi": 0.1828,
+      "lang_within": 0.0724,
+      "lang_within_lo": 0.0407,
+      "lang_within_hi": 0.1065,
+      "kendall_vs_raw": 0.9544
+    },
+    {
+      "model": "baseline_tfidf_fold0",
+      "config": "SQI-E мовно-збаланс., k=10",
+      "auc": 0.9405,
+      "group": 0.1102,
+      "group_lo": 0.0483,
+      "group_hi": 0.2572,
+      "lang": 0.1545,
+      "lang_lo": 0.0489,
+      "lang_hi": 0.192,
+      "lang_within": 0.0767,
+      "lang_within_lo": 0.0426,
+      "lang_within_hi": 0.1149,
+      "kendall_vs_raw": 0.9829
+    },
+    {
+      "model": "xlmr_large_v1_fold0",
+      "config": "SQI (сирий)",
+      "auc": 0.9524,
+      "group": 0.2228,
+      "group_lo": 0.1137,
+      "group_hi": 0.4628,
+      "lang": 0.1017,
+      "lang_lo": 0.0789,
+      "lang_hi": 0.1248,
+      "lang_within": 0.0561,
+      "lang_within_lo": 0.0159,
+      "lang_within_hi": 0.107,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "xlmr_large_v1_fold0",
+      "config": "SQI (сирий, без згладжування)",
+      "auc": 0.9524,
+      "group": 0.2228,
+      "group_lo": 0.1137,
+      "group_hi": 0.4628,
+      "lang": 0.1017,
+      "lang_lo": 0.0789,
+      "lang_hi": 0.1248,
+      "lang_within": 0.0561,
+      "lang_within_lo": 0.0159,
+      "lang_within_hi": 0.107,
+      "kendall_vs_raw": 1.0
+    },
+    {
+      "model": "xlmr_large_v1_fold0",
+      "config": "SQI-E наївний μ, k=3",
+      "auc": 0.9286,
+      "group": 0.2019,
+      "group_lo": 0.0974,
+      "group_hi": 0.4264,
+      "lang": 0.0787,
+      "lang_lo": 0.0535,
+      "lang_hi": 0.1033,
+      "lang_within": 0.0523,
+      "lang_within_lo": 0.0199,
+      "lang_within_hi": 0.0904,
+      "kendall_vs_raw": 0.9088
+    },
+    {
+      "model": "xlmr_large_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=1",
+      "auc": 0.9286,
+      "group": 0.1939,
+      "group_lo": 0.0899,
+      "group_hi": 0.4143,
+      "lang": 0.077,
+      "lang_lo": 0.0488,
+      "lang_hi": 0.1027,
+      "lang_within": 0.053,
+      "lang_within_lo": 0.0217,
+      "lang_within_hi": 0.0907,
+      "kendall_vs_raw": 0.886
+    },
+    {
+      "model": "xlmr_large_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=3",
+      "auc": 0.9286,
+      "group": 0.2033,
+      "group_lo": 0.0988,
+      "group_hi": 0.4285,
+      "lang": 0.0839,
+      "lang_lo": 0.0575,
+      "lang_hi": 0.1096,
+      "lang_within": 0.0551,
+      "lang_within_lo": 0.0221,
+      "lang_within_hi": 0.0961,
+      "kendall_vs_raw": 0.9259
+    },
+    {
+      "model": "xlmr_large_v1_fold0",
+      "config": "SQI-E мовно-збаланс., k=10",
+      "auc": 0.9524,
+      "group": 0.2126,
+      "group_lo": 0.1066,
+      "group_hi": 0.4441,
+      "lang": 0.0917,
+      "lang_lo": 0.0675,
+      "lang_hi": 0.1163,
+      "lang_within": 0.0565,
+      "lang_within_lo": 0.0211,
+      "lang_within_hi": 0.1017,
+      "kendall_vs_raw": 0.9772
+    }
+  ]
+}

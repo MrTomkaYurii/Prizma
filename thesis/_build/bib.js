@@ -218,4 +218,18 @@ module.exports = {
     text: `Mannocci L., Mazza M., Monreale A. et al. Detection and Characterization of Coordinated Online Behavior: A Survey. ACM Computing Surveys. 2026. Vol. 58, No. 16. Article 401. P. 1–38. DOI: 10.1145/3839225.` },
   vistak2026: { v: "✅", pdf: "2026_GraphNarrativeDiffusion_Telegram.pdf", topic: "network",
     text: `Vistak Y., Makovska V., Schmitt V., Solopova V. Graph-Based Detection of Disinformation Narrative Diffusion between Russian and Ukrainian Telegram Channels. Proceedings of the Fifth Ukrainian Natural Language Processing Conference (UNLP 2026). Lviv, 2026. P. 80–96.` },
+
+  // ---------- Ядро роботи: мовний ярлик, переклад, мовно-нейтральні ембедінги (додано 15.10.2026; 🟡 — звірити з PDF) ----------
+  nllb2024: { v: "🟡", topic: "models",
+    text: `NLLB Team, Costa-jussà M. R., Cross J. et al. Scaling neural machine translation to 200 languages. Nature. 2024. Vol. 630. P. 841–846. DOI: 10.1038/s41586-024-07335-x.` },
+  fan2021: { v: "🟡", topic: "models",
+    text: `Fan A., Bhosale S., Schwenk H. et al. Beyond English-Centric Multilingual Machine Translation. Journal of Machine Learning Research. 2021. Vol. 22, No. 107. P. 1–48.` },
+  wang2024e5: { v: "🟡", topic: "models",
+    text: `Wang L., Yang N., Huang X. et al. Multilingual E5 Text Embeddings: A Technical Report. arXiv preprint. 2024. arXiv:2402.05672. URL: https://arxiv.org/abs/2402.05672 ${ACC}.` },
+  geirhos2020: { v: "🟡", topic: "models",
+    text: `Geirhos R., Jacobsen J.-H., Michaelis C. et al. Shortcut learning in deep neural networks. Nature Machine Intelligence. 2020. Vol. 2. P. 665–673. DOI: 10.1038/s42256-020-00257-z.` },
+  kaushik2020: { v: "🟡", topic: "models",
+    text: `Kaushik D., Hovy E., Lipton Z. C. Learning the Difference that Makes a Difference with Counterfactually-Augmented Data. International Conference on Learning Representations (ICLR 2020). 2020. URL: https://arxiv.org/abs/1909.12434 ${ACC}.` },
+  libovicky2020: { v: "🟡", topic: "models",
+    text: `Libovický J., Rosa R., Fraser A. On the Language Neutrality of Pre-trained Multilingual Representations. Findings of the Association for Computational Linguistics: EMNLP 2020. Online, 2020. P. 1663–1674. DOI: 10.18653/v1/2020.findings-emnlp.150.` },
 };

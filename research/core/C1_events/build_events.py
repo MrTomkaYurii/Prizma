@@ -37,6 +37,9 @@ def main():
     ap.add_argument("--max-span-h", type=float, default=ev.EventParams.max_span_h)
     ap.add_argument("--sweep", action="store_true", help="лише перебір порогів на кешованих ембедінгах, без запису")
     ap.add_argument("--sample", type=int, default=None)
+    ap.add_argument("--sweep-thresholds", default=None, help="пороги для --sweep через кому")
+    ap.add_argument("--lang-center", action="store_true",
+                    help="мовно-нейтральні події: від ембедінга віднімається середній вектор його мови (uk/ru)")
     ap.add_argument("--run", required=True, help="назва запуску (нова для кожного перерахунку: events_v3 …) — старі не перезаписуються")
     a = ap.parse_args()
     p = ev.EventParams(threshold=a.threshold, window_h=a.window_h, max_span_h=a.max_span_h)
@@ -67,16 +70,29 @@ def main():
             have[key[i]] = v
         np.savez_compressed(cache, keys=np.array(list(have)), emb=np.stack(list(have.values())))
     E = np.stack([have[k] for k in key])
+    if a.lang_center:
+        # e5 багатомовний, але рос. і укр. тексти лежать у трохи різних «зонах» простору → рос. пост рідше
+        # приєднується до укр.-домінантної події (виявлено в H6). Центрування за мовою прибирає цей напрямок.
+        from prizma.data.unlp import guess_lang
+        lang = df.text.map(guess_lang).to_numpy()
+        for lg in np.unique(lang):
+            m = lang == lg
+            E[m] = E[m] - E[m].mean(0)
+        E = E / np.linalg.norm(E, axis=1, keepdims=True)
+        print("Мовне центрування: " + ", ".join(f"{lg} {(lang == lg).sum()}" for lg in np.unique(lang)))
 
     t_h = (df["date"] - df["date"].min()).dt.total_seconds().to_numpy() / 3600
     if a.sweep:
-        for th in (0.88, 0.90, 0.92, 0.94):
+        from prizma.data.unlp import guess_lang
+        lang_all = df.text.map(guess_lang).to_numpy()
+        for th in ([float(x) for x in a.sweep_thresholds.split(",")] if a.sweep_thresholds else (0.88, 0.90, 0.92, 0.94)):
             q = ev.EventParams(threshold=th, window_h=p.window_h, max_span_h=p.max_span_h)
             lab = ev.cluster_online(E, t_h, q)
             sz = pd.Series(lab).value_counts()
             src = df.groupby(lab).channel.nunique()
             print(f"поріг {th}: подій {len(sz)}, одиночних {(sz == 1).mean():.0%}, багатоджерельних {(src >= 2).sum()}, "
-                  f"постів у них {pd.Series(lab).isin(src[src >= 2].index).mean():.0%}, макс {sz.max()}, p99 {int(sz.quantile(.99))}")
+                  f"постів у них {pd.Series(lab).isin(src[src >= 2].index).mean():.0%}, макс {sz.max()}, p99 {int(sz.quantile(.99))}, "
+                  f"двомовних серед багатоджерельних {pd.Series(lang_all).groupby(lab).nunique().loc[src[src >= 2].index].ge(2).mean():.0%}")
         return
     labels = ev.cluster_online(E, t_h, p)
     df["event"] = labels
@@ -90,13 +106,18 @@ def main():
     events["keywords"] = events["event"].map(lambda e: ", ".join(kw.get(int(e), [])))
 
     out = sqlite3.connect(OUT_DB)
-    events.assign(start=events.start.astype(str), end=events.end.astype(str), run=a.run).to_sql("events", out, if_exists="replace", index=False)
-    df[["channel", "msg_id", "event"]].assign(run=a.run).to_sql("post_events", out, if_exists="replace", index=False)
+    # лише рядки цього запуску: інші запуски (events_v2 — основа результатів) не чіпаємо
+    for tab in ("events", "post_events"):
+        if out.execute("select count(*) from sqlite_master where name = ?", (tab,)).fetchone()[0]:
+            out.execute(f"delete from {tab} where run = ?", (a.run,))
+    out.commit()
+    events.assign(start=events.start.astype(str), end=events.end.astype(str), run=a.run).to_sql("events", out, if_exists="append", index=False)
+    df[["channel", "msg_id", "event"]].assign(run=a.run).to_sql("post_events", out, if_exists="append", index=False)
     out.close()
 
     multi = events[events.n_sources >= 2]
     stats = {
-        "run": a.run, "threshold": p.threshold, "window_h": p.window_h, "posts": int(len(df)), "events": int(len(events)),
+        "run": a.run, "threshold": p.threshold, "window_h": p.window_h, "lang_center": bool(a.lang_center), "posts": int(len(df)), "events": int(len(events)),
         "singletons_share": round(float((events.n_posts == 1).mean()), 3),
         "events_multi_source": int(len(multi)),
         "posts_in_multi_source_events_share": round(float(df.event.isin(multi.event).mean()), 3),
