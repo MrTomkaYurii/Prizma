@@ -1,0 +1,54 @@
+{
+  "run": "h1_topic_v1",
+  "posts": 76020,
+  "war_share_lex": 0.6,
+  "war_share_emb": 0.6,
+  "war_share_both": 0.499,
+  "method_agreement": 0.799,
+  "emb_threshold": 0.0044,
+  "cohen_kappa": 0.582,
+  "models": {
+    "gemma2_2b_lora_v1_fold0": {
+      "post_level_war_effect_on_k1": {
+        "coef": -0.0137,
+        "lo": -0.0285,
+        "hi": 0.0003
+      },
+      "post_level_group_effect": {
+        "coef": 0.2137,
+        "lo": 0.1024,
+        "hi": 0.4345
+      },
+      "post_level_ru_effect": {
+        "coef": 0.1299,
+        "lo": 0.0945,
+        "hi": 0.1893
+      },
+      "spearman_war_share_vs_SQI": 0.244,
+      "spearman_war_share_vs_SQI_E": 0.204,
+      "spearman_within_group_vs_SQI": -0.084,
+      "spearman_within_group_vs_SQI_E": -0.173
+    },
+    "gemma2_2b_lora_aug_v1_fold0": {
+      "post_level_war_effect_on_k1": {
+        "coef": -0.0283,
+        "lo": -0.0435,
+        "hi": -0.0117
+      },
+      "post_level_group_effect": {
+        "coef": 0.2539,
+        "lo": 0.1268,
+        "hi": 0.5215
+      },
+      "post_level_ru_effect": {
+        "coef": 0.0682,
+        "lo": 0.0296,
+        "hi": 0.119
+      },
+      "spearman_war_share_vs_SQI": 0.195,
+      "spearman_war_share_vs_SQI_E": 0.087,
+      "spearman_within_group_vs_SQI": -0.157,
+      "spearman_within_group_vs_SQI_E": -0.28
+    }
+  }
+}
