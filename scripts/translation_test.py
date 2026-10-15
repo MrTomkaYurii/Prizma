@@ -71,6 +71,9 @@ def main():
     ap.add_argument("--n-unlp", type=int, default=600)
     ap.add_argument("--n-tg", type=int, default=600)
     ap.add_argument("--run", default="translation_v1")
+    ap.add_argument("--model-run", default=None,
+                    help="H4: інша модель (папка в models/m1_text, фолд 0); калібрування й пороги — з її OOF фолду 0")
+    ap.add_argument("--reuse-pairs", default=None, help="взяти тексти й переклади з pairs.csv попереднього запуску")
     a = ap.parse_args()
     rng = np.random.default_rng(2026)
     device = torch.device("cuda")
@@ -94,24 +97,41 @@ def main():
     print(f"Вибірка: UNLP {len(u)} (uk {int((u.lang == 'uk').sum())} / ru {int((u.lang == 'ru').sum())}), "
           f"Telegram {len(t)}")
 
-    # ---- переклад ----
-    s["translated"] = ""
-    for src_l, tgt_l in (("uk", "ru"), ("ru", "uk")):
-        m = s["lang"] == src_l
-        s.loc[m, "translated"] = translate(s.loc[m, "text"].tolist(), src_l, tgt_l, device)
+    # ---- переклад (або ті самі пари з попереднього запуску — для чесного порівняння моделей) ----
+    if a.reuse_pairs:
+        pairs = pd.read_csv(a.reuse_pairs)
+        te_all = d.test.assign(y=list(d.y_test)).set_index("content")["y"].to_dict()
+        pairs["y"] = [te_all.get(t) if st == "unlp" else None for st, t in zip(pairs["set"], pairs["text"])]
+        s = pairs
+        print(f"Пари з {a.reuse_pairs}: {len(s)}")
+    else:
+        s["translated"] = ""
+        for src_l, tgt_l in (("uk", "ru"), ("ru", "uk")):
+            m = s["lang"] == src_l
+            s.loc[m, "translated"] = translate(s.loc[m, "text"].tolist(), src_l, tgt_l, device)
 
     # ---- оцінка тим самим детектором ----
-    post = json.loads((REPORTS_DIR / "m1_text" / "postprocess_Gemma_2-2B_plus_LoRA.json").read_text(encoding="utf-8"))
-    calib = np.stack([post["platt_a"], post["platt_b"]], axis=1)
-    th = np.array(post["thresholds"])
-    tok, model = sp.load_model(device)
+    if a.model_run:
+        # калібрування Платта й пороги — з OOF фолду 0 самої моделі (так само для базової моделі при порівнянні)
+        z = np.load(REPORTS_DIR / "m1_text" / a.model_run / "logits.npz")
+        f0 = ~np.isnan(z["oof"]).any(1)
+        calib = pp.fit_platt(z["oof"][f0], d.y_train[f0])
+        th = pp.tune_thresholds(d.y_train[f0], pp.apply_platt(z["oof"][f0], calib))
+        tok, model = sp.load_model(device, a.model_run)
+        res_model = a.model_run
+    else:
+        post = json.loads((REPORTS_DIR / "m1_text" / "postprocess_Gemma_2-2B_plus_LoRA.json").read_text(encoding="utf-8"))
+        calib = np.stack([post["platt_a"], post["platt_b"]], axis=1)
+        th = np.array(post["thresholds"])
+        tok, model = sp.load_model(device)
+        res_model = sp.MODEL_TAG
     P0 = score(s["text"].tolist(), tok, model, calib, device)
     P1 = score(s["translated"].tolist(), tok, model, calib, device)
     s["k1_orig"], s["k1_tr"] = P0.max(1), P1.max(1)
     s["det_orig"], s["det_tr"] = (P0 >= th).any(1), (P1 >= th).any(1)
     s["delta"] = s["k1_tr"] - s["k1_orig"]
 
-    res = {"run": a.run, "nllb": NLLB, "detector": sp.MODEL_TAG}
+    res = {"run": a.run, "nllb": NLLB, "detector": res_model}
     for set_name, g in s.groupby("set"):
         for lang, gg in g.groupby("lang"):
             key = f"{set_name}_{lang}_to_{'ru' if lang == 'uk' else 'uk'}"
@@ -123,7 +143,7 @@ def main():
                         "k1_orig_mean": round(float(gg["k1_orig"].mean()), 4)}
     # macro-F1 на UNLP: оригінали vs переклади (мітки технік не залежать від мови)
     um = (s["set"] == "unlp").to_numpy()
-    Y = np.stack(s.loc[um, "y"].to_numpy())
+    Y = np.stack([np.asarray(v) for v in s.loc[um, "y"]])
     res["unlp_macro_f1_orig"] = round(float(macro_f1(Y, (P0[um] >= th).astype(int))), 4)
     res["unlp_macro_f1_translated"] = round(float(macro_f1(Y, (P1[um] >= th).astype(int))), 4)
     if "grp" in s:
@@ -133,7 +153,7 @@ def main():
     rep = REPORTS_DIR / "m1_translation" / a.run
     rep.mkdir(parents=True, exist_ok=True)
     (rep / "metrics.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-    s.drop(columns=["y"]).sample(frac=1, random_state=2026).round(4).to_csv(rep / "pairs.csv", index=False, encoding="utf-8-sig")
+    s.drop(columns=["y"], errors="ignore").sample(frac=1, random_state=2026).round(4).to_csv(rep / "pairs.csv", index=False, encoding="utf-8-sig")
     print(json.dumps(res, ensure_ascii=False, indent=2))
     print(f"Звіт: {rep}")
 

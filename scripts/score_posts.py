@@ -32,11 +32,11 @@ OUT_DB = DATA_DIR / "analysis.sqlite"
 MIN_CHARS = 20  # коротші пости (підписи до фото, «👇») не оцінюємо
 
 
-def load_model(device):
+def load_model(device, run: str = "gemma2_2b_lora_v1"):
     from peft import PeftModel
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-    adapter = MODELS_DIR / "m1_text" / "gemma2_2b_lora_v1" / "model_fold0"
+    adapter = MODELS_DIR / "m1_text" / run / "model_fold0"
     tok = AutoTokenizer.from_pretrained(adapter)
     base = AutoModelForSequenceClassification.from_pretrained(
         "google/gemma-2-2b", num_labels=10, problem_type="multi_label_classification",
@@ -52,11 +52,23 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--max-len", type=int, default=512)
+    ap.add_argument("--model-run", default="gemma2_2b_lora_v1", help="папка моделі в models/m1_text (фолд 0)")
+    ap.add_argument("--calib-from-oof", action="store_true",
+                    help="Платт і пороги з OOF цієї моделі (для нових моделей без postprocess_*.json)")
     a = ap.parse_args()
+    global MODEL_TAG
+    MODEL_TAG = f"{a.model_run}_fold0"
 
     post = json.loads((REPORTS_DIR / "m1_text" / "postprocess_Gemma_2-2B_plus_LoRA.json").read_text(encoding="utf-8"))
     techs, th = post["techniques"], np.array(post["thresholds"])
     calib = np.stack([post["platt_a"], post["platt_b"]], axis=1)
+    if a.calib_from_oof:  # калібрування з повних OOF самої моделі (5 фолдів)
+        from prizma.data import unlp as _u
+        y = _u.load().y_train
+        z = np.load(REPORTS_DIR / "m1_text" / a.model_run / "logits.npz")
+        ok = ~np.isnan(z["oof"]).any(1)
+        calib = pp.fit_platt(z["oof"][ok], y[ok])
+        th = pp.tune_thresholds(y[ok], pp.apply_platt(z["oof"][ok], calib))
 
     out = sqlite3.connect(OUT_DB)
     cols = ", ".join(f"p_{t} REAL" for t in techs)
@@ -76,7 +88,7 @@ def main():
         return
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    tok, model = load_model(device)
+    tok, model = load_model(device, a.model_run)
     print(f"Модель {MODEL_TAG} на {device}")
 
     rows.sort(key=lambda r: len(r[2]))  # схожа довжина в пакеті — менше доповнення, швидше

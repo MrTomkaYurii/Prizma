@@ -31,12 +31,13 @@ def main():
     ap.add_argument("--events-run", default="events_v2")
     ap.add_argument("--k", type=float, default=3.0, help="сила згладжування очікуваного рівня події")
     ap.add_argument("--run", default="sqi_e_v1")
+    ap.add_argument("--model-tag", default=MODEL_TAG, help="модель у technique_scores (напр. gemma2_2b_lora_aug_v1_fold0)")
     ap.add_argument("--mode", choices=["naive", "lang_balanced"], default="lang_balanced",
                     help="naive — усі інші джерела події; lang_balanced — рівні ваги мов (див. sqi_e.py)")
     a = ap.parse_args()
 
     an = sqlite3.connect(DATA_DIR / "analysis.sqlite")
-    sc = pd.read_sql("select channel, msg_id, lang, k1 from technique_scores where model = ?", an, params=(MODEL_TAG,))
+    sc = pd.read_sql("select channel, msg_id, lang, k1 from technique_scores where model = ?", an, params=(a.model_tag,))
     pe = pd.read_sql("select channel, msg_id, event from post_events where run = ?", an, params=(a.events_run,))
     an.close()
     src = sqlite3.connect(f"file:{DATA_DIR / 'telegram' / 'posts.sqlite'}?mode=ro", uri=True)
@@ -65,7 +66,7 @@ def main():
     eff_raw = validate.group_effect_language_controlled(d, y="k1", n_boot=1000)
     eff_adj = validate.group_effect_language_controlled(d, y="x_adj", n_boot=1000)
     metrics = {
-        "events_run": a.events_run, "mode": a.mode, "k": a.k, "posts": int(len(d)), "channels": int(d.channel.nunique()),
+        "events_run": a.events_run, "mode": a.mode, "k": a.k, "model_tag": a.model_tag, "posts": int(len(d)), "channels": int(d.channel.nunique()),
         "share_posts_adjusted": round(float((d.n_other > 0).mean()), 3),
         "H2_auc_raw": round(validate.auc_reference(tab, "SQI"), 3),
         "H2_auc_event_adjusted": round(validate.auc_reference(tab, "SQI_E"), 3),

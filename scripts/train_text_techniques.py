@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--lora-r", type=int, default=0, help="ранг LoRA; 0 — повне донавчання (як для XLM-R)")
     ap.add_argument("--dtype", default=None, help="«bfloat16» — ваги в bf16 (для LLM на кшталт Gemma)")
     ap.add_argument("--attn", default=None, help="реалізація уваги; для Gemma 2 — «eager»")
+    ap.add_argument("--augment-translations", action="store_true",
+                    help="H4: додати до навчання переклади постів іншою мовою (scripts/translate_unlp_train.py)")
     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
     a = ap.parse_args()
 
@@ -55,9 +57,17 @@ def main():
         n = 200
         train_texts, y, folds, test_texts = train_texts[:n], y[:n], folds[:n], test_texts[:50]
 
+    aug = None
+    if a.augment_translations:
+        import pandas as pd
+        from prizma.config import DATA_DIR
+        tr_map = pd.read_parquet(DATA_DIR / "processed" / "unlp_train_translated.parquet").set_index("id")["translated"]
+        aug = [tr_map.get(i) for i in d.train["id"][:len(train_texts)]]
+        print(f"Переклади для навчання: {sum(x is not None for x in aug)} з {len(aug)}")
+
     out = MODELS_DIR / "m1_text" / a.run
     res = xlmr.run_cv(cfg, train_texts, y, test_texts, folds, out, folds_to_run=folds_to_run,
-                      save_model_fold=None if a.smoke else 0)
+                      save_model_fold=None if a.smoke else 0, aug_texts=aug)
     rep = REPORTS_DIR / "m1_text" / a.run
     rep.mkdir(parents=True, exist_ok=True)
     for f in ("logits.npz", "run.json"):

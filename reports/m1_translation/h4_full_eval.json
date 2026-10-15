@@ -1,0 +1,58 @@
+{
+  "base": {
+    "oof_macro_f1@0.5": 0.4214,
+    "oof_macro_f1_tuned": 0.4493,
+    "ece_raw": 0.1249,
+    "ece_temperature": 0.1398,
+    "ece_calibrated": 0.0031,
+    "test_ece_raw": 0.1052,
+    "test_ece_calibrated": 0.0117,
+    "test_private_macro_f1": 0.4682,
+    "test_public_macro_f1": 0.4489,
+    "test_all_macro_f1": 0.4618,
+    "test_all_micro_f1": 0.5775,
+    "test_private_ci_lo": 0.4549,
+    "test_private_ci_hi": 0.4807,
+    "test_uk_macro_f1": 0.4169,
+    "test_uk_n": 3226,
+    "test_ru_macro_f1": 0.445,
+    "test_ru_n": 2509,
+    "test_fpr_neutral": {
+      "uk": 0.206,
+      "ru": 0.4504
+    },
+    "test_fpr_gap_ru_minus_uk": 0.2444
+  },
+  "aug": {
+    "oof_macro_f1@0.5": 0.4292,
+    "oof_macro_f1_tuned": 0.4502,
+    "ece_raw": 0.1033,
+    "ece_temperature": 0.1144,
+    "ece_calibrated": 0.0048,
+    "test_ece_raw": 0.0638,
+    "test_ece_calibrated": 0.0129,
+    "test_private_macro_f1": 0.464,
+    "test_public_macro_f1": 0.4384,
+    "test_all_macro_f1": 0.4556,
+    "test_all_micro_f1": 0.5985,
+    "test_private_ci_lo": 0.4495,
+    "test_private_ci_hi": 0.4773,
+    "test_uk_macro_f1": 0.4351,
+    "test_uk_n": 3226,
+    "test_ru_macro_f1": 0.4411,
+    "test_ru_n": 2509,
+    "test_fpr_neutral": {
+      "uk": 0.232,
+      "ru": 0.3059
+    },
+    "test_fpr_gap_ru_minus_uk": 0.0739
+  },
+  "private_diff_aug_minus_base": {
+    "mean": -0.0041,
+    "ci95": [
+      -0.0174,
+      0.0078
+    ],
+    "p_le_0": 0.743
+  }
+}

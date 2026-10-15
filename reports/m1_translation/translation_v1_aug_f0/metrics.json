@@ -1,0 +1,55 @@
+{
+  "run": "translation_v1_aug_f0",
+  "nllb": "facebook/nllb-200-distilled-600M",
+  "detector": "gemma2_2b_lora_aug_v1",
+  "telegram_ru_to_uk": {
+    "n": 300,
+    "mean_delta_k1": 0.0154,
+    "ci90": [
+      0.0006,
+      0.0306
+    ],
+    "decision_flip_share": 0.11,
+    "k1_orig_mean": 0.3093
+  },
+  "telegram_uk_to_ru": {
+    "n": 300,
+    "mean_delta_k1": 0.0574,
+    "ci90": [
+      0.0432,
+      0.0722
+    ],
+    "decision_flip_share": 0.163,
+    "k1_orig_mean": 0.2554
+  },
+  "unlp_ru_to_uk": {
+    "n": 300,
+    "mean_delta_k1": -0.0481,
+    "ci90": [
+      -0.0662,
+      -0.0301
+    ],
+    "decision_flip_share": 0.16,
+    "k1_orig_mean": 0.5689
+  },
+  "unlp_uk_to_ru": {
+    "n": 300,
+    "mean_delta_k1": -0.0293,
+    "ci90": [
+      -0.0454,
+      -0.0133
+    ],
+    "decision_flip_share": 0.18,
+    "k1_orig_mean": 0.5096
+  },
+  "unlp_macro_f1_orig": 0.4333,
+  "unlp_macro_f1_translated": 0.3774,
+  "telegram_by_group": {
+    "imi_white_ru": 0.0418,
+    "imi_white_uk": 0.0861,
+    "official_list_ru": 0.0007,
+    "official_list_uk": 0.0373,
+    "unlabeled_ru": 0.0038,
+    "unlabeled_uk": 0.0488
+  }
+}

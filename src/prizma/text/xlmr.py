@@ -205,7 +205,7 @@ def train_fold(cfg: XLMRConfig, tok, tr_texts, tr_y, va_texts, va_y, device, log
 
 
 def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_dir: Path,
-           folds_to_run=None, save_model_fold: int | None = 0, log=print) -> dict:
+           folds_to_run=None, save_model_fold: int | None = 0, log=print, aug_texts=None) -> dict:
     """Крос-валідація: для кожного фолду навчання, OOF-логіти й логіти тесту; збереження результатів.
 
     Якщо в out_dir уже є результати інших фолдів (запуск частинами через --folds або після обриву),
@@ -264,7 +264,15 @@ def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_d
         log(f"Фолд {k + 1}/{len(k_all)}")
         prog.update(force=True, status="load", fold=int(k) + 1, fold_idx=j, epoch=0, step_in_epoch=0, loss=[])
         tr, va = np.where(folds != k)[0], np.where(folds == k)[0]
-        model, best, hist = train_fold(cfg, tok, [train_texts[i] for i in tr], y[tr],
+        tr_texts, tr_y = [train_texts[i] for i in tr], y[tr]
+        if aug_texts is not None:
+            # H4 (ядро роботи): до навчальної частини додаємо переклади тих самих постів іншою мовою з тими самими
+            # мітками — модель бачить зміст обома мовами й не може спиратися на мову. Валідація — лише оригінали.
+            extra = [i for i in tr if aug_texts[i]]
+            tr_texts = tr_texts + [aug_texts[i] for i in extra]
+            tr_y = np.concatenate([tr_y, y[extra]])
+            log(f"  + {len(extra)} перекладів у навчанні (усього {len(tr_texts)})")
+        model, best, hist = train_fold(cfg, tok, tr_texts, tr_y,
                                        [train_texts[i] for i in va], y[va], device, log, prog)
         oof[va] = best["logits"]
         use_bf16 = cfg.bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported()
