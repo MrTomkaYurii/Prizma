@@ -69,7 +69,7 @@ class _TextDS(Dataset):
 
 
 class _Progress:
-    """Стан навчання у progress.json — його читає монітор scripts/monitor_training.py.
+    """Стан навчання у progress.json — його читає монітор research/_automation/monitor_training.py.
 
     Запис не частіше ніж раз на 2 с і атомарно (через тимчасовий файл), щоб монітор не прочитав пів файлу.
     """

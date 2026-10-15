@@ -1,7 +1,7 @@
 """Розмітка постів локальними мовними моделями (Ollama або будь-який OpenAI-сумісний сервер).
 
 Приклад (на ПК з GPU, після `ollama pull qwen3:14b`):
-    python scripts/annotate_llm.py --annotator qwen3 --model qwen3:14b
+    python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
 
 За замовчуванням — власний API Ollama (http://localhost:11434): він дозволяє явно задати розмір контексту
 (кодова книга + пост ≈ 2–3 тис. токенів, а стандартне вікно Ollama може бути меншим — тоді промпт мовчки обрізається)
