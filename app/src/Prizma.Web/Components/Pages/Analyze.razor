@@ -3,6 +3,7 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
 @inject DemoAnalyzer Analyzer
+@inject DraftData Data
 @inject Prizma.Infrastructure.ModelService.ModelServiceClient Service
 
 <PageTitle>Аналіз тексту — ПРИЗМА</PageTitle>
@@ -21,7 +22,18 @@
         {
             <MudTextField T="string" @bind-Value="_url" Variant="Variant.Outlined" Placeholder="https://t.me/channel/1234 або адреса статті"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Link" Class="pz-field" Immediate="true" />
-            <p class="pz-note">Аналіз за посиланням з'явиться разом із сервісом моделей. Поки вставте текст на вкладці «Текст».</p>
+            <p class="pz-note">Пост Telegram (t.me/канал/номер) або стаття з сайту. Моделі навчено на постах — для довгих статей
+                текст ділиться на частини, а результат зводиться; якість на статтях ще не перевірено.</p>
+            @if (_urlError is not null) { <p class="pz-note" style="color:#FF8A6E">@_urlError</p> }
+            @if (_urlSource is { } us)
+            {
+                <p class="pz-note">Проаналізовано: <b>@us.Title</b>@(us.Site is { } site ? $" · {site}" : "")@(us.Date is { } dt ? $" · {dt[..Math.Min(10, dt.Length)]}" : "")@(_urlChunks > 1 ? $" · {_urlChunks} частин" : "")
+                    @if (us.InDb && us.Channel is { } ch && us.MsgId is { } mid && Data.News.Any(n => n.Id == $"{ch}.{mid}"))
+                    {
+                        <text> · </text><a class="pz-link" href="@($"news/{ch}.{mid}")">відкрити в стрічці ПРИЗМИ</a>
+                    }
+                </p>
+            }
         }
         else
         {
@@ -42,7 +54,7 @@
             <span class="pz-mono pz-dim">@(_text?.Length ?? 0) / 20 000</span>
             <span class="pz-kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="pz-go" OnClick="Run"
-                       Disabled="@(_busy || _urlMode || string.IsNullOrWhiteSpace(_text))">
+                       Disabled="@(_busy || (_urlMode ? string.IsNullOrWhiteSpace(_url) : string.IsNullOrWhiteSpace(_text)))">
                 @if (_busy)
                 {
                     <MudProgressCircular Indeterminate Size="Size.Small" Class="mr-2" Style="color:#0A0A0A" />
@@ -104,6 +116,28 @@
 @code {
     private string? _text, _url;
     private bool _urlMode, _busy, _real;
+    private string? _urlError;
+    private Prizma.Infrastructure.ModelService.UrlSource? _urlSource;
+    private int _urlChunks;
+
+    private async Task RunUrl()
+    {
+        if (_busy || string.IsNullOrWhiteSpace(_url)) return;
+        _busy = true; _urlError = null; _urlSource = null;
+        try
+        {
+            var u = await Service.AnalyzeUrlAsync(_url.Trim());
+            if (u.Error is not null || u.Result is not { } r || u.Text is null) { _urlError = u.Error ?? "Не вдалося проаналізувати."; return; }
+            _real = true;
+            _urlSource = u.Source; _urlChunks = u.Chunks;
+            _text = u.Text;
+            _result = RealData.ToAnalysis(u.Text, r.Lang, r.Techniques, r.Detected, r.Spans, r.RelevantP, r.Narratives, r.Targets,
+                $"{r.Models.GetValueOrDefault("techniques")} · {r.Models.GetValueOrDefault("targets")}");
+            _history.Insert(0, _result);
+            if (_history.Count > 8) _history.RemoveAt(_history.Count - 1);
+        }
+        finally { _busy = false; }
+    }
     private PostAnalysis? _result;
     private readonly List<PostAnalysis> _history = [];
 
@@ -121,7 +155,8 @@
 
     private async Task Run()
     {
-        if (_busy || _urlMode || string.IsNullOrWhiteSpace(_text)) return;
+        if (_urlMode) { await RunUrl(); return; }
+        if (_busy || string.IsNullOrWhiteSpace(_text)) return;
         _busy = true;
         try
         {

@@ -6,13 +6,38 @@ public enum UserRole { Reader, Moderator }
 /// ЧЕРНЕТКА персонального кабінету: вхід, профіль, підписки, власні джерела, налаштування. Живе в пам'яті сеансу.
 /// У робочій версії — акаунт користувача в БД (спосіб входу ще не обрано).
 /// </summary>
-public sealed class DraftUser(DraftSourceQueue queue)
+public sealed class DraftUser
 {
+    private readonly DraftSourceQueue queue;
+
+    /// <summary>Що зберігається локально (без ключа ШІ — лише його останні 4 символи).</summary>
+    public sealed record Profile(bool SignedIn, string Name, string Email, string Bio, string? Avatar, List<string> Followed,
+        int TopicsOnHome, List<string> AlertKinds, bool AiEnabled, string AiProvider, string? AiKeyTail, decimal AiLimit, decimal AiSpent);
+
+    public DraftUser(DraftSourceQueue queue, DraftData data)
+    {
+        this.queue = queue;
+        if (!data.IsReal) return;
+        Id = "local";               // поки один локальний користувач (акаунти — під час розгортання)
+        Followed.Clear();
+        Email = "";
+        Name = "Читач";
+        if (LocalStore.Load<Profile?>("profile", () => null) is { } p)
+        {
+            (SignedIn, Name, Email, Bio, AvatarDataUrl, TopicsOnHome) = (p.SignedIn, p.Name, p.Email, p.Bio, p.Avatar, p.TopicsOnHome);
+            Followed.UnionWith(p.Followed);
+            AlertKinds.Clear(); AlertKinds.UnionWith(p.AlertKinds);
+            (AiEnabled, AiProvider, AiKeyTail, AiMonthlyLimitUsd, AiSpentUsd) = (p.AiEnabled, p.AiProvider, p.AiKeyTail, p.AiLimit, p.AiSpent);
+        }
+        Changed += () => LocalStore.Save("profile", new Profile(SignedIn, Name, Email, Bio, AvatarDataUrl, Followed.ToList(),
+            TopicsOnHome, AlertKinds.ToList(), AiEnabled, AiProvider, AiKeyTail, AiMonthlyLimitUsd, AiSpentUsd));
+    }
+
     public const long MaxAvatarBytes = 1_000_000;
     public const int MinTopicsOnHome = 5, MaxTopicsOnHome = 11;
 
     /// <summary>Ідентифікатор сеансу — у робочій версії ідентифікатор акаунта.</summary>
-    public string Id { get; } = Guid.NewGuid().ToString("N");
+    public string Id { get; private set; } = Guid.NewGuid().ToString("N");
     public bool SignedIn { get; private set; } = true;
     public UserRole Role { get; private set; } = UserRole.Moderator; // чернетка: щоб було видно адмінку
     public string Name { get; private set; } = "Аналітик";

@@ -25,7 +25,7 @@ public sealed class AppDbWatcher(DraftData data, AppDbReader db, ILogger<AppDbWa
                     data.Append(fresh, rows.Max(r => r.RowId));
                     log.LogInformation("Нових постів від живого конвеєра: {Count}", fresh.Count);
                 }
-                var check = DateTime.UtcNow.AddSeconds(-5);
+                var check = DateTime.UtcNow.AddMinutes(-2); // запас: пачку могли записати пізніше за її позначку часу
                 var changed = db.NewsChanged(changedSince);
                 if (changed.Count > 0)
                 {

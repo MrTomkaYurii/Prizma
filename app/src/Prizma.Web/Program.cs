@@ -11,6 +11,7 @@ builder.Services.AddMudServices();
 var prizmaHome = Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma";
 var mediaDir = Path.Combine(prizmaHome, "data", "telegram", "media");
 Prizma.Web.Demo.RealData.MediaRoot = Directory.Exists(mediaDir) ? mediaDir : null;
+Prizma.Web.Demo.LocalStore.Dir = Path.Combine(prizmaHome, "data", "app", "user"); // дані користувача (локально)
 var appDb = builder.Configuration["AppDb:Path"] is { Length: > 0 } cfgPath ? cfgPath
     : Directory.Exists(Path.Combine(Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma", "data", "app"))
         ? Directory.GetFiles(Path.Combine(Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma", "data", "app"), "app_v*.sqlite")

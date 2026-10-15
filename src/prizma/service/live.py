@@ -106,7 +106,7 @@ class LivePipeline:
         finally:
             await client.disconnect()
 
-    async def _backfill_photos(self, client, con, limit: int = 300):
+    async def _backfill_photos(self, client, con, limit: int = 80):
         """Фото постів за max_age_h, зібраних без медіа (has_photo = 1, файла немає): дозавантажуємо за номерами."""
         from prizma.collect import store
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")

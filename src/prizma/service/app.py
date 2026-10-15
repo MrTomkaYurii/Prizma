@@ -28,6 +28,10 @@ class AnalyzeIn(BaseModel):
     text: str
 
 
+class AnalyzeUrlIn(BaseModel):
+    url: str
+
+
 def create_app(collect: bool, interval: int) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -72,7 +76,45 @@ def create_app(collect: bool, interval: int) -> FastAPI:
         res = (await asyncio.to_thread(STATE["models"].analyze, [text]))[0]
         return {**res, "models": STATE["models"].version}
 
+    @app.post("/analyze_url")
+    async def analyze_url(body: AnalyzeUrlIn):
+        if "models" not in STATE:
+            raise HTTPException(503, "Моделі ще завантажуються.")
+        from prizma.service.fetch import chunks, fetch
+        try:
+            src = await asyncio.to_thread(fetch, body.url)
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        except Exception as e:
+            raise HTTPException(502, f"Не вдалося завантажити: {type(e).__name__}")
+        text = src.pop("text")[:20000]
+        parts = chunks(text)
+        res = await asyncio.to_thread(STATE["models"].analyze, [p for _, p in parts])
+        return {**merge(text, parts, res), "source": src, "chunks": len(parts), "models": STATE["models"].version}
+
     return app
+
+
+def merge(text: str, parts: list, res: list[dict]) -> dict:
+    """Зведення частин довгого тексту: ймовірність техніки — максимум, фрагменти — зі зсувом, мішені й наративи — об'єднання."""
+    if len(res) == 1:
+        return {**res[0], "text": text}
+    tech = {k: max(r["techniques"][k] for r in res) for k in res[0]["techniques"]}
+    detected = sorted({d for r in res for d in r["detected"]})
+    spans = [[s + off, e + off] + rest for (off, _), r in zip(parts, res) for s, e, *rest in r["spans"]]
+    tg = {}
+    for r in res:
+        for t in r["targets"]:
+            if t["actor"] not in tg or t["p"] > tg[t["actor"]]["p"]:
+                tg[t["actor"]] = t
+    nar = {}
+    for r in res:
+        for n in r["narratives"]:
+            nar[n["code"]] = max(nar.get(n["code"], 0), n["p"])
+    return {"text": text, "lang": max(res, key=lambda r: 1)["lang"], "techniques": tech, "detected": detected,
+            "k1": max(tech.values()), "spans": spans, "relevant_p": max(r["relevant_p"] for r in res),
+            "narr_p": max(r["narr_p"] for r in res), "narratives": [{"code": k, "p": v} for k, v in nar.items()],
+            "targets": list(tg.values())}
 
 
 def main():

@@ -8,13 +8,24 @@ public sealed class DraftCollections
 {
     public const string Bookmarks = "Закладки";
 
-    private readonly Dictionary<string, List<string>> _sets = new()
+    private Dictionary<string, List<string>> _sets = new()
     {
         [Bookmarks] = [],
         ["Для статті про мобілізацію"] = ["n1", "n3"],
     };
 
     public event Action? Changed;
+
+    public DraftCollections(DraftData data)
+    {
+        if (!data.IsReal) return;
+        _persist = true;
+        _sets = LocalStore.Load("collections", () => new Dictionary<string, List<string>> { [Bookmarks] = [] });
+        _sets.TryAdd(Bookmarks, []);
+    }
+
+    private bool _persist;
+    private void Save() { if (_persist) LocalStore.Save("collections", _sets); }
 
     public IEnumerable<string> Names => _sets.Keys;
     public IReadOnlyList<string> Items(string name) => _sets.TryGetValue(name, out var l) ? l : [];
@@ -24,12 +35,14 @@ public sealed class DraftCollections
     {
         var l = _sets[name];
         if (!l.Remove(newsId)) l.Insert(0, newsId);
+        Save();
         Changed?.Invoke();
     }
 
     public void Create(string name)
     {
         if (!string.IsNullOrWhiteSpace(name)) _sets.TryAdd(name.Trim(), []);
+        Save();
         Changed?.Invoke();
     }
 }

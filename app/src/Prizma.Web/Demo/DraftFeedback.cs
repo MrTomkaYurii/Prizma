@@ -13,7 +13,16 @@ public sealed record ModelFeedback(string Id, string NewsId, string Technique, F
 /// </summary>
 public sealed class DraftFeedback
 {
-    public DraftFeedback(DraftData data) { if (data.IsReal) _all.Clear(); }
+    public DraftFeedback(DraftData data)
+    {
+        if (!data.IsReal) return;
+        _persist = true;
+        _all.Clear();
+        _all.AddRange(LocalStore.Load("feedback", () => new List<ModelFeedback>()));
+    }
+
+    private bool _persist;
+    private void Save() { if (_persist) lock (_lock) LocalStore.Save("feedback", _all); }
 
     private readonly object _lock = new();
     private readonly List<ModelFeedback> _all =
@@ -40,12 +49,14 @@ public sealed class DraftFeedback
             _all.Add(new(Guid.NewGuid().ToString("N"), newsId, technique, kind, string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
                 userId, modelVersion, DateTime.Now));
         }
+        Save();
         Changed?.Invoke();
     }
 
     public void Remove(string newsId, string technique, string userId)
     {
         lock (_lock) _all.RemoveAll(f => f.NewsId == newsId && f.UserId == userId && f.Technique == technique);
+        Save();
         Changed?.Invoke();
     }
 }

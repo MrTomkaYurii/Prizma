@@ -33,9 +33,34 @@ public sealed class DraftComments
         new("c4", "n1", "seed-4", "anon_777", null, "A", "ВСЕ ЦЕ ФЕЙК!!! переходьте в мій канал t.me/xxxx", new DateTime(2026, 10, 13, 17, 30, 0)),
     ];
 
+    /// <summary>Коментар для збереження у файл.</summary>
+    private sealed record Stored(string Id, string NewsId, string UserId, string Author, string? Avatar, string Initials, string Text,
+        DateTime Date, CommentState State, List<string> Reports);
+
+    private bool _persist;
+
+    private void Save()
+    {
+        if (!_persist) return;
+        lock (_lock)
+            LocalStore.Save("comments", _all.Select(c => new Stored(c.Id, c.NewsId, c.UserId, c.Author, c.AvatarDataUrl, c.Initials,
+                c.Text, c.Date, c.State, c.Reports)).ToList());
+    }
+
     public DraftComments(DraftData data)
     {
-        if (data.IsReal) { _all.Clear(); return; }  // на реальних даних — без вигаданих коментарів
+        if (data.IsReal)  // на реальних даних — без вигаданих коментарів, але зі збереженими
+        {
+            _persist = true;
+            _all.Clear();
+            foreach (var s in LocalStore.Load("comments", () => new List<Stored>()))
+            {
+                var c = new DraftComment(s.Id, s.NewsId, s.UserId, s.Author, s.Avatar, s.Initials, s.Text, s.Date) { State = s.State };
+                c.Reports.AddRange(s.Reports);
+                _all.Add(c);
+            }
+            return;
+        }
         _all[3].Reports.AddRange(["seed-1", "seed-2"]);
     }
 
@@ -65,12 +90,14 @@ public sealed class DraftComments
         if (t.Length > MaxLength) t = t[..MaxLength];
         lock (_lock)
             _all.Add(new(Guid.NewGuid().ToString("N"), newsId, user.Id, user.Name, user.AvatarDataUrl, user.Initials, t, DateTime.Now));
+        Save();
         Added?.Invoke(newsId);
     }
 
     public void Report(DraftComment c, string userId)
     {
         lock (_lock) { if (!c.Reports.Contains(userId)) c.Reports.Add(userId); }
+        Save();
         Moderated?.Invoke();
     }
 
@@ -78,6 +105,7 @@ public sealed class DraftComments
     {
         c.State = s;
         if (s == CommentState.Visible) c.Reports.Clear();
+        Save();
         Moderated?.Invoke();
         Added?.Invoke(c.NewsId);
     }
