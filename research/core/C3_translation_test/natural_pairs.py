@@ -9,7 +9,7 @@ The Economist майже дослівно). Такі пари — природн
 Пари: пости однієї події (`events_v2`) з різних каналів і різними мовами; косинусна близькість очищених текстів
 (ті самі ембедінги e5, що й для подій) ≥ поріг; співвідношення довжин 0,6–1,6; взаємно найкращий збіг
 (кожен пост — щонайбільше в одній парі). Інтервали — бутстреп за подіями (90 %).
-Звіт: reports/m1_translation/<run>/ — metrics.json, pairs_sample.csv (для вибіркової перевірки автором).
+Звіт: reports/m1_translation/<run>/ — metrics.json, pairs_<поріг>.csv (усі пари, ключі), pairs_sample.csv (для перевірки автором).
 """
 from __future__ import annotations
 
@@ -81,6 +81,8 @@ def main():
 
     res = {"run": a.run, "events_run": a.events_run, "by_threshold": {}}
     sample = None
+    rep_dir = REPORTS_DIR / "m1_translation" / a.run
+    rep_dir.mkdir(parents=True, exist_ok=True)
     for thr in [float(x) for x in a.thresholds.split(",")]:
         P = find_pairs(d, E, thr)
         out = {"pairs": int(len(P)), "events": int(P.event.nunique()) if len(P) else 0}
@@ -96,6 +98,8 @@ def main():
                 out[m] = {"n": int(ok.sum()), "mean_k1_ru_minus_uk": round(float(dd.mean()), 4),
                           "ci90": [round(float(np.quantile(B, .05)), 4), round(float(np.quantile(B, .95)), 4)],
                           "share_ru_higher": round(float((dd > 0).mean()), 3)}
+            P.assign(threshold=thr).to_csv(rep_dir / f"pairs_{thr}.csv",
+                                           index=False, encoding="utf-8-sig")  # повний список пар (ключі) — для інших тестів (напр. підсвітки)
             if sample is None or thr == 0.93:
                 txt = d.set_index("key")["text"]
                 sample = P.assign(ru_text=txt.loc[P.ru_key].str[:300].to_numpy(), uk_text=txt.loc[P.uk_key].str[:300].to_numpy())

@@ -1,0 +1,52 @@
+{
+  "run": "spans_lang_v1",
+  "model": "spans_xlmr_v1_fold0",
+  "threshold": 0.35,
+  "translation_telegram_ru_to_uk": {
+    "n": 300,
+    "mean_delta_share": -0.0415,
+    "ci90": [
+      -0.0556,
+      -0.0282
+    ],
+    "share_orig_mean": 0.1476
+  },
+  "translation_telegram_uk_to_ru": {
+    "n": 300,
+    "mean_delta_share": 0.0319,
+    "ci90": [
+      0.0142,
+      0.0497
+    ],
+    "share_orig_mean": 0.1331
+  },
+  "translation_unlp_ru_to_uk": {
+    "n": 300,
+    "mean_delta_share": -0.0733,
+    "ci90": [
+      -0.0887,
+      -0.059
+    ],
+    "share_orig_mean": 0.3295
+  },
+  "translation_unlp_uk_to_ru": {
+    "n": 300,
+    "mean_delta_share": 0.0983,
+    "ci90": [
+      0.0814,
+      0.1163
+    ],
+    "share_orig_mean": 0.2426
+  },
+  "natural_pairs_0.93": {
+    "n": 1038,
+    "mean_share_ru_minus_uk": 0.0322,
+    "ci90": [
+      0.026,
+      0.0383
+    ],
+    "share_ru_mean": 0.0625,
+    "share_uk_mean": 0.0303,
+    "share_pairs_ru_higher": 0.276
+  }
+}
