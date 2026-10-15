@@ -225,6 +225,7 @@ Packer.toBuffer(doc).then((buf) => {
   const md = ["# Реєстр джерел (автоматично з bib.js)", "", "| № у розд. 1 | Ключ | Вериф. | PDF | Опис за ДСТУ 8302:2015 |", "|---|---|---|---|---|",
     ...order.map((k, i) => `| ${i + 1} | ${k} | ${BIB[k].v} | ${BIB[k].pdf ? "так" : ""} | ${BIB[k].text.replace(/\|/g, "/")} |`),
     ...rest.map((k) => `| — | ${k} | ${BIB[k].v} | ${BIB[k].pdf ? "так" : ""} | ${BIB[k].text.replace(/\|/g, "/")} |`)];
-  fs.writeFileSync(path.join(__dirname, "..", "notes", "01_sources_registry.md"), md.join("\n"), "utf8");
+  // реєстр пишемо лише для специфікації, що його вказує (розділ 1) — інакше кожне збирання перезаписувало б нумерацію
+  if (SPEC.registry) fs.writeFileSync(SPEC.registry, md.join("\n"), "utf8");
   console.log(`OK: ${OUT}\nджерел: ${order.length} (не використано: ${rest.join(", ") || "—"}), таблиць: ${tableN}, рисунків: ${figN}`);
 });

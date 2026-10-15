@@ -15,7 +15,7 @@
 | `src/prizma/` | бібліотека (карта — `src/prizma/README.md`); інференс і переклад — `text/infer.py` |
 | `reports/` | метрики й логіти кожного запуску (у git); `reports/README.md` — яка тека від якого кроку; `reports/automation/LATEST.md` — підсумок останньої черги |
 | `notebooks/` | 5 ноутбуків (модулі 1–5, генеруються `research/*/build_notebook_m*.py`); ядра в ноутбуках ще немає |
-| `thesis/` | `chapters/1_review`, `2_design`, `3_experiments` (план), `concept/`, `figures/` (рисунки + `make_figs_*.py`), `notes/` (⭐ `05_core_contribution.md`), `literature/pdf` (не в git), `_build/` (генератор docx, Node.js — на десктопі не встановлено) |
+| `thesis/` | `chapters/1_review`, `2_design`, `3_experiments` (план), `concept/`, `figures/` (рисунки + `make_figs_*.py`), `notes/` (⭐ `05_core_contribution.md`), `literature/pdf` (не в git), `_build/` (генератор docx: `node thesis/_build/build.js thesis/_build/spec_ch1.js`) |
 | `docs/` | `guides/` 01–12 (інструкції для початківця), `notebooks/` (пояснення до ноутбуків), `тема_диплому/` |
 | `configs/` | реєстр 28 каналів, кодова книга наративів, мітки пілоту |
 | `app/` | застосунок .NET 10 (Blazor Server + MudBlazor 9), поки на чернеткових даних |
@@ -108,5 +108,5 @@ Web. Дизайн «призма»: чорний + #FFD400, 10 технік = 10
 ## Залізо й середовище
 Десктоп: RTX 5070 12 ГБ, 32 ГБ RAM; проєкт `C:\Prizma-main`; `C:\prizma\.venv` — torch 2.11+cu128 і torchvision з того
 самого індексу (інакше easyocr ставить CPU-torch); Ollama встановлено, моделі не завантажені; .NET SDK 10.0.401;
-Node.js — немає. Дані перенесено з ноутбука 13.10.2026 — **працюємо з даними лише на десктопі**. Telegram: вхід
+Node.js 24 (з 15.10.2026; у вже відкритому терміналі може бути не в PATH — перевідкрити). Дані перенесено з ноутбука 13.10.2026 — **працюємо з даними лише на десктопі**. Telegram: вхід
 `--login-qr` (код не приходив). Ноутбук автора — без NVIDIA GPU; ідея staging — старий ноутбук з Ubuntu + Docker.

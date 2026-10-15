@@ -15,8 +15,8 @@
 python thesis/figures/make_figs_ch3.py
 ```
 
-⚠ `make_figs_ch1.py` на початку **видаляє всі `fig1_*.png`**, а потім викликає Node.js для читання `bib.js` — без
-Node.js рисунки розділу 1 зникнуть. Без Node.js перемальовувати окремі рисунки так:
+⚠ `make_figs_ch1.py` на початку **видаляє всі `fig1_*.png`**, а потім викликає Node.js для читання `bib.js` —
+запускати лише там, де Node.js є в PATH. Без Node.js перемальовувати окремі рисунки так:
 `python -c "import make_figs_ch1 as m; m.fig_taxonomy()"` (з цієї теки).
 
 Після зміни рисунка документ .docx треба перезібрати (`thesis/_build`), інакше в ньому лишиться стара версія.
