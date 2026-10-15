@@ -1,0 +1,154 @@
+{
+  "run": "targets_xlmr_claude_aug_v1",
+  "labels": "labels_claude_v2",
+  "model": "xlm-roberta-large",
+  "augment_translations": true,
+  "epochs_max": 8,
+  "lr": 1e-05,
+  "max_len": 384,
+  "n_pool": 736,
+  "n_author": 100,
+  "minutes": 26.3,
+  "folds": [
+    {
+      "fold": 0,
+      "best_epoch": 3,
+      "relevant_f1": 0.7892,
+      "any_narrative_f1": 0.9157,
+      "narratives_macro_f1": 0.6711,
+      "actor_tone_macro_f1": 0.6475,
+      "target_presence_f1": 0.6567,
+      "tone_given_target_acc": 0.8636,
+      "composite": 0.7841
+    },
+    {
+      "fold": 1,
+      "best_epoch": 3,
+      "relevant_f1": 0.9017,
+      "any_narrative_f1": 0.7896,
+      "narratives_macro_f1": 0.4272,
+      "actor_tone_macro_f1": 0.6931,
+      "target_presence_f1": 0.6716,
+      "tone_given_target_acc": 0.8444,
+      "composite": 0.7948
+    },
+    {
+      "fold": 2,
+      "best_epoch": 7,
+      "relevant_f1": 0.8225,
+      "any_narrative_f1": 0.8573,
+      "narratives_macro_f1": 0.5536,
+      "actor_tone_macro_f1": 0.6532,
+      "target_presence_f1": 0.702,
+      "tone_given_target_acc": 0.8605,
+      "composite": 0.7776
+    },
+    {
+      "fold": 3,
+      "best_epoch": 4,
+      "relevant_f1": 0.9578,
+      "any_narrative_f1": 0.867,
+      "narratives_macro_f1": 0.4255,
+      "actor_tone_macro_f1": 0.7322,
+      "target_presence_f1": 0.7143,
+      "tone_given_target_acc": 0.8778,
+      "composite": 0.8523
+    },
+    {
+      "fold": 4,
+      "best_epoch": 5,
+      "relevant_f1": 0.9156,
+      "any_narrative_f1": 0.9017,
+      "narratives_macro_f1": 0.6611,
+      "actor_tone_macro_f1": 0.7193,
+      "target_presence_f1": 0.7422,
+      "tone_given_target_acc": 0.8947,
+      "composite": 0.8455
+    }
+  ],
+  "oof": {
+    "relevant_f1": 0.8782,
+    "any_narrative_f1": 0.8641,
+    "narratives_macro_f1": 0.326,
+    "actor_tone_macro_f1": 0.6866,
+    "target_presence_f1": 0.6967,
+    "tone_given_target_acc": 0.8686,
+    "composite": 0.8096
+  },
+  "author_ensemble": {
+    "scores": {
+      "relevant_f1": 0.8772,
+      "any_narrative_f1": 0.7486,
+      "narratives_macro_f1": 0.4706,
+      "actor_tone_macro_f1": 0.653,
+      "target_presence_f1": 0.7,
+      "tone_given_target_acc": 0.8254,
+      "composite": 0.7596
+    },
+    "alpha_vs_author": {
+      "relevant": {
+        "n": 100,
+        "alpha": 0.756,
+        "agree": 0.95
+      },
+      "any_narrative": {
+        "n": 86,
+        "alpha": 0.488,
+        "agree": 0.872
+      },
+      "target_tone_all_actors": {
+        "n": 860,
+        "alpha": 0.613,
+        "agree": 0.926
+      },
+      "target_presence": {
+        "n": 860,
+        "alpha": 0.67,
+        "agree": 0.938
+      },
+      "tone_given_both_target": {
+        "n": 63,
+        "alpha": 0.683,
+        "agree": 0.825
+      }
+    }
+  },
+  "author_fold0": {
+    "scores": {
+      "relevant_f1": 0.7778,
+      "any_narrative_f1": 0.8282,
+      "narratives_macro_f1": 0.6364,
+      "actor_tone_macro_f1": 0.5859,
+      "target_presence_f1": 0.64,
+      "tone_given_target_acc": 0.7656,
+      "composite": 0.7306
+    },
+    "alpha_vs_author": {
+      "relevant": {
+        "n": 100,
+        "alpha": 0.558,
+        "agree": 0.92
+      },
+      "any_narrative": {
+        "n": 86,
+        "alpha": 0.648,
+        "agree": 0.895
+      },
+      "target_tone_all_actors": {
+        "n": 860,
+        "alpha": 0.528,
+        "agree": 0.9
+      },
+      "target_presence": {
+        "n": 860,
+        "alpha": 0.597,
+        "agree": 0.917
+      },
+      "tone_given_both_target": {
+        "n": 64,
+        "alpha": 0.587,
+        "agree": 0.766
+      }
+    }
+  }
+}

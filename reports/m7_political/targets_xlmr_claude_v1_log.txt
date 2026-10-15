@@ -1,0 +1,188 @@
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 71/391 [00:00<00:00, 701.03it/s]Loading weights:  36%|███▋      | 142/391 [00:00<00:00, 602.36it/s]Loading weights:  52%|█████▏    | 204/391 [00:00<00:00, 600.91it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 913.00it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+фолд 0 епоха 1: втрата 2.106 · вал. composite 0.452 (rel 0.471, наратив 0.544, актор+тон 0.341) · 24 с
+фолд 0 епоха 2: втрата 1.091 · вал. composite 0.747 (rel 0.802, наратив 0.830, актор+тон 0.609) · 22 с
+фолд 0 епоха 3: втрата 0.698 · вал. composite 0.788 (rel 0.815, наратив 0.921, актор+тон 0.627) · 22 с
+фолд 0 епоха 4: втрата 0.498 · вал. composite 0.780 (rel 0.789, наратив 0.921, актор+тон 0.629) · 22 с
+фолд 0 епоха 5: втрата 0.358 · вал. composite 0.804 (rel 0.842, наратив 0.921, актор+тон 0.649) · 22 с
+фолд 0 епоха 6: втрата 0.268 · вал. composite 0.764 (rel 0.773, наратив 0.874, актор+тон 0.646) · 21 с
+фолд 0 епоха 7: втрата 0.206 · вал. composite 0.788 (rel 0.803, наратив 0.874, актор+тон 0.689) · 22 с
+фолд 0 епоха 8: втрата 0.166 · вал. composite 0.783 (rel 0.817, наратив 0.874, актор+тон 0.660) · 22 с
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  19%|█▉        | 74/391 [00:00<00:00, 715.19it/s]Loading weights:  37%|███▋      | 146/391 [00:00<00:00, 692.09it/s]Loading weights:  57%|█████▋    | 224/391 [00:00<00:00, 729.10it/s]Loading weights:  76%|███████▌  | 298/391 [00:00<00:00, 721.33it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 938.58it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 1 епоха 1: втрата 1.997 · вал. composite 0.439 (rel 0.481, наратив 0.473, актор+тон 0.363) · 21 с
+фолд 1 епоха 2: втрата 1.127 · вал. composite 0.744 (rel 0.835, наратив 0.900, актор+тон 0.497) · 21 с
+фолд 1 епоха 3: втрата 0.743 · вал. composite 0.778 (rel 0.872, наратив 0.867, актор+тон 0.595) · 20 с
+фолд 1 епоха 4: втрата 0.517 · вал. composite 0.776 (rel 0.882, наратив 0.790, актор+тон 0.658) · 20 с
+фолд 1 епоха 5: втрата 0.387 · вал. composite 0.776 (rel 0.882, наратив 0.802, актор+тон 0.643) · 20 с
+фолд 1 епоха 6: втрата 0.284 · вал. composite 0.782 (rel 0.882, наратив 0.790, актор+тон 0.674) · 21 с
+фолд 1 епоха 7: втрата 0.222 · вал. composite 0.790 (rel 0.882, наратив 0.816, актор+тон 0.671) · 21 с
+фолд 1 епоха 8: втрата 0.184 · вал. composite 0.790 (rel 0.882, наратив 0.814, актор+тон 0.674) · 21 с
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  15%|█▌        | 60/391 [00:00<00:00, 583.16it/s]Loading weights:  33%|███▎      | 130/391 [00:00<00:00, 646.64it/s]Loading weights:  51%|█████     | 198/391 [00:00<00:00, 655.31it/s]Loading weights:  68%|██████▊   | 264/391 [00:00<00:00, 649.72it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 949.87it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 2 епоха 1: втрата 2.119 · вал. composite 0.338 (rel 0.482, наратив 0.224, актор+тон 0.307) · 84 с
+фолд 2 епоха 2: втрата 1.099 · вал. composite 0.698 (rel 0.824, наратив 0.789, актор+тон 0.481) · 79 с
+фолд 2 епоха 3: втрата 0.702 · вал. composite 0.719 (rel 0.882, наратив 0.758, актор+тон 0.517) · 84 с
+фолд 2 епоха 4: втрата 0.480 · вал. composite 0.776 (rel 0.941, наратив 0.822, актор+тон 0.567) · 84 с
+фолд 2 епоха 5: втрата 0.360 · вал. composite 0.756 (rel 0.844, наратив 0.838, актор+тон 0.587) · 74 с
+фолд 2 епоха 6: втрата 0.271 · вал. composite 0.791 (rel 0.844, наратив 0.916, актор+тон 0.615) · 84 с
+фолд 2 епоха 7: втрата 0.207 · вал. composite 0.815 (rel 0.882, наратив 0.916, актор+тон 0.649) · 81 с
+фолд 2 епоха 8: втрата 0.171 · вал. composite 0.801 (rel 0.859, наратив 0.898, актор+тон 0.645) · 83 с
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  15%|█▌        | 59/391 [00:00<00:00, 568.15it/s]Loading weights:  32%|███▏      | 125/391 [00:00<00:00, 621.28it/s]Loading weights:  54%|█████▍    | 212/391 [00:00<00:00, 725.30it/s]Loading weights:  73%|███████▎  | 285/391 [00:00<00:00, 711.45it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 944.14it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 3 епоха 1: втрата 1.879 · вал. composite 0.403 (rel 0.479, наратив 0.467, актор+тон 0.264) · 23 с
+фолд 3 епоха 2: втрата 1.092 · вал. composite 0.736 (rel 0.909, наратив 0.778, актор+тон 0.520) · 22 с
+фолд 3 епоха 3: втрата 0.728 · вал. composite 0.758 (rel 0.921, наратив 0.799, актор+тон 0.554) · 22 с
+фолд 3 епоха 4: втрата 0.522 · вал. composite 0.782 (rel 0.916, наратив 0.840, актор+тон 0.590) · 22 с
+фолд 3 епоха 5: втрата 0.359 · вал. composite 0.810 (rel 0.958, наратив 0.822, актор+тон 0.650) · 22 с
+фолд 3 епоха 6: втрата 0.265 · вал. composite 0.802 (rel 0.958, наратив 0.826, актор+тон 0.623) · 22 с
+фолд 3 епоха 7: втрата 0.204 · вал. composite 0.819 (rel 0.934, наратив 0.849, актор+тон 0.674) · 22 с
+фолд 3 епоха 8: втрата 0.168 · вал. composite 0.800 (rel 0.934, наратив 0.810, актор+тон 0.656) · 23 с
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:  15%|█▌        | 59/391 [00:00<00:00, 585.64it/s]Loading weights:  30%|███       | 118/391 [00:00<00:00, 531.40it/s]Loading weights:  44%|████▍     | 172/391 [00:00<00:00, 476.54it/s]Loading weights:  57%|█████▋    | 223/391 [00:00<00:00, 480.38it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 728.05it/s]
+[transformers] [1mXLMRobertaModel LOAD REPORT[0m from: xlm-roberta-large
+Key                       | Status     |  | 
+--------------------------+------------+--+-
+lm_head.layer_norm.bias   | UNEXPECTED |  | 
+lm_head.dense.bias        | UNEXPECTED |  | 
+lm_head.layer_norm.weight | UNEXPECTED |  | 
+lm_head.bias              | UNEXPECTED |  | 
+lm_head.dense.weight      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+фолд 4 епоха 1: втрата 2.155 · вал. composite 0.425 (rel 0.482, наратив 0.479, актор+тон 0.314) · 21 с
+фолд 4 епоха 2: втрата 1.093 · вал. composite 0.755 (rel 0.868, наратив 0.857, актор+тон 0.540) · 21 с
+фолд 4 епоха 3: втрата 0.738 · вал. composite 0.807 (rel 0.882, наратив 0.891, актор+тон 0.648) · 21 с
+фолд 4 епоха 4: втрата 0.519 · вал. composite 0.800 (rel 0.882, наратив 0.873, актор+тон 0.646) · 21 с
+фолд 4 епоха 5: втрата 0.380 · вал. composite 0.790 (rel 0.864, наратив 0.882, актор+тон 0.623) · 21 с
+фолд 4 епоха 6: втрата 0.285 · вал. composite 0.815 (rel 0.864, наратив 0.889, актор+тон 0.693) · 21 с
+фолд 4 епоха 7: втрата 0.217 · вал. composite 0.831 (rel 0.916, наратив 0.891, актор+тон 0.686) · 21 с
+фолд 4 епоха 8: втрата 0.175 · вал. composite 0.844 (rel 0.916, наратив 0.909, актор+тон 0.707) · 21 с
+{
+ "oof": {
+  "relevant_f1": 0.8898,
+  "any_narrative_f1": 0.8783,
+  "narratives_macro_f1": 0.4003,
+  "actor_tone_macro_f1": 0.6738,
+  "target_presence_f1": 0.6725,
+  "tone_given_target_acc": 0.8779,
+  "composite": 0.814
+ },
+ "author_ensemble": {
+  "scores": {
+   "relevant_f1": 0.8772,
+   "any_narrative_f1": 0.8106,
+   "narratives_macro_f1": 0.5882,
+   "actor_tone_macro_f1": 0.6203,
+   "target_presence_f1": 0.6353,
+   "tone_given_target_acc": 0.8519,
+   "composite": 0.7694
+  },
+  "alpha_vs_author": {
+   "relevant": {
+    "n": 100,
+    "alpha": 0.756,
+    "agree": 0.95
+   },
+   "any_narrative": {
+    "n": 86,
+    "alpha": 0.615,
+    "agree": 0.907
+   },
+   "target_tone_all_actors": {
+    "n": 860,
+    "alpha": 0.56,
+    "agree": 0.92
+   },
+   "target_presence": {
+    "n": 860,
+    "alpha": 0.6,
+    "agree": 0.929
+   },
+   "tone_given_both_target": {
+    "n": 54,
+    "alpha": 0.729,
+    "agree": 0.852
+   }
+  }
+ },
+ "author_fold0": {
+  "scores": {
+   "relevant_f1": 0.8468,
+   "any_narrative_f1": 0.8674,
+   "narratives_macro_f1": 0.6316,
+   "actor_tone_macro_f1": 0.5713,
+   "target_presence_f1": 0.6044,
+   "tone_given_target_acc": 0.8182,
+   "composite": 0.7618
+  },
+  "alpha_vs_author": {
+   "relevant": {
+    "n": 100,
+    "alpha": 0.695,
+    "agree": 0.94
+   },
+   "any_narrative": {
+    "n": 86,
+    "alpha": 0.73,
+    "agree": 0.93
+   },
+   "target_tone_all_actors": {
+    "n": 860,
+    "alpha": 0.516,
+    "agree": 0.906
+   },
+   "target_presence": {
+    "n": 860,
+    "alpha": 0.562,
+    "agree": 0.917
+   },
+   "tone_given_both_target": {
+    "n": 55,
+    "alpha": 0.662,
+    "agree": 0.818
+   }
+  }
+ }
+}
