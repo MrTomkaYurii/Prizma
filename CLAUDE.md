@@ -16,6 +16,7 @@
 | `reports/` | метрики й логіти кожного запуску (у git); `reports/README.md` — яка тека від якого кроку; `reports/automation/LATEST.md` — підсумок останньої черги |
 | `notebooks/` | 5 ноутбуків (модулі 1–5, генеруються `research/*/build_notebook_m*.py`); ядра в ноутбуках ще немає |
 | `thesis/` | `chapters/1_review`, `2_design`, `3_experiments` (план), `concept/`, `figures/` (рисунки + `make_figs_*.py`), `notes/` (⭐ `05_core_contribution.md`), `literature/pdf` (не в git), `_build/` (генератор docx: `node thesis/_build/build.js thesis/_build/spec_ch1.js`) |
+| `monograph/` | монографія 300+ с. (uk → en) «Хто оцінює оцінювачів»: 10 розділів, детальні плани `plan/`, правила `WRITING_GUIDE.md`, черга `STATUS.md`, промпти з ролями `PROMPTS.md` (П-АВТО — для хмарних сесій), інструкція автору `CLOUD_HOWTO.md`; текст пишеться в хмарі (з 17.10.2026) |
 | `docs/` | `guides/` 01–12 (інструкції для початківця), `notebooks/` (пояснення до ноутбуків), `тема_диплому/` |
 | `configs/` | реєстр 28 каналів, кодова книга наративів, мітки пілоту |
 | `app/` | застосунок .NET 10 (Blazor Server + MudBlazor 9), поки на чернеткових даних |
