@@ -1,0 +1,768 @@
+{
+  "multi_source_events_3plus": 4349,
+  "direct_forwards_total": 4073,
+  "cascade_edges_total": 20576,
+  "cross_lingual_edges_total": 1944,
+  "coordinated_burst_edges_15m": 507,
+  "mean_structural_virality_wiener": 2.509,
+  "group_comparison": {
+    "imi_white_mean_originator_share": 0.205,
+    "official_list_mean_originator_share": 0.1265,
+    "imi_white_median_lag_min": 102.8,
+    "official_list_median_lag_min": 473.1
+  },
+  "channels": [
+    {
+      "channel": "textyorgua",
+      "group": "imi_white",
+      "events_participated": 2,
+      "originator_events": 1,
+      "originator_share": 0.5,
+      "amplifier_share": 0.5,
+      "median_lag_min": 4071.0,
+      "manip_pickup_share": 1.0
+    },
+    {
+      "channel": "insiderUKR",
+      "group": "unlabeled",
+      "events_participated": 521,
+      "originator_events": 240,
+      "originator_share": 0.4607,
+      "amplifier_share": 0.5393,
+      "median_lag_min": 38.9,
+      "manip_pickup_share": 0.0783
+    },
+    {
+      "channel": "vanek_nikolaev",
+      "group": "unlabeled",
+      "events_participated": 40,
+      "originator_events": 14,
+      "originator_share": 0.35,
+      "amplifier_share": 0.65,
+      "median_lag_min": 190.9,
+      "manip_pickup_share": 0.5385
+    },
+    {
+      "channel": "truexanewsua",
+      "group": "unlabeled",
+      "events_participated": 1089,
+      "originator_events": 374,
+      "originator_share": 0.3434,
+      "amplifier_share": 0.6566,
+      "median_lag_min": 29.4,
+      "manip_pickup_share": 0.1147
+    },
+    {
+      "channel": "suspilnenews",
+      "group": "imi_white",
+      "events_participated": 1717,
+      "originator_events": 483,
+      "originator_share": 0.2813,
+      "amplifier_share": 0.7187,
+      "median_lag_min": 86.9,
+      "manip_pickup_share": 0.0178
+    },
+    {
+      "channel": "uniannet",
+      "group": "unlabeled",
+      "events_participated": 1127,
+      "originator_events": 311,
+      "originator_share": 0.276,
+      "amplifier_share": 0.724,
+      "median_lag_min": 50.5,
+      "manip_pickup_share": 0.1826
+    },
+    {
+      "channel": "legitimniy",
+      "group": "official_list",
+      "events_participated": 30,
+      "originator_events": 8,
+      "originator_share": 0.2667,
+      "amplifier_share": 0.7333,
+      "median_lag_min": 724.7,
+      "manip_pickup_share": 0.9545
+    },
+    {
+      "channel": "lachentyt",
+      "group": "unlabeled",
+      "events_participated": 1068,
+      "originator_events": 279,
+      "originator_share": 0.2612,
+      "amplifier_share": 0.7388,
+      "median_lag_min": 51.0,
+      "manip_pickup_share": 0.1141
+    },
+    {
+      "channel": "operativnoZSU",
+      "group": "unlabeled",
+      "events_participated": 1830,
+      "originator_events": 463,
+      "originator_share": 0.253,
+      "amplifier_share": 0.747,
+      "median_lag_min": 30.4,
+      "manip_pickup_share": 0.06
+    },
+    {
+      "channel": "znua_live",
+      "group": "imi_white",
+      "events_participated": 2011,
+      "originator_events": 389,
+      "originator_share": 0.1934,
+      "amplifier_share": 0.8066,
+      "median_lag_min": 86.4,
+      "manip_pickup_share": 0.1621
+    },
+    {
+      "channel": "rezident_ua",
+      "group": "official_list",
+      "events_participated": 73,
+      "originator_events": 12,
+      "originator_share": 0.1644,
+      "amplifier_share": 0.8356,
+      "median_lag_min": 221.5,
+      "manip_pickup_share": 0.7705
+    },
+    {
+      "channel": "ukrinform_news",
+      "group": "unlabeled",
+      "events_participated": 1282,
+      "originator_events": 195,
+      "originator_share": 0.1521,
+      "amplifier_share": 0.8479,
+      "median_lag_min": 106.8,
+      "manip_pickup_share": 0.0138
+    },
+    {
+      "channel": "nvua_official",
+      "group": "unlabeled",
+      "events_participated": 2112,
+      "originator_events": 312,
+      "originator_share": 0.1477,
+      "amplifier_share": 0.8523,
+      "median_lag_min": 97.0,
+      "manip_pickup_share": 0.0311
+    },
+    {
+      "channel": "nabludatels",
+      "group": "unlabeled",
+      "events_participated": 436,
+      "originator_events": 63,
+      "originator_share": 0.1445,
+      "amplifier_share": 0.8555,
+      "median_lag_min": 151.9,
+      "manip_pickup_share": 0.0885
+    },
+    {
+      "channel": "babel",
+      "group": "imi_white",
+      "events_participated": 1442,
+      "originator_events": 194,
+      "originator_share": 0.1345,
+      "amplifier_share": 0.8655,
+      "median_lag_min": 102.8,
+      "manip_pickup_share": 0.0321
+    },
+    {
+      "channel": "ukrpravda_news",
+      "group": "unlabeled",
+      "events_participated": 1543,
+      "originator_events": 206,
+      "originator_share": 0.1335,
+      "amplifier_share": 0.8665,
+      "median_lag_min": 101.8,
+      "manip_pickup_share": 0.0254
+    },
+    {
+      "channel": "hromadske_ua",
+      "group": "imi_white",
+      "events_participated": 1803,
+      "originator_events": 226,
+      "originator_share": 0.1253,
+      "amplifier_share": 0.8747,
+      "median_lag_min": 100.1,
+      "manip_pickup_share": 0.0292
+    },
+    {
+      "channel": "espresotb",
+      "group": "imi_white",
+      "events_participated": 1634,
+      "originator_events": 166,
+      "originator_share": 0.1016,
+      "amplifier_share": 0.8984,
+      "median_lag_min": 121.7,
+      "manip_pickup_share": 0.0443
+    },
+    {
+      "channel": "radiosvoboda",
+      "group": "imi_white",
+      "events_participated": 578,
+      "originator_events": 57,
+      "originator_share": 0.0986,
+      "amplifier_share": 0.9014,
+      "median_lag_min": 137.7,
+      "manip_pickup_share": 0.0441
+    },
+    {
+      "channel": "Tsaplienko",
+      "group": "unlabeled",
+      "events_participated": 1182,
+      "originator_events": 106,
+      "originator_share": 0.0897,
+      "amplifier_share": 0.9103,
+      "median_lag_min": 82.9,
+      "manip_pickup_share": 0.1087
+    },
+    {
+      "channel": "novynarnia",
+      "group": "unlabeled",
+      "events_participated": 1584,
+      "originator_events": 135,
+      "originator_share": 0.0852,
+      "amplifier_share": 0.9148,
+      "median_lag_min": 95.2,
+      "manip_pickup_share": 0.0773
+    },
+    {
+      "channel": "openukraine",
+      "group": "unlabeled",
+      "events_participated": 455,
+      "originator_events": 35,
+      "originator_share": 0.0769,
+      "amplifier_share": 0.9231,
+      "median_lag_min": 282.6,
+      "manip_pickup_share": 0.2976
+    },
+    {
+      "channel": "slovo_i_dilo",
+      "group": "unlabeled",
+      "events_participated": 941,
+      "originator_events": 64,
+      "originator_share": 0.068,
+      "amplifier_share": 0.932,
+      "median_lag_min": 139.8,
+      "manip_pickup_share": 0.0205
+    },
+    {
+      "channel": "rubryka",
+      "group": "unlabeled",
+      "events_participated": 46,
+      "originator_events": 2,
+      "originator_share": 0.0435,
+      "amplifier_share": 0.9565,
+      "median_lag_min": 363.3,
+      "manip_pickup_share": 0.0682
+    },
+    {
+      "channel": "zerada1",
+      "group": "official_list",
+      "events_participated": 270,
+      "originator_events": 11,
+      "originator_share": 0.0407,
+      "amplifier_share": 0.9593,
+      "median_lag_min": 146.3,
+      "manip_pickup_share": 0.6255
+    },
+    {
+      "channel": "spletnicca",
+      "group": "official_list",
+      "events_participated": 88,
+      "originator_events": 3,
+      "originator_share": 0.0341,
+      "amplifier_share": 0.9659,
+      "median_lag_min": 878.6,
+      "manip_pickup_share": 0.7882
+    },
+    {
+      "channel": "tyzhdenua",
+      "group": "unlabeled",
+      "events_participated": 21,
+      "originator_events": 0,
+      "originator_share": 0.0,
+      "amplifier_share": 1.0,
+      "median_lag_min": 1988.5,
+      "manip_pickup_share": 0.0476
+    }
+  ],
+  "top_edges": [
+    {
+      "from": "operativnoZSU",
+      "to": "nvua_official",
+      "weight": 227,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "znua_live",
+      "weight": 225,
+      "cross_lang": 2
+    },
+    {
+      "from": "suspilnenews",
+      "to": "nvua_official",
+      "weight": 206,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "nvua_official",
+      "weight": 202,
+      "cross_lang": 1
+    },
+    {
+      "from": "nvua_official",
+      "to": "znua_live",
+      "weight": 188,
+      "cross_lang": 2
+    },
+    {
+      "from": "insiderUKR",
+      "to": "uniannet",
+      "weight": 184,
+      "cross_lang": 20
+    },
+    {
+      "from": "suspilnenews",
+      "to": "novynarnia",
+      "weight": 175,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "Tsaplienko",
+      "weight": 172,
+      "cross_lang": 0
+    },
+    {
+      "from": "suspilnenews",
+      "to": "hromadske_ua",
+      "weight": 170,
+      "cross_lang": 0
+    },
+    {
+      "from": "suspilnenews",
+      "to": "operativnoZSU",
+      "weight": 166,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "novynarnia",
+      "weight": 164,
+      "cross_lang": 1
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "babel",
+      "weight": 162,
+      "cross_lang": 0
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "nvua_official",
+      "weight": 159,
+      "cross_lang": 0
+    },
+    {
+      "from": "truexanewsua",
+      "to": "operativnoZSU",
+      "weight": 159,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrpravda_news",
+      "to": "novynarnia",
+      "weight": 158,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "suspilnenews",
+      "weight": 157,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "espresotb",
+      "weight": 156,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "hromadske_ua",
+      "weight": 156,
+      "cross_lang": 1
+    },
+    {
+      "from": "babel",
+      "to": "ukrpravda_news",
+      "weight": 152,
+      "cross_lang": 0
+    },
+    {
+      "from": "suspilnenews",
+      "to": "znua_live",
+      "weight": 150,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrpravda_news",
+      "to": "hromadske_ua",
+      "weight": 149,
+      "cross_lang": 0
+    },
+    {
+      "from": "babel",
+      "to": "znua_live",
+      "weight": 146,
+      "cross_lang": 1
+    },
+    {
+      "from": "suspilnenews",
+      "to": "ukrinform_news",
+      "weight": 145,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "novynarnia",
+      "weight": 144,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "hromadske_ua",
+      "weight": 143,
+      "cross_lang": 0
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "ukrpravda_news",
+      "weight": 143,
+      "cross_lang": 0
+    },
+    {
+      "from": "suspilnenews",
+      "to": "babel",
+      "weight": 142,
+      "cross_lang": 0
+    },
+    {
+      "from": "babel",
+      "to": "hromadske_ua",
+      "weight": 141,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "novynarnia",
+      "weight": 141,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "espresotb",
+      "weight": 140,
+      "cross_lang": 2
+    },
+    {
+      "from": "znua_live",
+      "to": "operativnoZSU",
+      "weight": 140,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "operativnoZSU",
+      "weight": 138,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "suspilnenews",
+      "weight": 133,
+      "cross_lang": 0
+    },
+    {
+      "from": "espresotb",
+      "to": "nvua_official",
+      "weight": 132,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "babel",
+      "weight": 131,
+      "cross_lang": 2
+    },
+    {
+      "from": "nvua_official",
+      "to": "babel",
+      "weight": 131,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "hromadske_ua",
+      "weight": 130,
+      "cross_lang": 0
+    },
+    {
+      "from": "suspilnenews",
+      "to": "espresotb",
+      "weight": 129,
+      "cross_lang": 0
+    },
+    {
+      "from": "truexanewsua",
+      "to": "lachentyt",
+      "weight": 129,
+      "cross_lang": 0
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "espresotb",
+      "weight": 128,
+      "cross_lang": 0
+    },
+    {
+      "from": "truexanewsua",
+      "to": "Tsaplienko",
+      "weight": 128,
+      "cross_lang": 1
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "novynarnia",
+      "weight": 127,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "suspilnenews",
+      "weight": 127,
+      "cross_lang": 0
+    },
+    {
+      "from": "znua_live",
+      "to": "ukrpravda_news",
+      "weight": 126,
+      "cross_lang": 1
+    },
+    {
+      "from": "nvua_official",
+      "to": "ukrpravda_news",
+      "weight": 125,
+      "cross_lang": 0
+    },
+    {
+      "from": "truexanewsua",
+      "to": "nvua_official",
+      "weight": 125,
+      "cross_lang": 0
+    },
+    {
+      "from": "novynarnia",
+      "to": "ukrpravda_news",
+      "weight": 125,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "espresotb",
+      "weight": 125,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrinform_news",
+      "to": "hromadske_ua",
+      "weight": 122,
+      "cross_lang": 0
+    },
+    {
+      "from": "lachentyt",
+      "to": "operativnoZSU",
+      "weight": 122,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrpravda_news",
+      "to": "nvua_official",
+      "weight": 121,
+      "cross_lang": 0
+    },
+    {
+      "from": "uniannet",
+      "to": "openukraine",
+      "weight": 121,
+      "cross_lang": 12
+    },
+    {
+      "from": "ukrpravda_news",
+      "to": "espresotb",
+      "weight": 120,
+      "cross_lang": 0
+    },
+    {
+      "from": "uniannet",
+      "to": "nabludatels",
+      "weight": 119,
+      "cross_lang": 7
+    },
+    {
+      "from": "babel",
+      "to": "suspilnenews",
+      "weight": 118,
+      "cross_lang": 0
+    },
+    {
+      "from": "novynarnia",
+      "to": "nvua_official",
+      "weight": 118,
+      "cross_lang": 0
+    },
+    {
+      "from": "insiderUKR",
+      "to": "truexanewsua",
+      "weight": 116,
+      "cross_lang": 96
+    },
+    {
+      "from": "novynarnia",
+      "to": "espresotb",
+      "weight": 114,
+      "cross_lang": 0
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "suspilnenews",
+      "weight": 114,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrinform_news",
+      "to": "znua_live",
+      "weight": 113,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrinform_news",
+      "to": "nvua_official",
+      "weight": 112,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrpravda_news",
+      "to": "znua_live",
+      "weight": 111,
+      "cross_lang": 1
+    },
+    {
+      "from": "suspilnenews",
+      "to": "ukrpravda_news",
+      "weight": 111,
+      "cross_lang": 0
+    },
+    {
+      "from": "espresotb",
+      "to": "hromadske_ua",
+      "weight": 107,
+      "cross_lang": 0
+    },
+    {
+      "from": "novynarnia",
+      "to": "hromadske_ua",
+      "weight": 106,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "babel",
+      "weight": 106,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "slovo_i_dilo",
+      "weight": 105,
+      "cross_lang": 0
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "znua_live",
+      "weight": 104,
+      "cross_lang": 0
+    },
+    {
+      "from": "babel",
+      "to": "espresotb",
+      "weight": 103,
+      "cross_lang": 0
+    },
+    {
+      "from": "novynarnia",
+      "to": "znua_live",
+      "weight": 103,
+      "cross_lang": 0
+    },
+    {
+      "from": "espresotb",
+      "to": "ukrpravda_news",
+      "weight": 103,
+      "cross_lang": 0
+    },
+    {
+      "from": "hromadske_ua",
+      "to": "slovo_i_dilo",
+      "weight": 102,
+      "cross_lang": 0
+    },
+    {
+      "from": "babel",
+      "to": "nvua_official",
+      "weight": 102,
+      "cross_lang": 0
+    },
+    {
+      "from": "nvua_official",
+      "to": "ukrinform_news",
+      "weight": 101,
+      "cross_lang": 0
+    },
+    {
+      "from": "truexanewsua",
+      "to": "uniannet",
+      "weight": 101,
+      "cross_lang": 83
+    },
+    {
+      "from": "lachentyt",
+      "to": "truexanewsua",
+      "weight": 101,
+      "cross_lang": 0
+    },
+    {
+      "from": "suspilnenews",
+      "to": "lachentyt",
+      "weight": 100,
+      "cross_lang": 0
+    },
+    {
+      "from": "espresotb",
+      "to": "novynarnia",
+      "weight": 99,
+      "cross_lang": 0
+    },
+    {
+      "from": "operativnoZSU",
+      "to": "lachentyt",
+      "weight": 98,
+      "cross_lang": 0
+    },
+    {
+      "from": "ukrinform_news",
+      "to": "ukrpravda_news",
+      "weight": 98,
+      "cross_lang": 0
+    }
+  ]
+}

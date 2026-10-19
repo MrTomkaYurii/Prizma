@@ -1,17 +1,60 @@
 @page "/narratives"
+@using System.Globalization
 @using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
 @using Prizma.Web.Demo
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 <PageTitle>Наративи — ПРИЗМА</PageTitle>
 
+@{
+    var rows = Ranked.Select(n =>
+    {
+        var news = Period.Filter(Data.NewsWithNarrative(n.Code)).ToList();
+        int total = Math.Max(1, news.Count);
+        int imiCnt = news.Count(x => Data.Source(x.SourceHandle).Source.Group == SourceGroup.ImiWhite);
+        int unlCnt = news.Count(x => Data.Source(x.SourceHandle).Source.Group == SourceGroup.Unlabeled);
+        int sbuCnt = news.Count(x => Data.Source(x.SourceHandle).Source.Group == SourceGroup.OfficialList);
+
+        var topSources = news
+            .GroupBy(x => x.SourceHandle)
+            .Select(g => (Source: Data.Source(g.Key), Count: g.Count()))
+            .OrderByDescending(x => x.Count)
+            .Take(3)
+            .ToList();
+
+        var latestPost = news.OrderByDescending(x => x.Date).FirstOrDefault();
+
+        return new
+        {
+            Narr = n,
+            News = news,
+            ImiCnt = imiCnt,
+            UnlCnt = unlCnt,
+            SbuCnt = sbuCnt,
+            ImiPct = 100.0 * imiCnt / total,
+            UnlPct = 100.0 * unlCnt / total,
+            SbuPct = 100.0 * sbuCnt / total,
+            TopSources = topSources,
+            LatestPost = latestPost
+        };
+    }).ToList();
+
+    int totalNarrHits = rows.Sum(r => r.News.Count);
+    int totalSbuHits = rows.Sum(r => r.SbuCnt);
+    double sbuGlobalShare = totalNarrHits > 0 ? 100.0 * totalSbuHits / totalNarrHits : 0;
+    var topRow = rows.FirstOrDefault();
+}
+
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Які ідеї просуваються · 10 наративів кодової книги</div>
+            <div class="pz-label">Які ідеї просуваються · 10 наративів кодової книги · ансамбль XLM-RoBERTa</div>
             <h1 class="pz-h1">Наративи</h1>
-            <p class="pz-dim" style="max-width:720px">Наратив — це ідея, до якої текст підводить читача. ПРИЗМА не оцінює, хто правий, а показує, які відомі пропагандистські наративи з'являються в новинах і хто їх поширює.</p>
+            <p class="pz-dim" style="max-width:740px">
+                Наратив — це систематична теза, до якої текст підводить читача. На цій сторінці одразу видно, які канали генерують кожен наратив, яка частка припадає на мережу СБУ/РНБО та як він звучить у свіжих публікаціях.
+            </p>
         </div>
         <div class="pz-seg">
             @foreach (var p in Enum.GetValues<DraftData.Period>())
@@ -21,17 +64,87 @@
         </div>
     </header>
 
+    <!-- KPI STRIP -->
+    <div class="pz-pol-kpi">
+        <div>
+            <span class="pz-label">Усього спрацювань наративів</span>
+            <b class="pz-mono">@totalNarrHits.ToString("N0")</b>
+            <span class="pz-dim pz-small">постів з імовірністю наративу p ≥ 0,60</span>
+        </div>
+        <div>
+            <span class="pz-label">Домінуючий наратив періоду</span>
+            <b class="pz-mono" style="color:var(--pz-yellow)">@(topRow?.Narr.Code ?? "N1") · @(topRow?.Narr.Title ?? "—")</b>
+            <span class="pz-dim pz-small">@(topRow?.News.Count ?? 0) публікацій</span>
+        </div>
+        <div>
+            <span class="pz-label">Частка каналів СБУ / РНБО</span>
+            <b class="pz-mono" style="color:#FF5A36">@sbuGlobalShare.ToString("0.0")%</b>
+            <span class="pz-dim pz-small">@totalSbuHits з @totalNarrHits постів з наративами</span>
+        </div>
+        <div>
+            <span class="pz-label">Горизонт тренду</span>
+            <b class="pz-mono">@DraftData.PeriodTitle(_period)</b>
+            <span class="pz-dim pz-small">період фільтрації: @Period.Title</span>
+        </div>
+    </div>
+
     <div class="pz-narr-list">
-        @foreach (var n in Ranked)
+        @foreach (var r in rows)
         {
-            var news = Period.Filter(Data.NewsWithNarrative(n.Code)).ToList();
-            <a class="pz-narr-row" href="@($"narratives/{n.Code}")">
-                <span class="pz-mono pz-hl pz-narr-code">@n.Code</span>
-                <span class="pz-narr-title"><b>@n.Title</b><span class="pz-dim pz-small">@NarrativeText.Get(n.Code).Signs</span></span>
-                <span class="pz-narr-spark"><NarrativeTrend Series="Data.NarrativeSeries(n.Code, _period)" Height="30" /></span>
-                <span class="pz-narr-stat"><b class="pz-mono">@news.Count</b><span class="pz-label">новин</span></span>
-                <span class="pz-narr-stat"><b class="pz-mono">@news.Select(x => x.SourceHandle).Distinct().Count()</b><span class="pz-label">джерел</span></span>
-            </a>
+            <div class="pz-narr-rich-card">
+                <div class="pz-narr-rich-main">
+                    <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap">
+                        <span class="pz-mono pz-hl pz-narr-code">@r.Narr.Code</span>
+                        <a class="pz-link" href="@($"narratives/{r.Narr.Code}")" style="font-size:16px"><b>@r.Narr.Title</b></a>
+                        <span class="pz-dim pz-small">· @NarrativeText.Get(r.Narr.Code).Signs</span>
+                    </div>
+
+                    <!-- Візуальна смуга походження постів (ІМІ / Агрегатори / СБУ-РНБО) -->
+                    @if (r.News.Count > 0)
+                    {
+                        <div style="margin-top:10px; max-width:540px">
+                            <div class="pz-tech-group-bar">
+                                <span style="width:@F(r.ImiPct)%; background:#8AB4F8"></span>
+                                <span style="width:@F(r.UnlPct)%; background:#7D7D78"></span>
+                                <span style="width:@F(r.SbuPct)%; background:#FF5A36"></span>
+                            </div>
+                            <div class="pz-mono pz-small" style="display:flex; gap:14px; font-size:11px; color:var(--pz-dim); margin-top:4px">
+                                <span style="color:#8AB4F8">ІМІ: @r.ImiCnt (@r.ImiPct.ToString("0")%)</span>
+                                <span>Без позначки: @r.UnlCnt (@r.UnlPct.ToString("0")%)</span>
+                                <span style="color:#FF8A6E">СБУ/РНБО: @r.SbuCnt (@r.SbuPct.ToString("0")%)</span>
+                            </div>
+                        </div>
+
+                        <div class="pz-small" style="margin-top:8px">
+                            <span class="pz-dim">Головні поширювачі: </span>
+                            @for (int idx = 0; idx < r.TopSources.Count; idx++)
+                            {
+                                var ts = r.TopSources[idx];
+                                if (idx > 0) { <span class="pz-dim"> · </span> }
+                                <a class="pz-link" href="@($"sources/{ts.Source.Source.Handle}")"><b>@ts.Source.Source.Title</b></a>
+                                <span class="pz-mono pz-dim">(@ts.Count)</span>
+                            }
+                        </div>
+
+                        @if (r.LatestPost is { } lp)
+                        {
+                            <div class="pz-small" style="margin-top:6px; color:var(--pz-soft)">
+                                <span class="pz-dim">Останній приклад (@lp.Date.ToString("dd.MM HH:mm")): </span>
+                                <a class="pz-link" href="@($"news/{lp.Id}")">«@(lp.Title.Length > 95 ? lp.Title[..95] + "…" : lp.Title)»</a>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="pz-narr-rich-right">
+                    <span class="pz-narr-spark"><NarrativeTrend Series="Data.NarrativeSeries(r.Narr.Code, _period)" Height="36" /></span>
+                    <div style="display:flex; gap:16px; align-items:center">
+                        <span class="pz-narr-stat"><b class="pz-mono">@r.News.Count</b><span class="pz-label">новин</span></span>
+                        <span class="pz-narr-stat"><b class="pz-mono">@r.News.Select(x => x.SourceHandle).Distinct().Count()</b><span class="pz-label">джерел</span></span>
+                        <a class="pz-link pz-mono pz-small" href="@($"narratives/{r.Narr.Code}")">Розбір →</a>
+                    </div>
+                </div>
+            </div>
         }
     </div>
     <p class="pz-note">Наративи визначає власний класифікатор політичного шару; показується наратив з імовірністю ≥ 0,6. Наративи N5–N10 мали лише 1–10 навчальних прикладів — їх кількості орієнтовні.</p>
@@ -40,4 +153,5 @@
 @code {
     private DraftData.Period _period = DraftData.Period.Week;
     private IEnumerable<Narrative> Ranked => Narrative.All.OrderByDescending(n => Data.NarrativeSeries(n.Code, _period).Sum(v => v.Count));
+    private static string F(double v) => v.ToString("0.0", CultureInfo.InvariantCulture);
 }

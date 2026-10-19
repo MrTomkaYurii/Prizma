@@ -101,6 +101,34 @@
                 var neg = g.Count(t => t.Tone == Tone.Negative);
                 <div class="pz-target"><span>@g.Key</span><span class="pz-mono"><span style="color:#FF8A6E">@neg</span><span class="pz-dim"> / @g.Count() негатив</span></span></div>
             }
+
+            @{
+                var graphSnap = DiffusionGraphStats.Build(Data, Period);
+                var diffNode = graphSnap.Nodes.FirstOrDefault(x => string.Equals(x.Handle, _s.Source.Handle, StringComparison.OrdinalIgnoreCase));
+            }
+            @if (diffNode is not null)
+            {
+                <header class="pz-panel-head" style="margin-top:28px">
+                    <span class="pz-label">Роль у поширенні сюжетів</span>
+                    <a class="pz-link pz-small" href="graph">граф каскадів →</a>
+                </header>
+                <div class="pz-target">
+                    <span>Частка першоджерела (t₀)</span>
+                    <span class="pz-mono" style="color:var(--pz-yellow)">@diffNode.OriginatorShare.ToString("0.0")%</span>
+                </div>
+                <div class="pz-target">
+                    <span>Медіанна затримка (Δt)</span>
+                    <span class="pz-mono">+@diffNode.MedianLagMinutes.ToString("0.0") хв</span>
+                </div>
+                <div class="pz-target">
+                    <span>Маніпулятивний підхват</span>
+                    <span class="pz-mono" style="color:#FF8A6E">@diffNode.ManipulativePickupShare.ToString("0.0")%</span>
+                </div>
+                <div class="pz-target">
+                    <span>Потоки у графі (Out / In)</span>
+                    <span class="pz-mono">@diffNode.OutDegree / @diffNode.InDegree каналів</span>
+                </div>
+            }
         </aside>
     </div>
 </div>

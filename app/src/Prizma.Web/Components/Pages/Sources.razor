@@ -6,43 +6,114 @@
 
 <PageTitle>Джерела — ПРИЗМА</PageTitle>
 
+@{
+    var snap = DiffusionGraphStats.Build(Data, Period);
+    var nodeByHandle = snap.Nodes.ToDictionary(n => n.Handle, StringComparer.OrdinalIgnoreCase);
+}
+
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Рейтинг джерел за індексом якості SQI · вище — надійніше</div>
+            <div class="pz-label">Рейтинг джерел за індексом якості SQI та роллю в часових каскадах</div>
             <h1 class="pz-h1">Джерела</h1>
         </div>
-        <MudButton Href="compare" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CompareArrows">Порівняти джерела</MudButton>
-        <MudTextField T="string" @bind-Value="_q" Placeholder="Пошук джерела" Variant="Variant.Outlined" Margin="Margin.Dense"
-                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Class="pz-field pz-search" />
+        <div class="pz-head-actions">
+            <MudButton Href="graph" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Hub">Граф потоків</MudButton>
+            <MudButton Href="compare" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CompareArrows">Порівняти джерела</MudButton>
+            <MudTextField T="string" @bind-Value="_q" Placeholder="Пошук джерела" Variant="Variant.Outlined" Margin="Margin.Dense"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Class="pz-field pz-search" />
+        </div>
     </header>
 
-    <div class="pz-table">
-        <div class="pz-tr pz-th">
-            <span>Джерело</span><span>Еталон</span><span>Спектр технік</span><span title="SQI рахується за весь період — для оцінки потрібно багато постів">SQI · 90 % інтервал · весь період</span><span class="r">Новин @Period.Title</span>
+    <!-- Панель фільтрації за групою та сортування -->
+    <div class="pz-graph-toolbar" style="margin-bottom:16px">
+        <div class="pz-graph-tool-group">
+            <span class="pz-mono pz-dim pz-small">Група:</span>
+            <div class="pz-seg">
+                <button type="button" class="@(_groupFilter is null ? "on" : "")" @onclick="() => _groupFilter = null">
+                    Усі (@Data.Sources.Count)
+                </button>
+                <button type="button" class="@(_groupFilter == SourceGroup.ImiWhite ? "on" : "")" @onclick="() => _groupFilter = SourceGroup.ImiWhite">
+                    Білий список ІМІ (@Data.Sources.Count(s => s.Source.Group == SourceGroup.ImiWhite))
+                </button>
+                <button type="button" class="@(_groupFilter == SourceGroup.Unlabeled ? "on" : "")" @onclick="() => _groupFilter = SourceGroup.Unlabeled">
+                    Без позначки (@Data.Sources.Count(s => s.Source.Group == SourceGroup.Unlabeled))
+                </button>
+                <button type="button" class="@(_groupFilter == SourceGroup.OfficialList ? "on" : "")" @onclick="() => _groupFilter = SourceGroup.OfficialList">
+                    СБУ / РНБО (@Data.Sources.Count(s => s.Source.Group == SourceGroup.OfficialList))
+                </button>
+            </div>
         </div>
-        @foreach (var s in Filtered)
+
+        <div class="pz-graph-tool-group" style="margin-left:auto">
+            <span class="pz-mono pz-dim pz-small">Сортувати:</span>
+            <div class="pz-seg">
+                <button type="button" class="@(_sort == SortMode.Sqi ? "on" : "")" @onclick="() => _sort = SortMode.Sqi">За SQI</button>
+                <button type="button" class="@(_sort == SortMode.Originator ? "on" : "")" @onclick="() => _sort = SortMode.Originator">За першоджерелом t₀</button>
+                <button type="button" class="@(_sort == SortMode.Speed ? "on" : "")" @onclick="() => _sort = SortMode.Speed">За затримкою Δt</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="pz-table">
+        <div class="pz-tr pz-th pz-tr-sources">
+            <span>Джерело</span>
+            <span>Еталон</span>
+            <span class="pz-col-hide-sm">Спектр технік</span>
+            <span title="SQI рахується за весь період — для оцінки потрібно багато постів">SQI · 90 % інтервал</span>
+            <span class="pz-col-hide-md" title="Частка стартів каскаду (t₀) та медіанне запізнення від першоджерела (+Δt)">Роль у каскаді (t₀ / Δt)</span>
+            <span class="r">Новин @Period.Title</span>
+        </div>
+        @foreach (var s in GetFiltered(nodeByHandle))
         {
             var news = Period.Filter(Data.NewsOf(s)).ToList();
-            <a class="pz-tr" href="@($"sources/{s.Source.Handle}")">
+            var dNode = nodeByHandle.GetValueOrDefault(s.Source.Handle);
+            <a class="pz-tr pz-tr-sources" href="@($"sources/{s.Source.Handle}")">
                 <span>
                     <b>@s.Source.Title</b>
-                    <span class="pz-dim pz-small">@(s.Source.Kind == SourceKind.Website ? "онлайн-видання" : "Telegram")</span>
+                    <span class="pz-dim pz-small">@@@s.Source.Handle</span>
                 </span>
                 <span><GroupTag Group="s.Source.Group" /></span>
-                <span><SpectrumStrip Share="DraftData.TechniqueShare(news)" Height="6" /></span>
+                <span class="pz-col-hide-sm"><SpectrumStrip Share="DraftData.TechniqueShare(news)" Height="6" /></span>
                 <span><SqiMeter Sqi="s.Sqi" /></span>
+                <span class="pz-mono pz-small pz-col-hide-md">
+                    @if (dNode is not null)
+                    {
+                        <b style="color:var(--pz-yellow)">@dNode.OriginatorShare.ToString("0.0")%</b>
+                        <span class="pz-dim"> · +@dNode.MedianLagMinutes.ToString("0")хв</span>
+                    }
+                    else
+                    {
+                        <span class="pz-dim">—</span>
+                    }
+                </span>
                 <span class="r pz-mono">@news.Count</span>
             </a>
         }
     </div>
-    <p class="pz-note">Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Широкий інтервал — мало даних.</p>
+    <p class="pz-note">Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Показник t₀ відображає частку сюжетів, де канал публікує новину першим у вибірці.</p>
 </div>
 
 @code {
-    private string? _q;
+    private enum SortMode { Sqi, Originator, Speed }
 
-    private IEnumerable<DraftSource> Filtered => Data.Sources
-        .Where(s => string.IsNullOrWhiteSpace(_q) || s.Source.Title.Contains(_q, StringComparison.OrdinalIgnoreCase))
-        .OrderByDescending(s => s.Sqi.Value);
+    private string? _q;
+    private SourceGroup? _groupFilter;
+    private SortMode _sort = SortMode.Sqi;
+
+    private IEnumerable<DraftSource> GetFiltered(Dictionary<string, DiffusionGraphStats.ChannelDiffusionNode> nodeByHandle)
+    {
+        var q = Data.Sources.Where(s =>
+            (_groupFilter is null || s.Source.Group == _groupFilter) &&
+            (string.IsNullOrWhiteSpace(_q) ||
+             s.Source.Title.Contains(_q, StringComparison.OrdinalIgnoreCase) ||
+             s.Source.Handle.Contains(_q, StringComparison.OrdinalIgnoreCase)));
+
+        return _sort switch
+        {
+            SortMode.Originator => q.OrderByDescending(s => nodeByHandle.GetValueOrDefault(s.Source.Handle)?.OriginatorShare ?? 0),
+            SortMode.Speed => q.OrderBy(s => nodeByHandle.GetValueOrDefault(s.Source.Handle)?.MedianLagMinutes ?? 999),
+            _ => q.OrderByDescending(s => s.Sqi.Value)
+        };
+    }
 }

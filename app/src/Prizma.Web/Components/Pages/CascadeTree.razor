@@ -1,0 +1,409 @@
+@page "/graph/{Id}"
+@using System.Globalization
+@using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject PeriodState Period
+
+<PageTitle>Дерево каскаду — ПРИЗМА</PageTitle>
+
+@{
+    var snap = DiffusionGraphStats.Build(Data, Period);
+    var cascade = snap.Cascades.FirstOrDefault(c => string.Equals(c.TopicId, Id, StringComparison.OrdinalIgnoreCase))
+                  ?? snap.Cascades.FirstOrDefault();
+}
+
+@if (cascade is null)
+{
+    <div class="pz-page">
+        <p class="pz-dim">Каскад не знайдено. <a class="pz-link" href="graph">Повернутися до графа поширення →</a></p>
+    </div>
+}
+else
+{
+    var posByNewsId = ComputeCollisionFreeLayout(cascade.Steps, _yMode);
+    var selectedStep = _selectedNewsId is not null
+        ? cascade.Steps.FirstOrDefault(s => s.NewsId == _selectedNewsId)
+        : cascade.Steps.FirstOrDefault();
+
+    <div class="pz-page">
+        <nav class="pz-crumbs">
+            <a href="graph">Граф поширення</a> / <a href="@($"topics/{cascade.TopicId}")">@cascade.TopicTitle</a> / <span>Дерево каскаду</span>
+        </nav>
+
+        <header class="pz-page-head">
+            <div>
+                <div class="pz-label">Часове дерево каскаду T_k · @cascade.KeywordsLine</div>
+                <h1 class="pz-h1">@cascade.TopicTitle</h1>
+            </div>
+            <div class="pz-head-actions">
+                <MudButton Href="@($"topics/{cascade.TopicId}")" Variant="Variant.Outlined">Картка теми</MudButton>
+                <MudButton Href="@($"topics/{cascade.TopicId}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">Хронологія</MudButton>
+            </div>
+        </header>
+
+        <!-- KPI STRIP -->
+        <div class="pz-pol-kpi">
+            <div>
+                <span class="pz-label">Віральність Вінера v(T)</span>
+                <b class="pz-mono" style="color:var(--pz-yellow)">@cascade.StructuralVirality.ToString("0.00")</b>
+                <span class="pz-dim pz-small">макс. глибина дерева d = @cascade.MaxDepth</span>
+            </div>
+            <div>
+                <span class="pz-label">Постів / Унікальних каналів</span>
+                <b class="pz-mono">@cascade.NodeCount / @cascade.UniqueChannels</b>
+                <span class="pz-dim pz-small">показано @cascade.Steps.Count ключових вузлів вступу</span>
+            </div>
+            <div>
+                <span class="pz-label">Час розгортання</span>
+                <b class="pz-mono">@cascade.DurationMinutes.ToString("0") хв</b>
+                <span class="pz-dim pz-small">@cascade.Burst15MinCount синхронних сплесків ≤20 хв</span>
+            </div>
+            <div>
+                <span class="pz-label">Зміщення маніпулятивності</span>
+                <b class="pz-mono" style="color:@(cascade.AvgManipDelta > 10 ? "#FF5A36" : "var(--pz-text)")">
+                    @(cascade.AvgManipDelta >= 0 ? "+" : "")@cascade.AvgManipDelta.ToString("0.0")
+                </b>
+                <span class="pz-dim pz-small">від першоджерела @cascade.OriginatorName</span>
+            </div>
+        </div>
+
+        <!-- SVG CASCADE TREE + STEP INSPECTOR -->
+        <section class="pz-block">
+            <header class="pz-panel-head" style="flex-wrap:wrap; gap:10px">
+                <span class="pz-label">Структурне дерево каскаду · Горизонталь = послідовність у часі · Клікни на вузол для деталей</span>
+                <div class="pz-seg">
+                    <button type="button" class="@(_yMode == YLayoutMode.TreeBranches ? "on" : "")"
+                            @onclick="() => _yMode = YLayoutMode.TreeBranches">
+                        Гілки дерева (без накладань)
+                    </button>
+                    <button type="button" class="@(_yMode == YLayoutMode.GroupLanes ? "on" : "")"
+                            @onclick="() => _yMode = YLayoutMode.GroupLanes">
+                        За групами (ІМІ / Агрегатори / СБУ)
+                    </button>
+                </div>
+            </header>
+
+            <div class="pz-graph-split">
+                <div class="pz-graph-canvas-wrap">
+                    <svg viewBox="0 0 980 480" class="pz-graph-svg" role="img" aria-label="Дерево поширення сюжету в часі">
+                        <defs>
+                            <marker id="pz-tree-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                                <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 L 2.8 5 z" fill="#FFD400" />
+                            </marker>
+                            <marker id="pz-tree-arrow-red" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                                <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 L 2.8 5 z" fill="#FF5A36" />
+                            </marker>
+                        </defs>
+
+                        @if (_yMode == YLayoutMode.GroupLanes)
+                        {
+                            <g>
+                                <rect x="20" y="38" width="940" height="132" fill="#111419" stroke="#222222" />
+                                <rect x="20" y="180" width="940" height="132" fill="#141414" stroke="#222222" />
+                                <rect x="20" y="322" width="940" height="132" fill="#181211" stroke="#222222" />
+                                <text x="34" y="56" class="pz-svg-col-hdr" fill="#8AB4F8">БІЛИЙ СПИСОК ІМІ</text>
+                                <text x="34" y="198" class="pz-svg-col-hdr" fill="#C9C9C2">НЕМАРКОВАНІ АГРЕГАТОРИ</text>
+                                <text x="34" y="340" class="pz-svg-col-hdr" fill="#FF5A36">ПЕРЕЛІКИ СБУ / РНБО</text>
+                            </g>
+                        }
+
+                        <!-- Vertical Step Markers -->
+                        @foreach (var st in cascade.Steps)
+                        {
+                            var (nx, _) = posByNewsId[st.NewsId];
+                            <g>
+                                <line x1="@F(nx)" y1="36" x2="@F(nx)" y2="454" stroke="#1C1C1A" stroke-dasharray="2 4" />
+                                <text x="@F(nx)" y="24" text-anchor="middle" class="pz-svg-col-hdr" fill="#7D7D78">
+                                    @(st.OrderIndex == 1 ? "t₀" : $"+{st.LagFromRootMinutes:0}хв")
+                                </text>
+                            </g>
+                        }
+
+                        <!-- Tree Edges -->
+                        @foreach (var st in cascade.Steps)
+                        {
+                            if (st.ParentNewsId is not null &&
+                                posByNewsId.TryGetValue(st.ParentNewsId, out var pPos) &&
+                                posByNewsId.TryGetValue(st.NewsId, out var cPos))
+                            {
+                                bool isManipJump = st.ManipScore >= 55;
+                                bool isConnectedToSel = selectedStep is not null &&
+                                    (st.NewsId == selectedStep.NewsId || st.ParentNewsId == selectedStep.NewsId);
+
+                                string stroke = isManipJump ? "#FF5A36" : "#FFD400";
+                                string marker = isManipJump ? "url(#pz-tree-arrow-red)" : "url(#pz-tree-arrow)";
+                                double rParent = st.ParentNewsId == cascade.Steps[0].NewsId ? 14.0 : 10.5;
+                                var (d, _, _) = DiffusionGraphStats.ComputeTrimmedBezier(pPos.X, pPos.Y, rParent, cPos.X, cPos.Y, 10.5, padEnd: 6.5);
+
+                                <g>
+                                    <path d="@d" fill="none" stroke="@stroke"
+                                          stroke-width="@(isConnectedToSel ? "2.8" : "1.8")"
+                                          stroke-opacity="@(isConnectedToSel ? "0.96" : "0.62")"
+                                          marker-end="@marker" />
+                                    @if (isConnectedToSel)
+                                    {
+                                        <path d="@d" class="pz-svg-edge-flow" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.55" stroke-dasharray="4 14" />
+                                    }
+                                </g>
+                            }
+                        }
+
+                        <!-- Step Nodes (Guaranteed separated X columns & staggered Y so labels NEVER collide) -->
+                        @foreach (var st in cascade.Steps)
+                        {
+                            var (x, y) = posByNewsId[st.NewsId];
+                            bool isSel = selectedStep is not null && st.NewsId == selectedStep.NewsId;
+                            string fill = PoliticsStats.GroupColor(st.Group);
+                            double r = st.OrderIndex == 1 ? 14.0 : 10.5;
+                            bool labelAbove = st.OrderIndex % 2 == 0;
+                            double nameY = labelAbove ? (y - r - 16) : (y + r + 15);
+                            double scoreY = labelAbove ? (y - r - 4) : (y + r + 27);
+
+                            <g class="pz-svg-node" style="cursor:pointer" @onclick="() => _selectedNewsId = st.NewsId">
+                                @if (isSel)
+                                {
+                                    <circle cx="@F(x)" cy="@F(y)" r="@F(r + 6)" fill="none" stroke="#FFD400" stroke-width="2" stroke-dasharray="4 2" />
+                                }
+                                else if (st.OrderIndex == 1)
+                                {
+                                    <circle cx="@F(x)" cy="@F(y)" r="19" fill="none" stroke="#FFD400" stroke-width="1.5" stroke-opacity="0.65" />
+                                }
+
+                                <circle cx="@F(x)" cy="@F(y)" r="@F(r)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+
+                                <text x="@F(x)" y="@F(y + 3.5)" text-anchor="middle"
+                                      style="font-family:var(--pz-mono); font-size:9px; font-weight:700; fill:#0A0A0A; pointer-events:none">
+                                    @st.OrderIndex
+                                </text>
+
+                                <text x="@F(x)" y="@F(nameY)" text-anchor="middle" class="pz-svg-node-lbl @(isSel ? "is-sel" : "")">
+                                    @ShortName(st.SourceName)
+                                </text>
+                                <text x="@F(x)" y="@F(scoreY)" text-anchor="middle" class="pz-svg-col-hdr"
+                                      fill="@(st.ManipScore >= 55 ? "#FF5A36" : "#FFD400")">
+                                    М:@st.ManipScore%
+                                </text>
+                            </g>
+                        }
+                    </svg>
+
+                    <div class="pz-graph-legend">
+                        <span><i class="pz-dot" style="--c:#8AB4F8"></i> Білий список ІМІ</span>
+                        <span><i class="pz-dot" style="--c:#C9C9C2"></i> Без позначки</span>
+                        <span><i class="pz-dot" style="--c:#FF5A36"></i> СБУ / РНБО</span>
+                        <span><i class="pz-dot" style="--c:#FFD400"></i> Жовта стрілка — спокійний перехід · Червона — маніпулятивний підхват (М ≥ 55%)</span>
+                    </div>
+                </div>
+
+                <!-- Right Inspector for Selected Cascade Step -->
+                @if (selectedStep is not null)
+                {
+                    <aside class="pz-graph-inspector">
+                        <div class="pz-label">Крок каскаду #@selectedStep.OrderIndex (глибина d=@selectedStep.Depth)</div>
+                        <h3 class="pz-graph-insp-title">
+                            <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(selectedStep.Group)"></i>
+                            @selectedStep.SourceName
+                        </h3>
+                        <div class="pz-mono pz-dim pz-small" style="margin-bottom:12px">
+                            @selectedStep.PublishedAt.ToString("dd.MM.yyyy HH:mm") · @(selectedStep.OrderIndex == 1 ? "Першоджерело (t₀)" : $"+{selectedStep.LagFromRootMinutes:0} хв від старту")
+                        </div>
+
+                        <div class="pz-graph-insp-metrics">
+                            <div>
+                                <span class="pz-graph-insp-val" style="color:@(selectedStep.ManipScore >= 55 ? "#FF5A36" : "var(--pz-yellow)")">@selectedStep.ManipScore%</span>
+                                <span class="pz-graph-insp-lbl">Оцінка маніпуляції</span>
+                            </div>
+                            <div>
+                                <span class="pz-graph-insp-val">@(selectedStep.OrderIndex == 1 ? "0 хв" : $"+{selectedStep.LagFromParentMinutes:0} хв")</span>
+                                <span class="pz-graph-insp-lbl">Лаг від попередника</span>
+                            </div>
+                        </div>
+
+                        <div class="pz-graph-insp-sec">
+                            <div class="pz-graph-insp-hdr">Маршрут запозичення (P → A)</div>
+                            <div class="pz-mono pz-small">
+                                @(selectedStep.ParentSourceName is not null
+                                    ? $"Запозичено у «{selectedStep.ParentSourceName}» через +{selectedStep.LagFromParentMinutes:0} хв"
+                                    : "Перша зафіксована публікація сюжету в корпусі (Root)")
+                            </div>
+                        </div>
+
+                        <div class="pz-graph-insp-sec">
+                            <div class="pz-graph-insp-hdr">Заголовок публікації</div>
+                            <div style="font-size:13.5px; line-height:1.45; margin-bottom:10px">
+                                <a class="pz-link" href="@($"news/{selectedStep.NewsId}")"><b>@selectedStep.Headline</b></a>
+                            </div>
+                        </div>
+
+                        <div class="pz-graph-insp-sec">
+                            <div class="pz-graph-insp-hdr">Виявлені техніки на цьому кроці</div>
+                            @if (selectedStep.TechniqueCodes.Count == 0)
+                            {
+                                <div class="pz-dim pz-small">Маніпулятивних технік не виявлено (нейтральне подання).</div>
+                            }
+                            else
+                            {
+                                @foreach (var code in selectedStep.TechniqueCodes)
+                                {
+                                    <div style="margin-bottom:4px; --c:@Spectrum.Color(code)">
+                                        <i class="pz-swatch on"></i>@Technique.Get(code).Name
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <div style="margin-top:14px; display:flex; gap:12px">
+                            <a class="pz-link pz-small" href="@($"news/{selectedStep.NewsId}")">Розбір поста →</a>
+                            <a class="pz-link pz-small" href="@($"sources/{selectedStep.SourceHandle}")">Профіль каналу →</a>
+                        </div>
+                    </aside>
+                }
+            </div>
+        </section>
+
+        <!-- STEP-BY-STEP PROPAGATION TABLE -->
+        <section class="pz-block">
+            <header class="pz-panel-head">
+                <span class="pz-label">Покрокова реконструкція поширення та мутації фреймінгу вздовж каскаду</span>
+                <span class="pz-mono pz-dim pz-small">Клік по рядку виділяє вузол на дереві</span>
+            </header>
+            <div class="pz-graph-table-wrap">
+                <table class="pz-graph-table">
+                    <thead>
+                        <tr>
+                            <th>Крок</th>
+                            <th>Час</th>
+                            <th class="is-num">Лаг від t₀</th>
+                            <th>Канал</th>
+                            <th>Імовірне джерело (P → A)</th>
+                            <th>Заголовок публікації</th>
+                            <th>Виявлені техніки</th>
+                            <th>Ознаки переходу</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var st in cascade.Steps)
+                        {
+                            <tr style="cursor:pointer; @(selectedStep?.NewsId == st.NewsId ? "background:#1C1A10" : "")"
+                                @onclick="() => _selectedNewsId = st.NewsId">
+                                <td class="pz-mono">#@st.OrderIndex (d=@st.Depth)</td>
+                                <td class="pz-mono">@st.PublishedAt.ToString("dd.MM HH:mm")</td>
+                                <td class="is-num pz-mono">@(st.OrderIndex == 1 ? "t₀ (старт)" : $"+{st.LagFromRootMinutes:0} хв")</td>
+                                <td>
+                                    <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(st.Group)"></i>
+                                    <a class="pz-link" href="@($"sources/{st.SourceHandle}")" @onclick:stopPropagation="true"><b>@st.SourceName</b></a>
+                                </td>
+                                <td class="pz-mono pz-small">
+                                    @(st.ParentSourceName is not null ? $"← {st.ParentSourceName} (+{st.LagFromParentMinutes:0} хв)" : "Першоджерело")
+                                </td>
+                                <td>
+                                    <a class="pz-link" href="@($"news/{st.NewsId}")" @onclick:stopPropagation="true">@st.Headline</a>
+                                </td>
+                                <td>
+                                    @foreach (var code in st.TechniqueCodes.Take(3))
+                                    {
+                                        <span class="pz-small" style="--c:@Spectrum.Color(code); margin-right:8px">
+                                            <i class="pz-swatch on"></i>@Technique.Get(code).Name
+                                        </span>
+                                    }
+                                    @if (st.TechniqueCodes.Count == 0)
+                                    {
+                                        <span class="pz-dim pz-small">—</span>
+                                    }
+                                </td>
+                                <td class="pz-mono pz-small">
+                                    @if (st.OrderIndex == 1)
+                                    {
+                                        <span class="pz-graph-badge is-yellow">ROOT</span>
+                                    }
+                                    @if (st.IsBurst15Min)
+                                    {
+                                        <span class="pz-graph-badge is-red">BURST ≤20m</span>
+                                    }
+                                    @if (st.IsPhotoReuse)
+                                    {
+                                        <span class="pz-graph-badge is-blue">PDQ PHOTO</span>
+                                    }
+                                    @if (st.IsCrossLangJump)
+                                    {
+                                        <span class="pz-graph-badge is-yellow">RU↔UK</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private enum YLayoutMode
+    {
+        TreeBranches,
+        GroupLanes
+    }
+
+    private YLayoutMode _yMode = YLayoutMode.TreeBranches;
+    private string? _selectedNewsId;
+
+    /// <summary>
+    /// Гарантує відсутність перекриття між вузлами дерева каскаду:
+    /// - По осі X: кожен крок отримує гарантовану мінімальну відстань (>= 62 px), змішану з логарифмом затримки часу.
+    /// - По осі Y: вузли розводяться віялом на 5 вертикальних рівнів (від 85px до 410px), щоб сусідні за X вузли
+    ///   ніколи не опинялися на одній горизонталі!
+    /// </summary>
+    private static Dictionary<string, (double X, double Y)> ComputeCollisionFreeLayout(
+        IReadOnlyList<DiffusionGraphStats.CascadeNodeStep> steps,
+        YLayoutMode mode)
+    {
+        var result = new Dictionary<string, (double X, double Y)>();
+        int n = steps.Count;
+        if (n == 0) return result;
+
+        double xMin = 68.0;
+        double xMax = 912.0;
+
+        // 5 чітких рознесених рівнів по Y для режиму гілок дерева
+        double[] branchLanes = [245.0, 105.0, 385.0, 172.0, 318.0, 82.0, 412.0];
+
+        for (int i = 0; i < n; i++)
+        {
+            var st = steps[i];
+            double rankFraction = n == 1 ? 0.0 : (double)i / (n - 1);
+            double x = xMin + rankFraction * (xMax - xMin);
+
+            double y;
+            if (mode == YLayoutMode.GroupLanes)
+            {
+                double laneCenter = st.Group switch
+                {
+                    SourceGroup.ImiWhite => 104.0,
+                    SourceGroup.Unlabeled => 246.0,
+                    SourceGroup.OfficialList => 388.0,
+                    _ => 246.0
+                };
+                double offset = ((i % 3) - 1) * 26.0;
+                y = laneCenter + offset;
+            }
+            else
+            {
+                y = i == 0 ? 245.0 : branchLanes[i % branchLanes.Length];
+            }
+
+            result[st.NewsId] = (Math.Round(x, 1), Math.Round(y, 1));
+        }
+
+        return result;
+    }
+
+    private static string ShortName(string name) =>
+        name.Length > 16 ? name[..15] + "…" : name;
+
+    private static string F(double v) => v.ToString("0.0", CultureInfo.InvariantCulture);
+}

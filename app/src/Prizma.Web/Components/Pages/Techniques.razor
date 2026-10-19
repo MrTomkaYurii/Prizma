@@ -1,35 +1,344 @@
 @page "/techniques"
+@using System.Globalization
+@using Prizma.Domain.Analysis
 @using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
 @using Prizma.Web.Demo
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
 <PageTitle>Техніки маніпуляції — ПРИЗМА</PageTitle>
 
+@{
+    var newsInPeriod = Period.Filter(Data.News).ToList();
+    if (newsInPeriod.Count == 0) newsInPeriod = Data.News.Take(1000).ToList();
+
+    int totalPosts = Math.Max(1, newsInPeriod.Count);
+    var manipPosts = newsInPeriod.Where(n => n.Analysis.Detected.Any()).ToList();
+    double manipShare = 100.0 * manipPosts.Count / totalPosts;
+
+    var imiPosts = newsInPeriod.Where(n => Data.Source(n.SourceHandle).Source.Group == SourceGroup.ImiWhite).ToList();
+    var unlPosts = newsInPeriod.Where(n => Data.Source(n.SourceHandle).Source.Group == SourceGroup.Unlabeled).ToList();
+    var sbuPosts = newsInPeriod.Where(n => Data.Source(n.SourceHandle).Source.Group == SourceGroup.OfficialList).ToList();
+
+    // Збираємо детальну аналітику по кожній із 10 технік одразу для першого екрана
+    var techStats = Spectrum.Bands.Select(band =>
+    {
+        var t = Technique.Get(band.Code);
+        var posts = newsInPeriod.Where(n => n.Analysis.Detected.Any(d => d.Code == band.Code)).ToList();
+        int count = posts.Count;
+
+        int imiCnt = posts.Count(n => Data.Source(n.SourceHandle).Source.Group == SourceGroup.ImiWhite);
+        int unlCnt = posts.Count(n => Data.Source(n.SourceHandle).Source.Group == SourceGroup.Unlabeled);
+        int sbuCnt = posts.Count(n => Data.Source(n.SourceHandle).Source.Group == SourceGroup.OfficialList);
+
+        double imiRate = imiPosts.Count > 0 ? 100.0 * imiCnt / imiPosts.Count : 0;
+        double unlRate = unlPosts.Count > 0 ? 100.0 * unlCnt / unlPosts.Count : 0;
+        double sbuRate = sbuPosts.Count > 0 ? 100.0 * sbuCnt / sbuPosts.Count : 0;
+
+        // Топ-3 канали, де ця техніка спрацьовує найчастіше
+        var topChannels = posts
+            .GroupBy(n => n.SourceHandle)
+            .Select(g => (Source: Data.Source(g.Key), Count: g.Count()))
+            .OrderByDescending(x => x.Count)
+            .Take(3)
+            .ToList();
+
+        // Реальний приклад підсвіченої фрази з корпусу
+        string? sampleQuote = null;
+        string? sampleSource = null;
+        string? sampleNewsId = null;
+        foreach (var p in posts.Take(25))
+        {
+            var det = p.Analysis.Detected.FirstOrDefault(d => d.Code == band.Code);
+            var spanList = (det?.Evidence.Count > 0 ? det.Evidence : p.Analysis.Fragments);
+            if (spanList.Count > 0)
+            {
+                var sp = spanList[0];
+                if (sp.Start >= 0 && sp.Start + sp.Length <= p.Text.Length && sp.Length >= 18)
+                {
+                    sampleQuote = p.Text.Substring(sp.Start, Math.Min(115, sp.Length)).Trim();
+                    if (sp.Length > 115) sampleQuote += "…";
+                    sampleSource = Data.Source(p.SourceHandle).Source.Title;
+                    sampleNewsId = p.Id;
+                    break;
+                }
+            }
+        }
+        if (sampleQuote is null && posts.Count > 0)
+        {
+            var p0 = posts[0];
+            sampleQuote = p0.Title.Length > 105 ? p0.Title[..105] + "…" : p0.Title;
+            sampleSource = Data.Source(p0.SourceHandle).Source.Title;
+            sampleNewsId = p0.Id;
+        }
+
+        return new
+        {
+            Band = band,
+            Tech = t,
+            Posts = posts,
+            Count = count,
+            ShareOfCorpus = 100.0 * count / totalPosts,
+            ImiCnt = imiCnt,
+            UnlCnt = unlCnt,
+            SbuCnt = sbuCnt,
+            ImiRate = imiRate,
+            UnlRate = unlRate,
+            SbuRate = sbuRate,
+            SbuRatioVsImi = imiRate > 0.2 ? sbuRate / imiRate : (sbuRate > 0 ? 5.0 : 1.0),
+            TopChannels = topChannels,
+            SampleQuote = sampleQuote,
+            SampleSource = sampleSource,
+            SampleNewsId = sampleNewsId
+        };
+    }).ToList();
+
+    var topTech = techStats.OrderByDescending(x => x.Count).First();
+    var mostSbuSkewed = techStats.Where(x => x.Count >= 20).OrderByDescending(x => x.SbuRatioVsImi).FirstOrDefault() ?? topTech;
+    double sbuManipRate = sbuPosts.Count > 0 ? 100.0 * sbuPosts.Count(n => n.Analysis.Detected.Any()) / sbuPosts.Count : 0;
+    double imiManipRate = imiPosts.Count > 0 ? 100.0 * imiPosts.Count(n => n.Analysis.Detected.Any()) / imiPosts.Count : 0;
+}
+
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Спектр ПРИЗМИ · 10 технік · таксономія UNLP 2025</div>
+            <div class="pz-label">Спектр ПРИЗМИ · 10 технік · таксономія UNLP 2025 · модель Gemma 2-2B + LoRA</div>
             <h1 class="pz-h1">Техніки маніпуляції</h1>
+            <p class="pz-dim" style="max-width:760px">
+                Розподіл десяти риторичних прийомів впливу по групах Telegram-каналів, топ-джерела для кожного прийому та реальні підсвічені фрагменти з новин за вибраний період.
+            </p>
         </div>
     </header>
 
-    @foreach (var family in Spectrum.Bands.GroupBy(b => b.Family))
+    <!-- 1. ЗВЕДЕНА АНАЛІТИКА ПЕРШОГО ЕКРАНА (KPI STRIP) -->
+    <div class="pz-pol-kpi">
+        <div>
+            <span class="pz-label">Постів з техніками маніпуляції</span>
+            <b class="pz-mono">@manipPosts.Count.ToString("N0")</b>
+            <span class="pz-dim pz-small">@manipShare.ToString("0.0")% з @totalPosts.ToString("N0") постів за @Period.Title</span>
+        </div>
+        <div>
+            <span class="pz-label">Найчастіший прийом</span>
+            <b class="pz-mono" style="color:@topTech.Band.Color">@topTech.Tech.Name</b>
+            <span class="pz-dim pz-small">@topTech.Count.ToString("N0") постів (@topTech.ShareOfCorpus.ToString("0.0")% вибірки)</span>
+        </div>
+        <div>
+            <span class="pz-label">Найбільший перекіс СБУ/РНБО vs ІМІ</span>
+            <b class="pz-mono" style="color:#FF5A36">@mostSbuSkewed.Tech.Name</b>
+            <span class="pz-dim pz-small">у @mostSbuSkewed.SbuRatioVsImi.ToString("0.1")× частіше у списках СБУ/РНБО</span>
+        </div>
+        <div>
+            <span class="pz-label">Контраст груп (СБУ/РНБО vs ІМІ)</span>
+            <b class="pz-mono" style="color:var(--pz-yellow)">@sbuManipRate.ToString("0")% vs @imiManipRate.ToString("0")%</b>
+            <span class="pz-dim pz-small">частка постів з ≥1 технікою у групі</span>
+        </div>
+    </div>
+
+    <!-- 2. ПОРІВНЯЛЬНИЙ ПРОФІЛЬ 10 ТЕХНІК ЗА ГРУПАМИ ДЖЕРЕЛ (ОДРАЗУ НА ПЕРШОМУ ЕКРАНІ) -->
+    <section class="pz-block">
+        <header class="pz-panel-head">
+            <span class="pz-label">Частота застосування кожної техніки за групами джерел (% постів групи, де виявлено прийом)</span>
+            <span class="pz-mono pz-dim pz-small">Клік по назві відкриває детальну сторінку техніки</span>
+        </header>
+        <div class="pz-graph-table-wrap">
+            <table class="pz-graph-table">
+                <thead>
+                    <tr>
+                        <th>Техніка маніпуляції</th>
+                        <th class="is-num">Усього постів</th>
+                        <th>Білий список ІМІ</th>
+                        <th>Без позначки (агрегатори)</th>
+                        <th>Переліки СБУ / РНБО</th>
+                        <th>Топ-канали за цим прийомом</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var st in techStats.OrderByDescending(x => x.SbuRate))
+                    {
+                        double maxRate = Math.Max(15.0, Math.Max(st.ImiRate, Math.Max(st.UnlRate, st.SbuRate)));
+                        <tr>
+                            <td>
+                                <a class="pz-link" href="@($"techniques/{st.Band.Code}")" style="--c:@st.Band.Color">
+                                    <i class="pz-swatch on"></i> <b>@st.Tech.Name</b>
+                                </a>
+                                <div class="pz-dim pz-small">@st.Band.Family</div>
+                            </td>
+                            <td class="is-num pz-mono"><b>@st.Count.ToString("N0")</b></td>
+                            <td style="min-width:135px">
+                                <div class="pz-tech-rate-cell">
+                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.ImiRate / maxRate * 100)%; background:#8AB4F8"></i></span>
+                                    <span class="pz-mono pz-small">@st.ImiRate.ToString("0.1")%</span>
+                                </div>
+                            </td>
+                            <td style="min-width:135px">
+                                <div class="pz-tech-rate-cell">
+                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.UnlRate / maxRate * 100)%; background:#C9C9C2"></i></span>
+                                    <span class="pz-mono pz-small">@st.UnlRate.ToString("0.1")%</span>
+                                </div>
+                            </td>
+                            <td style="min-width:135px">
+                                <div class="pz-tech-rate-cell">
+                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.SbuRate / maxRate * 100)%; background:#FF5A36"></i></span>
+                                    <span class="pz-mono pz-small" style="color:#FF8A6E; font-weight:600">@st.SbuRate.ToString("0.1")%</span>
+                                </div>
+                            </td>
+                            <td class="pz-small">
+                                @for (int idx = 0; idx < st.TopChannels.Count; idx++)
+                                {
+                                    var tc = st.TopChannels[idx];
+                                    if (idx > 0) { <span class="pz-dim"> · </span> }
+                                    <a class="pz-link" href="@($"sources/{tc.Source.Source.Handle}")">@tc.Source.Source.Title</a>
+                                    <span class="pz-mono pz-dim">(@tc.Count)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 3. КАРТКИ 10 ТЕХНІК З ЖИВИМИ ПРИКЛАДАМИ ТА ТОП-ДЖЕРЕЛАМИ -->
+    @foreach (var family in techStats.GroupBy(x => x.Band.Family))
     {
+        var famColor = family.First().Band.Color;
+        var famTotal = family.Sum(x => x.Count);
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">@family.Key</span></header>
+            <header class="pz-family-head" style="--fam-c:@famColor">
+                <div class="pz-family-title">
+                    <i class="pz-family-bar"></i>
+                    <span>@family.Key</span>
+                </div>
+                <span class="pz-mono pz-family-meta">@family.Count() техніки · @famTotal.ToString("N0") спрацювань у періоді</span>
+            </header>
             <div class="pz-tech-grid">
-                @foreach (var band in family)
+                @foreach (var st in family)
                 {
-                    var t = Technique.Get(band.Code);
-                    var n = Period.Filter(Data.NewsWithTechnique(band.Code)).Count();
-                    <a class="pz-tech-card" href="@($"techniques/{band.Code}")" style="--c:@band.Color">
-                        <div class="pz-tech-card-top"><i class="pz-swatch on"></i><b>@t.Name</b><span class="pz-mono pz-dim">@n нов.</span></div>
-                        <p>@t.Description</p>
-                        <Sparkline Data="Data.TechniqueTrend(band.Code)" Color="@band.Color" Height="40" />
-                    </a>
+                    int tot = Math.Max(1, st.Count);
+                    double pImi = 100.0 * st.ImiCnt / tot;
+                    double pUnl = 100.0 * st.UnlCnt / tot;
+                    double pSbu = 100.0 * st.SbuCnt / tot;
+
+                    <div class="pz-tech-card pz-tech-card-rich" style="--c:@st.Band.Color">
+                        <div class="pz-tech-card-top">
+                            <i class="pz-swatch on"></i>
+                            <a class="pz-link" href="@($"techniques/{st.Band.Code}")"><b>@st.Tech.Name</b></a>
+                            <span class="pz-mono pz-dim">@st.Count.ToString("N0") нов.</span>
+                        </div>
+                        <p style="margin-bottom:8px">@st.Tech.Description</p>
+
+                        <!-- Смуга розподілу походження постів (ІМІ / Без позначки / СБУ-РНБО) -->
+                        <div class="pz-tech-group-bar" title="Частка знахідок у групах джерел">
+                            <span style="width:@F(pImi)%; background:#8AB4F8"></span>
+                            <span style="width:@F(pUnl)%; background:#7D7D78"></span>
+                            <span style="width:@F(pSbu)%; background:#FF5A36"></span>
+                        </div>
+                        <div class="pz-mono pz-small" style="display:flex; justify-content:space-between; font-size:11px; color:var(--pz-dim); margin-bottom:10px">
+                            <span style="color:#8AB4F8">ІМІ @pImi.ToString("0")%</span>
+                            <span>Агрег. @pUnl.ToString("0")%</span>
+                            <span style="color:#FF8A6E">СБУ/РНБО @pSbu.ToString("0")%</span>
+                        </div>
+
+                        <!-- Живий приклад виявленого фрагмента прямо на картці -->
+                        @if (st.SampleQuote is not null)
+                        {
+                            <a class="pz-tech-quote" href="@($"news/{st.SampleNewsId}")">
+                                <span class="pz-tech-quote-mark">«@st.SampleQuote»</span>
+                                <span class="pz-mono pz-dim" style="display:block; font-size:10.5px; margin-top:4px">
+                                    — @st.SampleSource · відкрити пост →
+                                </span>
+                            </a>
+                        }
+
+                        <div style="margin-top:auto; padding-top:8px">
+                            <Sparkline Data="Data.TechniqueTrend(st.Band.Code)" Color="@st.Band.Color" Height="36" />
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px">
+                                <span class="pz-dim pz-small">Динаміка за 30 днів</span>
+                                <a class="pz-link pz-small pz-mono" href="@($"techniques/{st.Band.Code}")">Усі приклади (@st.Count) →</a>
+                            </div>
+                        </div>
+                    </div>
                 }
             </div>
         </section>
     }
+
+    <!-- 4. МАТРИЦЯ СПОЛУЧУВАНОСТІ ТЕХНІК (CO-OCCURRENCE 10x10) -->
+    @{
+        var coMatrix = new Dictionary<(string A, string B), int>();
+        int maxPair = 1;
+        foreach (var n in newsInPeriod)
+        {
+            var codes = n.Analysis.Detected.Select(d => d.Code).Distinct().ToList();
+            for (int i = 0; i < codes.Count; i++)
+            {
+                for (int j = 0; j < codes.Count; j++)
+                {
+                    if (i == j) continue;
+                    var key = (codes[i], codes[j]);
+                    int val = coMatrix.GetValueOrDefault(key) + 1;
+                    coMatrix[key] = val;
+                    if (val > maxPair) maxPair = val;
+                }
+            }
+        }
+    }
+
+    <section class="pz-block">
+        <header class="pz-panel-head">
+            <span class="pz-label">Матриця комбінацій прийомів (Co-occurrence) · Скільки разів дві техніки працюють разом в одному пості</span>
+            <span class="pz-mono pz-dim pz-small">Період: @Period.Title</span>
+        </header>
+        <div class="pz-graph-table-wrap">
+            <table class="pz-graph-table">
+                <thead>
+                    <tr>
+                        <th>Техніка</th>
+                        @foreach (var b in Spectrum.Bands)
+                        {
+                            <th class="is-num" title="@Technique.Get(b.Code).Name">
+                                <i class="pz-swatch on" style="--c:@b.Color; display:inline-block; width:8px; height:8px; margin-right:3px"></i>@ShortTech(Technique.Get(b.Code).Name)
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Spectrum.Bands)
+                    {
+                        <tr>
+                            <td>
+                                <a class="pz-link" href="@($"techniques/{row.Code}")" style="--c:@row.Color">
+                                    <i class="pz-swatch on"></i> <b>@Technique.Get(row.Code).Name</b>
+                                </a>
+                            </td>
+                            @foreach (var col in Spectrum.Bands)
+                            {
+                                if (row.Code == col.Code)
+                                {
+                                    <td class="is-num pz-mono pz-dim">—</td>
+                                }
+                                else
+                                {
+                                    int cnt = coMatrix.GetValueOrDefault((row.Code, col.Code));
+                                    double ratio = (double)cnt / maxPair;
+                                    string bg = cnt == 0 ? "transparent" : $"rgba(255, 212, 0, {(0.08 + ratio * 0.42).ToString("0.00", CultureInfo.InvariantCulture)})";
+                                    <td class="is-num pz-mono" style="background:@bg; color:@(ratio >= 0.45 ? "var(--pz-yellow)" : "var(--pz-soft)")">
+                                        @cnt
+                                    </td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
+
+@code {
+    private static string ShortTech(string name) =>
+        name.Length > 7 ? name[..6] + "." : name;
+
+    private static string F(double v) => v.ToString("0.0", CultureInfo.InvariantCulture);
+}

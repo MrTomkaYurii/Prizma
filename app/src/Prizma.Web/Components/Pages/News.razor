@@ -67,6 +67,37 @@
                 <SqiMeter Sqi="_source.Sqi" />
             </a>
 
+            @if (_topic is not null)
+            {
+                var topicNews = Data.News.Where(x => x.TopicId == _topic.Id).OrderBy(x => x.Date).ToList();
+                int idx = topicNews.FindIndex(x => x.Id == _news.Id);
+                if (idx >= 0 && topicNews.Count >= 2)
+                {
+                    var rootPost = topicNews[0];
+                    var rootSrc = Data.Source(rootPost.SourceHandle);
+                    var lagMin = Math.Max(0, (_news.Date - rootPost.Date).TotalMinutes);
+                    <div class="pz-side-block">
+                        <div class="pz-label" style="display:flex; justify-content:space-between">
+                            <span>Позиція в каскаді події</span>
+                            <a class="pz-link pz-small" href="@($"graph/{_topic.Id}")">дерево каскаду →</a>
+                        </div>
+                        <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px">
+                            <div>
+                                <div class="pz-mono" style="font-size:16px; font-weight:700; color:var(--pz-yellow)">#@(idx + 1) з @topicNews.Count</div>
+                                <div class="pz-dim pz-small">порядок публікації</div>
+                            </div>
+                            <div>
+                                <div class="pz-mono" style="font-size:16px; font-weight:700">@(idx == 0 ? "t₀ (старт)" : $"+{lagMin:0} хв")</div>
+                                <div class="pz-dim pz-small">від першоджерела</div>
+                            </div>
+                        </div>
+                        <div class="pz-dim pz-small" style="margin-top:8px">
+                            Першоджерело сюжету: <b style="color:var(--pz-text)">@rootSrc.Source.Title</b> (@rootPost.Date.ToString("dd.MM HH:mm"))
+                        </div>
+                    </div>
+                }
+            }
+
             @if (_news.Photo is null && _news.PhotoUrl is { } url)
             {
                 <div class="pz-side-block pz-photo">

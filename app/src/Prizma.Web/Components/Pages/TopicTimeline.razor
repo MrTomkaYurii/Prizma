@@ -18,6 +18,9 @@
             <div class="pz-label">Хто першим написав · хто підхопив · як змінювалось подання</div>
             <h1 class="pz-h1">Хронологія події</h1>
         </div>
+        <div class="pz-head-actions">
+            <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">Дерево каскаду</MudButton>
+        </div>
     </header>
 
     <ol class="pz-timeline">

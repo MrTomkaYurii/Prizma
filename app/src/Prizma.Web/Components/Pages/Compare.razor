@@ -1,6 +1,7 @@
 @page "/compare"
 @using System.Globalization
 @using Prizma.Domain.Catalog
+@using Prizma.Domain.Sources
 @using Prizma.Web.Demo
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
@@ -8,11 +9,19 @@
 
 <PageTitle>Порівняння джерел — ПРИЗМА</PageTitle>
 
+@{
+    var snap = DiffusionGraphStats.Build(Data, Period);
+    var nodeMap = snap.Nodes.ToDictionary(n => n.Handle, StringComparer.OrdinalIgnoreCase);
+}
+
 <div class="pz-page">
     <header class="pz-page-head">
-        <div><div class="pz-label">До 4 джерел поруч</div><h1 class="pz-h1">Порівняння джерел</h1></div>
+        <div>
+            <div class="pz-label">До 4 джерел поруч · Спектр технік, SQI та роль у каскадах</div>
+            <h1 class="pz-h1">Порівняння джерел</h1>
+        </div>
         <MudSelect T="string" Label="Джерела для порівняння" MultiSelection="true" @bind-SelectedValues="_sel" @bind-SelectedValues:after="Sync"
-                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field pz-f-src" Style="min-width:320px"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field pz-f-src" Style="min-width:min(320px, 100%)"
                    MultiSelectionTextFunc="@(v => $"Обрано: {v.Count} з 4")">
             @foreach (var s in Data.Sources)
             {
@@ -21,13 +30,24 @@
         </MudSelect>
     </header>
 
+    <!-- Швидкі дослідницькі пресети -->
+    <div class="pz-graph-toolbar" style="margin-bottom:18px">
+        <span class="pz-mono pz-dim pz-small">Швидкі пресети порівняння:</span>
+        <div class="pz-seg">
+            <button type="button" @onclick="PresetImiVsSbu">ІМІ проти СБУ / РНБО</button>
+            <button type="button" @onclick="PresetTopOriginators">Ядро першоджерел (ІМІ)</button>
+            <button type="button" @onclick="PresetAggregators">Мега-агрегатори vs Ретранслятори</button>
+        </div>
+    </div>
+
     @if (Chosen.Count < 2)
     {
         <div class="pz-nb-empty"><b>Оберіть щонайменше 2 джерела</b><span class="pz-dim">Наприклад, одне з білого списку ІМІ й одне з переліку СБУ / РНБО.</span></div>
     }
     else
     {
-        <div class="pz-cmp" style="grid-template-columns: 200px repeat(@Chosen.Count, minmax(0, 1fr))">
+        <div class="pz-cmp-scroll">
+        <div class="pz-cmp" style="grid-template-columns: minmax(160px, 210px) repeat(@Chosen.Count, minmax(185px, 1fr))">
             <div class="pz-cmp-k"></div>
             @foreach (var (s, i) in Chosen.Select((s, i) => (s, i)))
             {
@@ -39,6 +59,35 @@
 
             <div class="pz-cmp-k">Індекс якості SQI</div>
             @foreach (var s in Chosen) { <div class="pz-cmp-v"><SqiMeter Sqi="s.Sqi" Large="true" /></div> }
+
+            <div class="pz-cmp-k">Частка першоджерела (t₀)</div>
+            @foreach (var s in Chosen)
+            {
+                var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
+                <div class="pz-cmp-v pz-mono">
+                    <b style="color:var(--pz-yellow); font-size:15px">@(dn?.OriginatorShare.ToString("0.0") ?? "—")%</b>
+                    <span class="pz-dim pz-small" style="margin-left:6px">стартів сюжету</span>
+                </div>
+            }
+
+            <div class="pz-cmp-k">Медіанна затримка (+Δt)</div>
+            @foreach (var s in Chosen)
+            {
+                var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
+                <div class="pz-cmp-v pz-mono">
+                    <b>+@(dn?.MedianLagMinutes.ToString("0.0") ?? "—") хв</b>
+                    <span class="pz-dim pz-small" style="margin-left:6px">від першоджерела</span>
+                </div>
+            }
+
+            <div class="pz-cmp-k">Маніпулятивний підхват</div>
+            @foreach (var s in Chosen)
+            {
+                var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
+                <div class="pz-cmp-v pz-mono" style="color:@((dn?.ManipulativePickupShare ?? 0) >= 50 ? "#FF5A36" : "var(--pz-soft)")">
+                    <b>@(dn?.ManipulativePickupShare.ToString("0.0") ?? "—")%</b>
+                </div>
+            }
 
             <div class="pz-cmp-k">Спектр технік</div>
             @foreach (var s in Chosen) { <div class="pz-cmp-v"><SpectrumStrip Share="DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))" Height="12" /></div> }
@@ -55,6 +104,58 @@
                 }
             }
         </div>
+        </div>
+
+        <!-- Прямі каскадні переходи між обраними джерелами -->
+        var chosenSet = Chosen.Select(c => c.Source.Handle).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var pairEdges = snap.Edges
+            .Where(e => chosenSet.Contains(e.SourceHandle) && chosenSet.Contains(e.TargetHandle))
+            .OrderByDescending(e => e.CascadeCount)
+            .ToList();
+        <section class="pz-block">
+            <header class="pz-panel-head">
+                <span class="pz-label">Прямі переходи сюжетів між обраними джерелами (A → B у часових каскадах)</span>
+                <a class="pz-link pz-small" href="graph">відкрити повний граф →</a>
+            </header>
+            @if (pairEdges.Count == 0)
+            {
+                <p class="pz-dim pz-small">Прямих каскадних переходів між цією парою в поточному вікні не зафіксовано (вони працюють через посередників-агрегаторів).</p>
+            }
+            else
+            {
+                <div class="pz-graph-table-wrap">
+                    <table class="pz-graph-table">
+                        <thead>
+                            <tr>
+                                <th>Маршрут запозичення (A → B)</th>
+                                <th class="is-num">Спільних каскадів</th>
+                                <th class="is-num">Медіанний лаг Δt</th>
+                                <th class="is-num">Маніпулятивних</th>
+                                <th class="is-num">Сплески ≤20 хв</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var pe in pairEdges)
+                            {
+                                <tr>
+                                    <td>
+                                        <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(pe.SourceGroup)"></i>
+                                        <b>@pe.SourceName</b>
+                                        <span class="pz-mono" style="color:var(--pz-yellow); margin:0 6px">→</span>
+                                        <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(pe.TargetGroup)"></i>
+                                        <b>@pe.TargetName</b>
+                                    </td>
+                                    <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">@pe.CascadeCount</td>
+                                    <td class="is-num pz-mono">+@pe.MedianLagMinutes.ToString("0.0") хв</td>
+                                    <td class="is-num pz-mono" style="color:#FF5A36">@pe.ManipulativeCascadeCount</td>
+                                    <td class="is-num pz-mono">@pe.Burst15MinCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
 
         <section class="pz-block">
             <header class="pz-panel-head"><span class="pz-label">Кількість виявлених технік по днях (усі пости джерела) · 30 днів</span>@if (!Data.IsReal) { <span class="pz-demo">ДЕМО-ДАНІ</span> }</header>
@@ -87,7 +188,6 @@
 @code {
     [SupplyParameterFromQuery(Name = "s")] public string? S { get; set; }
 
-    // Кольори джерел — нейтральні, щоб не плутати з кольорами технік спектра
     private static readonly string[] Palette = ["#F2F2EC", "#FFD400", "#8AB4F8", "#C9A0FF"];
     private IReadOnlyCollection<string> _sel = [];
 
@@ -100,6 +200,28 @@
     {
         if (_sel.Count > 4) _sel = _sel.Take(4).ToList();
         Nav.NavigateTo(Nav.GetUriWithQueryParameter("s", string.Join(",", _sel)), replace: true);
+    }
+
+    private void PresetImiVsSbu()
+    {
+        var imi = Data.Sources.Where(s => s.Source.Group == SourceGroup.ImiWhite).Take(2).Select(s => s.Source.Handle);
+        var off = Data.Sources.Where(s => s.Source.Group == SourceGroup.OfficialList).Take(2).Select(s => s.Source.Handle);
+        _sel = imi.Concat(off).Take(4).ToList();
+        Sync();
+    }
+
+    private void PresetTopOriginators()
+    {
+        _sel = Data.Sources.Where(s => s.Source.Group == SourceGroup.ImiWhite).Take(4).Select(s => s.Source.Handle).ToList();
+        Sync();
+    }
+
+    private void PresetAggregators()
+    {
+        var unl = Data.Sources.Where(s => s.Source.Group == SourceGroup.Unlabeled).Take(2).Select(s => s.Source.Handle);
+        var off = Data.Sources.Where(s => s.Source.Group == SourceGroup.OfficialList).Take(2).Select(s => s.Source.Handle);
+        _sel = unl.Concat(off).Take(4).ToList();
+        Sync();
     }
 
     private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);

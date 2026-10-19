@@ -28,6 +28,7 @@
             <NavLink href="techniques">Техніки</NavLink>
             <NavLink href="narratives">Наративи</NavLink>
             <NavLink href="politics">Політика</NavLink>
+            <NavLink href="graph">Граф</NavLink>
             <NavLink href="analyze">Аналіз тексту</NavLink>
         </nav>
 
@@ -65,7 +66,8 @@
                 <NavLink href="sources">Джерела</NavLink>
                 <NavLink href="techniques">Техніки</NavLink>
                 <NavLink href="narratives">Наративи</NavLink>
-            <NavLink href="politics">Політика</NavLink>
+                <NavLink href="politics">Політика</NavLink>
+                <NavLink href="graph">Граф</NavLink>
                 <NavLink href="analyze">Аналіз тексту</NavLink>
                 <NavLink href="compare">Порівняння джерел</NavLink>
                 <NavLink href="method">Методологія</NavLink>
@@ -127,7 +129,7 @@
         get
         {
             var path = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
-            string[] on = ["/", "/sources", "/techniques", "/narratives", "/politics", "/search", "/compare"];
+            string[] on = ["/", "/sources", "/techniques", "/narratives", "/politics", "/graph", "/search", "/compare"];
             return on.Any(x => x == "/" ? path == "/" : path == x || path.StartsWith(x + "/"));
         }
     }

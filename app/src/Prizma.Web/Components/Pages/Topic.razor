@@ -22,6 +22,7 @@
         <div class="pz-head-actions">
         <ExportBar FileName="@($"prizma_topic_{_topic.Id}.csv")" BuildCsv="BuildCsv" ReportHref="@($"report/topic/{_topic.Id}")" />
         <ShareBar Path="@($"topics/{_topic.Id}")" Text="@($"Тема «{_topic.Title}» у ПРИЗМІ")" />
+        <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">Граф каскаду</MudButton>
         <MudButton Href="@($"topics/{_topic.Id}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">Хронологія події</MudButton>
         </div>
     </header>
