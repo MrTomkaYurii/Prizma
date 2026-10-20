@@ -34,13 +34,16 @@ def main():
     ap.add_argument("--until", default="2026-10-20")
     ap.add_argument("--per-day", type=int, default=20)
     ap.add_argument("--every", type=int, default=30)
+    ap.add_argument("--db", default=str(DB), help="база (статті або спростування)")
+    ap.add_argument("--log", default=str(LOG), help="журнал збору")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    db, log = Path(a.db), Path(a.log)
     days = (date.fromisoformat(a.until) - date.fromisoformat(a.since)).days + 1
     start = time.time()
     first_total = None
     while True:
-        con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True, timeout=30)
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
         rows = con.execute(
             "SELECT c.handle, c.grp, "
             " SUM(p.source != 'alt'), SUM(p.source != 'alt' AND p.alt_url IS NOT NULL), "
@@ -53,7 +56,7 @@ def main():
         first_total = total if first_total is None else first_total
         rate = (total - first_total) / max((time.time() - start) / 60, 1e-9)
         os.system("cls" if os.name == "nt" else "clear")
-        print(f"ЗБІР СТАТЕЙ · запуск {a.run} · період {a.since} — {a.until} ({days} дн.) · {time.strftime('%H:%M:%S')}\n")
+        print(f"ЗБІР · {db.name} · запуск {a.run} · період {a.since} — {a.until} ({days} дн.) · {time.strftime('%H:%M:%S')}\n")
         print(f"{'сайт':<24}{'група':<11}{'статей':>7}{'пари':>6}  {'покриття днів':<34}{'відкинуто':>9}")
         print("─" * 93)
         for h, g, n, pairs, d in rows:
@@ -62,8 +65,8 @@ def main():
                   f"{fails.get(h, 0):>9}")
         print("─" * 93)
         print(f"Усього статей: {total} · швидкість: {rate:.0f} статей/хв (з моменту відкриття вікна)")
-        if LOG.exists():
-            tail = LOG.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-3:]
+        if log.exists():
+            tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-3:]
             print("\nОстанні рядки журналу:\n  " + "\n  ".join(t[:110] for t in tail))
             if any(t.startswith("Збережено статей") for t in tail):
                 print("\n✅ Збір завершено.")

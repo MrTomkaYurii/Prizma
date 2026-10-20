@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS posts (
     lang TEXT,                    -- uk / ru / … (з <html lang> або hreflang)
     alt_url TEXT,                 -- іншомовна версія тієї самої статті
     run TEXT,                     -- назва запуску збору
+    verdict TEXT,                 -- вердикт фактчекера з заголовка («фейк», «маніпуляція», …); для новин — порожньо
     PRIMARY KEY (channel, msg_id)
 );
 CREATE INDEX IF NOT EXISTS idx_posts_date ON posts(date);
@@ -102,6 +103,8 @@ def connect(path: Path = DB_PATH) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path, timeout=60, check_same_thread=False)
     con.executescript(SCHEMA)
+    if "verdict" not in {r[1] for r in con.execute("PRAGMA table_info(posts)")}:   # бази, створені до кроку 11
+        con.execute("ALTER TABLE posts ADD COLUMN verdict TEXT")
     return con
 
 
@@ -116,8 +119,8 @@ def url_id(u: str) -> int:
     return int(hashlib.sha1(norm_url(u).encode()).hexdigest()[:15], 16)
 
 
-def load_sites(only: list[str] | None = None) -> list[dict]:
-    with open(SITES_CSV, encoding="utf-8") as f:
+def load_sites(only: list[str] | None = None, registry: Path = SITES_CSV) -> list[dict]:
+    with open(registry, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     if only:
         rows = [r for r in rows if any(o in r["handle"] for o in only)]
@@ -276,17 +279,33 @@ def paragraphs(text: str) -> list[str]:
     return out
 
 
+VERDICT = re.compile(r"^\s*(фейк|фотофейк|відеофейк|маніпуляція|неправда|напівправда|правда|перебільшення|"
+                     r"фейк|манипуляция|неправда|полуправда|fake|manipulation)\b", re.I)
+VERDICT_URL = {"feiki": "фейк", "pravda": "правда"}
+
+
+def verdict_of(title: str | None, url: str) -> str | None:
+    """Вердикт фактчекера: з початку заголовка («Фейк: …») або з розділу в адресі (behindthenews: /feiki/, /pravda/)."""
+    m = VERDICT.match(title or "")
+    if m:
+        return m.group(1).lower()
+    for k, v in VERDICT_URL.items():
+        if f"/{k}/" in url:
+            return v
+    return None
+
+
 def save(con, site: Site, art: dict, source: str, run: str, date_hint: str | None, alt_url: str | None = None) -> bool:
     date = art["date"] if art["date"] and not art["date"].endswith("T00:00:00+00:00") else (date_hint or art["date"])
     if not date:
         return False
     mid = url_id(art["url"])
     row = (site.handle, mid, date, art["text"], 1 if art["photo_url"] else 0, art["photo_url"], source, now(),
-           "web", norm_url(art["url"]), art["title"], art["lang"], alt_url, run)
+           "web", norm_url(art["url"]), art["title"], art["lang"], alt_url, run, verdict_of(art["title"], art["url"]))
     paras = paragraphs(art["text"])
     with _db_lock:
         con.execute("INSERT OR IGNORE INTO posts (channel, msg_id, date, text, has_photo, photo_url, source, collected_at, "
-                    "kind, url, title, lang, alt_url, run) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
+                    "kind, url, title, lang, alt_url, run, verdict) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
         con.executemany("INSERT OR IGNORE INTO article_paragraphs VALUES (?,?,?,?)",
                         [(site.handle, mid, i, p) for i, p in enumerate(paras)])
         con.commit()
@@ -336,6 +355,9 @@ def collect_site(row: dict, con, args) -> dict:
         st["found"] = len(cands)
         have = known_urls(con, row["handle"])
         cands = [(u, d) for u, d in cands if norm_url(u) not in have and not EN_PATH.search(u)]
+        if row.get("url_filter"):                         # лише потрібні розділи сайту (напр. лише спростування)
+            rx = re.compile(row["url_filter"])
+            cands = [(u, d) for u, d in cands if rx.search(u)]
         if args.mode == "archive":
             cands = sample_per_day(cands, args.per_day)
         if args.limit:
@@ -357,7 +379,7 @@ def collect_site(row: dict, con, args) -> dict:
                 fail(con, row["handle"], u, "short")
                 continue
             dt = (art["date"] if art["date"] and not art["date"].endswith("T00:00:00+00:00") else d or art["date"]) or ""
-            if art["lang"] not in ("uk", "ru") or not (lo <= dt[:10] <= hi):
+            if art["lang"] not in args.langs or not (lo <= dt[:10] <= hi):
                 st["skipped_filter"] = st.get("skipped_filter", 0) + 1
                 fail(con, row["handle"], u, f"filter lang={art['lang']} date={dt[:10]}")
                 continue
@@ -403,13 +425,18 @@ def main(argv=None):
     ap.add_argument("--delay", type=float, default=1.5, help="пауза між запитами до одного сайту, с")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--rss-days", type=int, default=7, help="режим rss: брати статті не старші за N днів")
+    ap.add_argument("--registry", default=str(SITES_CSV), help="реєстр сайтів (CSV)")
+    ap.add_argument("--db", default=str(DB_PATH), help="база для збереження")
+    ap.add_argument("--langs", default="uk,ru", help="мови, які зберігаємо")
+    ap.add_argument("--reports", default="m10_online_media", help="тека звітів у reports/")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
-    con = connect()
+    args.langs = args.langs.split(",")
+    con = connect(Path(args.db))
     t0 = time.time()
     with ThreadPoolExecutor(args.workers) as ex:
-        stats = list(ex.map(lambda r: collect_site(r, con, args), load_sites(args.sites)))
-    out = REPORTS_DIR / "m10_online_media" / args.run
+        stats = list(ex.map(lambda r: collect_site(r, con, args), load_sites(args.sites, Path(args.registry))))
+    out = REPORTS_DIR / args.reports / args.run
     out.mkdir(parents=True, exist_ok=True)
     summary = {"run": args.run, "mode": args.mode, "since": args.since, "until": args.until, "per_day": args.per_day,
                "started": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),

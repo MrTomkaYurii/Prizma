@@ -53,6 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--limit", type=int, default=0, help="макс. статей (для проби)")
+    ap.add_argument("--newest", action="store_true", help="спершу найсвіжіші статті (для застосунку)")
     ap.add_argument("--batch", type=int, default=64, help="абзаців за один виклик моделей")
     ap.add_argument("--max-par", type=int, default=40, help="макс. абзаців на статтю (дуже довгі лонгріди обрізаємо)")
     a = ap.parse_args()
@@ -61,7 +62,7 @@ def main():
     con.executescript(SCHEMA)
     todo = con.execute(
         "SELECT p.channel, p.msg_id, p.title FROM posts p WHERE NOT EXISTS (SELECT 1 FROM article_scores s "
-        "WHERE s.channel = p.channel AND s.msg_id = p.msg_id AND s.run = ?) ORDER BY p.date" +
+        "WHERE s.channel = p.channel AND s.msg_id = p.msg_id AND s.run = ?) ORDER BY p.date" + (" DESC" if a.newest else "") +
         (f" LIMIT {a.limit}" if a.limit else ""), (a.run,)).fetchall()
     print(f"Статей до оцінювання: {len(todo)}", flush=True)
     if not todo:

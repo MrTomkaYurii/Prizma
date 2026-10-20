@@ -1,0 +1,5 @@
+handle,title,url,group,ref_label,reference,feed,sitemap,lang_versions,paired_channel,url_filter,notes
+web:stopfake.org,StopFake,https://www.stopfake.org,factchecker,,,https://www.stopfake.org/uk/feed/,https://www.stopfake.org/sitemap.xml,uk;ru,,stopfake\.org/(uk|ru)/,вердикт у заголовку («Фейк:», «Маніпуляція:»)
+web:voxukraine.org,VoxCheck (VoxUkraine),https://voxukraine.org,factchecker,,,https://voxukraine.org/feed,https://voxukraine.org/sitemap.xml,uk;ru,,voxukraine\.org/(ru/)?(fejk|manipulyats|nepravda|napivpravda|propagand|feyk),стрічка змішана (аналітика + VoxCheck) — беремо лише спростування за адресою
+web:behindthenews.ua,Behind the News,https://behindthenews.ua,factchecker,,,,https://behindthenews.ua/sitemap.xml,uk,,behindthenews\.ua/(feiki|pravda)/,RSS немає; /feiki/ — фейки, /pravda/ — підтверджене (корисні негативні приклади)
+web:cpd.gov.ua,Центр протидії дезінформації,https://cpd.gov.ua,state,,,https://cpd.gov.ua/feed/,https://cpd.gov.ua/sitemap.xml,uk,,,державна установа (РНБО); не незалежний фактчекер — позначаємо окремо
