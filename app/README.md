@@ -1,18 +1,16 @@
 # Застосунок ПРИЗМА (.NET 10, Blazor Server + MudBlazor 9)
 
-**Стан (15.10.2026): реальні дані.** Якщо є база `C:\prizma\datapppp_vN.sqlite` (збирає
-`research/08_app/export_app_db.py`), сторінки показують 28 реальних каналів і результати власних моделей
-(`Infrastructure/AppDb/AppDbReader.cs` → `Web/Demo/RealData.cs`). Без бази — вигадані чернеткові дані (`Demo/*`).
-«Аналіз тексту» поки на демо-аналізаторі (потрібен FastAPI з моделями).
+**Стан (19.10.2026): реальні дані + повна Clean Architecture / CQRS.** Якщо є база `C:\prizma\data\app\app_vN.sqlite` (збирає
+`research/08_app/export_app_db.py`), сторінки показують 28 реальних каналів, граф каскадного поширення сюжетів (`research/09_diffusion_graph/`) і результати власних моделей (`Prizma.Application` → `Prizma.Infrastructure`).
 
 ## Архітектура (Clean Architecture)
 | Проєкт | Роль | Стан |
 |---|---|---|
 | `src/Prizma.Domain` | сутності: каталог технік і наративів (`Catalog/`), джерело й SQI (`Sources/`), аналіз поста (`Analysis/`) | ✅ |
-| `src/Prizma.Application` | сценарії через **Mediator 3 (martinothamar)** — не MediatR (платний); FluentValidation | порожній |
-| `src/Prizma.Infrastructure` | доступ до БД і до Python-сервісу моделей (FastAPI) | порожній |
-| `src/Prizma.Web` | інтерфейс: `Components/Pages` (сторінки), `Components/Ui` (призма, спектр технік), `Demo/` (чернеткові дані), `wwwroot/` (стилі) | ✅ чернетка |
-| `tests/Prizma.Tests` | тести | — |
+| `src/Prizma.Application` | CQRS-сценарії через **Mediator 3 (martinothamar)**: `AnalyzeTextCommand`, `AnalyzeUrlCommand`, `GetSourcesQuery`, `CompareSourcesQuery`, `SearchCorpusQuery`, конвеєр `ValidationBehavior` (`FluentValidation`), абстракції `ICorpusRepository` та `ITextAnalysisGateway` | ✅ |
+| `src/Prizma.Infrastructure` | реалізація репозиторію `SqliteCorpusRepository` (`AppDb/AppDbReader.cs`) та шлюзу моделей `ModelAnalysisGateway` (`ModelService/ModelServiceClient.cs`, `PostAnalysisMapper.cs`) | ✅ |
+| `src/Prizma.Web` | інтерфейс: `Components/Pages` (20 адаптивних сторінок, включно з `/graph` та `/graph/{Id}`), `Components/Ui` (призма, спектр технік), `wwwroot/` (стилі) | ✅ |
+| `tests/Prizma.Tests` | модульні тести домену, конвеєра Mediator 3 та валідаторів FluentValidation (`ApplicationCqrsTests.cs`) | ✅ |
 
 ## Принципи (рішення автора)
 - Усе в реальному часі роблять **власні навчені моделі** (Python, `research/`), результати пишуться в БД, застосунок
@@ -22,16 +20,10 @@
   шрифти Unbounded / Inter / JetBrains Mono.
 
 ## Сторінки
-Теми (головна) · Тема · Новина · Наживо · Джерела · Джерело · Порівняння · Техніки · Наративи · Пошук (Ctrl+K) ·
-Аналіз тексту · Кабінет · Вхід · Сповіщення · Модерація · Звіти PDF/CSV · Про проєкт · Конфіденційність · Умови.
+Теми (головна) · Тема · Хроніка теми · Граф поширення (`/graph`) · Дерево каскаду (`/graph/{Id}`) · Новина · Наживо · Джерела · Джерело · Порівняння · Техніки · Наративи · Політики · Пошук (Ctrl+K) · Аналіз тексту · Кабінет · Вхід · Сповіщення · Модерація · Про проєкт.
 
-## Запуск
+## Запуск та тестування
+```powershell
+dotnet test app/Prizma.slnx                        # модульні тести Clean Architecture / CQRS
+dotnet run --project app/src/Prizma.Web            # http://localhost:5093
 ```
-dotnet run --project src/Prizma.Web        # http://localhost:5093
-```
-або в Claude Code: `.claude/launch.json` → `prizma-web`. .NET SDK 10.0.401.
-
-## Далі
-Application/Infrastructure через Mediator → БД (PostgreSQL / SQLite з `C:\prizma\data\analysis.sqlite`) →
-Python FastAPI з моделями (оцінка поста/URL, SQI-E → JSON) → заміна `Demo/*` реальними даними.
-Розгортання: захист — десктоп + тунель; постійно — VPS 16 ГБ без GPU або гібрид (моделі вдома, VPS — лише застосунок і БД).

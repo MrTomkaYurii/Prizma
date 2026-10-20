@@ -1,10 +1,13 @@
 @page "/analyze"
+@using FluentValidation
+@using Mediator
+@using Prizma.Application.Abstractions
+@using Prizma.Application.Analysis
 @using Prizma.Domain.Analysis
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
-@inject DemoAnalyzer Analyzer
+@inject IMediator Mediator
 @inject DraftData Data
-@inject Prizma.Infrastructure.ModelService.ModelServiceClient Service
 
 <PageTitle>Аналіз тексту — ПРИЗМА</PageTitle>
 
@@ -27,8 +30,8 @@
             @if (_urlError is not null) { <p class="pz-note" style="color:#FF8A6E">@_urlError</p> }
             @if (_urlSource is { } us)
             {
-                <p class="pz-note">Проаналізовано: <b>@us.Title</b>@(us.Site is { } site ? $" · {site}" : "")@(us.Date is { } dt ? $" · {dt[..Math.Min(10, dt.Length)]}" : "")@(_urlChunks > 1 ? $" · {_urlChunks} частин" : "")
-                    @if (us.InDb && us.Channel is { } ch && us.MsgId is { } mid && Data.News.Any(n => n.Id == $"{ch}.{mid}"))
+                <p class="pz-note">Проаналізовано: <b>@us.Title</b>@(us.Site is { } site ? $" · {site}" : "")@(us.PublishedDate is { } dt ? $" · {dt[..Math.Min(10, dt.Length)]}" : "")@(_urlChunks > 1 ? $" · {_urlChunks} частин" : "")
+                    @if (us.ExistsInCorpus && us.Channel is { } ch && us.MessageId is { } mid && Data.News.Any(n => n.Id == $"{ch}.{mid}"))
                     {
                         <text> · </text><a class="pz-link" href="@($"news/{ch}.{mid}")">відкрити в стрічці ПРИЗМИ</a>
                     }
@@ -40,13 +43,14 @@
             <MudTextField T="string" @bind-Value="_text" Variant="Variant.Outlined" Lines="9" MaxLines="18" Sizing="InputSizing.Auto"
                           Placeholder="Вставте текст поста чи статті…" Class="pz-field pz-textarea" Immediate="true"
                           MaxLength="20000" OnKeyDown="OnKey" />
+            @if (_textError is not null) { <p class="pz-note" style="color:#FF8A6E">@_textError</p> }
         }
 
         <div class="pz-examples">
             <span class="pz-label">Приклади</span>
             @foreach (var (title, sample) in Samples)
             {
-                <button class="pz-chip" @onclick="() => { _urlMode = false; _text = sample; }">@title</button>
+                <button class="pz-chip" @onclick="() => { _urlMode = false; _text = sample; _textError = null; }">@title</button>
             }
         </div>
 
@@ -116,28 +120,9 @@
 @code {
     private string? _text, _url;
     private bool _urlMode, _busy, _real;
-    private string? _urlError;
-    private Prizma.Infrastructure.ModelService.UrlSource? _urlSource;
+    private string? _urlError, _textError;
+    private AnalyzedUrlSourceDto? _urlSource;
     private int _urlChunks;
-
-    private async Task RunUrl()
-    {
-        if (_busy || string.IsNullOrWhiteSpace(_url)) return;
-        _busy = true; _urlError = null; _urlSource = null;
-        try
-        {
-            var u = await Service.AnalyzeUrlAsync(_url.Trim());
-            if (u.Error is not null || u.Result is not { } r || u.Text is null) { _urlError = u.Error ?? "Не вдалося проаналізувати."; return; }
-            _real = true;
-            _urlSource = u.Source; _urlChunks = u.Chunks;
-            _text = u.Text;
-            _result = RealData.ToAnalysis(u.Text, r.Lang, r.Techniques, r.Detected, r.Spans, r.RelevantP, r.Narratives, r.Targets,
-                $"{r.Models.GetValueOrDefault("techniques")} · {r.Models.GetValueOrDefault("targets")}");
-            _history.Insert(0, _result);
-            if (_history.Count > 8) _history.RemoveAt(_history.Count - 1);
-        }
-        finally { _busy = false; }
-    }
     private PostAnalysis? _result;
     private readonly List<PostAnalysis> _history = [];
 
@@ -153,22 +138,51 @@
         if (e.Key == "Enter" && (e.CtrlKey || e.MetaKey)) await Run();
     }
 
+    private async Task RunUrl()
+    {
+        if (_busy || string.IsNullOrWhiteSpace(_url)) return;
+        _busy = true; _urlError = null; _urlSource = null;
+        try
+        {
+            var outcome = await Mediator.Send(new AnalyzeUrlCommand(_url));
+            if (!outcome.IsSuccess || outcome.Analysis is null)
+            {
+                _urlError = outcome.ErrorMessage ?? "Не вдалося проаналізувати.";
+                return;
+            }
+            _real = true;
+            _urlSource = outcome.Source;
+            _urlChunks = outcome.ChunksCount;
+            _text = outcome.Analysis.Text;
+            _result = outcome.Analysis;
+            _history.Insert(0, _result);
+            if (_history.Count > 8) _history.RemoveAt(_history.Count - 1);
+        }
+        catch (ValidationException vex)
+        {
+            _urlError = string.Join(" ", vex.Errors.Select(e => e.ErrorMessage));
+        }
+        finally { _busy = false; }
+    }
+
     private async Task Run()
     {
         if (_urlMode) { await RunUrl(); return; }
         if (_busy || string.IsNullOrWhiteSpace(_text)) return;
-        _busy = true;
+        _busy = true; _textError = null;
         try
         {
-            var text = _text.Trim();
-            var r = await Service.AnalyzeAsync(text);
-            _real = r is not null;
-            _result = r is null ? await Analyzer.AnalyzeAsync(text)
-                : RealData.ToAnalysis(text, r.Lang, r.Techniques, r.Detected, r.Spans, r.RelevantP, r.Narratives, r.Targets,
-                    $"{r.Models.GetValueOrDefault("techniques")} · {r.Models.GetValueOrDefault("targets")}");
+            var outcome = await Mediator.Send(new AnalyzeTextCommand(_text));
+            _real = outcome.FromTrainedModels;
+            _result = outcome.Analysis;
             _history.Insert(0, _result);
             if (_history.Count > 8) _history.RemoveAt(_history.Count - 1);
+        }
+        catch (ValidationException vex)
+        {
+            _textError = string.Join(" ", vex.Errors.Select(e => e.ErrorMessage));
         }
         finally { _busy = false; }
     }
 }
+

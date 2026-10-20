@@ -693,3 +693,42 @@ h1:focus, h1:focus-visible { outline: none; }
     }
 }
 
+/* Картки математичного апарату на /method */
+.pz-math-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.pz-math-card {
+    background: var(--pz-panel-2);
+    border: 1px solid var(--pz-line);
+    border-left: 3px solid var(--pz-hl);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.pz-math-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 14px;
+}
+.pz-math-formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--pz-ink);
+    background: #08080A;
+    border: 1px solid var(--pz-line);
+    padding: 10px 14px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+@media (max-width: 900px) {
+    .pz-math-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
