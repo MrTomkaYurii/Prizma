@@ -1,0 +1,23 @@
+handle,title,url,group,ref_label,reference,feed,sitemap,lang_versions,paired_channel,notes
+web:suspilne.media,Суспільне Новини,https://suspilne.media,imi_white,high,imi2026white,https://suspilne.media/rss/all.rss,https://suspilne.media/suspilne/sitemap/sitemap.xml,uk,suspilnenews,архів неповний: lastmod у sitemap — дата зміни, а не публікації
+web:pravda.com.ua,Українська правда,https://www.pravda.com.ua,imi_white,high,imi2026white,https://www.pravda.com.ua/rss,https://www.pravda.com.ua/sitemap/sitemap.xml,uk;ru,ukrpravda_news,
+web:ukrinform.ua,Укрінформ,https://www.ukrinform.ua,imi_white,high,imi2026white,https://www.ukrinform.ua/rss/block-lastnews,https://www.ukrinform.ua/sitemap.xml,uk,ukrinform_news,
+web:hromadske.ua,hromadske,https://hromadske.ua,imi_white,high,imi2026white,,https://hromadske.ua/sitemap.xml,uk;ru,hromadske_ua,RSS немає — нові статті з sitemap/latest.xml
+web:babel.ua,Бабель,https://babel.ua,imi_white,high,imi2026white,https://babel.ua/rss.xml,https://babel.ua/sitemap_full.xml,uk;ru,babel,
+web:nv.ua,NV,https://nv.ua,imi_white,high,imi2026white,https://nv.ua/ukr/rss/all.xml,https://nv.ua/sitemap_v2/sitemap.xml,uk;ru,nvua_official,
+web:espreso.tv,Еспресо,https://espreso.tv,imi_white,high,imi2026white,https://espreso.tv/rss,https://espreso.tv/sitemap.xml,uk,espresotb,архіву немає: sitemap.xml переадресовує сам на себе — лише RSS
+web:zn.ua,ZN.UA,https://zn.ua,imi_white,high,imi2026white,https://zn.ua/ukr/rss/full/,https://zn.ua/pub/sitemaps/sitemap_index.xml,uk;ru,znua_live,
+web:texty.org.ua,Тексти,https://texty.org.ua,imi_white,high,imi2026white,https://texty.org.ua/articles/feed.xml,https://texty.org.ua/sitemap.xml,uk,textyorgua,
+web:slovoidilo.ua,Слово і Діло,https://www.slovoidilo.ua,imi_white,high,imi2026white,https://www.slovoidilo.ua/rss.xml,https://www.slovoidilo.ua/sitemap_index_uk.xml,uk;ru,slovo_i_dilo,
+web:novynarnia.com,Новинарня,https://novynarnia.com,imi_white,high,imi2026white,https://novynarnia.com/rss,https://novynarnia.com/sitemap_index.xml,uk,novynarnia,
+web:tyzhden.ua,Український тиждень,https://tyzhden.ua,imi_white,high,imi2026white,https://tyzhden.ua/rss,https://tyzhden.ua/wp-sitemap.xml,uk,tyzhdenua,
+web:rubryka.com,Рубрика,https://rubryka.com,imi_white,high,imi2026white,https://rubryka.com/rss,https://rubryka.com/sitemap_index.xml,uk;ru,rubryka,архіву немає: sitemap за захистом Cloudflare (не обходимо) — лише RSS
+web:radiosvoboda.org,Радіо Свобода,https://www.radiosvoboda.org,imi_white,high,imi2026white,https://www.radiosvoboda.org/api/zrqiteuuir,https://www.radiosvoboda.org/sitemap.xml,uk,radiosvoboda,наш канал — російськомовна редакція; сайт — українська
+web:lb.ua,LB.ua,https://lb.ua,imi_white,high,imi2026white,https://lb.ua/rss/ukr/news.xml,https://lb.ua/sitemap.xml,uk,,немає пари серед каналів
+web:graty.me,Ґрати,https://graty.me,imi_white,high,imi2026white,https://graty.me/feed/,https://graty.me/sitemap.xml,uk,,немає пари серед каналів
+web:hromadske.radio,Громадське радіо,https://hromadske.radio,imi_white,high,imi2026white,https://hromadske.radio/feed,https://hromadske.radio/sitemap.xml,uk,,немає пари серед каналів
+web:unian.ua,УНІАН,https://www.unian.ua,unlabeled,,,https://www.unian.ua/rss,https://www.unian.ua/sitemap.xml,uk;ru,uniannet,поза білим списком ІМІ
+web:rbc.ua,РБК-Україна,https://www.rbc.ua,unlabeled,,,https://www.rbc.ua/static/rss/all.ukr.rss.xml,https://www.rbc.ua/static/sitemap/sitemap.index.xml,uk;ru,,поза білим списком ІМІ; адресу укр. стрічки перевірити
+web:focus.ua,Фокус,https://focus.ua,unlabeled,,,https://focus.ua/uk/modules/rss.php,https://focus.ua/sitemap.xml,uk;ru,,поза білим списком ІМІ
+web:ukraina.ru,Украина.ру,https://ukraina.ru,sanctioned,low,rnbo2021ru,https://ukraina.ru/export/rss2/archive/index.xml,https://ukraina.ru/sitemap_article_index.xml,ru,,санкції РНБО 2021 (указ 24.03.2021); доступний без обходу блокування
+web:ria.ru,РИА Новости,https://ria.ru,sanctioned,low,rnbo2021ru,https://ria.ru/export/rss2/archive/index.xml,https://ria.ru/sitemap_article_index.xml,ru,,холдинг «Россия сегодня» під санкціями 2021; лише статті про Україну (фільтр за подіями); доступний без обходу

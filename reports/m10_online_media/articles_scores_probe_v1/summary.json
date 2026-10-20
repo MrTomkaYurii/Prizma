@@ -1,0 +1,126 @@
+{
+ "run": "articles_scores_probe_v1",
+ "articles": 150,
+ "minutes": 1.0,
+ "models": {
+  "techniques": "gemma2_2b_lora_aug_v1_fold0",
+  "spans": "spans_xlmr_aug_v1_fold0",
+  "targets": "targets_xlmr_claude_aug_v2_ens"
+ },
+ "by_group": {
+  "imi_white": {
+   "k1_max": 0.358,
+   "k1_mean": 0.1706,
+   "share_tech": 0.1428,
+   "k1_title": 0.1755,
+   "n_par": 8.2941,
+   "relevant_p": 0.9656
+  },
+  "sanctioned": {
+   "k1_max": 0.3499,
+   "k1_mean": 0.1826,
+   "share_tech": 0.1553,
+   "k1_title": 0.1407,
+   "n_par": 4.6429,
+   "relevant_p": 0.9281
+  }
+ },
+ "by_group_lang": [
+  {
+   "grp": "imi_white",
+   "lang": "ru",
+   "k1_max": 0.324,
+   "k1_mean": 0.145,
+   "share_tech": 0.1084,
+   "k1_title": 0.1463,
+   "n_par": 7.4194,
+   "relevant_p": 0.961
+  },
+  {
+   "grp": "imi_white",
+   "lang": "uk",
+   "k1_max": 0.3681,
+   "k1_mean": 0.1782,
+   "share_tech": 0.153,
+   "k1_title": 0.1841,
+   "n_par": 8.5524,
+   "relevant_p": 0.967
+  },
+  {
+   "grp": "sanctioned",
+   "lang": "ru",
+   "k1_max": 0.3499,
+   "k1_mean": 0.1826,
+   "share_tech": 0.1553,
+   "k1_title": 0.1407,
+   "n_par": 4.6429,
+   "relevant_p": 0.9281
+  }
+ ],
+ "by_site": {
+  "web:babel.ua": {
+   "k1_max": 0.3139,
+   "k1_mean": 0.1464,
+   "share_tech": 0.1034,
+   "k1_title": 0.1723,
+   "n_par": 7.0857,
+   "relevant_p": 0.9614
+  },
+  "web:hromadske.ua": {
+   "k1_max": 0.4317,
+   "k1_mean": 0.2125,
+   "share_tech": 0.206,
+   "k1_title": 0.1705,
+   "n_par": 10.3438,
+   "relevant_p": 0.9697
+  },
+  "web:nv.ua": {
+   "k1_max": 0.3889,
+   "k1_mean": 0.2149,
+   "share_tech": 0.2174,
+   "k1_title": 0.208,
+   "n_par": 7.8421,
+   "relevant_p": 0.9488
+  },
+  "web:pravda.com.ua": {
+   "k1_max": 0.3928,
+   "k1_mean": 0.1597,
+   "share_tech": 0.1009,
+   "k1_title": 0.1842,
+   "n_par": 6.913,
+   "relevant_p": 0.9464
+  },
+  "web:ria.ru": {
+   "k1_max": 0.3499,
+   "k1_mean": 0.1826,
+   "share_tech": 0.1553,
+   "k1_title": 0.1407,
+   "n_par": 4.6429,
+   "relevant_p": 0.9281
+  },
+  "web:slovoidilo.ua": {
+   "k1_max": 0.2129,
+   "k1_mean": 0.0894,
+   "share_tech": 0.0391,
+   "k1_title": 0.1108,
+   "n_par": 8.1579,
+   "relevant_p": 0.9999
+  },
+  "web:suspilne.media": {
+   "k1_max": 0.0774,
+   "k1_mean": 0.0575,
+   "share_tech": 0.0,
+   "k1_title": 0.196,
+   "n_par": 2.0,
+   "relevant_p": 0.9917
+  },
+  "web:texty.org.ua": {
+   "k1_max": 0.5439,
+   "k1_mean": 0.2857,
+   "share_tech": 0.3362,
+   "k1_title": 0.2827,
+   "n_par": 13.6667,
+   "relevant_p": 0.9778
+  }
+ }
+}
