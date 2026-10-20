@@ -45,18 +45,19 @@
 
     <div class="pz-two">
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Приклади з підсвіткою</span></header>
+            <header class="pz-panel-head"><span class="pz-label">Приклади з підсвіткою · @_news.Count @(_news.Count == 1 ? "новина" : "новин") @Period.Title</span></header>
             @if (_news.Count == 0) { <p class="pz-dim">У поточних новинах техніку не виявлено.</p> }
-            @foreach (var n in _news.Take(4))
+            <div class="pz-texample-list">
+                @foreach (var n in _news.Take(_shown))
+                {
+                    <TechniqueExample News="n" Code="@Code" />
+                }
+            </div>
+            @if (_news.Count > _shown)
             {
-                <article class="pz-example">
-                    <div class="pz-ncard-meta">
-                        <a class="pz-news-src" href="@($"sources/{n.SourceHandle}")">@Data.Source(n.SourceHandle).Source.Title</a>
-                        <span class="pz-mono pz-dim">@n.Date.ToString("dd.MM.yyyy · HH:mm")</span>
-                        <a class="pz-link" href="@($"news/{n.Id}")">відкрити →</a>
-                    </div>
-                    <HighlightedText Analysis="n.Analysis" Only="@Code" />
-                </article>
+                <MudButton Variant="Variant.Outlined" Style="margin-top:14px" OnClick="() => _shown += 6">
+                    Показати ще (@(_news.Count - _shown))
+                </MudButton>
             }
         </section>
         <aside class="pz-block">
@@ -77,6 +78,7 @@
 @code {
     [Parameter] public string Code { get; set; } = "";
 
+    private int _shown = 6;
     private Spectrum.Band? _band;
     private Technique _t = default!;
     private List<DraftNews> _news = [];
@@ -89,7 +91,10 @@
         _band = Spectrum.Bands.FirstOrDefault(b => b.Code == Code);
         if (_band is null) return;
         _t = Technique.Get(Code);
-        _news = Period.Filter(Data.NewsWithTechnique(Code)).OrderByDescending(n => n.Date).ToList();
+        // спершу пости, де модель підсвітила саму фразу з цим прийомом (наочніші приклади), далі — свіжіші
+        _news = Period.Filter(Data.NewsWithTechnique(Code))
+            .OrderByDescending(n => n.Analysis.Techniques.Any(t => t.Code == Code && t.Evidence.Count > 0))
+            .ThenByDescending(n => n.Date).ToList();
         _trend = Data.TechniqueTrend(Code);
         _bySource = Data.Sources.Select(s => (s, DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))[Code]))
             .Where(x => x.Item2 > 0).OrderByDescending(x => x.Item2).ToList();

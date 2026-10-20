@@ -795,3 +795,18 @@ h1:focus, h1:focus-visible { outline: none; }
 .pz-simple-tech:first-of-type { border-top: 0; }
 .pz-simple-tech:hover { color: var(--c); }
 .pz-simple-tech .pz-dim { margin-left: auto; }
+
+/* ---- Приклади постів на сторінці техніки: окремі картки ---- */
+.pz-texample-list { display: grid; gap: 14px; }
+.pz-texample { border: 1px solid #2c2c2c; border-left: 4px solid var(--c); border-radius: 8px; padding: 14px 16px 12px;
+               background: rgba(255,255,255,.02); display: grid; gap: 8px; }
+.pz-texample:hover { border-color: #3d3d3d; border-left-color: var(--c); background: rgba(255,255,255,.035); }
+.pz-texample-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pz-texample-title { font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--pz-text); text-decoration: none; }
+.pz-texample-title:hover { color: var(--c); }
+.pz-texample-text { margin: 0; font-size: 15px; line-height: 1.7; color: var(--pz-soft); }
+.pz-texample-text mark { background: color-mix(in srgb, var(--c) 28%, transparent); color: var(--pz-text);
+                         border-bottom: 2px solid var(--c); padding: 0 2px; border-radius: 2px; }
+.pz-texample .pz-marked { font-size: 15px; }
+.pz-texample-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 6px; border-top: 1px dashed #2c2c2c; }
+.pz-texample-foot button { background: none; border: 0; cursor: pointer; padding: 0; }

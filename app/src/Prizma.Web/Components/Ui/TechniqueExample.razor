@@ -1,0 +1,91 @@
+@using Prizma.Domain.Analysis
+@using Prizma.Domain.Catalog
+@using Prizma.Web.Demo
+@inject DraftData Data
+@inject UiMode Mode
+@* Приклад поста з технікою — окрема картка: шапка (джерело, дата), заголовок, лише уривок навколо підсвіченої
+   фрази цієї техніки (а не весь пост) і кнопка «показати весь текст». Так пости в списку не зливаються. *@
+
+@{
+    var src = Data.Sources.FirstOrDefault(s => s.Source.Handle == News.SourceHandle);
+    var score = News.Analysis.Techniques.FirstOrDefault(t => t.Code == Code);
+}
+<article class="pz-texample" style="--c:@Spectrum.Color(Code)">
+    <header class="pz-texample-head">
+        <a class="pz-news-src" href="@($"sources/{News.SourceHandle}")">@(src?.Source.Title ?? News.SourceHandle)</a>
+        @if (src is not null) { <GroupTag Group="src.Source.Group" /> }
+        <span class="pz-mono pz-dim pz-small">@News.Date.ToString("dd.MM.yyyy · HH:mm")</span>
+        @if (Mode.Analyst && score is not null)
+        {
+            <span class="pz-mono pz-small" style="color:var(--c)">p = @score.Probability.ToString("0.00")</span>
+        }
+    </header>
+    <a class="pz-texample-title" href="@($"news/{News.Id}")">@News.Title</a>
+
+    @if (_full)
+    {
+        <HighlightedText Analysis="News.Analysis" Only="@Code" />
+    }
+    else
+    {
+        <p class="pz-texample-text">
+            @if (_cut.Before) { <span class="pz-dim">… </span> }
+            @foreach (var (seg, marked) in _cut.Segments)
+            {
+                if (marked) { <mark style="--c:@Spectrum.Color(Code)" title="@Technique.Get(Code).Name">@seg</mark> }
+                else { @seg }
+            }
+            @if (_cut.After) { <span class="pz-dim"> …</span> }
+        </p>
+    }
+
+    <footer class="pz-texample-foot">
+        @if (_cut.Before || _cut.After || _full)
+        {
+            <button type="button" class="pz-link pz-small" @onclick="() => _full = !_full">@(_full ? "згорнути" : "показати весь текст")</button>
+        }
+        @if (!_cut.HasMark && !_full)
+        {
+            <span class="pz-dim pz-small">Модель знайшла прийом у тексті загалом, без окремої фрази.</span>
+        }
+        <a class="pz-link pz-small" href="@($"news/{News.Id}")" style="margin-left:auto">відкрити новину →</a>
+    </footer>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public DraftNews News { get; set; } = default!;
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+
+    private bool _full;
+    private Cut _cut = new([], false, false, false);
+
+    private sealed record Cut(List<(string Text, bool Marked)> Segments, bool Before, bool After, bool HasMark);
+
+    protected override void OnParametersSet() => _cut = Excerpt(News.Analysis.Text,
+        News.Analysis.Techniques.FirstOrDefault(t => t.Code == Code)?.Evidence ?? []);
+
+    /// <summary>Уривок ≈ 400 символів навколо першої фрази цієї техніки (межі — по пробілах), з підсвіткою всіх її фраз в уривку.</summary>
+    private static Cut Excerpt(string text, IReadOnlyList<TextSpan> spans)
+    {
+        const int before = 160, size = 420;
+        var ordered = spans.Where(s => s.Length > 0 && s.Start >= 0 && s.Start + s.Length <= text.Length).OrderBy(s => s.Start).ToList();
+        int a = ordered.Count > 0 ? Math.Max(0, ordered[0].Start - before) : 0;
+        int b = Math.Min(text.Length, Math.Max(a + size, ordered.Count > 0 ? ordered[0].Start + ordered[0].Length + 60 : 0));
+        if (a > 0) { var sp = text.IndexOf(' ', a); if (sp > 0 && sp < (ordered.Count > 0 ? ordered[0].Start : b)) a = sp + 1; }
+        if (b < text.Length) { var sp = text.LastIndexOf(' ', b); if (sp > a + 40) b = sp; }
+        var segs = new List<(string, bool)>();
+        var pos = a;
+        foreach (var s in ordered.Where(s => s.Start < b && s.Start + s.Length > a))
+        {
+            int s0 = Math.Max(s.Start, pos), s1 = Math.Min(s.Start + s.Length, b);
+            if (s0 > pos) segs.Add((Flat(text[pos..s0]), false));
+            if (s1 > s0) segs.Add((Flat(text[s0..s1]), true));
+            pos = Math.Max(pos, s1);
+        }
+        if (pos < b) segs.Add((Flat(text[pos..b]), false));
+        return new(segs, a > 0, b < text.Length, ordered.Count > 0);
+    }
+
+    /// <summary>В уривку переноси рядків — пробіли (щоб уривок був компактним абзацом).</summary>
+    private static string Flat(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"\s*\n+\s*", " ");
+}
