@@ -1,0 +1,92 @@
+{
+ "run": "transfer_eval_probe",
+ "scores": "articles_scores_v1",
+ "articles": {
+  "n": 25,
+  "gold_any_share": 0.08,
+  "pred_any_share": 0.12,
+  "any_precision": 0.333,
+  "any_recall": 0.5,
+  "any_f1": 0.4,
+  "neutral_fpr": 0.087,
+  "micro_f1": 0.286,
+  "per_technique": {}
+ },
+ "telegram": {
+  "n": 100,
+  "gold_any_share": 0.19,
+  "pred_any_share": 0.31,
+  "any_precision": 0.548,
+  "any_recall": 0.895,
+  "any_f1": 0.68,
+  "neutral_fpr": 0.173,
+  "micro_f1": 0.452,
+  "per_technique": {
+   "appeal_to_fear": {
+    "support": 3,
+    "f1": 0.6
+   },
+   "fud": {
+    "support": 8,
+    "f1": 0.526
+   },
+   "loaded_language": {
+    "support": 14,
+    "f1": 0.632
+   }
+  }
+ },
+ "articles_missing_scores": 175,
+ "bootstrap": {
+  "micro_f1": {
+   "articles_ci": [
+    0.0,
+    0.667
+   ],
+   "telegram_ci": [
+    0.31,
+    0.571
+   ],
+   "diff": -0.204,
+   "diff_ci": [
+    -0.541,
+    0.193
+   ]
+  },
+  "any_f1": {
+   "articles_ci": [
+    0.0,
+    1.0
+   ],
+   "telegram_ci": [
+    0.514,
+    0.818
+   ],
+   "diff": -0.33,
+   "diff_ci": [
+    -0.781,
+    0.267
+   ]
+  },
+  "neutral_fpr": {
+   "articles_ci": [
+    0.0,
+    0.217
+   ],
+   "telegram_ci": [
+    0.093,
+    0.256
+   ],
+   "diff": -0.087,
+   "diff_ci": [
+    -0.218,
+    0.067
+   ]
+  }
+ },
+ "decision": {
+  "retrain": false,
+  "rule": "micro-F1 статей нижчий на > 0,05 (95 % ІВ різниці < 0) або FPR нейтральних вищий на > 10 п. п.",
+  "text": "без донавчання; перекалібрувати пороги для статей"
+ }
+}

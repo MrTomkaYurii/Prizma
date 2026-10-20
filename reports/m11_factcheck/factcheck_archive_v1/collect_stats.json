@@ -1,0 +1,57 @@
+{
+ "run": "factcheck_archive_v1",
+ "mode": "archive",
+ "since": "2024-01-01",
+ "until": "2026-10-20",
+ "per_day": 50,
+ "started": "2026-10-20T17:18:27+00:00",
+ "minutes": 253.3,
+ "sites": [
+  {
+   "site": "web:stopfake.org",
+   "found": 7527,
+   "new": 4911,
+   "saved": 4904,
+   "alt_saved": 4480,
+   "skipped_short": 2,
+   "errors": 3,
+   "robots_blocked": 0,
+   "skipped_filter": 2
+  },
+  {
+   "site": "web:voxukraine.org",
+   "found": 16697,
+   "new": 5591,
+   "saved": 4688,
+   "alt_saved": 4407,
+   "skipped_short": 0,
+   "errors": 1,
+   "robots_blocked": 0,
+   "skipped_filter": 902
+  },
+  {
+   "site": "web:behindthenews.ua",
+   "found": 414,
+   "new": 176,
+   "saved": 169,
+   "alt_saved": 0,
+   "skipped_short": 0,
+   "errors": 0,
+   "robots_blocked": 0,
+   "skipped_filter": 7
+  },
+  {
+   "site": "web:cpd.gov.ua",
+   "found": 6262,
+   "new": 3589,
+   "saved": 3490,
+   "alt_saved": 0,
+   "skipped_short": 25,
+   "errors": 9,
+   "robots_blocked": 15,
+   "skipped_filter": 50
+  }
+ ],
+ "total_saved": 13251,
+ "total_alt": 8887
+}
