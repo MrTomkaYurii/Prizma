@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -16 72 72">
+<rect x="0" y="-16" width="72" height="72" rx="12" fill="#0A0A0A"/>
+<line x1="1" y1="25" x2="16.5" y2="21.5" stroke="#F2F2EC" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="31.5" y1="18" x2="71" y2="4" stroke="#FF3B30" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="31.68" y1="18.61" x2="71" y2="7.78" stroke="#FF6A2B" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="31.86" y1="19.22" x2="71" y2="11.56" stroke="#FF9F1C" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="32.03" y1="19.83" x2="71" y2="15.33" stroke="#FFD400" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="32.21" y1="20.44" x2="71" y2="19.11" stroke="#C6E33A" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="32.39" y1="21.06" x2="71" y2="22.89" stroke="#3DDC84" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="32.57" y1="21.67" x2="71" y2="26.67" stroke="#2EC4B6" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="32.74" y1="22.28" x2="71" y2="30.44" stroke="#3A9BFF" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="32.92" y1="22.89" x2="71" y2="34.22" stroke="#6B73FF" stroke-width="2.4" stroke-linecap="round"/>
+<line x1="33.1" y1="23.5" x2="71" y2="38" stroke="#A76BFF" stroke-width="2.4" stroke-linecap="round"/>
+<polygon points="24,5 40.5,33.6 7.5,33.6" fill="#1A1A1A" stroke="#F2F2EC" stroke-width="2.6" stroke-linejoin="round"/>
+</svg>

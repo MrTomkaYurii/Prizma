@@ -6,6 +6,7 @@
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @inject DraftUser User
+@inject UiMode Mode
 
 @if (_s is null)
 {
@@ -22,7 +23,7 @@
         <div>
             <div class="pz-label">@(_s.Source.Kind == SourceKind.Website ? "Онлайн-видання" : "Telegram-канал") · @@@_s.Source.Handle</div>
             <h1 class="pz-h1">@_s.Source.Title</h1>
-            <p class="pz-dim">@_s.Description</p>
+            <p class="pz-dim">@(Mode.Analyst ? _s.Description : _s.Description.Split(" · ")[0])</p>
         </div>
         <div class="pz-head-actions">
             <GroupTag Group="_s.Source.Group" />
@@ -35,6 +36,8 @@
             </MudButton>
         </div>
     </header>
+    <PageIntro Key="source" />
+    <p class="pz-summary-line"><b>Коротко:</b> @Summary()</p>
 
     @{ var refuted = Data.RefutedClaimsSpreadBy(_s.Source.Handle); }
     @if (_s.Source.Kind == SourceKind.Website || refuted > 0)
@@ -57,7 +60,7 @@
     @* ---- Інтегральна характеристика ---- *@
     <div class="pz-summary pz-summary-3">
         <div class="pz-stat-box wide">
-            <div class="pz-label">Індекс якості джерела (SQI)</div>
+            <div class="pz-label">@(Mode.Analyst ? "Індекс якості джерела (SQI)" : "Надійність джерела")</div>
             <SqiMeter Sqi="_s.Sqi" Rated="_s.Rated" Large="true" />
         </div>
         <div class="pz-stat-box">
@@ -109,8 +112,8 @@
             </div>
             @if (_s.Source.Kind != SourceKind.Website)
             {
-            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано</span><a class="pz-link pz-small" href="politics">політична аналітика →</a></header>
-            @if (Data.StatsOf(_s.Source.Handle) is { } st)
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано<InfoTip Term="target" /></span><a class="pz-link pz-small" href="politics">політична аналітика →</a></header>
+            @if (Mode.Analyst && Data.StatsOf(_s.Source.Handle) is { } st)
             {
                 <p class="pz-dim pz-small">Політичних постів @(st.SharePolitical?.ToString("P0") ?? "—") · асиметрія k3 @(st.K3?.ToString("0.00") ?? "—") · рос. мовою @(st.ShareRu?.ToString("P0") ?? "—")</p>
             }
@@ -124,7 +127,7 @@
 
             var graphSnap = DiffusionGraphStats.Build(Data, Period);
             var diffNode = graphSnap.Nodes.FirstOrDefault(x => string.Equals(x.Handle, _s.Source.Handle, StringComparison.OrdinalIgnoreCase));
-            @if (diffNode is not null)
+            @if (Mode.Analyst && diffNode is not null)
             {
                 <header class="pz-panel-head" style="margin-top:28px">
                     <span class="pz-label">Роль у поширенні сюжетів</span>
@@ -154,6 +157,24 @@
 
 @code {
     [Parameter] public string Handle { get; set; } = "";
+
+    /// <summary>Висновок про джерело одним реченням (простими словами, з обережним формулюванням).</summary>
+    private string Summary()
+    {
+        if (_s is null) return "";
+        var kind = _s.Source.Kind == SourceKind.Website ? "сайт" : "канал";
+        var n = _news.Count;
+        if (n == 0) return $"За обраний період у нас немає новин цього джерела — змініть період угорі сторінки.";
+        var withSigns = _news.Count(x => x.Analysis.Detected.Any());
+        var top = Spectrum.Bands.Where(b => _share[b.Code] > 0).OrderByDescending(b => _share[b.Code]).Take(2)
+            .Select(b => Technique.Get(b.Code).Name.ToLowerInvariant()).ToList();
+        var rel = !_s.Rated ? "Надійність цього сайту ще не оцінено"
+            : $"Надійність {Math.Round(_s.Sqi.Value * 100)} з 100 — {(_s.Sqi.Value >= 0.7 ? "висока" : _s.Sqi.Value >= 0.45 ? "середня" : "низька")}";
+        var tech = top.Count == 0 ? "прийомів маніпуляції не знайдено"
+            : $"найчастіше трапляються {string.Join(" і ", top)}";
+        return $"{rel}. У {withSigns} з {n} новин {Period.Title} є ознаки маніпуляції; {tech}. " +
+               $"Це ознаки в текстах, а не висновок про правдивість — {kind} може подавати правдиві факти маніпулятивно.";
+    }
 
     private DraftSource? _s;
     private List<DraftNews> _news = [];

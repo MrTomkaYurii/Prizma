@@ -2,6 +2,7 @@
 @using Prizma.Web.Demo
 @inject DraftData Data
 @inject DraftCollections Sets
+@inject UiMode Mode
 @implements IDisposable
 
 @if (_news is null)
@@ -17,6 +18,7 @@
     <nav class="pz-crumbs">
         <a href="">Теми</a> / @if (_topic is not null) { <a href="@($"topics/{_topic.Id}")">@_topic.Title</a> <text> / </text> } else { <a href="@($"sources/{_news.SourceHandle}")">@_source?.Source.Title</a> <text> / </text> }<span>Новина</span>
     </nav>
+    <PageIntro Key="news" />
 
     <div class="pz-read">
         @* ---- Повний текст з підсвіткою ---- *@
@@ -43,6 +45,10 @@
                     Оцінки для статей попередні: моделі навчено на коротких постах Telegram, а статтю оцінено по абзацах.
                     Наскільки вони точні на статтях, зараз перевіряємо. Політичний шар для статей поки не показуємо.
                 </div>
+            }
+            @if (!string.IsNullOrEmpty(_news.Analysis.Explanation))
+            {
+                <p class="pz-summary-line"><b>Коротко:</b> @_news.Analysis.Explanation<InfoTip Term="fragment" /></p>
             }
             <HighlightedText Analysis="_news.Analysis" Large="true" />
 
@@ -73,7 +79,25 @@
         <aside class="pz-side">
             <FactCheckBlock NewsId="@_news.Id" />
             <AnalysisVerdict Analysis="_news.Analysis" />
-            <SpectrumBars Analysis="_news.Analysis" Compact="true" />
+            <ForAnalyst>
+                <ChildContent><SpectrumBars Analysis="_news.Analysis" Compact="true" /></ChildContent>
+                <Else>
+                    <div class="pz-side-block">
+                        <div class="pz-label">Знайдені прийоми<InfoTip Term="technique" /></div>
+                        @if (!_news.Analysis.Detected.Any())
+                        {
+                            <div class="pz-dim pz-small" style="margin-top:6px">Прийомів маніпуляції не знайдено.</div>
+                        }
+                        @foreach (var t in _news.Analysis.Detected)
+                        {
+                            <a class="pz-simple-tech" href="@($"techniques/{t.Code}")" style="--c:@Spectrum.Color(t.Code)">
+                                <i class="pz-swatch on"></i>@Prizma.Domain.Catalog.Technique.Get(t.Code).Name
+                                <span class="pz-dim pz-small">@(t.Probability >= 0.7 ? "чітко" : "ймовірно")</span>
+                            </a>
+                        }
+                    </div>
+                </Else>
+            </ForAnalyst>
             <div class="pz-side-block">
                 <AnalysisLayers Analysis="_news.Analysis" />
             </div>
@@ -86,7 +110,7 @@
                 <SqiMeter Sqi="_source.Sqi" Rated="_source.Rated" />
             </a>
 
-            @if (_topic is not null)
+            @if (Mode.Analyst && _topic is not null)
             {
                 var topicNews = Data.News.Where(x => x.TopicId == _topic.Id).OrderBy(x => x.Date).ToList();
                 int idx = topicNews.FindIndex(x => x.Id == _news.Id);

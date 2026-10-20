@@ -1,0 +1,17 @@
+@using Prizma.Web.Demo
+@inject UiMode Mode
+@* Блок лише для режиму «Аналітик» (розширені показники). Else — що показати в простому режимі замість нього. *@
+
+@if (Mode.Analyst)
+{
+    @ChildContent
+}
+else
+{
+    @Else
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Else { get; set; }
+}

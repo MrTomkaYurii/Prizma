@@ -9,6 +9,7 @@
 
 <div class="pz-page">
     <header class="pz-page-head"><div><div class="pz-label">Пошук по новинах, джерелах, темах, техніках і наративах</div><h1 class="pz-h1">Пошук</h1></div></header>
+    <PageIntro Key="search" />
 
     <MudTextField T="string" @bind-Value="_q" @bind-Value:after="Go" Placeholder="Що шукаємо? Наприклад: ТЦК, страх, Інсайдер" Variant="Variant.Outlined"
                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" DebounceInterval="250"

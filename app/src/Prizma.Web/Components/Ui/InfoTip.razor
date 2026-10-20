@@ -1,0 +1,24 @@
+@using Prizma.Web.Demo
+@inject UiMode Mode
+@* Значок «?» біля терміна чи числа: що це означає простими словами і чого НЕ означає (тексти — Ui/Help.cs). *@
+
+@if (Help.Terms.TryGetValue(Term, out var t))
+{
+    <MudTooltip Placement="Placement.Top" Arrow="true">
+        <ChildContent>
+            <span class="pz-info" tabindex="0" role="button" aria-label="@($"Що таке «{t.Name}»")">?</span>
+        </ChildContent>
+        <TooltipContent>
+            <div class="pz-info-tip">
+                <b>@t.Name</b>
+                <div>@t.Plain</div>
+                @if (!string.IsNullOrEmpty(t.NotMeaning)) { <div class="pz-info-not">Не означає: @t.NotMeaning</div> }
+                @if (Mode.Analyst && !string.IsNullOrEmpty(t.Analyst)) { <div class="pz-info-an">@t.Analyst</div> }
+            </div>
+        </TooltipContent>
+    </MudTooltip>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Term { get; set; } = "";
+}

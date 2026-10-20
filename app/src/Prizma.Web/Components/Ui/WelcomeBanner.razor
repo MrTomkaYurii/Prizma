@@ -1,0 +1,28 @@
+@using Prizma.Web.Demo
+@* Для першого візиту: що таке ПРИЗМА за 15 секунд і з чого почати. Закривається й запам'ятовується. *@
+
+@if (_show)
+{
+    <section class="pz-welcome">
+        <button class="pz-welcome-close" aria-label="Закрити" @onclick="Close">×</button>
+        <div class="pz-label">Вперше тут?</div>
+        <h2>ПРИЗМА розкладає новини на прийоми маніпуляції — як призма розкладає світло на кольори</h2>
+        <ol>
+            <li><b>Читаємо новини</b> Telegram-каналів і новинних сайтів.</li>
+            <li><b>Шукаємо прийоми маніпуляції</b> — залякування, емоційні слова, вибіркові факти… Кожен прийом має свій колір.</li>
+            <li><b>Показуємо, наскільки надійне джерело</b> — і де фактчекери вже спростували схожі твердження.</li>
+        </ol>
+        <p class="pz-dim pz-small">ПРИЗМА не каже «правда» чи «брехня» і не оцінює політичні погляди — лише показує ознаки, які можна перевірити.</p>
+        <div class="pz-welcome-go">
+            <a class="pz-welcome-btn" href="techniques">Що за прийоми?</a>
+            <a class="pz-welcome-btn" href="sources">Надійність джерел</a>
+            <a class="pz-welcome-btn primary" href="analyze">Перевірити свій текст</a>
+        </div>
+    </section>
+}
+
+@code {
+    private bool _show;
+    protected override void OnInitialized() => _show = !LocalStore.Load("welcome_closed", () => false);
+    private void Close() { _show = false; LocalStore.Save("welcome_closed", true); }
+}

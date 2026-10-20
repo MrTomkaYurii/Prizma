@@ -22,6 +22,7 @@
             <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">Дерево каскаду</MudButton>
         </div>
     </header>
+    <PageIntro Key="timeline" />
 
     <ol class="pz-timeline">
         @foreach (var (n, i) in _news.Select((n, i) => (n, i)))

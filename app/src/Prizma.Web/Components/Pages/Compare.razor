@@ -6,6 +6,7 @@
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 @inject NavigationManager Nav
+@inject Prizma.Web.Demo.UiMode Mode
 
 <PageTitle>Порівняння джерел — ПРИЗМА</PageTitle>
 
@@ -17,7 +18,7 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">До 4 джерел поруч · Спектр технік, SQI та роль у каскадах</div>
+            <div class="pz-label">@(Mode.Analyst ? "До 4 джерел поруч · Спектр технік, SQI та роль у каскадах" : "До 4 джерел поруч · надійність, прийоми, хто пише першим")</div>
             <h1 class="pz-h1">Порівняння джерел</h1>
         </div>
         <MudSelect T="string" Label="Джерела для порівняння" MultiSelection="true" @bind-SelectedValues="_sel" @bind-SelectedValues:after="Sync"
@@ -29,6 +30,7 @@
             }
         </MudSelect>
     </header>
+    <PageIntro Key="compare" />
 
     <!-- Швидкі дослідницькі пресети -->
     <div class="pz-graph-toolbar" style="margin-bottom:18px">

@@ -1,0 +1,32 @@
+@using Prizma.Web.Demo
+@inject UiMode Mode
+@* Пояснення сторінки для того, хто бачить її вперше: що тут показано (одне речення) і згорнутий блок «Як читати».
+   У режимі аналітика — ще й що додатково показано для нього. Тексти — Ui/Help.cs. *@
+
+@if (Help.Pages.TryGetValue(Key, out var p))
+{
+    <div class="pz-intro">
+        <div class="pz-intro-what"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" /><span>@p.What</span></div>
+        <details class="pz-intro-how" open="@_open">
+            <summary>Як читати цю сторінку</summary>
+            <ul>
+                @foreach (var line in p.How) { <li>@line</li> }
+                @if (Mode.Analyst && p.Analyst.Length > 0)
+                {
+                    @foreach (var line in p.Analyst) { <li class="pz-intro-an">@line</li> }
+                }
+                else if (!Mode.Analyst && p.Analyst.Length > 0)
+                {
+                    <li class="pz-dim">Більше показників (індекси, інтервали, розширена статистика) — у режимі «Аналітик» угорі сторінки.</li>
+                }
+            </ul>
+        </details>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    /// <summary>Розгорнути «Як читати» одразу (напр. на головній для першого візиту).</summary>
+    [Parameter] public bool Open { get; set; }
+    private bool _open => Open;
+}

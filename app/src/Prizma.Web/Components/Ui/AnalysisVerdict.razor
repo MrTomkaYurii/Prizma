@@ -3,7 +3,7 @@
 
 <div class="pz-verdict @(Analysis is null ? "idle" : Analysis.Risk.ToString().ToLowerInvariant())">
     <div>
-        <div class="pz-label">Рівень ознак маніпуляції</div>
+        <div class="pz-label">Рівень ознак маніпуляції<InfoTip Term="risk" /></div>
         <div class="pz-verdict-value">@(Analysis is null ? "—" : Text(Analysis.Risk))</div>
     </div>
     <div class="pz-verdict-count">

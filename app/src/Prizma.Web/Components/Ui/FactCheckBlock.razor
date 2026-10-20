@@ -9,7 +9,7 @@
 {
     <div class="pz-side-block pz-factcheck @(matches.Count > 0 ? "hit" : "")">
         <div class="pz-label" style="display:flex; justify-content:space-between">
-            <span>Перевірка фактів</span>
+            <span>Перевірка фактів<InfoTip Term="claim_match" /></span>
             <a class="pz-link pz-small" href="refutations">усі спростування →</a>
         </div>
         @if (matches.Count == 0)

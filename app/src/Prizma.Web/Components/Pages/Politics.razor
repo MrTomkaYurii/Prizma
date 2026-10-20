@@ -5,6 +5,7 @@
 @using Prizma.Web.Demo
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
+@inject UiMode Mode
 
 <PageTitle>Політична аналітика — ПРИЗМА</PageTitle>
 
@@ -20,6 +21,7 @@
             </p>
         </div>
     </header>
+    <PageIntro Key="politics" />
 
     @if (!Data.IsReal)
     {
@@ -69,7 +71,7 @@
             <header class="pz-panel-head"><span class="pz-label">Карта «канал × мішень» · частка негативу</span></header>
             <div class="pz-heat" style="grid-template-columns: minmax(170px, 1.4fr) 70px repeat(@Actor.All.Count, minmax(44px, 1fr))">
                 <div class="pz-pol-th">Канал</div>
-                <div class="pz-pol-th pz-num" title="Асиметрія k3: наскільки нерівно канал розподіляє негатив між акторами">k3</div>
+                <div class="pz-pol-th pz-num" title="Асиметрія k3: наскільки нерівно канал розподіляє негатив між акторами">@(Mode.Analyst ? "k3" : "Однобокість")<InfoTip Term="k3" /></div>
                 @foreach (var a in Actor.All) { <div class="pz-pol-th pz-heat-h" title="@a.Name">@a.Name</div> }
                 @foreach (var s in _heatSources)
                 {

@@ -1,0 +1,14 @@
+@using Prizma.Web.Demo
+@inject UiMode Mode
+@* Перемикач режиму в шапці: «Простий» (для всіх) / «Аналітик» (розширені показники). *@
+
+<div class="pz-mode" role="group" aria-label="Режим перегляду">
+    <button type="button" class="@(Mode.Analyst ? "" : "on")" title="Простий режим: головне простими словами"
+            @onclick="() => Mode.Set(false)">
+        <MudIcon Icon="@Icons.Material.Outlined.Person" Size="Size.Small" /><span class="pz-mode-text">Простий</span>
+    </button>
+    <button type="button" class="@(Mode.Analyst ? "on" : "")" title="Режим аналітика: індекси, інтервали, розширена статистика"
+            @onclick="() => Mode.Set(true)">
+        <MudIcon Icon="@Icons.Material.Outlined.Insights" Size="Size.Small" /><span class="pz-mode-text">Аналітик</span>
+    </button>
+</div>

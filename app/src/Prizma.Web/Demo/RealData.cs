@@ -159,7 +159,8 @@ internal static class RealData
         if (neg.Count > 0) parts.Add($"Негатив спрямовано на: {string.Join(", ", neg)}.");
         if (pos.Count > 0) parts.Add($"Позитивно подано: {string.Join(", ", pos)}.");
         if (narr.Count > 0) parts.Add($"Текст відповідає наративу «{Narrative.Get(narr[0].Code).Title}».");
-        return string.Join(" ", parts);
+        // лише нейтральні згадки й без технік — теж явне пояснення, а не порожнє місце
+        return parts.Count == 0 ? "Моделі не виявили технік маніпуляції в цьому тексті." : string.Join(" ", parts);
     }
 
     private static string Plural(int n, string one, string few, string many) =>
