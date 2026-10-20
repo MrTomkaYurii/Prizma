@@ -36,11 +36,29 @@
         </div>
     </header>
 
+    @{ var refuted = Data.RefutedClaimsSpreadBy(_s.Source.Handle); }
+    @if (_s.Source.Kind == SourceKind.Website || refuted > 0)
+    {
+        <div class="pz-note pz-preliminary">
+            @if (_s.Source.Kind == SourceKind.Website)
+            {
+                <span>Онлайн-видання.
+                    @if (_s.Url is { } u) { <a class="pz-link" href="@u" target="_blank" rel="noopener">@u.Replace("https://", "") ↗</a> }
+                    SQI сайту ще не обчислено; оцінки статей попередні (моделі навчено на постах Telegram).</span>
+            }
+            @if (refuted > 0)
+            {
+                <div style="margin-top:4px">⚠ Можливо, поширювало <b>@refuted</b> @(refuted == 1 ? "твердження" : "тверджень"),
+                    які фактчекери визнали фейком чи маніпуляцією (автоматичний збіг, прототип). <a class="pz-link" href="refutations">Спростування →</a></div>
+            }
+        </div>
+    }
+
     @* ---- Інтегральна характеристика ---- *@
     <div class="pz-summary pz-summary-3">
         <div class="pz-stat-box wide">
             <div class="pz-label">Індекс якості джерела (SQI)</div>
-            <SqiMeter Sqi="_s.Sqi" Large="true" />
+            <SqiMeter Sqi="_s.Sqi" Rated="_s.Rated" Large="true" />
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">Новин з ознаками</div>
@@ -89,12 +107,14 @@
                     </span>
                 }
             </div>
+            @if (_s.Source.Kind != SourceKind.Website)
+            {
             <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано</span><a class="pz-link pz-small" href="politics">політична аналітика →</a></header>
             @if (Data.StatsOf(_s.Source.Handle) is { } st)
             {
                 <p class="pz-dim pz-small">Політичних постів @(st.SharePolitical?.ToString("P0") ?? "—") · асиметрія k3 @(st.K3?.ToString("0.00") ?? "—") · рос. мовою @(st.ShareRu?.ToString("P0") ?? "—")</p>
             }
-            @{ var targets = _news.SelectMany(n => n.Analysis.Targets).GroupBy(t => t.Actor).OrderByDescending(g => g.Count()).ToList(); }
+            var targets = _news.SelectMany(n => n.Analysis.Targets).GroupBy(t => t.Actor).OrderByDescending(g => g.Count()).ToList();
             @if (targets.Count == 0) { <p class="pz-dim">Мішеней не визначено.</p> }
             @foreach (var g in targets)
             {
@@ -102,10 +122,8 @@
                 <div class="pz-target"><span>@g.Key</span><span class="pz-mono"><span style="color:#FF8A6E">@neg</span><span class="pz-dim"> / @g.Count() негатив</span></span></div>
             }
 
-            @{
-                var graphSnap = DiffusionGraphStats.Build(Data, Period);
-                var diffNode = graphSnap.Nodes.FirstOrDefault(x => string.Equals(x.Handle, _s.Source.Handle, StringComparison.OrdinalIgnoreCase));
-            }
+            var graphSnap = DiffusionGraphStats.Build(Data, Period);
+            var diffNode = graphSnap.Nodes.FirstOrDefault(x => string.Equals(x.Handle, _s.Source.Handle, StringComparison.OrdinalIgnoreCase));
             @if (diffNode is not null)
             {
                 <header class="pz-panel-head" style="margin-top:28px">
@@ -128,6 +146,7 @@
                     <span>Потоки у графі (Out / In)</span>
                     <span class="pz-mono">@diffNode.OutDegree / @diffNode.InDegree каналів</span>
                 </div>
+            }
             }
         </aside>
     </div>

@@ -1,0 +1,40 @@
+@using Prizma.Web.Demo
+@inject DraftData Data
+@* Блок «Перевірка фактів» на сторінці новини: спростування фактчекерів, схожі на твердження в тексті.
+   ПРОТОТИП пошуку (ембедінги e5 + частка спільних слів), поріг ще не відкалібровано — показуємо як «можливий збіг».
+   Вердикт належить фактчекеру; ПРИЗМА сама правдивість не визначає. *@
+
+@{ var matches = Data.MatchesOf(NewsId).Take(3).ToList(); }
+@if (Data.Refutations.Count > 0)
+{
+    <div class="pz-side-block pz-factcheck @(matches.Count > 0 ? "hit" : "")">
+        <div class="pz-label" style="display:flex; justify-content:space-between">
+            <span>Перевірка фактів</span>
+            <a class="pz-link pz-small" href="refutations">усі спростування →</a>
+        </div>
+        @if (matches.Count == 0)
+        {
+            <div class="pz-dim pz-small" style="margin-top:6px">Схожих тверджень серед @Data.Refutations.Count.ToString("N0") спростувань фактчекерів не знайдено.</div>
+        }
+        else
+        {
+            <div class="pz-small" style="margin-top:6px">Можливий збіг з уже перевіреним твердженням:</div>
+            @foreach (var m in matches)
+            {
+                <a class="pz-fc-item" href="@m.Refutation.Url" target="_blank" rel="noopener">
+                    <span class="pz-fc-verdict @(m.Refutation.IsFalse ? "false" : "")">@m.Refutation.VerdictText</span>
+                    <span class="pz-fc-claim">@m.Refutation.Claim</span>
+                    <span class="pz-dim pz-small">@m.Refutation.FactcheckerName · @m.Refutation.Date.ToString("dd.MM.yyyy")
+                        · @(m.After ? "пост вийшов після спростування" : "спростування вийшло пізніше") ↗</span>
+                </a>
+            }
+            <div class="pz-dim pz-small" style="margin-top:6px">
+                Збіг знайдено автоматично (прототип, точність ще перевіряється). Вердикт належить фактчекеру, а не ПРИЗМІ.
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string NewsId { get; set; } = "";
+}

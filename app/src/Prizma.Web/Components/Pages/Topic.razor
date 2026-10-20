@@ -104,7 +104,7 @@
                 <a class="pz-src-line" href="@($"sources/{s.Source.Handle}")">
                     <span>@s.Source.Title <span class="pz-dim pz-small">· @g.Count() нов.</span></span>
                     <SpectrumStrip Share="DraftData.TechniqueShare(g)" Height="5" />
-                    <SqiMeter Sqi="s.Sqi" />
+                    <SqiMeter Sqi="s.Sqi" Rated="s.Rated" />
                 </a>
             }
             <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Наративи в темі</span></header>

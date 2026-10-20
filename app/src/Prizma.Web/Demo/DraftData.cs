@@ -16,7 +16,30 @@ public sealed record DraftNews(
     public string? PhotoUrl { get; init; }
     /// <summary>Коли пост оцінив живий конвеєр (null — пакетний експорт).</summary>
     public DateTime? IngestedAt { get; init; }
+    /// <summary>Стаття онлайн-видання (крок 10), а не пост Telegram.</summary>
+    public bool IsArticle { get; init; }
+    /// <summary>Адреса оригіналу статті.</summary>
+    public string? Url { get; init; }
 }
+
+/// <summary>Спростування фактчекера: що саме спростовано, вердикт і де прочитати.</summary>
+public sealed record DraftRefutation(string Id, string Factchecker, DateTime Date, string Title, string Claim, string? Verdict, string Url)
+{
+    public string FactcheckerName => Factchecker switch
+    {
+        "web:stopfake.org" => "StopFake",
+        "web:voxukraine.org" => "VoxCheck",
+        "web:behindthenews.ua" => "Behind the News",
+        "web:cpd.gov.ua" => "Центр протидії дезінформації",
+        _ => Factchecker.Replace("web:", ""),
+    };
+    /// <summary>Вердикт для показу; без вердикту — «матеріал фактчекера».</summary>
+    public string VerdictText => string.IsNullOrEmpty(Verdict) ? "матеріал фактчекера" : char.ToUpper(Verdict[0]) + Verdict[1..];
+    public bool IsFalse => Verdict is "фейк" or "фотофейк" or "відеофейк" or "маніпуляція" or "манипуляция" or "неправда" or "fake" or "manipulation";
+}
+
+/// <summary>Збіг поста/статті зі спростуванням (прототип: ембедінги e5 + частка спільних слів).</summary>
+public sealed record DraftClaimMatch(DraftRefutation Refutation, string NewsId, double Score, double Overlap, bool After);
 
 /// <summary>Показники джерела з політичного шару й SQI (лише для реальних даних).</summary>
 public sealed record SourceStats(double? SqiRaw, double? ShareRu, double? SharePolitical, double? K3);
@@ -26,7 +49,13 @@ public sealed record DraftPhoto(string Issue, DateOnly FirstSeen, string FirstSe
 
 public sealed record DraftTopic(string Id, string Title, string[] Keywords);
 
-public sealed record DraftSource(Source Source, SqiScore Sqi, string Description);
+public sealed record DraftSource(Source Source, SqiScore Sqi, string Description)
+{
+    /// <summary>Чи обчислено SQI (для сайтів — ще ні: метод перевіряється на статтях, крок 10).</summary>
+    public bool Rated { get; init; } = true;
+    /// <summary>Адреса сайту (для онлайн-видань).</summary>
+    public string? Url { get; init; }
+}
 
 /// <summary>
 /// ЧЕРНЕТКОВІ ДАНІ для макетів сторінок: вигадані джерела, теми й новини. Не реальні канали —
@@ -37,6 +66,13 @@ public sealed class DraftData
     public IReadOnlyList<DraftSource> Sources { get; private set; } = [];
     public IReadOnlyList<DraftTopic> Topics { get; private set; } = [];
     public IReadOnlyList<DraftNews> News { get; private set; } = [];
+    /// <summary>Статті онлайн-видань — окремо від постів: оцінки моделей на статтях ще перевіряються (крок 10),
+    /// тому вони не входять у загальну статистику тем, технік і політики.</summary>
+    public IReadOnlyList<DraftNews> Articles { get; private set; } = [];
+    public IReadOnlyList<DraftRefutation> Refutations { get; private set; } = [];
+    public IReadOnlyList<DraftClaimMatch> ClaimMatches { get; private set; } = [];
+    private ILookup<string, DraftClaimMatch> _matchesByNews = Array.Empty<DraftClaimMatch>().ToLookup(m => m.NewsId);
+    private ILookup<string, DraftClaimMatch> _matchesByRef = Array.Empty<DraftClaimMatch>().ToLookup(m => m.Refutation.Id);
 
     /// <summary>Чи завантажено реальні результати моделей (база app_*.sqlite), а не вигадані чернеткові дані.</summary>
     public bool IsReal { get; private set; }
@@ -93,6 +129,7 @@ public sealed class DraftData
     /// <summary>Додає нові пости (атомарна заміна списку: сторінки, що вже читають старий список, не ламаються).</summary>
     public void Append(IReadOnlyList<DraftNews> fresh, long lastRowId)
     {
+        fresh = fresh.Where(n => !n.IsArticle).ToList();  // статті надходять пакетним експортом, не живим конвеєром
         if (fresh.Count == 0) { LastRowId = Math.Max(LastRowId, lastRowId); return; }
         lock (_appendLock)
         {
@@ -188,10 +225,28 @@ public sealed class DraftData
         (Sources, Topics, News, Now, ModelVersion, Meta, IsReal, Stats) = (sources, topics, news, now, modelVersion, meta, true, stats);
     }
 
+    internal void SetWebAndFactcheck(IReadOnlyList<DraftNews> articles, IReadOnlyList<DraftRefutation> refutations,
+                                     IReadOnlyList<DraftClaimMatch> matches)
+    {
+        (Articles, Refutations, ClaimMatches) = (articles, refutations, matches);
+        _matchesByNews = matches.ToLookup(m => m.NewsId);
+        _matchesByRef = matches.ToLookup(m => m.Refutation.Id);
+    }
+
     public DraftSource Source(string handle) => Sources.First(s => s.Source.Handle == handle);
     public DraftTopic? Topic(string id) => Topics.FirstOrDefault(t => t.Id == id);
     public IEnumerable<DraftNews> NewsOf(DraftTopic t) => News.Where(n => n.TopicId == t.Id);
-    public IEnumerable<DraftNews> NewsOf(DraftSource s) => News.Where(n => n.SourceHandle == s.Source.Handle);
+    public IEnumerable<DraftNews> NewsOf(DraftSource s) =>
+        s.Source.Kind == SourceKind.Website ? Articles.Where(n => n.SourceHandle == s.Source.Handle) : News.Where(n => n.SourceHandle == s.Source.Handle);
+    /// <summary>Пост або стаття за id.</summary>
+    public DraftNews? FindNews(string id) => News.FirstOrDefault(n => n.Id == id) ?? Articles.FirstOrDefault(n => n.Id == id);
+    /// <summary>Спростування, схожі на твердження в пості чи статті.</summary>
+    public IEnumerable<DraftClaimMatch> MatchesOf(string newsId) => _matchesByNews[newsId].OrderByDescending(m => m.Score);
+    /// <summary>Пости й статті, що містять спростоване твердження.</summary>
+    public IEnumerable<DraftClaimMatch> MatchesOfRefutation(string refId) => _matchesByRef[refId].OrderByDescending(m => m.Score);
+    /// <summary>Скільки різних спростованих тверджень поширило джерело.</summary>
+    public int RefutedClaimsSpreadBy(string handle) =>
+        ClaimMatches.Where(m => m.Refutation.IsFalse && FindNews(m.NewsId)?.SourceHandle == handle).Select(m => m.Refutation.Id).Distinct().Count();
 
     /// <summary>Частка новин з кожною технікою (для «спектральної смуги» теми чи джерела).</summary>
     public static IReadOnlyDictionary<string, double> TechniqueShare(IEnumerable<DraftNews> news)

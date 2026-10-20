@@ -28,6 +28,18 @@
     <!-- Панель фільтрації за групою та сортування -->
     <div class="pz-graph-toolbar" style="margin-bottom:16px">
         <div class="pz-graph-tool-group">
+            <span class="pz-mono pz-dim pz-small">Тип:</span>
+            <div class="pz-seg">
+                <button type="button" class="@(_kind is null ? "on" : "")" @onclick="() => _kind = null">Усі</button>
+                <button type="button" class="@(_kind == SourceKind.TelegramChannel ? "on" : "")" @onclick="() => _kind = SourceKind.TelegramChannel">
+                    Telegram (@Data.Sources.Count(s => s.Source.Kind == SourceKind.TelegramChannel))
+                </button>
+                <button type="button" class="@(_kind == SourceKind.Website ? "on" : "")" @onclick="() => _kind = SourceKind.Website">
+                    Сайти (@Data.Sources.Count(s => s.Source.Kind == SourceKind.Website))
+                </button>
+            </div>
+        </div>
+        <div class="pz-graph-tool-group">
             <span class="pz-mono pz-dim pz-small">Група:</span>
             <div class="pz-seg">
                 <button type="button" class="@(_groupFilter is null ? "on" : "")" @onclick="() => _groupFilter = null">
@@ -70,12 +82,12 @@
             var dNode = nodeByHandle.GetValueOrDefault(s.Source.Handle);
             <a class="pz-tr pz-tr-sources" href="@($"sources/{s.Source.Handle}")">
                 <span>
-                    <b>@s.Source.Title</b>
-                    <span class="pz-dim pz-small">@@@s.Source.Handle</span>
+                    <b><span class="pz-kind" title="@(s.Source.Kind == SourceKind.Website ? "Онлайн-видання" : "Telegram-канал")">@(s.Source.Kind == SourceKind.Website ? "🌐" : "✈")</span> @s.Source.Title</b>
+                    <span class="pz-dim pz-small">@(s.Source.Kind == SourceKind.Website ? s.Source.Handle.Replace("web:", "") : "@" + s.Source.Handle)</span>
                 </span>
                 <span><GroupTag Group="s.Source.Group" /></span>
                 <span class="pz-col-hide-sm"><SpectrumStrip Share="DraftData.TechniqueShare(news)" Height="6" /></span>
-                <span><SqiMeter Sqi="s.Sqi" /></span>
+                <span><SqiMeter Sqi="s.Sqi" Rated="s.Rated" /></span>
                 <span class="pz-mono pz-small pz-col-hide-md">
                     @if (dNode is not null)
                     {
@@ -91,6 +103,7 @@
             </a>
         }
     </div>
+    <p class="pz-note">Для онлайн-видань SQI ще не обчислено: моделі навчено на постах Telegram, і їхню роботу на статтях спершу перевіряємо (крок 10 дослідження). Статті сайтів видно в профілі видання.</p>
     <p class="pz-note">Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Показник t₀ відображає частку сюжетів, де канал публікує новину першим у вибірці.</p>
 </div>
 
@@ -99,12 +112,14 @@
 
     private string? _q;
     private SourceGroup? _groupFilter;
+    private SourceKind? _kind;
     private SortMode _sort = SortMode.Sqi;
 
     private IEnumerable<DraftSource> GetFiltered(Dictionary<string, DiffusionGraphStats.ChannelDiffusionNode> nodeByHandle)
     {
         var q = Data.Sources.Where(s =>
             (_groupFilter is null || s.Source.Group == _groupFilter) &&
+            (_kind is null || s.Source.Kind == _kind) &&
             (string.IsNullOrWhiteSpace(_q) ||
              s.Source.Title.Contains(_q, StringComparison.OrdinalIgnoreCase) ||
              s.Source.Handle.Contains(_q, StringComparison.OrdinalIgnoreCase)));
@@ -113,7 +128,7 @@
         {
             SortMode.Originator => q.OrderByDescending(s => nodeByHandle.GetValueOrDefault(s.Source.Handle)?.OriginatorShare ?? 0),
             SortMode.Speed => q.OrderBy(s => nodeByHandle.GetValueOrDefault(s.Source.Handle)?.MedianLagMinutes ?? 999),
-            _ => q.OrderByDescending(s => s.Sqi.Value)
+            _ => q.OrderByDescending(s => s.Rated).ThenByDescending(s => s.Sqi.Value)
         };
     }
 }

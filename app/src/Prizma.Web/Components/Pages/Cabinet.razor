@@ -51,7 +51,7 @@
                         <a href="@($"sources/{s.Source.Handle}")"><b>@s.Source.Title</b></a>
                         <GroupTag Group="s.Source.Group" />
                         <SpectrumStrip Share="DraftData.TechniqueShare(Data.NewsOf(s))" Height="5" />
-                        <SqiMeter Sqi="s.Sqi" />
+                        <SqiMeter Sqi="s.Sqi" Rated="s.Rated" />
                         <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => User.ToggleFollow(s.Source.Handle)">Відписатися</MudButton>
                     </div>
                 }

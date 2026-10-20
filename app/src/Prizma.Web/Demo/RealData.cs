@@ -44,6 +44,9 @@ internal static class RealData
         var sources = srcRows.Select(r =>
         {
             var group = r.Group switch { "imi_white" => SourceGroup.ImiWhite, "official_list" => SourceGroup.OfficialList, _ => SourceGroup.Unlabeled };
+            if (r.Kind == "web")
+                return new DraftSource(new Source(r.Channel, r.Title, SourceKind.Website, group), new SqiScore(0.5, 0, 1),
+                    $"{r.Posts:N0} статей зібрано · SQI сайту ще не обчислено") { Rated = false, Url = r.Url };
             var v = (r.SqiE ?? r.Sqi ?? 50) / 100.0;
             var sqi = new SqiScore(Math.Clamp(v, 0, 1), Math.Min(v, (r.SqiELo ?? r.SqiLo ?? v * 100) / 100.0),
                 Math.Max(v, (r.SqiEHi ?? r.SqiHi ?? v * 100) / 100.0));
@@ -52,15 +55,24 @@ internal static class RealData
             if (r.SharePolitical is { } sp) parts.Add($"політичних {sp:P0}");
             if (r.Sqi is { } raw) parts.Add($"сирий SQI {raw:0.0}");
             return new DraftSource(new Source(r.Channel, r.Title, SourceKind.TelegramChannel, group), sqi, string.Join(" · ", parts));
-        }).OrderByDescending(s => s.Sqi.Value).ToList();
+        }).OrderByDescending(s => s.Rated).ThenByDescending(s => s.Sqi.Value).ToList();
 
         var topics = Topics(db);
 
         var known = sources.Select(s => s.Source.Handle).ToHashSet();
         var rows = db.News();
-        var news = rows.Where(n => known.Contains(n.Channel)).Select(n => ToNews(n, model)).OrderByDescending(n => n.Date).ToList();
-        var now = news.Count > 0 ? news.Max(n => n.Date) : DateTime.Now;
+        var all = rows.Where(n => known.Contains(n.Channel)).Select(n => ToNews(n, model)).OrderByDescending(n => n.Date).ToList();
+        var news = all.Where(n => !n.IsArticle).ToList();
+        var articles = all.Where(n => n.IsArticle).ToList();
+        var now = all.Count > 0 ? all.Max(n => n.Date) : DateTime.Now;  // «зараз» — найсвіжіший пост чи стаття
         target.SetReal(sources, topics, news, now, model, meta, stats, rows.Count == 0 ? 0 : rows.Max(r => r.RowId));
+
+        var refs = db.Refutations().Select(r => new DraftRefutation(r.Id.Replace('/', '.'), r.Factchecker, r.Date, r.Title, r.Claim, r.Verdict, r.Url))
+            .OrderByDescending(r => r.Date).ToList();
+        var byId = refs.ToDictionary(r => r.Id);
+        var matches = db.ClaimMatches().Where(m => byId.ContainsKey(m.RefId.Replace('/', '.')))
+            .Select(m => new DraftClaimMatch(byId[m.RefId.Replace('/', '.')], m.NewsId.Replace('/', '.'), m.Score, m.Overlap, m.After)).ToList();
+        target.SetWebAndFactcheck(articles, refs, matches);
     }
 
     public static List<DraftTopic> Topics(AppDbReader db) => db.Topics().Select(t => new DraftTopic(t.Id, t.Title,
@@ -76,11 +88,16 @@ internal static class RealData
             r.Detected.Split(',', StringSplitOptions.RemoveEmptyEntries), JsonDocument.Parse(r.SpansJson).RootElement,
             r.RelevantP, JsonDocument.Parse(r.NarrativesJson).RootElement, JsonDocument.Parse(r.TargetsJson).RootElement, model);
         var photo = Photo(r.PhotoFirstDate, r.PhotoFirstChannel, r.PhotoFirstMsg);
-        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date, Title(r.Text), r.Text, r.Views, analysis, photo)
+        var article = r.Kind == "web";
+        return new DraftNews(r.Id.Replace('/', '.'), r.Channel, r.TopicId ?? "", r.Date,
+            article && !string.IsNullOrWhiteSpace(r.ArticleTitle) ? r.ArticleTitle! : Title(r.Text), r.Text, r.Views, analysis, photo)
         {
-            Political = r.RelevantP is >= 0.7,
+            // політичний шар для статей ще не перевірено (модель вважає політичними ≈ 96 % абзаців) — не показуємо
+            Political = !article && r.RelevantP is >= 0.7,
             IngestedAt = r.IngestedAt,
-            PhotoUrl = PhotoUrl(r.Channel, r.MsgId),
+            PhotoUrl = article ? null : PhotoUrl(r.Channel, r.MsgId),
+            IsArticle = article,
+            Url = r.Url,
         };
     }
 

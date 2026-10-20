@@ -23,9 +23,27 @@
         <article class="pz-article">
             <div class="pz-article-meta">
                 <a class="pz-news-src" href="@($"sources/{_source!.Source.Handle}")">@_source.Source.Title</a>
-                <span class="pz-mono pz-dim">@_news.Date.ToString("dd.MM.yyyy HH:mm") · @_news.Views.ToString("N0") переглядів</span>
+                @if (_news.IsArticle)
+                {
+                    <span class="pz-mono pz-dim">Стаття · @_news.Date.ToString("dd.MM.yyyy HH:mm")</span>
+                    @if (_news.Url is { } src)
+                    {
+                        <a class="pz-link pz-small" href="@src" target="_blank" rel="noopener">оригінал статті ↗</a>
+                    }
+                }
+                else
+                {
+                    <span class="pz-mono pz-dim">@_news.Date.ToString("dd.MM.yyyy HH:mm") · @_news.Views.ToString("N0") переглядів</span>
+                }
             </div>
             <h1 class="pz-h1 pz-article-title">@_news.Title</h1>
+            @if (_news.IsArticle)
+            {
+                <div class="pz-note pz-preliminary">
+                    Оцінки для статей попередні: моделі навчено на коротких постах Telegram, а статтю оцінено по абзацах.
+                    Наскільки вони точні на статтях, зараз перевіряємо. Політичний шар для статей поки не показуємо.
+                </div>
+            }
             <HighlightedText Analysis="_news.Analysis" Large="true" />
 
             <div class="pz-actions">
@@ -53,6 +71,7 @@
 
         @* ---- Панель: інтегральна оцінка й шари ---- *@
         <aside class="pz-side">
+            <FactCheckBlock NewsId="@_news.Id" />
             <AnalysisVerdict Analysis="_news.Analysis" />
             <SpectrumBars Analysis="_news.Analysis" Compact="true" />
             <div class="pz-side-block">
@@ -64,7 +83,7 @@
             <a class="pz-side-block pz-src-card" href="@($"sources/{_source.Source.Handle}")">
                 <div class="pz-label">Джерело</div>
                 <div class="pz-src-card-title">@_source.Source.Title</div>
-                <SqiMeter Sqi="_source.Sqi" />
+                <SqiMeter Sqi="_source.Sqi" Rated="_source.Rated" />
             </a>
 
             @if (_topic is not null)
@@ -137,7 +156,7 @@
 
     protected override void OnParametersSet()
     {
-        _news = Data.News.FirstOrDefault(n => n.Id == Id);
+        _news = Data.FindNews(Id);
         if (_news is null) return;
         _topic = Data.Topic(_news.TopicId);
         _source = Data.Source(_news.SourceHandle);
