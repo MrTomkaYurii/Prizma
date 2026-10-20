@@ -1,0 +1,248 @@
+{
+ "run": "web_archive_v1",
+ "mode": "archive",
+ "since": "2026-02-05",
+ "until": "2026-10-20",
+ "per_day": 20,
+ "started": "2026-10-20T16:40:37+00:00",
+ "minutes": 270.0,
+ "sites": [
+  {
+   "site": "web:suspilne.media",
+   "found": 8979,
+   "new": 3676,
+   "saved": 3545,
+   "alt_saved": 0,
+   "skipped_short": 129,
+   "errors": 1,
+   "robots_blocked": 0,
+   "skipped_filter": 1
+  },
+  {
+   "site": "web:pravda.com.ua",
+   "found": 116119,
+   "new": 5163,
+   "saved": 5031,
+   "alt_saved": 882,
+   "skipped_short": 41,
+   "errors": 90,
+   "robots_blocked": 0,
+   "skipped_filter": 1
+  },
+  {
+   "site": "web:ukrinform.ua",
+   "found": 7631,
+   "new": 769,
+   "saved": 727,
+   "alt_saved": 0,
+   "skipped_short": 8,
+   "errors": 0,
+   "robots_blocked": 0,
+   "skipped_filter": 34
+  },
+  {
+   "site": "web:hromadske.ua",
+   "found": 23055,
+   "new": 5180,
+   "saved": 4396,
+   "alt_saved": 595,
+   "skipped_short": 774,
+   "errors": 1,
+   "robots_blocked": 0,
+   "skipped_filter": 9
+  },
+  {
+   "site": "web:babel.ua",
+   "found": 6269,
+   "new": 4689,
+   "saved": 4682,
+   "alt_saved": 0,
+   "skipped_short": 2,
+   "errors": 0,
+   "robots_blocked": 0,
+   "skipped_filter": 5
+  },
+  {
+   "site": "web:nv.ua",
+   "found": 61673,
+   "new": 4820,
+   "saved": 4792,
+   "alt_saved": 1588,
+   "skipped_short": 19,
+   "errors": 6,
+   "robots_blocked": 0,
+   "skipped_filter": 3
+  },
+  {
+   "site": "web:espreso.tv",
+   "found": 0,
+   "new": 0,
+   "saved": 0,
+   "alt_saved": 0,
+   "skipped_short": 0,
+   "errors": 0,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:zn.ua",
+   "found": 0,
+   "new": 0,
+   "saved": 0,
+   "alt_saved": 0,
+   "skipped_short": 0,
+   "errors": 0,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:texty.org.ua",
+   "found": 1774,
+   "new": 1743,
+   "saved": 1632,
+   "alt_saved": 0,
+   "skipped_short": 1,
+   "errors": 0,
+   "robots_blocked": 0,
+   "skipped_filter": 110
+  },
+  {
+   "site": "web:slovoidilo.ua",
+   "found": 13830,
+   "new": 5160,
+   "saved": 5158,
+   "alt_saved": 1718,
+   "skipped_short": 0,
+   "errors": 2,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:novynarnia.com",
+   "found": 56126,
+   "new": 4001,
+   "saved": 3890,
+   "alt_saved": 0,
+   "skipped_short": 6,
+   "errors": 37,
+   "robots_blocked": 4,
+   "skipped_filter": 64
+  },
+  {
+   "site": "web:tyzhden.ua",
+   "found": 26971,
+   "new": 1180,
+   "saved": 961,
+   "alt_saved": 0,
+   "skipped_short": 128,
+   "errors": 0,
+   "robots_blocked": 0,
+   "skipped_filter": 91
+  },
+  {
+   "site": "web:rubryka.com",
+   "found": 0,
+   "new": 0,
+   "saved": 0,
+   "alt_saved": 0,
+   "skipped_short": 0,
+   "errors": 0,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:radiosvoboda.org",
+   "found": 0,
+   "new": 0,
+   "saved": 0,
+   "alt_saved": 0,
+   "skipped_short": 0,
+   "errors": 0,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:lb.ua",
+   "found": 47438,
+   "new": 5180,
+   "saved": 5139,
+   "alt_saved": 0,
+   "skipped_short": 18,
+   "errors": 1,
+   "robots_blocked": 0,
+   "skipped_filter": 22
+  },
+  {
+   "site": "web:graty.me",
+   "found": 84,
+   "new": 80,
+   "saved": 73,
+   "alt_saved": 0,
+   "skipped_short": 3,
+   "errors": 0,
+   "robots_blocked": 0,
+   "skipped_filter": 4
+  },
+  {
+   "site": "web:hromadske.radio",
+   "found": 29949,
+   "new": 5077,
+   "saved": 4900,
+   "alt_saved": 0,
+   "skipped_short": 163,
+   "errors": 1,
+   "robots_blocked": 0,
+   "skipped_filter": 13
+  },
+  {
+   "site": "web:unian.ua",
+   "found": 51949,
+   "new": 5140,
+   "saved": 5124,
+   "alt_saved": 1693,
+   "skipped_short": 0,
+   "errors": 14,
+   "robots_blocked": 0,
+   "skipped_filter": 2
+  },
+  {
+   "site": "web:rbc.ua",
+   "found": 25298,
+   "new": 1590,
+   "saved": 1578,
+   "alt_saved": 529,
+   "skipped_short": 12,
+   "errors": 0,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:focus.ua",
+   "found": 102082,
+   "new": 5170,
+   "saved": 5151,
+   "alt_saved": 1714,
+   "skipped_short": 17,
+   "errors": 2,
+   "robots_blocked": 0
+  },
+  {
+   "site": "web:ukraina.ru",
+   "found": 16568,
+   "new": 5131,
+   "saved": 2486,
+   "alt_saved": 0,
+   "skipped_short": 15,
+   "errors": 2629,
+   "robots_blocked": 0,
+   "skipped_filter": 1
+  },
+  {
+   "site": "web:ria.ru",
+   "found": 195975,
+   "new": 5160,
+   "saved": 4951,
+   "alt_saved": 0,
+   "skipped_short": 191,
+   "errors": 16,
+   "robots_blocked": 0,
+   "skipped_filter": 2
+  }
+ ],
+ "total_saved": 64216,
+ "total_alt": 8719
+}
