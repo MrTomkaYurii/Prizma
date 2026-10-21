@@ -11,9 +11,7 @@
     var snap = DiffusionGraphStats.Build(Data, Period);
     var nodeMap = snap.Nodes.ToDictionary(n => n.Handle, StringComparer.OrdinalIgnoreCase);
 
-    var selectedNode = _selectedHandle is not null
-        ? nodeMap.GetValueOrDefault(_selectedHandle)
-        : snap.Nodes.FirstOrDefault();
+    var selectedNode = _selectedHandle is not null ? nodeMap.GetValueOrDefault(_selectedHandle) : null;
 
     var allFilteredEdges = FilterEdges(snap.Edges, _filter);
     var visibleEdges = ApplyDensityAndFocus(allFilteredEdges, selectedNode?.Handle, _density, _dirFilter);
@@ -22,52 +20,71 @@
         ? snap.Edges.FirstOrDefault(e => e.SourceHandle == eSrc && e.TargetHandle == eDst)
         : null;
 
-    var waveCascade = _waveTopicId is not null
-        ? snap.Cascades.FirstOrDefault(c => c.TopicId == _waveTopicId)
-        : snap.Cascades.FirstOrDefault();
+    var waveCascade = (_waveTopicId is not null ? snap.Cascades.FirstOrDefault(c => c.TopicId == _waveTopicId) : null)
+                      ?? snap.Cascades.FirstOrDefault();
+    var corpusTg = snap.Corpus?.Telegram;
+    var corpusWeb = snap.Corpus?.WithSites;
 }
 
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Часові каскади · Першоджерела vs ретранслятори · Монографія §9.2</div>
+            <div class="pz-label">Часові каскади · Перші та ті, хто підхоплює · Монографія §9.2</div>
             <h1 class="pz-h1">Граф поширення сюжетів та каскадів у часі</h1>
-            <p class="pz-dim" style="max-width:780px">
-                Орієнтований мультиграф інформаційних потоків <span class="pz-mono">G = (V, E, τ, φ)</span> поверх подієвих кластерів <span class="pz-mono">events_v2</span>.
-                Клікни на будь-який **канал** або **стрілку потоку A → B**, щоб побачити, хто у кого списує новини, з якою затримкою <span class="pz-mono">+Δt</span> та як змінюється рівень маніпуляцій.
+            <p class="pz-dim" style="max-width:820px">
+                Каскад — тема, про яку @Period.Title написали щонайменше @DiffusionGraphStats.MinSources джерела (канали Telegram і сайти).
+                Стрілка <span class="pz-mono">A → B</span> означає, що B з'явився в сюжеті після A: суцільна — те саме фото (сильний доказ),
+                пунктир — лише збіг у часі (≤ 24 год), а не доведене запозичення. «Першим» — першим серед джерел, які ми спостерігаємо.
             </p>
         </div>
     </header>
     <PageIntro Key="graph" />
 
-    <!-- 1. KPI STRIP -->
+    <!-- 1. KPI STRIP: усе — за вибраний період, з тих самих даних, що й мапа -->
     <div class="pz-pol-kpi">
         <div>
-            <span class="pz-label">Каскадів у корпусі (≥3 канали)</span>
-            <b class="pz-mono">4 349</b>
-            <span class="pz-dim pz-small">@snap.TotalCascades активних сюжетів у вибірці</span>
+            <span class="pz-label">Каскадів @Period.Title (≥ @DiffusionGraphStats.MinSources джерела)</span>
+            <b class="pz-mono">@N(snap.TotalCascades)</b>
+            <span class="pz-dim pz-small">із сайтами — @N(snap.CascadesWithSites) · сайт перший — @N(snap.SiteRootCascades)</span>
         </div>
         <div>
-            <span class="pz-label">Орієнтованих переходів A → B</span>
-            <b class="pz-mono">20 576</b>
-            <span class="pz-dim pz-small">часові ребра з лагом Δt ≤ 24 год</span>
+            <span class="pz-label">Переходів A → B</span>
+            <b class="pz-mono">@N(snap.TotalDirectedEdges)</b>
+            <span class="pz-dim pz-small">фото @N(snap.EdgesPhoto) · час ≤ 24 год @N(snap.EdgesTemporal) · пізніше @N(snap.EdgesLate)</span>
         </div>
         <div>
             <span class="pz-label">Віральність Вінера v(T)</span>
-            <b class="pz-mono" style="color:var(--pz-yellow)">@snap.MeanStructuralVirality.ToString("0.00")</b>
-            <span class="pz-dim pz-small">середня структурна глибина дерева</span>
+            <b class="pz-mono" style="color:var(--pz-yellow)">@(snap.MeanViralityEvidence?.ToString("0.00") ?? "—") – @(snap.MeanStructuralVirality?.ToString("0.00") ?? "—")</b>
+            <span class="pz-dim pz-small">середня відстань у дереві: лише доведені ребра – «найближчий раніший» («зірка» з m вузлів — 2(m−1)/m)</span>
         </div>
         <div>
-            <span class="pz-label">Розрив медіанної затримки Δt</span>
-            <b class="pz-mono" style="color:#8AB4F8">+370 хв</b>
-            <span class="pz-dim pz-small">ІМІ (103 хв) vs СБУ/РНБО (473 хв)</span>
+            <span class="pz-label">Розрив медіанної затримки</span>
+            <b class="pz-mono" style="color:#8AB4F8">@(snap.LagGapMinutes is { } gap ? $"{(gap >= 0 ? "+" : "")}{gap:0} хв" : "—")</b>
+            <span class="pz-dim pz-small">переліки СБУ/РНБО − білий список ІМІ (від першої появи сюжету)</span>
         </div>
     </div>
+    @if (snap.Corpus is { } corp && corpusTg is not null)
+    {
+        <p class="pz-mono pz-dim pz-small" style="margin:-14px 0 20px">
+            Довідка — корпус за весь період збору (@corp.Run, @corp.Events@(corpusTg.From is { } f && corpusTg.To is { } t ? $", {f:dd.MM}–{t:dd.MM.yyyy}" : "")),
+            не залежить від вибраного періоду: Telegram — @N(corpusTg.Cascades) каскадів, @N(corpusTg.EdgesTotal) переходів
+            (пересилання @N(corpusTg.Forward), фото @N(corpusTg.Photo), час @N(corpusTg.Temporal), пізніше @N(corpusTg.Late)), v(T) @(corpusTg.MeanViralityEvidence?.ToString("0.00")) – @(corpusTg.MeanVirality?.ToString("0.00"))@(corpusWeb is not null ? $"; з сайтами — {N(corpusWeb.Cascades)} каскадів, {N(corpusWeb.EdgesTotal)} переходів" : "").
+        </p>
+    }
 
+    @if (snap.TotalCascades == 0)
+    {
+        <section class="pz-block">
+            <p class="pz-dim">@Period.Title немає тем, про які написали щонайменше @DiffusionGraphStats.MinSources джерела
+                (тем із постами й статтями в періоді: @N(snap.ItemsInPeriod) публікацій). Оберіть довший період угорі.</p>
+        </section>
+    }
+    else
+    {
     <!-- 2. INTERACTIVE SVG NETWORK GRAPH + INSPECTOR -->
     <section class="pz-block">
         <header class="pz-panel-head" style="flex-wrap:wrap; gap:10px">
-            <span class="pz-label">Інтерактивна карта потоків · Клік по вузлу або по лінії переходу A → B</span>
+            <span class="pz-label">Карта потоків @Period.Title · Клік по вузлу або по лінії переходу A → B</span>
             <div class="pz-seg">
                 <button type="button" class="@(_filter == DiffusionGraphStats.EdgeFilter.All ? "on" : "")"
                         @onclick="() => SetFilter(DiffusionGraphStats.EdgeFilter.All)">
@@ -75,7 +92,7 @@
                 </button>
                 <button type="button" class="@(_filter == DiffusionGraphStats.EdgeFilter.Manipulative ? "on" : "")"
                         @onclick="() => SetFilter(DiffusionGraphStats.EdgeFilter.Manipulative)">
-                    Маніпулятивні (@snap.Edges.Count(e => e.ManipulativeCascadeCount > 0))
+                    Підхоплено з техніками (@snap.Edges.Count(e => e.ManipulativeCascadeCount > 0))
                 </button>
                 <button type="button" class="@(_filter == DiffusionGraphStats.EdgeFilter.CrossLang ? "on" : "")"
                         @onclick="() => SetFilter(DiffusionGraphStats.EdgeFilter.CrossLang)">
@@ -83,12 +100,15 @@
                 </button>
                 <button type="button" class="@(_filter == DiffusionGraphStats.EdgeFilter.PhotoPdq ? "on" : "")"
                         @onclick="() => SetFilter(DiffusionGraphStats.EdgeFilter.PhotoPdq)">
-                    Повтори фото PDQ (@snap.Edges.Count(e => e.PhotoPdqCount > 0))
+                    Те саме фото (@snap.Edges.Count(e => e.PhotoPdqCount > 0))
+                </button>
+                <button type="button" class="@(_filter == DiffusionGraphStats.EdgeFilter.Sites ? "on" : "")"
+                        @onclick="() => SetFilter(DiffusionGraphStats.EdgeFilter.Sites)">
+                    Із сайтами (@snap.Edges.Count(e => e.InvolvesSite))
                 </button>
             </div>
         </header>
 
-        <!-- Sub-toolbar: Density & Direction controls -->
         <div class="pz-graph-toolbar">
             <div class="pz-graph-tool-group">
                 <span class="pz-mono pz-dim pz-small">Щільність фону:</span>
@@ -119,11 +139,11 @@
                         </button>
                         <button type="button" class="@(_dirFilter == DiffusionGraphStats.FlowDirectionFilter.OutgoingOnly ? "on" : "")"
                                 @onclick="() => _dirFilter = DiffusionGraphStats.FlowDirectionFilter.OutgoingOnly">
-                            Кому роздає → (@snap.Edges.Count(e => e.SourceHandle == selectedNode.Handle))
+                            Після нього → (@snap.Edges.Count(e => e.SourceHandle == selectedNode.Handle))
                         </button>
                         <button type="button" class="@(_dirFilter == DiffusionGraphStats.FlowDirectionFilter.IncomingOnly ? "on" : "")"
                                 @onclick="() => _dirFilter = DiffusionGraphStats.FlowDirectionFilter.IncomingOnly">
-                            ← У кого бере (@snap.Edges.Count(e => e.TargetHandle == selectedNode.Handle))
+                            ← Після кого (@snap.Edges.Count(e => e.TargetHandle == selectedNode.Handle))
                         </button>
                     </div>
                 </div>
@@ -135,9 +155,8 @@
 
         <div class="pz-graph-split">
             <div class="pz-graph-canvas-wrap">
-                <svg viewBox="0 0 980 565" class="pz-graph-svg" role="img" aria-label="Граф поширення сюжетів між 28 Telegram-каналами">
+                <svg viewBox="0 0 980 565" class="pz-graph-svg" role="img" aria-label="Граф поширення сюжетів між каналами й сайтами">
                     <defs>
-                        <!-- Crisp fixed-size userSpaceOnUse chevron markers that NEVER scale up into fat blobs -->
                         <marker id="pz-arr-dim" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                             <path d="M 0.5 1.2 L 7 4 L 0.5 6.8 L 2.2 4 z" fill="#52524C" />
                         </marker>
@@ -147,21 +166,17 @@
                         <marker id="pz-arr-blue" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
                             <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 L 2.8 5 z" fill="#8AB4F8" />
                         </marker>
-                        <marker id="pz-arr-red" markerUnits="userSpaceOnUse" viewBox="0 0 9 9" refX="7.5" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
-                            <path d="M 0.5 1.2 L 8 4.5 L 0.5 7.8 L 2.4 4.5 z" fill="#FF5A36" />
-                        </marker>
                     </defs>
 
-                    <!-- Column Swimlanes -->
                     <rect x="20" y="24" width="305" height="522" rx="2" fill="#111419" stroke="#232323" />
                     <rect x="342" y="24" width="296" height="522" rx="2" fill="#131313" stroke="#232323" />
                     <rect x="655" y="24" width="305" height="522" rx="2" fill="#181211" stroke="#232323" />
 
-                    <text x="36" y="46" class="pz-svg-col-hdr" fill="#8AB4F8">I. ЯДРО ПЕРШОДЖЕРЕЛ · БІЛИЙ СПИСОК ІМІ</text>
-                    <text x="358" y="46" class="pz-svg-col-hdr" fill="#C9C9C2">II. ШВИДКІ АГРЕГАТОРИ · БЕЗ ПОЗНАЧКИ</text>
-                    <text x="671" y="46" class="pz-svg-col-hdr" fill="#FF5A36">III. ВТОРИННІ РЕТРАНСЛЯТОРИ · СБУ / РНБО</text>
+                    <text x="36" y="46" class="pz-svg-col-hdr" fill="#8AB4F8">I. БІЛИЙ СПИСОК ІМІ</text>
+                    <text x="358" y="46" class="pz-svg-col-hdr" fill="#C9C9C2">II. БЕЗ ПОЗНАЧКИ</text>
+                    <text x="671" y="46" class="pz-svg-col-hdr" fill="#FF5A36">III. ПЕРЕЛІКИ СБУ / РНБО · САНКЦІЇ</text>
 
-                    <!-- 1) Background (inactive) edges first -->
+                    <!-- 1) Фонові ребра -->
                     @foreach (var edge in visibleEdges)
                     {
                         if (!nodeMap.TryGetValue(edge.SourceHandle, out var srcNode) ||
@@ -171,27 +186,24 @@
                         bool isFocused = (selectedNode is not null &&
                             (edge.SourceHandle == selectedNode.Handle || edge.TargetHandle == selectedNode.Handle)) ||
                             (selectedEdge is not null && edge.SourceHandle == selectedEdge.SourceHandle && edge.TargetHandle == selectedEdge.TargetHandle);
-
-                        if (isFocused) continue; // намалюємо активні поверх фонових
+                        if (isFocused) continue;
 
                         var (pathD, _, _) = DiffusionGraphStats.ComputeTrimmedBezier(
-                            srcNode.X, srcNode.Y, srcNode.Radius,
-                            dstNode.X, dstNode.Y, dstNode.Radius, padEnd: 5.5);
-
+                            srcNode.X, srcNode.Y, srcNode.Radius, dstNode.X, dstNode.Y, dstNode.Radius, padEnd: 5.5);
                         double opacity = selectedNode is null ? 0.34 : 0.09;
-                        string stroke = edge.ManipulativeCascadeCount >= 5 ? "#7A3424" : "#3E3E38";
 
                         <path d="@pathD"
                               class="pz-svg-edge-bg"
                               fill="none"
-                              stroke="@stroke"
+                              stroke="@(edge.PhotoPdqCount > 0 ? "#6E6A4A" : "#3E3E38")"
                               stroke-width="@F(1.0 + edge.Strength * 1.1)"
                               stroke-opacity="@F(opacity)"
+                              stroke-dasharray="@(edge.PhotoPdqCount > 0 ? "none" : "4 3")"
                               marker-end="url(#pz-arr-dim)"
                               @onclick="() => SelectEdge(edge.SourceHandle, edge.TargetHandle)" />
                     }
 
-                    <!-- 2) Highlighted / Active edges on top with animated directional pulse & lag badges -->
+                    <!-- 2) Активні ребра вибраного вузла / переходу -->
                     @foreach (var edge in visibleEdges)
                     {
                         if (!nodeMap.TryGetValue(edge.SourceHandle, out var srcNode) ||
@@ -200,39 +212,22 @@
 
                         bool isEdgeSelected = selectedEdge is not null &&
                             edge.SourceHandle == selectedEdge.SourceHandle && edge.TargetHandle == selectedEdge.TargetHandle;
-
                         bool isNodeConnected = selectedNode is not null &&
                             (edge.SourceHandle == selectedNode.Handle || edge.TargetHandle == selectedNode.Handle);
-
                         if (!isEdgeSelected && !isNodeConnected) continue;
 
                         bool isOut = selectedNode is not null && edge.SourceHandle == selectedNode.Handle;
-                        string strokeColor = isEdgeSelected ? "#FFD400" : (isOut ? "#FFD400" : "#8AB4F8");
+                        string strokeColor = isEdgeSelected || isOut ? "#FFD400" : "#8AB4F8";
                         string marker = isEdgeSelected || isOut ? "url(#pz-arr-yellow)" : "url(#pz-arr-blue)";
                         double strokeW = isEdgeSelected ? 3.0 : Math.Clamp(1.6 + edge.Strength * 1.8, 1.7, 3.1);
 
                         var (pathD, midX, midY) = DiffusionGraphStats.ComputeTrimmedBezier(
-                            srcNode.X, srcNode.Y, srcNode.Radius,
-                            dstNode.X, dstNode.Y, dstNode.Radius, padEnd: 6.5);
+                            srcNode.X, srcNode.Y, srcNode.Radius, dstNode.X, dstNode.Y, dstNode.Radius, padEnd: 6.5);
 
                         <g class="pz-svg-edge-active" @onclick="() => SelectEdge(edge.SourceHandle, edge.TargetHandle)">
-                            <!-- Base glowing line -->
-                            <path d="@pathD"
-                                  fill="none"
-                                  stroke="@strokeColor"
-                                  stroke-width="@F(strokeW)"
-                                  stroke-opacity="0.88"
-                                  marker-end="@marker" />
-
-                            <!-- Animated pulse overlay showing flow direction A -> B -->
-                            <path d="@pathD"
-                                  class="pz-svg-edge-flow"
-                                  fill="none"
-                                  stroke="#FFFFFF"
-                                  stroke-width="1.6"
-                                  stroke-opacity="0.55"
-                                  stroke-dasharray="4 14" />
-
+                            <path d="@pathD" fill="none" stroke="@strokeColor" stroke-width="@F(strokeW)" stroke-opacity="0.88"
+                                  stroke-dasharray="@(edge.PhotoPdqCount > 0 ? "none" : "6 3")" marker-end="@marker" />
+                            <path d="@pathD" class="pz-svg-edge-flow" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.55" stroke-dasharray="4 14" />
                             @if (isEdgeSelected || edge.CascadeCount >= 8)
                             {
                                 <g transform="translate(@F(midX), @F(midY))">
@@ -245,14 +240,13 @@
                         </g>
                     }
 
-                    <!-- 3) Channel Nodes -->
+                    <!-- 3) Вузли: коло — канал, квадрат — сайт; розмір — кількість каскадів -->
                     @foreach (var node in snap.Nodes)
                     {
                         bool isSel = selectedNode is not null && node.Handle == selectedNode.Handle;
                         bool isNeighbor = selectedNode is not null && visibleEdges.Any(e =>
                             (e.SourceHandle == selectedNode.Handle && e.TargetHandle == node.Handle) ||
                             (e.TargetHandle == selectedNode.Handle && e.SourceHandle == node.Handle));
-
                         bool isEdgeEndpoint = selectedEdge is not null &&
                             (node.Handle == selectedEdge.SourceHandle || node.Handle == selectedEdge.TargetHandle);
 
@@ -267,38 +261,44 @@
                                 <circle cx="@F(node.X)" cy="@F(node.Y)" r="@F(node.Radius + 5.5)"
                                         fill="none" stroke="#FFD400" stroke-width="2" stroke-dasharray="4 2" />
                             }
-                            else if (node.OriginatorShare >= 26.0)
+                            else if (node.Lift >= 1.2)
                             {
                                 <circle cx="@F(node.X)" cy="@F(node.Y)" r="@F(node.Radius + 3.0)"
                                         fill="none" stroke="#FFD400" stroke-width="1" stroke-opacity="0.45" />
                             }
 
-                            <circle cx="@F(node.X)" cy="@F(node.Y)" r="@F(node.Radius)"
-                                    fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                            @if (node.IsSite)
+                            {
+                                <rect x="@F(node.X - node.Radius * 0.88)" y="@F(node.Y - node.Radius * 0.88)" width="@F(node.Radius * 1.76)" height="@F(node.Radius * 1.76)"
+                                      fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                            }
+                            else
+                            {
+                                <circle cx="@F(node.X)" cy="@F(node.Y)" r="@F(node.Radius)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                            }
 
                             <text x="@F(node.X)" y="@F(node.Y + node.Radius + 12.5)"
                                   text-anchor="middle"
                                   class="pz-svg-node-lbl @(isSel || isNeighbor || isEdgeEndpoint ? "is-sel" : "")">
-                                @node.Name
+                                @Short(node.Name)
                             </text>
                         </g>
                     }
                 </svg>
 
                 <div class="pz-graph-legend">
-                    <span><i class="pz-dot" style="--c:#FFD400"></i> Жовті лінії — кому вибраний канал роздає сюжети (A → B)</span>
-                    <span><i class="pz-dot" style="--c:#8AB4F8"></i> Блакитні лінії — у кого канал запозичує сюжети (P → A)</span>
-                    <span><i class="pz-dot" style="--c:#FF5A36"></i> Червоні вузли — СБУ / РНБО</span>
-                    <span class="pz-mono pz-dim pz-small" style="margin-left:auto">Клікни на лінію або кружечок для деталей</span>
+                    <span><i class="pz-dot" style="--c:#FFD400"></i> Жовті — хто з'явився після вибраного (A → B)</span>
+                    <span><i class="pz-dot" style="--c:#8AB4F8"></i> Блакитні — після кого з'явився вибраний</span>
+                    <span>Суцільна — те саме фото · пунктир — лише збіг у часі</span>
+                    <span>● канал · ■ сайт · обвідка — частіше першим, ніж випадково (lift ≥ 1,2)</span>
                 </div>
             </div>
 
-            <!-- RIGHT INSPECTOR: Shows either Selected Edge (A -> B) or Selected Channel Node -->
             <aside class="pz-graph-inspector">
                 @if (selectedEdge is not null)
                 {
                     <div style="display:flex; justify-content:space-between; align-items:center">
-                        <div class="pz-label" style="color:var(--pz-yellow)">Інспектор переходу A → B</div>
+                        <div class="pz-label" style="color:var(--pz-yellow)">Перехід A → B @Period.Title</div>
                         <button type="button" class="pz-graph-reset-btn" @onclick="() => _selectedEdge = (null, null)">← До вузла</button>
                     </div>
                     <h3 class="pz-graph-insp-title" style="margin-top:8px">
@@ -307,7 +307,7 @@
                         <span>@selectedEdge.TargetName</span>
                     </h3>
                     <div class="pz-mono pz-dim pz-small" style="margin-bottom:12px">
-                        @@@selectedEdge.SourceHandle → @@@selectedEdge.TargetHandle
+                        @selectedEdge.SourceHandle → @selectedEdge.TargetHandle
                     </div>
 
                     <div class="pz-graph-insp-metrics">
@@ -317,20 +317,20 @@
                         </div>
                         <div>
                             <span class="pz-graph-insp-val">+@selectedEdge.MedianLagMinutes.ToString("0") хв</span>
-                            <span class="pz-graph-insp-lbl">Медіанна затримка Δt</span>
+                            <span class="pz-graph-insp-lbl">Медіанна затримка</span>
+                        </div>
+                        <div>
+                            <span class="pz-graph-insp-val">@selectedEdge.PhotoPdqCount / @selectedEdge.TemporalCount / @selectedEdge.LateCount</span>
+                            <span class="pz-graph-insp-lbl">Фото / час ≤ 24 год / пізніше</span>
                         </div>
                         <div>
                             <span class="pz-graph-insp-val" style="color:#FF5A36">@selectedEdge.ManipulativeCascadeCount</span>
-                            <span class="pz-graph-insp-lbl">З ознаками маніпуляцій</span>
-                        </div>
-                        <div>
-                            <span class="pz-graph-insp-val">@selectedEdge.Burst15MinCount</span>
-                            <span class="pz-graph-insp-lbl">Синхронні сплески ≤20хв</span>
+                            <span class="pz-graph-insp-lbl">B підхопив з техніками</span>
                         </div>
                     </div>
 
                     <div class="pz-graph-insp-sec">
-                        <div class="pz-graph-insp-hdr">Сюжети, що пройшли цим маршрутом</div>
+                        <div class="pz-graph-insp-hdr">Сюжети цього переходу</div>
                         @foreach (var tid in selectedEdge.SharedTopicIds)
                         {
                             var tc = snap.Cascades.FirstOrDefault(c => c.TopicId == tid);
@@ -349,39 +349,52 @@
                     var outFlows = snap.Edges.Where(e => e.SourceHandle == selectedNode.Handle).OrderByDescending(e => e.CascadeCount).Take(6).ToList();
                     var inFlows = snap.Edges.Where(e => e.TargetHandle == selectedNode.Handle).OrderByDescending(e => e.CascadeCount).Take(6).ToList();
 
-                    <div class="pz-label">Інспектор вузла графа</div>
+                    <div class="pz-label">@(selectedNode.IsSite ? "Сайт" : "Канал") · @Period.Title</div>
                     <h3 class="pz-graph-insp-title">
                         <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(selectedNode.Group)"></i>
                         @selectedNode.Name
                     </h3>
                     <div class="pz-mono pz-dim pz-small" style="margin-bottom:14px;">
-                        @@@selectedNode.Handle · @PoliticsStats.GroupName(selectedNode.Group)
+                        @selectedNode.Handle · @PoliticsStats.GroupName(selectedNode.Group) · @selectedNode.CascadesParticipated каск.
                     </div>
 
                     <div class="pz-graph-insp-metrics">
                         <div>
                             <span class="pz-graph-insp-val" style="color:var(--pz-yellow)">@selectedNode.OriginatorShare.ToString("0.0")%</span>
-                            <span class="pz-graph-insp-lbl">Частка першоджерела (t₀)</span>
+                            <span class="pz-graph-insp-lbl">Перший у сюжеті (випадково — @selectedNode.ExpectedShare.ToString("0.0")%)</span>
                         </div>
                         <div>
-                            <span class="pz-graph-insp-val">+@selectedNode.MedianLagMinutes.ToString("0") хв</span>
-                            <span class="pz-graph-insp-lbl">Медіанна затримка Δt</span>
+                            <span class="pz-graph-insp-val">@(selectedNode.Lift?.ToString("0.00") ?? "—")</span>
+                            <span class="pz-graph-insp-lbl">Lift: у скільки разів частіше першим, ніж випадково</span>
                         </div>
                         <div>
-                            <span class="pz-graph-insp-val" style="color:#FF5A36">@selectedNode.ManipulativePickupShare.ToString("0")%</span>
-                            <span class="pz-graph-insp-lbl">Маніпулятивний підхват</span>
+                            <span class="pz-graph-insp-val">@Lag(selectedNode.MedianLagMinutes)</span>
+                            <span class="pz-graph-insp-lbl">Медіанна затримка від першої появи</span>
                         </div>
                         <div>
-                            <span class="pz-graph-insp-val">@selectedNode.PhotoReuseCount</span>
-                            <span class="pz-graph-insp-lbl">Повтори фото PDQ</span>
+                            <span class="pz-graph-insp-val" style="color:#FF5A36">@Pct(selectedNode.ManipulativePickupShare)</span>
+                            <span class="pz-graph-insp-lbl">@(selectedNode.IsSite ? "Техніки (на статтях ще перевіряється)" : "Підхопив з техніками")</span>
                         </div>
                     </div>
 
+                    @if (selectedNode.Corpus is { } cs)
+                    {
+                        <div class="pz-mono pz-dim pz-small" style="margin-top:8px">
+                            Корпус (@snap.Corpus!.Run, @(cs.Mode == "telegram" ? "лише Telegram" : "з сайтами"), @cs.Cascades каск.):
+                            перший @cs.OriginatorShare.ToString("0.0")% [@(cs.ShareLo?.ToString("0.0")); @(cs.ShareHi?.ToString("0.0"))],
+                            випадково @cs.ExpectedShare.ToString("0.0")%, lift @cs.Lift.ToString("0.00"), затримка @Lag(cs.MedianLagMinutes)
+                        </div>
+                    }
+                    @if (selectedNode.IsSite)
+                    {
+                        <div class="pz-dim pz-small" style="margin-top:6px">Статті — вибірка ≤ 20 на день на сайт: частка «першим» для сайту — нижня межа.</div>
+                    }
+
                     <div class="pz-graph-insp-sec">
-                        <div class="pz-graph-insp-hdr" style="color:var(--pz-yellow)">Кому @selectedNode.Name роздає сюжети (A → B)</div>
+                        <div class="pz-graph-insp-hdr" style="color:var(--pz-yellow)">Хто з'являвся після @selectedNode.Name</div>
                         @if (outFlows.Count == 0)
                         {
-                            <div class="pz-dim pz-small">Немає домінуючих вихідних каскадів.</div>
+                            <div class="pz-dim pz-small">Немає переходів від цього джерела.</div>
                         }
                         else
                         {
@@ -396,10 +409,10 @@
                     </div>
 
                     <div class="pz-graph-insp-sec">
-                        <div class="pz-graph-insp-hdr" style="color:#8AB4F8">У кого @selectedNode.Name бере сюжети (P → A)</div>
+                        <div class="pz-graph-insp-hdr" style="color:#8AB4F8">Після кого з'являвся @selectedNode.Name</div>
                         @if (inFlows.Count == 0)
                         {
-                            <div class="pz-dim pz-small">Виступає переважно як першоджерело сюжетів.</div>
+                            <div class="pz-dim pz-small">У цих каскадах джерело завжди було першим.</div>
                         }
                         else
                         {
@@ -417,27 +430,32 @@
                         <a class="pz-link pz-small" href="@($"sources/{selectedNode.Handle}")">Відкрити профіль джерела →</a>
                     </div>
                 }
+                else
+                {
+                    <div class="pz-label">Інспектор</div>
+                    <p class="pz-dim pz-small">Клікніть на вузол (канал чи сайт) або на лінію переходу, щоб побачити деталі.
+                        Вузлів @Period.Title: @snap.Nodes.Count(n => !n.IsSite) каналів і @snap.Nodes.Count(n => n.IsSite) сайтів.</p>
+                }
             </aside>
         </div>
     </section>
 
-    <!-- 3. INTERACTIVE CASCADE WAVE SIMULATOR (STEP-BY-STEP PROPAGATION PLAYER) -->
+    <!-- 3. ПОКРОКОВА ХВИЛЯ КАСКАДУ -->
     @if (waveCascade is not null)
     {
         int maxSteps = waveCascade.Steps.Count;
         int curStep = Math.Clamp(_waveStep, 1, maxSteps);
-        var activeSteps = waveCascade.Steps.Take(curStep).ToList();
-        var currentStepObj = activeSteps[^1];
+        var currentStepObj = waveCascade.Steps[curStep - 1];
 
         <section class="pz-block">
             <header class="pz-panel-head" style="flex-wrap:wrap; gap:10px">
-                <span class="pz-label">Інтерактивний симулятор хвилі каскаду · Як сюжет перестрибує між каналами крок за кроком</span>
+                <span class="pz-label">Хвиля каскаду крок за кроком · Як сюжет з'являвся в джерелах</span>
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
                     <span class="pz-mono pz-dim pz-small">Сюжет:</span>
                     <select class="pz-graph-select" value="@waveCascade.TopicId" @onchange="OnWaveTopicChanged">
-                        @foreach (var c in snap.Cascades.Take(12))
+                        @foreach (var c in snap.Cascades.Take(20))
                         {
-                            <option value="@c.TopicId">@c.TopicTitle (@c.NodeCount публ. · v=@c.StructuralVirality.ToString("0.00"))</option>
+                            <option value="@c.TopicId">@c.TopicTitle (@c.UniqueChannels джерел · v=@c.StructuralVirality.ToString("0.00"))</option>
                         }
                     </select>
                     <a class="pz-link pz-small pz-mono" href="@($"graph/{waveCascade.TopicId}")">Повне дерево →</a>
@@ -470,14 +488,14 @@
                          @onclick="() => SetWaveStep(st.OrderIndex)">
                         <div class="pz-mono pz-small" style="display:flex; justify-content:space-between">
                             <span>#@st.OrderIndex · @(st.OrderIndex == 1 ? "t₀" : $"+{st.LagFromRootMinutes:0}хв")</span>
-                            <span style="color:@(st.ManipScore >= 55 ? "#FF5A36" : "var(--pz-yellow)")">М:@st.ManipScore%</span>
+                            <span style="color:@(st.Manip ? "#FF5A36" : "var(--pz-dim)")">@(st.TechniqueCount > 0 ? $"техн. {st.TechniqueCount}" : "—")</span>
                         </div>
                         <div style="font-weight:600; margin:3px 0; display:flex; align-items:center; gap:5px">
                             <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(st.Group)"></i>
-                            <span>@st.SourceName</span>
+                            <span>@(st.IsSite ? "■ " : "")@st.SourceName</span>
                         </div>
                         <div class="pz-dim pz-small" style="font-size:11px">
-                            @(st.ParentSourceName is not null ? $"← від {st.ParentSourceName}" : "Першоджерело події")
+                            @(st.ParentSourceName is not null ? $"після {st.ParentSourceName} · {EdgeName(st.Edge)}" : "Перша поява серед спостережуваних")
                         </div>
                     </div>
                 }
@@ -485,79 +503,92 @@
         </section>
     }
 
-    <!-- 4. EMPIRICAL GROUP COMPARISON (HYPOTHESIS 9.2.4) -->
+    <!-- 4. ПОРІВНЯННЯ ГРУП -->
     <section class="pz-block">
         <header class="pz-panel-head">
-            <span class="pz-label">Перевірка гіпотези §9.2.4 монографії · Роль груп каналів у часових каскадах</span>
-            <span class="pz-mono pz-dim pz-small">events_v2 · N = 4 349 каскадів</span>
+            <span class="pz-label">Роль груп джерел у каскадах · §9.2.4 монографії</span>
+            <span class="pz-mono pz-dim pz-small">@Period.Title · @N(snap.TotalCascades) каскадів · у дужках — корпус @(snap.Corpus?.Run ?? "") (лише Telegram, 95 % інтервал)</span>
         </header>
         <div class="pz-graph-table-wrap">
             <table class="pz-graph-table">
                 <thead>
                     <tr>
                         <th>Група джерел</th>
-                        <th class="is-num">Каналів</th>
-                        <th class="is-num">Частка першоджерела (t = t₁)</th>
-                        <th class="is-num">Медіанна затримка (+Δt)</th>
-                        <th class="is-num">Маніпулятивний підхват</th>
-                        <th class="is-num">Повтори фото PDQ</th>
-                        <th>Структурна роль у графі поширення</th>
+                        <th class="is-num">Каналів / сайтів</th>
+                        <th class="is-num">Участей</th>
+                        <th class="is-num">Перший у сюжеті</th>
+                        <th class="is-num">Випадково очікувано</th>
+                        <th class="is-num">Lift</th>
+                        <th class="is-num">Медіанна затримка</th>
+                        <th class="is-num">Підхопили з техніками</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var gs in snap.GroupSummaries)
                     {
+                        var cg = gs.Corpus;
                         <tr>
                             <td>
                                 <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(gs.Group)"></i>
                                 <b>@gs.Label</b>
                             </td>
-                            <td class="is-num pz-mono">@gs.ChannelCount</td>
-                            <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">@gs.AvgOriginatorShare.ToString("0.0")%</td>
-                            <td class="is-num pz-mono">+@gs.MedianLagMinutes.ToString("0.0") хв</td>
-                            <td class="is-num pz-mono" style="color:@(gs.AvgManipPickupShare >= 50 ? "#FF5A36" : "var(--pz-soft)")">
-                                @gs.AvgManipPickupShare.ToString("0.0")%
+                            <td class="is-num pz-mono">@gs.ChannelCount / @gs.SiteCount</td>
+                            <td class="is-num pz-mono">@N(gs.Participations)</td>
+                            <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">
+                                @gs.OriginatorShare.ToString("0.0")%
+                                @if (cg is not null) { <div class="pz-dim pz-small">(@cg.OriginatorShare.ToString("0.0")% [@(cg.ShareLo?.ToString("0.0")); @(cg.ShareHi?.ToString("0.0"))])</div> }
                             </td>
-                            <td class="is-num pz-mono">@gs.TotalPhotoReuses</td>
-                            <td class="pz-mono pz-small" style="color:var(--pz-soft)">
-                                @(gs.Group switch
-                                {
-                                    SourceGroup.ImiWhite => "Первинні генератори подій (Root / Seeder)",
-                                    SourceGroup.Unlabeled => "Швидкі оперативні мультиплікатори (Early Broker)",
-                                    SourceGroup.OfficialList => "Запізнілі ретранслятори з емоційним зміщенням (Late Amplifier)",
-                                    _ => "—"
-                                })
+                            <td class="is-num pz-mono">
+                                @gs.ExpectedShare.ToString("0.0")%
+                                @if (cg is not null) { <div class="pz-dim pz-small">(@cg.ExpectedShare.ToString("0.0")%)</div> }
+                            </td>
+                            <td class="is-num pz-mono">
+                                @(gs.Lift?.ToString("0.00") ?? "—")
+                                @if (cg is not null) { <div class="pz-dim pz-small">(@cg.Lift.ToString("0.00") [@(cg.LiftLo?.ToString("0.00")); @(cg.LiftHi?.ToString("0.00"))])</div> }
+                            </td>
+                            <td class="is-num pz-mono">
+                                @Lag(gs.MedianLagMinutes)
+                                @if (cg is not null) { <div class="pz-dim pz-small">(@Lag(cg.MedianLagMinutes) [@(cg.LagLo?.ToString("0")); @(cg.LagHi?.ToString("0"))])</div> }
+                            </td>
+                            <td class="is-num pz-mono">
+                                @Pct(gs.ManipPickupShare)
+                                @if (cg is not null) { <div class="pz-dim pz-small">(@Pct(cg.ManipPickupShare))</div> }
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+        <p class="pz-dim pz-small" style="margin-top:8px; max-width:900px">
+            «Випадково очікувано» — частка, яку група мала б, якби порядок появи в кожному каскаді був випадковим (Σ 1/m).
+            Lift &gt; 1 — група частіше перша, ніж випадково. Затримка й «перший» стосуються лише джерел, які ми спостерігаємо;
+            справжнє першоджерело може бути поза вибіркою. Техніки — для постів Telegram (на статтях модель ще перевіряється).
+        </p>
     </section>
 
-    <!-- 5. DEEPEST TOPIC CASCADES (CLICK THROUGH TO /graph/{id}) -->
+    <!-- 5. КАСКАДИ -->
     <section class="pz-block">
         <header class="pz-panel-head">
-            <span class="pz-label">Сюжетні каскади в часі · Дерева поширення T_k та індекс структурної віральності Вінера v(T)</span>
+            <span class="pz-label">Сюжетні каскади @Period.Title · Дерева поширення T_k і віральність Вінера v(T)</span>
             <span class="pz-mono pz-dim pz-small">Клік відкриває часове дерево сюжету</span>
         </header>
         <div class="pz-graph-table-wrap">
             <table class="pz-graph-table">
                 <thead>
                     <tr>
-                        <th>Сюжет / Подієвий кластер</th>
-                        <th>Першоджерело (t₀)</th>
-                        <th class="is-num">Вузлів</th>
+                        <th>Сюжет</th>
+                        <th>Перша поява</th>
+                        <th class="is-num">Джерел (сайтів)</th>
+                        <th class="is-num">Публікацій</th>
                         <th class="is-num">Глибина</th>
-                        <th class="is-num">Віральність v(T)</th>
+                        <th class="is-num">v(T) мін – макс</th>
                         <th class="is-num">Тривалість</th>
-                        <th class="is-num">Сплески ≤20 хв</th>
-                        <th class="is-num">Δ Маніпуляції</th>
+                        <th class="is-num">Підхопили з техніками</th>
                         <th>Дерево</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var c in snap.Cascades.Take(16))
+                    @foreach (var c in snap.Cascades.Take(30))
                     {
                         <tr>
                             <td>
@@ -566,19 +597,15 @@
                             </td>
                             <td>
                                 <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(c.OriginatorGroup)"></i>
-                                <a href="@($"sources/{c.OriginatorHandle}")">@c.OriginatorName</a>
+                                <a href="@($"sources/{c.OriginatorHandle}")">@(c.OriginatorIsSite ? "■ " : "")@c.OriginatorName</a>
                             </td>
+                            <td class="is-num pz-mono">@c.UniqueChannels (@c.SiteCount)</td>
                             <td class="is-num pz-mono">@c.NodeCount</td>
                             <td class="is-num pz-mono">@c.MaxDepth</td>
-                            <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">@c.StructuralVirality.ToString("0.00")</td>
+                            <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">@c.ViralityEvidence.ToString("0.00") – @c.StructuralVirality.ToString("0.00")</td>
                             <td class="is-num pz-mono">@c.DurationMinutes.ToString("0") хв</td>
-                            <td class="is-num pz-mono">@c.Burst15MinCount</td>
-                            <td class="is-num pz-mono" style="color:@(c.AvgManipDelta > 10 ? "#FF5A36" : "var(--pz-soft)")">
-                                @(c.AvgManipDelta >= 0 ? "+" : "")@c.AvgManipDelta.ToString("0.0")
-                            </td>
-                            <td>
-                                <a class="pz-link pz-small pz-mono" href="@($"graph/{c.TopicId}")">Каскад →</a>
-                            </td>
+                            <td class="is-num pz-mono">@Pct(c.JoinManipShare)</td>
+                            <td><a class="pz-link pz-small pz-mono" href="@($"graph/{c.TopicId}")">Каскад →</a></td>
                         </tr>
                     }
                 </tbody>
@@ -586,46 +613,48 @@
         </div>
     </section>
 
-    <!-- 6. CHANNEL ROLE RANKING TABLE -->
+    <!-- 6. ДЖЕРЕЛА -->
     <section class="pz-block">
         <header class="pz-panel-head">
-            <span class="pz-label">Рейтинг каналів за роллю в каскадах · Першоджерело vs Ретранслятор</span>
+            <span class="pz-label">Джерела за роллю в каскадах @Period.Title · у дужках — корпус</span>
             <span class="pz-mono pz-dim pz-small">Клік по рядку виділяє вузол на графі</span>
         </header>
         <div class="pz-graph-table-wrap">
             <table class="pz-graph-table">
                 <thead>
                     <tr>
-                        <th>Канал</th>
+                        <th>Джерело</th>
                         <th>Група</th>
                         <th class="is-num">Каскадів</th>
-                        <th class="is-num">Першоджерело %</th>
-                        <th class="is-num">Медіанний лаг Δt</th>
-                        <th class="is-num">Маніп. підхват %</th>
-                        <th class="is-num">PDQ фото</th>
-                        <th class="is-num">Out / In ребра</th>
+                        <th class="is-num">Перший %</th>
+                        <th class="is-num">Випадково %</th>
+                        <th class="is-num">Lift</th>
+                        <th class="is-num">Медіанна затримка</th>
+                        <th class="is-num">З техніками %</th>
+                        <th class="is-num">Out / In</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var n in snap.Nodes)
                     {
+                        var nc = n.Corpus;
                         <tr style="cursor:pointer; @(selectedNode?.Handle == n.Handle ? "background:#1C1A10" : "")"
                             @onclick="() => SelectNode(n.Handle)">
                             <td>
-                                <a class="pz-link" href="@($"sources/{n.Handle}")" @onclick:stopPropagation="true"><b>@n.Name</b></a>
-                                <span class="pz-mono pz-dim pz-small" style="margin-left:6px">@@@n.Handle</span>
+                                <a class="pz-link" href="@($"sources/{n.Handle}")" @onclick:stopPropagation="true"><b>@(n.IsSite ? "■ " : "")@n.Name</b></a>
                             </td>
                             <td>
                                 <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(n.Group)"></i>
                                 @PoliticsStats.GroupName(n.Group)
                             </td>
-                            <td class="is-num pz-mono">@n.CascadesParticipated</td>
-                            <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">@n.OriginatorShare.ToString("0.0")%</td>
-                            <td class="is-num pz-mono">+@n.MedianLagMinutes.ToString("0.0") хв</td>
-                            <td class="is-num pz-mono" style="color:@(n.ManipulativePickupShare >= 50 ? "#FF5A36" : "var(--pz-soft)")">
-                                @n.ManipulativePickupShare.ToString("0.0")%
+                            <td class="is-num pz-mono">@n.CascadesParticipated @if (nc is not null) { <span class="pz-dim"> (@nc.Cascades)</span> }</td>
+                            <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">
+                                @n.OriginatorShare.ToString("0.0") @if (nc is not null) { <span class="pz-dim" style="font-weight:400"> (@nc.OriginatorShare.ToString("0.0"))</span> }
                             </td>
-                            <td class="is-num pz-mono">@n.PhotoReuseCount</td>
+                            <td class="is-num pz-mono">@n.ExpectedShare.ToString("0.0")</td>
+                            <td class="is-num pz-mono">@(n.Lift?.ToString("0.00") ?? "—") @if (nc is not null) { <span class="pz-dim"> (@nc.Lift.ToString("0.00"))</span> }</td>
+                            <td class="is-num pz-mono">@Lag(n.MedianLagMinutes) @if (nc is not null) { <span class="pz-dim"> (@Lag(nc.MedianLagMinutes))</span> }</td>
+                            <td class="is-num pz-mono">@Pct(n.ManipulativePickupShare)</td>
                             <td class="is-num pz-mono">@n.OutDegree / @n.InDegree</td>
                         </tr>
                     }
@@ -633,6 +662,7 @@
             </table>
         </div>
     </section>
+    }
 </div>
 
 @code {
@@ -643,15 +673,6 @@
     private (string? Src, string? Dst) _selectedEdge;
     private string? _waveTopicId;
     private int _waveStep = 3;
-
-    protected override void OnInitialized()
-    {
-        var snap = DiffusionGraphStats.Build(Data, Period);
-        _selectedHandle = snap.Nodes.FirstOrDefault()?.Handle;
-        _waveTopicId = snap.Cascades.FirstOrDefault()?.TopicId;
-        if (snap.Cascades.FirstOrDefault() is { } firstC)
-            _waveStep = Math.Min(4, firstC.Steps.Count);
-    }
 
     private void SetFilter(DiffusionGraphStats.EdgeFilter f)
     {
@@ -685,6 +706,19 @@
 
     private void SetWaveStep(int step) => _waveStep = step;
 
+    private static string N(int v) => v.ToString("N0", CultureInfo.GetCultureInfo("uk-UA"));
+    private static string Lag(double? m) => m is { } v ? $"+{v:0} хв" : "—";
+    private static string Pct(double? p) => p is { } v ? $"{v:0.0}%" : "—";
+    private static string Short(string name) => name.Length > 16 ? name[..15] + "…" : name;
+
+    public static string EdgeName(DiffusionGraphStats.EdgeKind k) => k switch
+    {
+        DiffusionGraphStats.EdgeKind.Photo => "те саме фото",
+        DiffusionGraphStats.EdgeKind.Temporal => "збіг у часі",
+        DiffusionGraphStats.EdgeKind.Late => "через > 24 год",
+        _ => "",
+    };
+
     private static List<DiffusionGraphStats.DiffusionEdge> FilterEdges(
         IReadOnlyList<DiffusionGraphStats.DiffusionEdge> edges,
         DiffusionGraphStats.EdgeFilter filter) => filter switch
@@ -692,6 +726,7 @@
         DiffusionGraphStats.EdgeFilter.Manipulative => edges.Where(e => e.ManipulativeCascadeCount > 0).ToList(),
         DiffusionGraphStats.EdgeFilter.CrossLang => edges.Where(e => e.CrossLangCount > 0).ToList(),
         DiffusionGraphStats.EdgeFilter.PhotoPdq => edges.Where(e => e.PhotoPdqCount > 0).ToList(),
+        DiffusionGraphStats.EdgeFilter.Sites => edges.Where(e => e.InvolvesSite).ToList(),
         _ => edges.ToList()
     };
 

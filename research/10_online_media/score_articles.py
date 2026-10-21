@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import time
@@ -55,6 +56,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="макс. статей (для проби)")
     ap.add_argument("--newest", action="store_true", help="спершу найсвіжіші статті (для застосунку)")
     ap.add_argument("--batch", type=int, default=64, help="абзаців за один виклик моделей")
+    ap.add_argument("--tech-model", default=None, help="запуск моделі технік (інакше — основна модель сервісу)")
     ap.add_argument("--max-par", type=int, default=40, help="макс. абзаців на статтю (дуже довгі лонгріди обрізаємо)")
     a = ap.parse_args()
 
@@ -68,6 +70,8 @@ def main():
     if not todo:
         return
 
+    if a.tech_model:
+        os.environ["PRIZMA_TECH_MODEL"] = a.tech_model
     from prizma.service.models import Models
     m = Models()
     t0, done = time.time(), 0

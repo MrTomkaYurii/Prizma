@@ -20,3 +20,11 @@ python thesis/figures/make_figs_ch3.py
 `python -c "import make_figs_ch1 as m; m.fig_taxonomy()"` (з цієї теки).
 
 Після зміни рисунка документ .docx треба перезібрати (`thesis/_build`), інакше в ньому лишиться стара версія.
+
+## Карта дослідження (21.10.2026)
+- `research_map.html` — інтерактивна карта всього дослідження: 12 етапів від постановки до розгортання, відкинуті
+  варіанти й гіпотези, ключові рішення; підказка з числами — при наведенні або натисканні на блок.
+- `figA_2_research_map.png` — та сама карта як рисунок для записки (додаток А; без підказок). Оновлення: змінити масив `P`
+  у `research_map.html`, потім перезняти PNG безголовим Chrome (`--headless=new --screenshot --window-size=1200,1950
+  --force-device-scale-factor=2`) і обрізати порожнє поле.
+- `fig3_11_article_transfer.png`, `fig3_12_int8_cpu.png` — `make_figs_transfer.py` (донавчання на статтях; int8 для VPS).

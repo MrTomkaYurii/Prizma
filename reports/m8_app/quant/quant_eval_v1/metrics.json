@@ -1,0 +1,88 @@
+{
+ "run": "quant_eval_v1",
+ "cpu_threads": 12,
+ "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+ "rule": "основна метрика −0,01 максимум; e5 cos ≥ 0,99; розрив FPR ru−uk +3 п. п. максимум",
+ "techniques": {
+  "run": "gemma2_2b_lora_aug_v1",
+  "n": 1500,
+  "reference": {
+   "macro_f1": 0.4488,
+   "fpr_neutral": {
+    "uk": 0.2692,
+    "ru": 0.404
+   },
+   "fpr_gap_ru_minus_uk": 0.1348
+  },
+  "int8_cpu": {
+   "macro_f1": 0.3545,
+   "fpr_neutral": {
+    "uk": 0.5192,
+    "ru": 0.5298
+   },
+   "fpr_gap_ru_minus_uk": 0.0106
+  },
+  "sec_per_text_cpu": 0.949,
+  "rss_gb": 4.88,
+  "agreement_detected": 0.3647,
+  "drop_macro_f1": 0.0943,
+  "gap_change_pp": -12.42,
+  "ok": false,
+  "bf16_cpu_fallback": {
+   "n": 300,
+   "agreement_detected": 0.9933,
+   "sec_per_text_cpu": 1.809,
+   "rss_gb": 10.73
+  }
+ },
+ "spans": {
+  "n": 1500,
+  "reference": {
+   "char_f1_micro": 0.5806682134783335,
+   "char_f1_post": 0.5930434534368584,
+   "precision": 0.6037034038358043,
+   "recall": 0.5593262968388725
+  },
+  "int8_cpu": {
+   "char_f1_micro": 0.6065630383833367,
+   "char_f1_post": 0.5871221819316561,
+   "precision": 0.5412702040137948,
+   "recall": 0.6897691370880915
+  },
+  "sec_per_text_cpu": 0.181,
+  "rss_gb": 11.84,
+  "drop_char_f1": {
+   "char_f1_micro": -0.0259,
+   "char_f1_post": 0.0059
+  },
+  "ok": true
+ },
+ "political": {
+  "n": 1000,
+  "sec_per_text_cpu_5folds": 0.695,
+  "rss_gb": 10.06,
+  "agree_relevant": 0.99,
+  "agree_target_tone_on_relevant": 0.9736,
+  "agree_narratives": 0.9994,
+  "mean_abs_diff_p_relevant": 0.0151,
+  "ok": true
+ },
+ "e5": {
+  "n": 1000,
+  "sec_per_text_cpu": 0.052,
+  "rss_gb": 11.03,
+  "cos_mean": 0.8769,
+  "cos_min": 0.7931,
+  "fp32_cpu": {
+   "cos_mean": 0.9997,
+   "sec_per_text_cpu": 0.126
+  },
+  "agree_nearest_neighbour": 0.274,
+  "share_pairs_above_0_92_ref_vs_q": [
+   0.00128,
+   0.00102
+  ],
+  "ok": false
+ },
+ "all_ok": false
+}

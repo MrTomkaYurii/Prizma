@@ -105,7 +105,7 @@
                     @if (dNode is not null)
                     {
                         <b style="color:var(--pz-yellow)">@dNode.OriginatorShare.ToString("0")%</b>
-                        @if (Mode.Analyst) { <span class="pz-dim"> · +@dNode.MedianLagMinutes.ToString("0")хв</span> }
+                        @if (Mode.Analyst) { <span class="pz-dim"> · @(dNode.MedianLagMinutes is { } lg ? $"+{lg:0}хв" : "—")</span> }
                         else { <span class="pz-dim"> сюжетів</span> }
                     }
                     else

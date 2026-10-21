@@ -79,12 +79,13 @@ def main():
     ap.add_argument("--scores", default="articles_scores_v1")
     ap.add_argument("--sample", default="transfer_v1")
     ap.add_argument("--control", default="tg_control_v1")
+    ap.add_argument("--labels", default="claude", help="версія розмітки статей: claude (v1) або claude_v2")
     ap.add_argument("--score-missing", action="store_true", help="дорахувати моделями абзаци без оцінок (GPU)")
     a = ap.parse_args()
 
     # --- статті ---
     ids = pd.read_csv(OUT / a.sample / "sample_ids.csv")
-    gold_art = labels(ANN / f"{a.sample}_labels_claude.jsonl")
+    gold_art = labels(ANN / f"{a.sample}_labels_{a.labels}.jsonl")
     con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     pred_art, missing = {}, []
     for r in ids.itertuples():

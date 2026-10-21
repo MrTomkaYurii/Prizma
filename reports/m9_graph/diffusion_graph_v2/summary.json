@@ -1,0 +1,3151 @@
+{
+ "run": "diffusion_graph_v2",
+ "events": "events_v2",
+ "article_events": "article_events_v1",
+ "art_threshold": 0.92,
+ "params": {
+  "min_sources": 3,
+  "window_h": 24.0,
+  "burst_min": 15.0,
+  "risk_h": 24.0,
+  "boot": 500,
+  "technique_model": "gemma2_2b_lora_aug_v1_fold0",
+  "web_scores": "articles_scores_v1"
+ },
+ "forwards_total": 4073,
+ "forwards_between_corpus_channels": 44,
+ "modes": {
+  "telegram": {
+   "cascades": 4273,
+   "participations": 24415,
+   "sources": 27,
+   "excluded_partially_unobserved": 108,
+   "cascades_with_site": 0,
+   "site_root_cascades": 0,
+   "edges_total": 20142,
+   "edges_by_type": {
+    "forward": 16,
+    "photo": 1415,
+    "temporal": 18059,
+    "late": 652
+   },
+   "cross_lang_edges": 3268,
+   "burst_edges": 7744,
+   "manip_cascades_share": 0.363,
+   "mean_virality": 2.185,
+   "mean_virality_ci": [
+    2.1553,
+    2.2153
+   ],
+   "mean_virality_evidence": 1.581,
+   "star_cascades_share": 0.033,
+   "median_duration_min": 307.5,
+   "t1_range": [
+    "2026-07-16T21:09:28+00:00",
+    "2026-10-14T16:27:22+00:00"
+   ],
+   "groups": {
+    "imi_white": {
+     "sources": 14,
+     "participations": 16356,
+     "originator": 2380,
+     "originator_share": 0.1455,
+     "originator_share_ci": [
+      0.1419,
+      0.1497
+     ],
+     "expected_share_random": 0.1723,
+     "lift": 0.845,
+     "lift_ci": [
+      0.8293,
+      0.8616
+     ],
+     "mean_source_share": 0.1476,
+     "median_lag_min": 106.6,
+     "median_lag_min_ci": [
+      101.1,
+      112.7121
+     ],
+     "manip_pickup_share": 0.0735,
+     "manip_pickup_share_ci": [
+      0.0677,
+      0.0788
+     ]
+    },
+    "unlabeled": {
+     "sources": 7,
+     "participations": 6741,
+     "originator": 1764,
+     "originator_share": 0.2617,
+     "originator_share_ci": [
+      0.2526,
+      0.2697
+     ],
+     "expected_share_random": 0.1771,
+     "lift": 1.477,
+     "lift_ci": [
+      1.4362,
+      1.5145
+     ],
+     "mean_source_share": 0.293,
+     "median_lag_min": 46.0,
+     "median_lag_min_ci": [
+      41.015,
+      52.5667
+     ],
+     "manip_pickup_share": 0.1648,
+     "manip_pickup_share_ci": [
+      0.1527,
+      0.1765
+     ]
+    },
+    "official_list": {
+     "sources": 6,
+     "participations": 1318,
+     "originator": 129,
+     "originator_share": 0.0979,
+     "originator_share_ci": [
+      0.0839,
+      0.1136
+     ],
+     "expected_share_random": 0.1978,
+     "lift": 0.495,
+     "lift_ci": [
+      0.4268,
+      0.5653
+     ],
+     "mean_source_share": 0.1177,
+     "median_lag_min": 202.1,
+     "median_lag_min_ci": [
+      175.4667,
+      236.3667
+     ],
+     "manip_pickup_share": 0.4222,
+     "manip_pickup_share_ci": [
+      0.3909,
+      0.4562
+     ]
+    },
+    "diff_imi_minus_official": {
+     "originator_share": 0.0476,
+     "originator_share_ci": [
+      0.0323,
+      0.0621
+     ],
+     "lift": 0.35,
+     "lift_ci": [
+      0.2782,
+      0.4186
+     ],
+     "median_lag_min": -95.5,
+     "median_lag_min_ci": [
+      -130.0558,
+      -67.2417
+     ]
+    }
+   },
+   "sources_detail": [
+    {
+     "source": "textyorgua",
+     "title": "Texty.org.ua",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T09:32:52+00:00",
+     "obs_end": "2026-10-15T15:30:00+00:00",
+     "n_items": 69,
+     "cascades": 2,
+     "originator": 1,
+     "originator_share": 0.5,
+     "originator_share_ci": [
+      0.0945,
+      0.9055
+     ],
+     "expected_share_random": 0.2222,
+     "lift": 2.25,
+     "early_share": 0.0,
+     "median_lag_min": 4071.0,
+     "median_lag_min_ci": [
+      null,
+      null
+     ],
+     "manip_pickup_share": 1.0,
+     "manip_validated": true,
+     "out_edges": 3,
+     "in_edges": 1,
+     "out_neighbors": 3,
+     "in_neighbors": 1,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 0,
+      "late": 1
+     }
+    },
+    {
+     "source": "insiderUKR",
+     "title": "INSIDER UA | Україна | Новини",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-08-20T16:16:04+00:00",
+     "obs_end": "2026-10-15T18:50:05+00:00",
+     "n_items": 3131,
+     "cascades": 505,
+     "originator": 235,
+     "originator_share": 0.4653,
+     "originator_share_ci": [
+      0.4223,
+      0.5089
+     ],
+     "expected_share_random": 0.1968,
+     "lift": 2.365,
+     "early_share": 0.297,
+     "median_lag_min": 40.5,
+     "median_lag_min_ci": [
+      21.7006,
+      61.0267
+     ],
+     "manip_pickup_share": 0.1333,
+     "manip_validated": true,
+     "out_edges": 486,
+     "in_edges": 270,
+     "out_neighbors": 22,
+     "in_neighbors": 22,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 5,
+      "temporal": 252,
+      "late": 13
+     }
+    },
+    {
+     "source": "vanek_nikolaev",
+     "title": "Николаевский Ванёк",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T08:48:20+00:00",
+     "obs_end": "2026-10-15T11:40:08+00:00",
+     "n_items": 1729,
+     "cascades": 39,
+     "originator": 14,
+     "originator_share": 0.359,
+     "originator_share_ci": [
+      0.2274,
+      0.5158
+     ],
+     "expected_share_random": 0.1706,
+     "lift": 2.105,
+     "early_share": 0.3077,
+     "median_lag_min": 165.4,
+     "median_lag_min_ci": [
+      13.7929,
+      1242.45
+     ],
+     "manip_pickup_share": 0.64,
+     "manip_validated": true,
+     "out_edges": 38,
+     "in_edges": 25,
+     "out_neighbors": 15,
+     "in_neighbors": 13,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 1,
+      "temporal": 21,
+      "late": 3
+     }
+    },
+    {
+     "source": "truexanewsua",
+     "title": "Труха⚡️Україна",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T04:01:07+00:00",
+     "obs_end": "2026-10-15T18:49:07+00:00",
+     "n_items": 4760,
+     "cascades": 1068,
+     "originator": 365,
+     "originator_share": 0.3418,
+     "originator_share_ci": [
+      0.3139,
+      0.3707
+     ],
+     "expected_share_random": 0.1676,
+     "lift": 2.04,
+     "early_share": 0.3642,
+     "median_lag_min": 27.6,
+     "median_lag_min_ci": [
+      20.9167,
+      46.1554
+     ],
+     "manip_pickup_share": 0.1593,
+     "manip_validated": true,
+     "out_edges": 1099,
+     "in_edges": 703,
+     "out_neighbors": 25,
+     "in_neighbors": 23,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 44,
+      "temporal": 626,
+      "late": 33
+     }
+    },
+    {
+     "source": "suspilnenews",
+     "title": "СУСПІЛЬНЕ НОВИНИ",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:42:24+00:00",
+     "obs_end": "2026-10-15T18:44:54+00:00",
+     "n_items": 5944,
+     "cascades": 1681,
+     "originator": 475,
+     "originator_share": 0.2826,
+     "originator_share_ci": [
+      0.2616,
+      0.3046
+     ],
+     "expected_share_random": 0.1741,
+     "lift": 1.623,
+     "early_share": 0.3135,
+     "median_lag_min": 86.9,
+     "median_lag_min_ci": [
+      74.5917,
+      96.675
+     ],
+     "manip_pickup_share": 0.0307,
+     "manip_validated": true,
+     "out_edges": 1545,
+     "in_edges": 1206,
+     "out_neighbors": 23,
+     "in_neighbors": 22,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 30,
+      "temporal": 1132,
+      "late": 44
+     }
+    },
+    {
+     "source": "uniannet",
+     "title": "УНИАН - новости Украины | война с Россией | новини України | війна з Росією | УНІАН",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T18:03:52+00:00",
+     "obs_end": "2026-10-15T18:49:23+00:00",
+     "n_items": 7175,
+     "cascades": 1110,
+     "originator": 308,
+     "originator_share": 0.2775,
+     "originator_share_ci": [
+      0.2519,
+      0.3046
+     ],
+     "expected_share_random": 0.1957,
+     "lift": 1.418,
+     "early_share": 0.3775,
+     "median_lag_min": 50.3,
+     "median_lag_min_ci": [
+      38.7917,
+      63.0623
+     ],
+     "manip_pickup_share": 0.2594,
+     "manip_validated": true,
+     "out_edges": 999,
+     "in_edges": 802,
+     "out_neighbors": 24,
+     "in_neighbors": 23,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 73,
+      "temporal": 705,
+      "late": 24
+     }
+    },
+    {
+     "source": "lachentyt",
+     "title": "Лачен пише",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T17:38:13+00:00",
+     "obs_end": "2026-10-15T17:41:26+00:00",
+     "n_items": 3163,
+     "cascades": 1051,
+     "originator": 275,
+     "originator_share": 0.2617,
+     "originator_share_ci": [
+      0.236,
+      0.2891
+     ],
+     "expected_share_random": 0.1682,
+     "lift": 1.555,
+     "early_share": 0.3901,
+     "median_lag_min": 49.4,
+     "median_lag_min_ci": [
+      38.9458,
+      60.4271
+     ],
+     "manip_pickup_share": 0.1624,
+     "manip_validated": true,
+     "out_edges": 974,
+     "in_edges": 776,
+     "out_neighbors": 21,
+     "in_neighbors": 20,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 69,
+      "temporal": 684,
+      "late": 23
+     }
+    },
+    {
+     "source": "operativnoZSU",
+     "title": "Оперативний ЗСУ",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T18:34:15+00:00",
+     "obs_end": "2026-10-15T18:45:19+00:00",
+     "n_items": 7307,
+     "cascades": 1804,
+     "originator": 463,
+     "originator_share": 0.2567,
+     "originator_share_ci": [
+      0.237,
+      0.2773
+     ],
+     "expected_share_random": 0.1774,
+     "lift": 1.447,
+     "early_share": 0.4534,
+     "median_lag_min": 30.0,
+     "median_lag_min_ci": [
+      26.0975,
+      34.9675
+     ],
+     "manip_pickup_share": 0.1089,
+     "manip_validated": true,
+     "out_edges": 1770,
+     "in_edges": 1341,
+     "out_neighbors": 25,
+     "in_neighbors": 23,
+     "in_by_type": {
+      "forward": 1,
+      "photo": 132,
+      "temporal": 1155,
+      "late": 53
+     }
+    },
+    {
+     "source": "legitimniy",
+     "title": "Легитимный",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T11:24:14+00:00",
+     "obs_end": "2026-10-15T17:49:41+00:00",
+     "n_items": 676,
+     "cascades": 28,
+     "originator": 7,
+     "originator_share": 0.25,
+     "originator_share_ci": [
+      0.1268,
+      0.4336
+     ],
+     "expected_share_random": 0.184,
+     "lift": 1.359,
+     "early_share": 0.1786,
+     "median_lag_min": 731.0,
+     "median_lag_min_ci": [
+      67.7833,
+      1293.3167
+     ],
+     "manip_pickup_share": 0.9524,
+     "manip_validated": true,
+     "out_edges": 23,
+     "in_edges": 21,
+     "out_neighbors": 13,
+     "in_neighbors": 12,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 2,
+      "temporal": 18,
+      "late": 1
+     }
+    },
+    {
+     "source": "znua_live",
+     "title": "ZN.UA (Дзеркало тижня / Зеркало недели): новини України та світу, аналітика, інтерв'ю | Війна",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T21:26:31+00:00",
+     "obs_end": "2026-10-15T18:34:32+00:00",
+     "n_items": 9529,
+     "cascades": 1966,
+     "originator": 378,
+     "originator_share": 0.1923,
+     "originator_share_ci": [
+      0.1755,
+      0.2103
+     ],
+     "expected_share_random": 0.1809,
+     "lift": 1.063,
+     "early_share": 0.3576,
+     "median_lag_min": 86.6,
+     "median_lag_min_ci": [
+      76.3781,
+      98.7248
+     ],
+     "manip_pickup_share": 0.199,
+     "manip_validated": true,
+     "out_edges": 1641,
+     "in_edges": 1588,
+     "out_neighbors": 23,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 165,
+      "temporal": 1373,
+      "late": 50
+     }
+    },
+    {
+     "source": "rezident_ua",
+     "title": "Резидент",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T06:50:18+00:00",
+     "obs_end": "2026-10-15T16:15:02+00:00",
+     "n_items": 755,
+     "cascades": 71,
+     "originator": 11,
+     "originator_share": 0.1549,
+     "originator_share_ci": [
+      0.0888,
+      0.2565
+     ],
+     "expected_share_random": 0.2217,
+     "lift": 0.699,
+     "early_share": 0.1831,
+     "median_lag_min": 218.6,
+     "median_lag_min_ci": [
+      121.3833,
+      537.3665
+     ],
+     "manip_pickup_share": 0.9167,
+     "manip_validated": true,
+     "out_edges": 40,
+     "in_edges": 60,
+     "out_neighbors": 16,
+     "in_neighbors": 19,
+     "in_by_type": {
+      "forward": 1,
+      "photo": 2,
+      "temporal": 53,
+      "late": 4
+     }
+    },
+    {
+     "source": "ukrinform_news",
+     "title": "Укрінформ | Новини України",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:59:26+00:00",
+     "obs_end": "2026-10-15T18:40:30+00:00",
+     "n_items": 4740,
+     "cascades": 1251,
+     "originator": 192,
+     "originator_share": 0.1535,
+     "originator_share_ci": [
+      0.1346,
+      0.1745
+     ],
+     "expected_share_random": 0.1567,
+     "lift": 0.98,
+     "early_share": 0.3054,
+     "median_lag_min": 109.2,
+     "median_lag_min_ci": [
+      97.4737,
+      130.2833
+     ],
+     "manip_pickup_share": 0.0246,
+     "manip_validated": true,
+     "out_edges": 990,
+     "in_edges": 1059,
+     "out_neighbors": 23,
+     "in_neighbors": 25,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 11,
+      "temporal": 1003,
+      "late": 45
+     }
+    },
+    {
+     "source": "nvua_official",
+     "title": "NV | nv.ua | Радіо NV | Новини України | Аналітика | Відео | НВ |",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T20:29:35+00:00",
+     "obs_end": "2026-10-15T18:42:05+00:00",
+     "n_items": 10149,
+     "cascades": 2067,
+     "originator": 308,
+     "originator_share": 0.149,
+     "originator_share_ci": [
+      0.1343,
+      0.165
+     ],
+     "expected_share_random": 0.1812,
+     "lift": 0.822,
+     "early_share": 0.3275,
+     "median_lag_min": 97.7,
+     "median_lag_min_ci": [
+      89.3333,
+      109.3833
+     ],
+     "manip_pickup_share": 0.0614,
+     "manip_validated": true,
+     "out_edges": 1673,
+     "in_edges": 1759,
+     "out_neighbors": 24,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 156,
+      "temporal": 1546,
+      "late": 57
+     }
+    },
+    {
+     "source": "nabludatels",
+     "title": "Наблюдатель",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T07:29:35+00:00",
+     "obs_end": "2026-10-15T17:58:52+00:00",
+     "n_items": 2420,
+     "cascades": 425,
+     "originator": 62,
+     "originator_share": 0.1459,
+     "originator_share_ci": [
+      0.1155,
+      0.1826
+     ],
+     "expected_share_random": 0.2013,
+     "lift": 0.725,
+     "early_share": 0.2188,
+     "median_lag_min": 145.3,
+     "median_lag_min_ci": [
+      120.0,
+      183.85
+     ],
+     "manip_pickup_share": 0.1102,
+     "manip_validated": true,
+     "out_edges": 302,
+     "in_edges": 363,
+     "out_neighbors": 22,
+     "in_neighbors": 22,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 37,
+      "temporal": 310,
+      "late": 16
+     }
+    },
+    {
+     "source": "babel",
+     "title": "Бабель",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T20:05:12+00:00",
+     "obs_end": "2026-10-15T18:43:01+00:00",
+     "n_items": 4122,
+     "cascades": 1414,
+     "originator": 190,
+     "originator_share": 0.1344,
+     "originator_share_ci": [
+      0.1176,
+      0.1531
+     ],
+     "expected_share_random": 0.1749,
+     "lift": 0.768,
+     "early_share": 0.3133,
+     "median_lag_min": 103.4,
+     "median_lag_min_ci": [
+      93.5056,
+      112.6833
+     ],
+     "manip_pickup_share": 0.0637,
+     "manip_validated": true,
+     "out_edges": 1197,
+     "in_edges": 1224,
+     "out_neighbors": 22,
+     "in_neighbors": 23,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 79,
+      "temporal": 1123,
+      "late": 22
+     }
+    },
+    {
+     "source": "ukrpravda_news",
+     "title": "Українська правда",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:58:14+00:00",
+     "obs_end": "2026-10-15T18:48:27+00:00",
+     "n_items": 3980,
+     "cascades": 1510,
+     "originator": 199,
+     "originator_share": 0.1318,
+     "originator_share_ci": [
+      0.1157,
+      0.1498
+     ],
+     "expected_share_random": 0.1637,
+     "lift": 0.805,
+     "early_share": 0.304,
+     "median_lag_min": 102.7,
+     "median_lag_min_ci": [
+      91.85,
+      112.2596
+     ],
+     "manip_pickup_share": 0.0397,
+     "manip_validated": true,
+     "out_edges": 1234,
+     "in_edges": 1311,
+     "out_neighbors": 24,
+     "in_neighbors": 23,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 123,
+      "temporal": 1158,
+      "late": 30
+     }
+    },
+    {
+     "source": "hromadske_ua",
+     "title": "hromadske",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:45:24+00:00",
+     "obs_end": "2026-10-15T18:45:13+00:00",
+     "n_items": 4780,
+     "cascades": 1769,
+     "originator": 224,
+     "originator_share": 0.1266,
+     "originator_share_ci": [
+      0.1119,
+      0.1429
+     ],
+     "expected_share_random": 0.1733,
+     "lift": 0.731,
+     "early_share": 0.3233,
+     "median_lag_min": 100.3,
+     "median_lag_min_ci": [
+      91.7371,
+      111.1833
+     ],
+     "manip_pickup_share": 0.0531,
+     "manip_validated": true,
+     "out_edges": 1409,
+     "in_edges": 1545,
+     "out_neighbors": 24,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 41,
+      "temporal": 1470,
+      "late": 34
+     }
+    },
+    {
+     "source": "espresotb",
+     "title": "Новини Еспресо.TV",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T04:36:07+00:00",
+     "obs_end": "2026-10-15T18:44:03+00:00",
+     "n_items": 4510,
+     "cascades": 1594,
+     "originator": 160,
+     "originator_share": 0.1004,
+     "originator_share_ci": [
+      0.0866,
+      0.1161
+     ],
+     "expected_share_random": 0.1775,
+     "lift": 0.565,
+     "early_share": 0.2616,
+     "median_lag_min": 124.0,
+     "median_lag_min_ci": [
+      113.3833,
+      135.6429
+     ],
+     "manip_pickup_share": 0.069,
+     "manip_validated": true,
+     "out_edges": 1166,
+     "in_edges": 1434,
+     "out_neighbors": 22,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 84,
+      "temporal": 1299,
+      "late": 51
+     }
+    },
+    {
+     "source": "radiosvoboda",
+     "title": "Радио Свобода / Radio Svoboda (ru)",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T20:39:35+00:00",
+     "obs_end": "2026-10-15T18:40:47+00:00",
+     "n_items": 4390,
+     "cascades": 569,
+     "originator": 55,
+     "originator_share": 0.0967,
+     "originator_share_ci": [
+      0.075,
+      0.1237
+     ],
+     "expected_share_random": 0.1678,
+     "lift": 0.576,
+     "early_share": 0.2355,
+     "median_lag_min": 137.2,
+     "median_lag_min_ci": [
+      119.0308,
+      161.9702
+     ],
+     "manip_pickup_share": 0.0506,
+     "manip_validated": true,
+     "out_edges": 379,
+     "in_edges": 514,
+     "out_neighbors": 24,
+     "in_neighbors": 20,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 18,
+      "temporal": 482,
+      "late": 14
+     }
+    },
+    {
+     "source": "Tsaplienko",
+     "title": "ЦАПЛІЄНКО_UKRAINE FIGHTS",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T19:42:46+00:00",
+     "obs_end": "2026-10-15T18:43:45+00:00",
+     "n_items": 3896,
+     "cascades": 1164,
+     "originator": 104,
+     "originator_share": 0.0893,
+     "originator_share_ci": [
+      0.0743,
+      0.1071
+     ],
+     "expected_share_random": 0.1677,
+     "lift": 0.533,
+     "early_share": 0.4081,
+     "median_lag_min": 81.8,
+     "median_lag_min_ci": [
+      70.0667,
+      90.8833
+     ],
+     "manip_pickup_share": 0.166,
+     "manip_validated": true,
+     "out_edges": 883,
+     "in_edges": 1060,
+     "out_neighbors": 23,
+     "in_neighbors": 23,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 114,
+      "temporal": 908,
+      "late": 38
+     }
+    },
+    {
+     "source": "novynarnia",
+     "title": "Новинарня",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T23:34:27+00:00",
+     "obs_end": "2026-10-15T18:42:01+00:00",
+     "n_items": 4753,
+     "cascades": 1552,
+     "originator": 133,
+     "originator_share": 0.0857,
+     "originator_share_ci": [
+      0.0728,
+      0.1007
+     ],
+     "expected_share_random": 0.1685,
+     "lift": 0.508,
+     "early_share": 0.3505,
+     "median_lag_min": 95.5,
+     "median_lag_min_ci": [
+      85.8812,
+      103.9833
+     ],
+     "manip_pickup_share": 0.1135,
+     "manip_validated": true,
+     "out_edges": 1151,
+     "in_edges": 1419,
+     "out_neighbors": 24,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 13,
+      "photo": 148,
+      "temporal": 1227,
+      "late": 31
+     }
+    },
+    {
+     "source": "openukraine",
+     "title": "Open Ukraine| Открытая Украина",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T05:09:55+00:00",
+     "obs_end": "2026-10-15T18:48:01+00:00",
+     "n_items": 3220,
+     "cascades": 442,
+     "originator": 35,
+     "originator_share": 0.0792,
+     "originator_share_ci": [
+      0.0575,
+      0.1081
+     ],
+     "expected_share_random": 0.1975,
+     "lift": 0.401,
+     "early_share": 0.1697,
+     "median_lag_min": 276.9,
+     "median_lag_min_ci": [
+      231.2,
+      358.6171
+     ],
+     "manip_pickup_share": 0.3538,
+     "manip_validated": true,
+     "out_edges": 271,
+     "in_edges": 407,
+     "out_neighbors": 24,
+     "in_neighbors": 21,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 24,
+      "temporal": 373,
+      "late": 10
+     }
+    },
+    {
+     "source": "slovo_i_dilo",
+     "title": "Слово і діло",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T21:48:43+00:00",
+     "obs_end": "2026-10-15T18:09:01+00:00",
+     "n_items": 2098,
+     "cascades": 916,
+     "originator": 63,
+     "originator_share": 0.0688,
+     "originator_share_ci": [
+      0.0541,
+      0.087
+     ],
+     "expected_share_random": 0.1621,
+     "lift": 0.424,
+     "early_share": 0.2402,
+     "median_lag_min": 140.4,
+     "median_lag_min_ci": [
+      130.4167,
+      152.7279
+     ],
+     "manip_pickup_share": 0.041,
+     "manip_validated": true,
+     "out_edges": 632,
+     "in_edges": 853,
+     "out_neighbors": 23,
+     "in_neighbors": 22,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 31,
+      "temporal": 798,
+      "late": 24
+     }
+    },
+    {
+     "source": "rubryka",
+     "title": "Рубрика | Медіа рішень",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T06:37:00+00:00",
+     "obs_end": "2026-10-15T12:31:09+00:00",
+     "n_items": 582,
+     "cascades": 45,
+     "originator": 2,
+     "originator_share": 0.0444,
+     "originator_share_ci": [
+      0.0123,
+      0.1483
+     ],
+     "expected_share_random": 0.1615,
+     "lift": 0.275,
+     "early_share": 0.0889,
+     "median_lag_min": 372.3,
+     "median_lag_min_ci": [
+      270.0925,
+      871.8667
+     ],
+     "manip_pickup_share": 0.093,
+     "manip_validated": true,
+     "out_edges": 24,
+     "in_edges": 43,
+     "out_neighbors": 14,
+     "in_neighbors": 16,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 1,
+      "temporal": 39,
+      "late": 3
+     }
+    },
+    {
+     "source": "zerada1",
+     "title": "ЗеРада",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T06:40:54+00:00",
+     "obs_end": "2026-10-15T18:05:32+00:00",
+     "n_items": 1058,
+     "cascades": 265,
+     "originator": 11,
+     "originator_share": 0.0415,
+     "originator_share_ci": [
+      0.0233,
+      0.0728
+     ],
+     "expected_share_random": 0.1757,
+     "lift": 0.236,
+     "early_share": 0.2943,
+     "median_lag_min": 145.5,
+     "median_lag_min_ci": [
+      100.625,
+      169.95
+     ],
+     "manip_pickup_share": 0.6614,
+     "manip_validated": true,
+     "out_edges": 172,
+     "in_edges": 254,
+     "out_neighbors": 22,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 20,
+      "temporal": 223,
+      "late": 11
+     }
+    },
+    {
+     "source": "spletnicca",
+     "title": "Сплетница",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T06:54:51+00:00",
+     "obs_end": "2026-10-15T16:46:04+00:00",
+     "n_items": 784,
+     "cascades": 87,
+     "originator": 3,
+     "originator_share": 0.0345,
+     "originator_share_ci": [
+      0.0118,
+      0.0965
+     ],
+     "expected_share_random": 0.2344,
+     "lift": 0.147,
+     "early_share": 0.069,
+     "median_lag_min": 839.7,
+     "median_lag_min_ci": [
+      456.4388,
+      1223.7333
+     ],
+     "manip_pickup_share": 0.8929,
+     "manip_validated": true,
+     "out_edges": 30,
+     "in_edges": 84,
+     "out_neighbors": 19,
+     "in_neighbors": 21,
+     "in_by_type": {
+      "forward": 1,
+      "photo": 5,
+      "temporal": 64,
+      "late": 14
+     }
+    },
+    {
+     "source": "tyzhdenua",
+     "title": "Український тиждень",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T08:23:58+00:00",
+     "obs_end": "2026-10-15T16:22:20+00:00",
+     "n_items": 306,
+     "cascades": 20,
+     "originator": 0,
+     "originator_share": 0.0,
+     "originator_share_ci": [
+      -0.0,
+      0.1611
+     ],
+     "expected_share_random": 0.103,
+     "lift": 0.0,
+     "early_share": 0.0,
+     "median_lag_min": 2061.5,
+     "median_lag_min_ci": [
+      1313.4333,
+      2716.7308
+     ],
+     "manip_pickup_share": 0.1,
+     "manip_validated": true,
+     "out_edges": 11,
+     "in_edges": 20,
+     "out_neighbors": 7,
+     "in_neighbors": 13,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 17,
+      "late": 3
+     }
+    }
+   ]
+  },
+  "with_sites": {
+   "cascades": 5280,
+   "participations": 35798,
+   "sources": 45,
+   "excluded_partially_unobserved": 127,
+   "cascades_with_site": 3959,
+   "site_root_cascades": 1277,
+   "edges_total": 30518,
+   "edges_by_type": {
+    "forward": 16,
+    "photo": 1454,
+    "temporal": 28315,
+    "late": 733
+   },
+   "cross_lang_edges": 4813,
+   "burst_edges": 11866,
+   "manip_cascades_share": 0.5866,
+   "mean_virality": 2.531,
+   "mean_virality_ci": [
+    2.4877,
+    2.5684
+   ],
+   "mean_virality_evidence": 1.619,
+   "star_cascades_share": 0.0216,
+   "median_duration_min": 377.0,
+   "t1_range": [
+    "2026-07-15T20:44:47+00:00",
+    "2026-10-14T16:28:47+00:00"
+   ],
+   "groups": {
+    "imi_white": {
+     "sources": 28,
+     "participations": 26346,
+     "originator": 3258,
+     "originator_share": 0.1237,
+     "originator_share_ci": [
+      0.1206,
+      0.1268
+     ],
+     "expected_share_random": 0.143,
+     "lift": 0.864,
+     "lift_ci": [
+      0.8496,
+      0.8774
+     ],
+     "mean_source_share": 0.1265,
+     "median_lag_min": 133.1,
+     "median_lag_min_ci": [
+      126.9038,
+      140.0
+     ],
+     "manip_pickup_share": 0.1763,
+     "manip_pickup_share_ci": [
+      0.1693,
+      0.1833
+     ]
+    },
+    "unlabeled": {
+     "sources": 10,
+     "participations": 7985,
+     "originator": 1884,
+     "originator_share": 0.2359,
+     "originator_share_ci": [
+      0.2284,
+      0.2439
+     ],
+     "expected_share_random": 0.1556,
+     "lift": 1.516,
+     "lift_ci": [
+      1.4734,
+      1.5626
+     ],
+     "mean_source_share": 0.2391,
+     "median_lag_min": 71.2,
+     "median_lag_min_ci": [
+      63.2458,
+      78.3333
+     ],
+     "manip_pickup_share": 0.207,
+     "manip_pickup_share_ci": [
+      0.1949,
+      0.2196
+     ]
+    },
+    "official_list": {
+     "sources": 7,
+     "participations": 1467,
+     "originator": 138,
+     "originator_share": 0.0941,
+     "originator_share_ci": [
+      0.082,
+      0.1089
+     ],
+     "expected_share_random": 0.1831,
+     "lift": 0.514,
+     "lift_ci": [
+      0.4514,
+      0.5861
+     ],
+     "mean_source_share": 0.1142,
+     "median_lag_min": 233.3,
+     "median_lag_min_ci": [
+      203.7204,
+      290.8167
+     ],
+     "manip_pickup_share": 0.4116,
+     "manip_pickup_share_ci": [
+      0.3817,
+      0.4406
+     ]
+    },
+    "diff_imi_minus_official": {
+     "originator_share": 0.0296,
+     "originator_share_ci": [
+      0.0138,
+      0.0432
+     ],
+     "lift": 0.35,
+     "lift_ci": [
+      0.2753,
+      0.4153
+     ],
+     "median_lag_min": -100.2,
+     "median_lag_min_ci": [
+      -157.975,
+      -72.6488
+     ]
+    }
+   },
+   "sources_detail": [
+    {
+     "source": "textyorgua",
+     "title": "Texty.org.ua",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T09:32:52+00:00",
+     "obs_end": "2026-10-15T15:30:00+00:00",
+     "n_items": 69,
+     "cascades": 2,
+     "originator": 1,
+     "originator_share": 0.5,
+     "originator_share_ci": [
+      0.0945,
+      0.9055
+     ],
+     "expected_share_random": 0.2167,
+     "lift": 2.308,
+     "early_share": 0.0,
+     "median_lag_min": 4071.0,
+     "median_lag_min_ci": [
+      null,
+      null
+     ],
+     "manip_pickup_share": 1.0,
+     "manip_validated": true,
+     "out_edges": 3,
+     "in_edges": 1,
+     "out_neighbors": 3,
+     "in_neighbors": 1,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 0,
+      "late": 1
+     }
+    },
+    {
+     "source": "insiderUKR",
+     "title": "INSIDER UA | Україна | Новини",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-08-20T16:16:04+00:00",
+     "obs_end": "2026-10-15T18:50:05+00:00",
+     "n_items": 3131,
+     "cascades": 532,
+     "originator": 243,
+     "originator_share": 0.4568,
+     "originator_share_ci": [
+      0.4149,
+      0.4993
+     ],
+     "expected_share_random": 0.1857,
+     "lift": 2.459,
+     "early_share": 0.2763,
+     "median_lag_min": 55.4,
+     "median_lag_min_ci": [
+      36.5408,
+      88.0
+     ],
+     "manip_pickup_share": 0.1522,
+     "manip_validated": true,
+     "out_edges": 515,
+     "in_edges": 289,
+     "out_neighbors": 37,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 5,
+      "temporal": 272,
+      "late": 12
+     }
+    },
+    {
+     "source": "vanek_nikolaev",
+     "title": "Николаевский Ванёк",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T08:48:20+00:00",
+     "obs_end": "2026-10-15T11:40:08+00:00",
+     "n_items": 1729,
+     "cascades": 39,
+     "originator": 14,
+     "originator_share": 0.359,
+     "originator_share_ci": [
+      0.2274,
+      0.5158
+     ],
+     "expected_share_random": 0.1527,
+     "lift": 2.351,
+     "early_share": 0.3077,
+     "median_lag_min": 166.8,
+     "median_lag_min_ci": [
+      13.5,
+      443.5833
+     ],
+     "manip_pickup_share": 0.64,
+     "manip_validated": true,
+     "out_edges": 40,
+     "in_edges": 25,
+     "out_neighbors": 17,
+     "in_neighbors": 14,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 1,
+      "temporal": 21,
+      "late": 3
+     }
+    },
+    {
+     "source": "truexanewsua",
+     "title": "Труха⚡️Україна",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T04:01:07+00:00",
+     "obs_end": "2026-10-15T18:49:07+00:00",
+     "n_items": 4760,
+     "cascades": 1089,
+     "originator": 356,
+     "originator_share": 0.3269,
+     "originator_share_ci": [
+      0.2997,
+      0.3553
+     ],
+     "expected_share_random": 0.1496,
+     "lift": 2.186,
+     "early_share": 0.3535,
+     "median_lag_min": 42.5,
+     "median_lag_min_ci": [
+      23.9846,
+      66.4187
+     ],
+     "manip_pickup_share": 0.1623,
+     "manip_validated": true,
+     "out_edges": 1131,
+     "in_edges": 733,
+     "out_neighbors": 39,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 44,
+      "temporal": 661,
+      "late": 28
+     }
+    },
+    {
+     "source": "uniannet",
+     "title": "УНИАН - новости Украины | война с Россией | новини України | війна з Росією | УНІАН",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T18:03:52+00:00",
+     "obs_end": "2026-10-15T18:49:23+00:00",
+     "n_items": 7175,
+     "cascades": 1222,
+     "originator": 324,
+     "originator_share": 0.2651,
+     "originator_share_ci": [
+      0.2412,
+      0.2906
+     ],
+     "expected_share_random": 0.1811,
+     "lift": 1.464,
+     "early_share": 0.3494,
+     "median_lag_min": 69.6,
+     "median_lag_min_ci": [
+      53.5194,
+      84.719
+     ],
+     "manip_pickup_share": 0.2517,
+     "manip_validated": true,
+     "out_edges": 1108,
+     "in_edges": 898,
+     "out_neighbors": 40,
+     "in_neighbors": 39,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 73,
+      "temporal": 803,
+      "late": 22
+     }
+    },
+    {
+     "source": "legitimniy",
+     "title": "Легитимный",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T11:24:14+00:00",
+     "obs_end": "2026-10-15T17:49:41+00:00",
+     "n_items": 676,
+     "cascades": 28,
+     "originator": 7,
+     "originator_share": 0.25,
+     "originator_share_ci": [
+      0.1268,
+      0.4336
+     ],
+     "expected_share_random": 0.1707,
+     "lift": 1.465,
+     "early_share": 0.1786,
+     "median_lag_min": 731.0,
+     "median_lag_min_ci": [
+      67.7833,
+      1293.3167
+     ],
+     "manip_pickup_share": 0.9524,
+     "manip_validated": true,
+     "out_edges": 23,
+     "in_edges": 21,
+     "out_neighbors": 13,
+     "in_neighbors": 14,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 2,
+      "temporal": 19,
+      "late": 0
+     }
+    },
+    {
+     "source": "suspilnenews",
+     "title": "СУСПІЛЬНЕ НОВИНИ",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:42:24+00:00",
+     "obs_end": "2026-10-15T18:44:54+00:00",
+     "n_items": 5944,
+     "cascades": 1833,
+     "originator": 453,
+     "originator_share": 0.2471,
+     "originator_share_ci": [
+      0.2279,
+      0.2674
+     ],
+     "expected_share_random": 0.1455,
+     "lift": 1.698,
+     "early_share": 0.3148,
+     "median_lag_min": 98.6,
+     "median_lag_min_ci": [
+      85.8471,
+      115.6062
+     ],
+     "manip_pickup_share": 0.0312,
+     "manip_validated": true,
+     "out_edges": 1744,
+     "in_edges": 1380,
+     "out_neighbors": 38,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 30,
+      "temporal": 1319,
+      "late": 31
+     }
+    },
+    {
+     "source": "web:pravda.com.ua",
+     "title": "Українська правда",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T04:38:00+00:00",
+     "obs_end": "2026-10-20T16:23:00+00:00",
+     "n_items": 5020,
+     "cascades": 475,
+     "originator": 116,
+     "originator_share": 0.2442,
+     "originator_share_ci": [
+      0.2077,
+      0.2848
+     ],
+     "expected_share_random": 0.1428,
+     "lift": 1.71,
+     "early_share": 0.2442,
+     "median_lag_min": 134.8,
+     "median_lag_min_ci": [
+      107.1,
+      216.6
+     ],
+     "manip_pickup_share": 0.3593,
+     "manip_validated": false,
+     "out_edges": 426,
+     "in_edges": 359,
+     "out_neighbors": 37,
+     "in_neighbors": 34,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 346,
+      "late": 13
+     }
+    },
+    {
+     "source": "operativnoZSU",
+     "title": "Оперативний ЗСУ",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T18:34:15+00:00",
+     "obs_end": "2026-10-15T18:45:19+00:00",
+     "n_items": 7307,
+     "cascades": 1891,
+     "originator": 456,
+     "originator_share": 0.2411,
+     "originator_share_ci": [
+      0.2224,
+      0.2609
+     ],
+     "expected_share_random": 0.1528,
+     "lift": 1.578,
+     "early_share": 0.4352,
+     "median_lag_min": 36.0,
+     "median_lag_min_ci": [
+      30.55,
+      45.0833
+     ],
+     "manip_pickup_share": 0.1073,
+     "manip_validated": true,
+     "out_edges": 1909,
+     "in_edges": 1435,
+     "out_neighbors": 40,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 1,
+      "photo": 132,
+      "temporal": 1255,
+      "late": 47
+     }
+    },
+    {
+     "source": "lachentyt",
+     "title": "Лачен пише",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T17:38:13+00:00",
+     "obs_end": "2026-10-15T17:41:26+00:00",
+     "n_items": 3163,
+     "cascades": 1089,
+     "originator": 257,
+     "originator_share": 0.236,
+     "originator_share_ci": [
+      0.2117,
+      0.2621
+     ],
+     "expected_share_random": 0.1462,
+     "lift": 1.615,
+     "early_share": 0.3792,
+     "median_lag_min": 60.5,
+     "median_lag_min_ci": [
+      50.9167,
+      75.6417
+     ],
+     "manip_pickup_share": 0.1623,
+     "manip_validated": true,
+     "out_edges": 1045,
+     "in_edges": 832,
+     "out_neighbors": 37,
+     "in_neighbors": 35,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 71,
+      "temporal": 738,
+      "late": 23
+     }
+    },
+    {
+     "source": "web:lb.ua",
+     "title": "LB.ua",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T03:40:00+00:00",
+     "obs_end": "2026-10-20T16:25:00+00:00",
+     "n_items": 5143,
+     "cascades": 641,
+     "originator": 141,
+     "originator_share": 0.22,
+     "originator_share_ci": [
+      0.1896,
+      0.2537
+     ],
+     "expected_share_random": 0.1383,
+     "lift": 1.591,
+     "early_share": 0.2808,
+     "median_lag_min": 162.7,
+     "median_lag_min_ci": [
+      109.7846,
+      217.4656
+     ],
+     "manip_pickup_share": 0.31,
+     "manip_validated": false,
+     "out_edges": 547,
+     "in_edges": 500,
+     "out_neighbors": 34,
+     "in_neighbors": 34,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 481,
+      "late": 19
+     }
+    },
+    {
+     "source": "web:suspilne.media",
+     "title": "Суспільне Новини",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-14T12:44:00+00:00",
+     "obs_end": "2026-10-20T17:51:00+00:00",
+     "n_items": 3549,
+     "cascades": 817,
+     "originator": 170,
+     "originator_share": 0.2081,
+     "originator_share_ci": [
+      0.1816,
+      0.2372
+     ],
+     "expected_share_random": 0.139,
+     "lift": 1.497,
+     "early_share": 0.2313,
+     "median_lag_min": 169.1,
+     "median_lag_min_ci": [
+      139.7192,
+      197.2833
+     ],
+     "manip_pickup_share": 0.3524,
+     "manip_validated": false,
+     "out_edges": 728,
+     "in_edges": 647,
+     "out_neighbors": 37,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 627,
+      "late": 20
+     }
+    },
+    {
+     "source": "znua_live",
+     "title": "ZN.UA (Дзеркало тижня / Зеркало недели): новини України та світу, аналітика, інтерв'ю | Війна",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T21:26:31+00:00",
+     "obs_end": "2026-10-15T18:34:32+00:00",
+     "n_items": 9529,
+     "cascades": 2128,
+     "originator": 367,
+     "originator_share": 0.1725,
+     "originator_share_ci": [
+      0.157,
+      0.1891
+     ],
+     "expected_share_random": 0.1527,
+     "lift": 1.13,
+     "early_share": 0.3341,
+     "median_lag_min": 112.3,
+     "median_lag_min_ci": [
+      97.15,
+      132.6
+     ],
+     "manip_pickup_share": 0.1999,
+     "manip_validated": true,
+     "out_edges": 1842,
+     "in_edges": 1761,
+     "out_neighbors": 36,
+     "in_neighbors": 40,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 168,
+      "temporal": 1545,
+      "late": 48
+     }
+    },
+    {
+     "source": "web:hromadske.ua",
+     "title": "hromadske",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T07:29:00+00:00",
+     "obs_end": "2026-10-20T15:50:00+00:00",
+     "n_items": 4351,
+     "cascades": 715,
+     "originator": 122,
+     "originator_share": 0.1706,
+     "originator_share_ci": [
+      0.1448,
+      0.1999
+     ],
+     "expected_share_random": 0.1391,
+     "lift": 1.227,
+     "early_share": 0.3021,
+     "median_lag_min": 115.8,
+     "median_lag_min_ci": [
+      93.9833,
+      142.6025
+     ],
+     "manip_pickup_share": 0.3946,
+     "manip_validated": false,
+     "out_edges": 655,
+     "in_edges": 593,
+     "out_neighbors": 33,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 577,
+      "late": 16
+     }
+    },
+    {
+     "source": "web:rbc.ua",
+     "title": "РБК-Україна",
+     "kind": "web",
+     "group": "unlabeled",
+     "obs_start": "2026-08-01T16:36:00+00:00",
+     "obs_end": "2026-10-20T16:50:35+00:00",
+     "n_items": 1561,
+     "cascades": 283,
+     "originator": 47,
+     "originator_share": 0.1661,
+     "originator_share_ci": [
+      0.1273,
+      0.2138
+     ],
+     "expected_share_random": 0.1377,
+     "lift": 1.206,
+     "early_share": 0.3392,
+     "median_lag_min": 95.6,
+     "median_lag_min_ci": [
+      68.1,
+      141.9427
+     ],
+     "manip_pickup_share": 0.3644,
+     "manip_validated": false,
+     "out_edges": 238,
+     "in_edges": 236,
+     "out_neighbors": 37,
+     "in_neighbors": 34,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 229,
+      "late": 7
+     }
+    },
+    {
+     "source": "web:babel.ua",
+     "title": "Бабель",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T05:42:12+00:00",
+     "obs_end": "2026-10-20T15:22:46+00:00",
+     "n_items": 4710,
+     "cascades": 1136,
+     "originator": 163,
+     "originator_share": 0.1435,
+     "originator_share_ci": [
+      0.1243,
+      0.1651
+     ],
+     "expected_share_random": 0.1404,
+     "lift": 1.022,
+     "early_share": 0.3143,
+     "median_lag_min": 115.5,
+     "median_lag_min_ci": [
+      95.1704,
+      131.58
+     ],
+     "manip_pickup_share": 0.3443,
+     "manip_validated": false,
+     "out_edges": 1070,
+     "in_edges": 973,
+     "out_neighbors": 36,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 950,
+      "late": 23
+     }
+    },
+    {
+     "source": "rezident_ua",
+     "title": "Резидент",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T06:50:18+00:00",
+     "obs_end": "2026-10-15T16:15:02+00:00",
+     "n_items": 755,
+     "cascades": 71,
+     "originator": 10,
+     "originator_share": 0.1408,
+     "originator_share_ci": [
+      0.0783,
+      0.2402
+     ],
+     "expected_share_random": 0.2049,
+     "lift": 0.688,
+     "early_share": 0.1972,
+     "median_lag_min": 226.5,
+     "median_lag_min_ci": [
+      121.8833,
+      524.3333
+     ],
+     "manip_pickup_share": 0.918,
+     "manip_validated": true,
+     "out_edges": 49,
+     "in_edges": 61,
+     "out_neighbors": 22,
+     "in_neighbors": 24,
+     "in_by_type": {
+      "forward": 1,
+      "photo": 2,
+      "temporal": 56,
+      "late": 2
+     }
+    },
+    {
+     "source": "ukrinform_news",
+     "title": "Укрінформ | Новини України",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:59:26+00:00",
+     "obs_end": "2026-10-15T18:40:30+00:00",
+     "n_items": 4740,
+     "cascades": 1323,
+     "originator": 185,
+     "originator_share": 0.1398,
+     "originator_share_ci": [
+      0.1222,
+      0.1596
+     ],
+     "expected_share_random": 0.1309,
+     "lift": 1.068,
+     "early_share": 0.285,
+     "median_lag_min": 129.3,
+     "median_lag_min_ci": [
+      114.4754,
+      145.6
+     ],
+     "manip_pickup_share": 0.0246,
+     "manip_validated": true,
+     "out_edges": 1133,
+     "in_edges": 1138,
+     "out_neighbors": 39,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 11,
+      "temporal": 1095,
+      "late": 32
+     }
+    },
+    {
+     "source": "web:zn.ua",
+     "title": "ZN.UA",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T04:34:00+00:00",
+     "obs_end": "2026-10-20T16:30:00+00:00",
+     "n_items": 5147,
+     "cascades": 363,
+     "originator": 50,
+     "originator_share": 0.1377,
+     "originator_share_ci": [
+      0.1061,
+      0.177
+     ],
+     "expected_share_random": 0.155,
+     "lift": 0.889,
+     "early_share": 0.2369,
+     "median_lag_min": 149.0,
+     "median_lag_min_ci": [
+      127.0333,
+      192.4833
+     ],
+     "manip_pickup_share": 0.5112,
+     "manip_validated": false,
+     "out_edges": 293,
+     "in_edges": 313,
+     "out_neighbors": 37,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 308,
+      "late": 5
+     }
+    },
+    {
+     "source": "web:unian.ua",
+     "title": "УНІАН",
+     "kind": "web",
+     "group": "unlabeled",
+     "obs_start": "2026-02-05T01:45:00+00:00",
+     "obs_end": "2026-10-20T20:15:00+00:00",
+     "n_items": 5128,
+     "cascades": 291,
+     "originator": 40,
+     "originator_share": 0.1375,
+     "originator_share_ci": [
+      0.1026,
+      0.1818
+     ],
+     "expected_share_random": 0.1413,
+     "lift": 0.973,
+     "early_share": 0.2165,
+     "median_lag_min": 181.4,
+     "median_lag_min_ci": [
+      143.55,
+      239.7333
+     ],
+     "manip_pickup_share": 0.4622,
+     "manip_validated": false,
+     "out_edges": 237,
+     "in_edges": 251,
+     "out_neighbors": 35,
+     "in_neighbors": 35,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 245,
+      "late": 6
+     }
+    },
+    {
+     "source": "nabludatels",
+     "title": "Наблюдатель",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T07:29:35+00:00",
+     "obs_end": "2026-10-15T17:58:52+00:00",
+     "n_items": 2420,
+     "cascades": 472,
+     "originator": 64,
+     "originator_share": 0.1356,
+     "originator_share_ci": [
+      0.1076,
+      0.1694
+     ],
+     "expected_share_random": 0.1862,
+     "lift": 0.728,
+     "early_share": 0.2161,
+     "median_lag_min": 170.6,
+     "median_lag_min_ci": [
+      135.7081,
+      196.1271
+     ],
+     "manip_pickup_share": 0.1054,
+     "manip_validated": true,
+     "out_edges": 361,
+     "in_edges": 408,
+     "out_neighbors": 38,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 42,
+      "temporal": 352,
+      "late": 14
+     }
+    },
+    {
+     "source": "web:nv.ua",
+     "title": "NV",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T07:10:00+00:00",
+     "obs_end": "2026-10-20T18:19:00+00:00",
+     "n_items": 4743,
+     "cascades": 476,
+     "originator": 63,
+     "originator_share": 0.1324,
+     "originator_share_ci": [
+      0.1048,
+      0.1658
+     ],
+     "expected_share_random": 0.1402,
+     "lift": 0.944,
+     "early_share": 0.2836,
+     "median_lag_min": 137.0,
+     "median_lag_min_ci": [
+      102.8167,
+      177.4667
+     ],
+     "manip_pickup_share": 0.368,
+     "manip_validated": false,
+     "out_edges": 386,
+     "in_edges": 413,
+     "out_neighbors": 35,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 393,
+      "late": 20
+     }
+    },
+    {
+     "source": "nvua_official",
+     "title": "NV | nv.ua | Радіо NV | Новини України | Аналітика | Відео | НВ |",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T20:29:35+00:00",
+     "obs_end": "2026-10-15T18:42:05+00:00",
+     "n_items": 10149,
+     "cascades": 2274,
+     "originator": 286,
+     "originator_share": 0.1258,
+     "originator_share_ci": [
+      0.1128,
+      0.14
+     ],
+     "expected_share_random": 0.1595,
+     "lift": 0.789,
+     "early_share": 0.3039,
+     "median_lag_min": 117.7,
+     "median_lag_min_ci": [
+      108.0344,
+      125.7506
+     ],
+     "manip_pickup_share": 0.0644,
+     "manip_validated": true,
+     "out_edges": 1927,
+     "in_edges": 1988,
+     "out_neighbors": 41,
+     "in_neighbors": 39,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 163,
+      "temporal": 1771,
+      "late": 54
+     }
+    },
+    {
+     "source": "web:ria.ru",
+     "title": "РИА Новости",
+     "kind": "web",
+     "group": "official_list",
+     "obs_start": "2026-02-05T03:15:00+00:00",
+     "obs_end": "2026-10-20T20:17:00+00:00",
+     "n_items": 4969,
+     "cascades": 56,
+     "originator": 7,
+     "originator_share": 0.125,
+     "originator_share_ci": [
+      0.0619,
+      0.2363
+     ],
+     "expected_share_random": 0.1602,
+     "lift": 0.78,
+     "early_share": 0.0357,
+     "median_lag_min": 321.0,
+     "median_lag_min_ci": [
+      241.5167,
+      601.0
+     ],
+     "manip_pickup_share": 0.4082,
+     "manip_validated": false,
+     "out_edges": 39,
+     "in_edges": 49,
+     "out_neighbors": 21,
+     "in_neighbors": 21,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 48,
+      "late": 1
+     }
+    },
+    {
+     "source": "web:novynarnia.com",
+     "title": "Новинарня",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T07:16:01+00:00",
+     "obs_end": "2026-10-20T16:42:29+00:00",
+     "n_items": 3894,
+     "cascades": 1018,
+     "originator": 126,
+     "originator_share": 0.1238,
+     "originator_share_ci": [
+      0.1049,
+      0.1454
+     ],
+     "expected_share_random": 0.1426,
+     "lift": 0.868,
+     "early_share": 0.3222,
+     "median_lag_min": 104.4,
+     "median_lag_min_ci": [
+      87.9,
+      123.8333
+     ],
+     "manip_pickup_share": 0.5594,
+     "manip_validated": false,
+     "out_edges": 902,
+     "in_edges": 892,
+     "out_neighbors": 35,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 879,
+      "late": 13
+     }
+    },
+    {
+     "source": "ukrpravda_news",
+     "title": "Українська правда",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:58:14+00:00",
+     "obs_end": "2026-10-15T18:48:27+00:00",
+     "n_items": 3980,
+     "cascades": 1611,
+     "originator": 182,
+     "originator_share": 0.113,
+     "originator_share_ci": [
+      0.0984,
+      0.1294
+     ],
+     "expected_share_random": 0.1368,
+     "lift": 0.826,
+     "early_share": 0.2862,
+     "median_lag_min": 111.3,
+     "median_lag_min_ci": [
+      102.6833,
+      120.2333
+     ],
+     "manip_pickup_share": 0.042,
+     "manip_validated": true,
+     "out_edges": 1412,
+     "in_edges": 1429,
+     "out_neighbors": 41,
+     "in_neighbors": 39,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 123,
+      "temporal": 1288,
+      "late": 18
+     }
+    },
+    {
+     "source": "web:focus.ua",
+     "title": "Фокус",
+     "kind": "web",
+     "group": "unlabeled",
+     "obs_start": "2026-02-05T05:41:41+00:00",
+     "obs_end": "2026-10-20T18:18:17+00:00",
+     "n_items": 5049,
+     "cascades": 346,
+     "originator": 39,
+     "originator_share": 0.1127,
+     "originator_share_ci": [
+      0.0836,
+      0.1504
+     ],
+     "expected_share_random": 0.1404,
+     "lift": 0.803,
+     "early_share": 0.2168,
+     "median_lag_min": 124.2,
+     "median_lag_min_ci": [
+      106.0833,
+      152.15
+     ],
+     "manip_pickup_share": 0.5961,
+     "manip_validated": false,
+     "out_edges": 286,
+     "in_edges": 307,
+     "out_neighbors": 35,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 300,
+      "late": 7
+     }
+    },
+    {
+     "source": "radiosvoboda",
+     "title": "Радио Свобода / Radio Svoboda (ru)",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T20:39:35+00:00",
+     "obs_end": "2026-10-15T18:40:47+00:00",
+     "n_items": 4390,
+     "cascades": 645,
+     "originator": 68,
+     "originator_share": 0.1054,
+     "originator_share_ci": [
+      0.084,
+      0.1315
+     ],
+     "expected_share_random": 0.1491,
+     "lift": 0.707,
+     "early_share": 0.2202,
+     "median_lag_min": 158.7,
+     "median_lag_min_ci": [
+      136.7667,
+      184.4
+     ],
+     "manip_pickup_share": 0.0503,
+     "manip_validated": true,
+     "out_edges": 493,
+     "in_edges": 577,
+     "out_neighbors": 40,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 18,
+      "temporal": 551,
+      "late": 8
+     }
+    },
+    {
+     "source": "web:texty.org.ua",
+     "title": "Тексти",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T07:32:00+00:00",
+     "obs_end": "2026-10-20T13:26:48+00:00",
+     "n_items": 1634,
+     "cascades": 215,
+     "originator": 20,
+     "originator_share": 0.093,
+     "originator_share_ci": [
+      0.061,
+      0.1393
+     ],
+     "expected_share_random": 0.129,
+     "lift": 0.721,
+     "early_share": 0.1581,
+     "median_lag_min": 175.1,
+     "median_lag_min_ci": [
+      130.5,
+      268.3017
+     ],
+     "manip_pickup_share": 0.5231,
+     "manip_validated": false,
+     "out_edges": 157,
+     "in_edges": 195,
+     "out_neighbors": 33,
+     "in_neighbors": 34,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 193,
+      "late": 2
+     }
+    },
+    {
+     "source": "web:tyzhden.ua",
+     "title": "Український тиждень",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T09:18:18+00:00",
+     "obs_end": "2026-10-20T14:55:50+00:00",
+     "n_items": 965,
+     "cascades": 11,
+     "originator": 1,
+     "originator_share": 0.0909,
+     "originator_share_ci": [
+      0.0162,
+      0.3774
+     ],
+     "expected_share_random": 0.1194,
+     "lift": 0.761,
+     "early_share": 0.0,
+     "median_lag_min": 2440.7,
+     "median_lag_min_ci": [
+      1590.0,
+      2987.0333
+     ],
+     "manip_pickup_share": 0.8,
+     "manip_validated": false,
+     "out_edges": 10,
+     "in_edges": 10,
+     "out_neighbors": 6,
+     "in_neighbors": 9,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 7,
+      "late": 3
+     }
+    },
+    {
+     "source": "Tsaplienko",
+     "title": "ЦАПЛІЄНКО_UKRAINE FIGHTS",
+     "kind": "telegram",
+     "group": "unlabeled",
+     "obs_start": "2026-07-16T19:42:46+00:00",
+     "obs_end": "2026-10-15T18:43:45+00:00",
+     "n_items": 3896,
+     "cascades": 1203,
+     "originator": 108,
+     "originator_share": 0.0898,
+     "originator_share_ci": [
+      0.0749,
+      0.1073
+     ],
+     "expected_share_random": 0.1472,
+     "lift": 0.61,
+     "early_share": 0.3849,
+     "median_lag_min": 90.9,
+     "median_lag_min_ci": [
+      79.3833,
+      109.4
+     ],
+     "manip_pickup_share": 0.168,
+     "manip_validated": true,
+     "out_edges": 972,
+     "in_edges": 1095,
+     "out_neighbors": 39,
+     "in_neighbors": 39,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 115,
+      "temporal": 945,
+      "late": 35
+     }
+    },
+    {
+     "source": "hromadske_ua",
+     "title": "hromadske",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T19:45:24+00:00",
+     "obs_end": "2026-10-15T18:45:13+00:00",
+     "n_items": 4780,
+     "cascades": 1937,
+     "originator": 170,
+     "originator_share": 0.0878,
+     "originator_share_ci": [
+      0.076,
+      0.1012
+     ],
+     "expected_share_random": 0.1461,
+     "lift": 0.601,
+     "early_share": 0.316,
+     "median_lag_min": 112.3,
+     "median_lag_min_ci": [
+      101.5,
+      123.2408
+     ],
+     "manip_pickup_share": 0.0566,
+     "manip_validated": true,
+     "out_edges": 1610,
+     "in_edges": 1767,
+     "out_neighbors": 40,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 44,
+      "temporal": 1702,
+      "late": 21
+     }
+    },
+    {
+     "source": "web:radiosvoboda.org",
+     "title": "Радіо Свобода",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T03:31:00+00:00",
+     "obs_end": "2026-10-20T16:18:48+00:00",
+     "n_items": 5044,
+     "cascades": 854,
+     "originator": 75,
+     "originator_share": 0.0878,
+     "originator_share_ci": [
+      0.0706,
+      0.1087
+     ],
+     "expected_share_random": 0.1256,
+     "lift": 0.699,
+     "early_share": 0.233,
+     "median_lag_min": 159.9,
+     "median_lag_min_ci": [
+      139.25,
+      180.4796
+     ],
+     "manip_pickup_share": 0.5366,
+     "manip_validated": false,
+     "out_edges": 668,
+     "in_edges": 779,
+     "out_neighbors": 37,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 763,
+      "late": 16
+     }
+    },
+    {
+     "source": "web:slovoidilo.ua",
+     "title": "Слово і Діло",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T01:07:28+00:00",
+     "obs_end": "2026-10-20T16:12:49+00:00",
+     "n_items": 5162,
+     "cascades": 982,
+     "originator": 83,
+     "originator_share": 0.0845,
+     "originator_share_ci": [
+      0.0687,
+      0.1036
+     ],
+     "expected_share_random": 0.1326,
+     "lift": 0.638,
+     "early_share": 0.2597,
+     "median_lag_min": 120.2,
+     "median_lag_min_ci": [
+      106.05,
+      138.9833
+     ],
+     "manip_pickup_share": 0.3226,
+     "manip_validated": false,
+     "out_edges": 825,
+     "in_edges": 899,
+     "out_neighbors": 35,
+     "in_neighbors": 36,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 879,
+      "late": 20
+     }
+    },
+    {
+     "source": "espresotb",
+     "title": "Новини Еспресо.TV",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T04:36:07+00:00",
+     "obs_end": "2026-10-15T18:44:03+00:00",
+     "n_items": 4510,
+     "cascades": 1738,
+     "originator": 144,
+     "originator_share": 0.0829,
+     "originator_share_ci": [
+      0.0708,
+      0.0968
+     ],
+     "expected_share_random": 0.1519,
+     "lift": 0.545,
+     "early_share": 0.2359,
+     "median_lag_min": 141.3,
+     "median_lag_min_ci": [
+      133.6615,
+      152.5342
+     ],
+     "manip_pickup_share": 0.0696,
+     "manip_validated": true,
+     "out_edges": 1361,
+     "in_edges": 1594,
+     "out_neighbors": 40,
+     "in_neighbors": 39,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 89,
+      "temporal": 1461,
+      "late": 44
+     }
+    },
+    {
+     "source": "openukraine",
+     "title": "Open Ukraine| Открытая Украина",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T05:09:55+00:00",
+     "obs_end": "2026-10-15T18:48:01+00:00",
+     "n_items": 3220,
+     "cascades": 477,
+     "originator": 37,
+     "originator_share": 0.0776,
+     "originator_share_ci": [
+      0.0568,
+      0.1051
+     ],
+     "expected_share_random": 0.1859,
+     "lift": 0.417,
+     "early_share": 0.1572,
+     "median_lag_min": 312.3,
+     "median_lag_min_ci": [
+      251.1523,
+      380.8035
+     ],
+     "manip_pickup_share": 0.3568,
+     "manip_validated": true,
+     "out_edges": 310,
+     "in_edges": 440,
+     "out_neighbors": 40,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 26,
+      "temporal": 404,
+      "late": 10
+     }
+    },
+    {
+     "source": "babel",
+     "title": "Бабель",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T20:05:12+00:00",
+     "obs_end": "2026-10-15T18:43:01+00:00",
+     "n_items": 4122,
+     "cascades": 1616,
+     "originator": 122,
+     "originator_share": 0.0755,
+     "originator_share_ci": [
+      0.0636,
+      0.0894
+     ],
+     "expected_share_random": 0.1429,
+     "lift": 0.528,
+     "early_share": 0.2927,
+     "median_lag_min": 127.6,
+     "median_lag_min_ci": [
+      114.1917,
+      138.1167
+     ],
+     "manip_pickup_share": 0.0609,
+     "manip_validated": true,
+     "out_edges": 1382,
+     "in_edges": 1494,
+     "out_neighbors": 38,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 80,
+      "temporal": 1401,
+      "late": 13
+     }
+    },
+    {
+     "source": "novynarnia",
+     "title": "Новинарня",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T23:34:27+00:00",
+     "obs_end": "2026-10-15T18:42:01+00:00",
+     "n_items": 4753,
+     "cascades": 1739,
+     "originator": 94,
+     "originator_share": 0.0541,
+     "originator_share_ci": [
+      0.0444,
+      0.0657
+     ],
+     "expected_share_random": 0.1449,
+     "lift": 0.373,
+     "early_share": 0.3324,
+     "median_lag_min": 104.2,
+     "median_lag_min_ci": [
+      96.2333,
+      114.7942
+     ],
+     "manip_pickup_share": 0.1094,
+     "manip_validated": true,
+     "out_edges": 1376,
+     "in_edges": 1645,
+     "out_neighbors": 39,
+     "in_neighbors": 38,
+     "in_by_type": {
+      "forward": 13,
+      "photo": 157,
+      "temporal": 1451,
+      "late": 24
+     }
+    },
+    {
+     "source": "rubryka",
+     "title": "Рубрика | Медіа рішень",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T06:37:00+00:00",
+     "obs_end": "2026-10-15T12:31:09+00:00",
+     "n_items": 582,
+     "cascades": 46,
+     "originator": 2,
+     "originator_share": 0.0435,
+     "originator_share_ci": [
+      0.012,
+      0.1453
+     ],
+     "expected_share_random": 0.1353,
+     "lift": 0.321,
+     "early_share": 0.087,
+     "median_lag_min": 414.5,
+     "median_lag_min_ci": [
+      286.7,
+      937.1854
+     ],
+     "manip_pickup_share": 0.0909,
+     "manip_validated": true,
+     "out_edges": 28,
+     "in_edges": 44,
+     "out_neighbors": 19,
+     "in_neighbors": 21,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 1,
+      "temporal": 41,
+      "late": 2
+     }
+    },
+    {
+     "source": "slovo_i_dilo",
+     "title": "Слово і діло",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-15T21:48:43+00:00",
+     "obs_end": "2026-10-15T18:09:01+00:00",
+     "n_items": 2098,
+     "cascades": 977,
+     "originator": 40,
+     "originator_share": 0.0409,
+     "originator_share_ci": [
+      0.0302,
+      0.0553
+     ],
+     "expected_share_random": 0.1345,
+     "lift": 0.304,
+     "early_share": 0.2323,
+     "median_lag_min": 144.2,
+     "median_lag_min_ci": [
+      135.7,
+      157.0167
+     ],
+     "manip_pickup_share": 0.0395,
+     "manip_validated": true,
+     "out_edges": 739,
+     "in_edges": 937,
+     "out_neighbors": 39,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 32,
+      "temporal": 893,
+      "late": 12
+     }
+    },
+    {
+     "source": "zerada1",
+     "title": "ЗеРада",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T06:40:54+00:00",
+     "obs_end": "2026-10-15T18:05:32+00:00",
+     "n_items": 1058,
+     "cascades": 274,
+     "originator": 10,
+     "originator_share": 0.0365,
+     "originator_share_ci": [
+      0.0199,
+      0.0659
+     ],
+     "expected_share_random": 0.1621,
+     "lift": 0.225,
+     "early_share": 0.2847,
+     "median_lag_min": 149.1,
+     "median_lag_min_ci": [
+      114.1167,
+      199.9433
+     ],
+     "manip_pickup_share": 0.6629,
+     "manip_validated": true,
+     "out_edges": 192,
+     "in_edges": 264,
+     "out_neighbors": 37,
+     "in_neighbors": 37,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 20,
+      "temporal": 234,
+      "late": 10
+     }
+    },
+    {
+     "source": "spletnicca",
+     "title": "Сплетница",
+     "kind": "telegram",
+     "group": "official_list",
+     "obs_start": "2026-07-16T06:54:51+00:00",
+     "obs_end": "2026-10-15T16:46:04+00:00",
+     "n_items": 784,
+     "cascades": 89,
+     "originator": 3,
+     "originator_share": 0.0337,
+     "originator_share_ci": [
+      0.0115,
+      0.0945
+     ],
+     "expected_share_random": 0.2166,
+     "lift": 0.156,
+     "early_share": 0.0562,
+     "median_lag_min": 772.9,
+     "median_lag_min_ci": [
+      451.2083,
+      1263.4583
+     ],
+     "manip_pickup_share": 0.8837,
+     "manip_validated": true,
+     "out_edges": 32,
+     "in_edges": 86,
+     "out_neighbors": 21,
+     "in_neighbors": 25,
+     "in_by_type": {
+      "forward": 1,
+      "photo": 5,
+      "temporal": 66,
+      "late": 14
+     }
+    },
+    {
+     "source": "web:hromadske.radio",
+     "title": "Громадське радіо",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-05T09:15:00+00:00",
+     "obs_end": "2026-10-20T19:45:46+00:00",
+     "n_items": 4904,
+     "cascades": 749,
+     "originator": 14,
+     "originator_share": 0.0187,
+     "originator_share_ci": [
+      0.0112,
+      0.0311
+     ],
+     "expected_share_random": 0.1206,
+     "lift": 0.155,
+     "early_share": 0.004,
+     "median_lag_min": 328.0,
+     "median_lag_min_ci": [
+      310.7354,
+      351.95
+     ],
+     "manip_pickup_share": 0.2585,
+     "manip_validated": false,
+     "out_edges": 300,
+     "in_edges": 735,
+     "out_neighbors": 36,
+     "in_neighbors": 42,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 722,
+      "late": 13
+     }
+    },
+    {
+     "source": "tyzhdenua",
+     "title": "Український тиждень",
+     "kind": "telegram",
+     "group": "imi_white",
+     "obs_start": "2026-07-16T08:23:58+00:00",
+     "obs_end": "2026-10-15T16:22:20+00:00",
+     "n_items": 306,
+     "cascades": 22,
+     "originator": 0,
+     "originator_share": 0.0,
+     "originator_share_ci": [
+      0.0,
+      0.1487
+     ],
+     "expected_share_random": 0.1058,
+     "lift": 0.0,
+     "early_share": 0.0,
+     "median_lag_min": 2061.5,
+     "median_lag_min_ci": [
+      1313.4333,
+      2723.8083
+     ],
+     "manip_pickup_share": 0.1364,
+     "manip_validated": true,
+     "out_edges": 13,
+     "in_edges": 22,
+     "out_neighbors": 9,
+     "in_neighbors": 14,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 21,
+      "late": 1
+     }
+    },
+    {
+     "source": "web:graty.me",
+     "title": "Ґрати",
+     "kind": "web",
+     "group": "imi_white",
+     "obs_start": "2026-02-09T16:16:17+00:00",
+     "obs_end": "2026-10-15T13:14:56+00:00",
+     "n_items": 73,
+     "cascades": 3,
+     "originator": 0,
+     "originator_share": 0.0,
+     "originator_share_ci": [
+      0.0,
+      0.5615
+     ],
+     "expected_share_random": 0.0639,
+     "lift": 0.0,
+     "early_share": 0.0,
+     "median_lag_min": 1470.6,
+     "median_lag_min_ci": [
+      null,
+      null
+     ],
+     "manip_pickup_share": 1.0,
+     "manip_validated": false,
+     "out_edges": 1,
+     "in_edges": 3,
+     "out_neighbors": 1,
+     "in_neighbors": 2,
+     "in_by_type": {
+      "forward": 0,
+      "photo": 0,
+      "temporal": 3,
+      "late": 0
+     }
+    }
+   ]
+  }
+ },
+ "robustness": {
+  "telegram_since_2026-08-21": {
+   "cascades": 2686,
+   "participations": 15404,
+   "sources": 27,
+   "excluded_partially_unobserved": 108,
+   "cascades_with_site": 0,
+   "site_root_cascades": 0,
+   "edges_total": 12718,
+   "edges_by_type": {
+    "forward": 13,
+    "photo": 857,
+    "temporal": 11430,
+    "late": 418
+   },
+   "cross_lang_edges": 2230,
+   "burst_edges": 4943,
+   "manip_cascades_share": 0.3622,
+   "mean_virality": 2.194,
+   "mean_virality_ci": [
+    2.1555,
+    2.231
+   ],
+   "mean_virality_evidence": 1.581,
+   "star_cascades_share": 0.0335,
+   "median_duration_min": 316.3,
+   "t1_range": [
+    "2026-08-21T02:55:15+00:00",
+    "2026-10-14T16:27:22+00:00"
+   ],
+   "groups": {
+    "imi_white": {
+     "sources": 14,
+     "participations": 9937,
+     "originator": 1419,
+     "originator_share": 0.1428,
+     "originator_share_ci": [
+      0.1372,
+      0.148
+     ],
+     "expected_share_random": 0.171,
+     "lift": 0.835,
+     "lift_ci": [
+      0.8106,
+      0.8581
+     ],
+     "mean_source_share": 0.1823,
+     "median_lag_min": 107.8,
+     "median_lag_min_ci": [
+      99.63,
+      115.5946
+     ],
+     "manip_pickup_share": 0.0695,
+     "manip_pickup_share_ci": [
+      0.0626,
+      0.0757
+     ]
+    },
+    "unlabeled": {
+     "sources": 7,
+     "participations": 4608,
+     "originator": 1188,
+     "originator_share": 0.2578,
+     "originator_share_ci": [
+      0.2476,
+      0.2677
+     ],
+     "expected_share_random": 0.1785,
+     "lift": 1.444,
+     "lift_ci": [
+      1.3946,
+      1.4948
+     ],
+     "mean_source_share": 0.2826,
+     "median_lag_min": 44.5,
+     "median_lag_min_ci": [
+      37.6963,
+      52.7938
+     ],
+     "manip_pickup_share": 0.1629,
+     "manip_pickup_share_ci": [
+      0.1483,
+      0.178
+     ]
+    },
+    "official_list": {
+     "sources": 6,
+     "participations": 859,
+     "originator": 79,
+     "originator_share": 0.092,
+     "originator_share_ci": [
+      0.0741,
+      0.1116
+     ],
+     "expected_share_random": 0.191,
+     "lift": 0.481,
+     "lift_ci": [
+      0.3988,
+      0.5697
+     ],
+     "mean_source_share": 0.1017,
+     "median_lag_min": 192.5,
+     "median_lag_min_ci": [
+      159.8142,
+      246.6108
+     ],
+     "manip_pickup_share": 0.4192,
+     "manip_pickup_share_ci": [
+      0.3815,
+      0.4548
+     ]
+    },
+    "diff_imi_minus_official": {
+     "originator_share": 0.0508,
+     "originator_share_ci": [
+      0.0302,
+      0.0691
+     ],
+     "lift": 0.354,
+     "lift_ci": [
+      0.2562,
+      0.4479
+     ],
+     "median_lag_min": -84.7,
+     "median_lag_min_ci": [
+      -138.3179,
+      -51.6617
+     ]
+    }
+   }
+  },
+  "telegram_events_v3": {
+   "cascades": 5124,
+   "participations": 27981,
+   "sources": 27,
+   "excluded_partially_unobserved": 124,
+   "cascades_with_site": 0,
+   "site_root_cascades": 0,
+   "edges_total": 22857,
+   "edges_by_type": {
+    "forward": 17,
+    "photo": 1565,
+    "temporal": 20590,
+    "late": 685
+   },
+   "cross_lang_edges": 6263,
+   "burst_edges": 9126,
+   "manip_cascades_share": 0.3591,
+   "mean_virality": 2.109,
+   "mean_virality_ci": [
+    2.0832,
+    2.1343
+   ],
+   "mean_virality_evidence": 1.568,
+   "star_cascades_share": 0.0408,
+   "median_duration_min": 272.3,
+   "t1_range": [
+    "2026-07-16T21:09:28+00:00",
+    "2026-10-14T16:27:22+00:00"
+   ],
+   "groups": {
+    "imi_white": {
+     "sources": 14,
+     "participations": 17877,
+     "originator": 2709,
+     "originator_share": 0.1515,
+     "originator_share_ci": [
+      0.1478,
+      0.1558
+     ],
+     "expected_share_random": 0.1797,
+     "lift": 0.843,
+     "lift_ci": [
+      0.8272,
+      0.8596
+     ],
+     "mean_source_share": 0.1254,
+     "median_lag_min": 100.5,
+     "median_lag_min_ci": [
+      94.9975,
+      105.7858
+     ],
+     "manip_pickup_share": 0.0754,
+     "manip_pickup_share_ci": [
+      0.0704,
+      0.0808
+     ]
+    },
+    "unlabeled": {
+     "sources": 7,
+     "participations": 8203,
+     "originator": 2239,
+     "originator_share": 0.2729,
+     "originator_share_ci": [
+      0.2654,
+      0.281
+     ],
+     "expected_share_random": 0.1904,
+     "lift": 1.434,
+     "lift_ci": [
+      1.3948,
+      1.4662
+     ],
+     "mean_source_share": 0.3043,
+     "median_lag_min": 33.0,
+     "median_lag_min_ci": [
+      29.7562,
+      37.665
+     ],
+     "manip_pickup_share": 0.1722,
+     "manip_pickup_share_ci": [
+      0.161,
+      0.1845
+     ]
+    },
+    "official_list": {
+     "sources": 6,
+     "participations": 1901,
+     "originator": 176,
+     "originator_share": 0.0926,
+     "originator_share_ci": [
+      0.0814,
+      0.1046
+     ],
+     "expected_share_random": 0.184,
+     "lift": 0.503,
+     "lift_ci": [
+      0.4466,
+      0.566
+     ],
+     "mean_source_share": 0.0969,
+     "median_lag_min": 190.4,
+     "median_lag_min_ci": [
+      171.25,
+      215.5542
+     ],
+     "manip_pickup_share": 0.36,
+     "manip_pickup_share_ci": [
+      0.3383,
+      0.3848
+     ]
+    },
+    "diff_imi_minus_official": {
+     "originator_share": 0.0589,
+     "originator_share_ci": [
+      0.0469,
+      0.0711
+     ],
+     "lift": 0.34,
+     "lift_ci": [
+      0.2743,
+      0.4015
+     ],
+     "median_lag_min": -89.9,
+     "median_lag_min_ci": [
+      -115.86,
+      -71.3733
+     ]
+    }
+   }
+  },
+  "telegram_window_3h": {
+   "edges_by_type": {
+    "forward": 16,
+    "photo": 1415,
+    "temporal": 15249,
+    "late": 3462
+   },
+   "cross_lang_edges": 3268,
+   "mean_virality": 2.123,
+   "mean_virality_ci": [
+    2.0983,
+    2.1485
+   ]
+  }
+ }
+}

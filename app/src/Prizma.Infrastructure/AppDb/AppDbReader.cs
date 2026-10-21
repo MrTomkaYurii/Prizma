@@ -31,6 +31,10 @@ public sealed record ClaimMatchRow(string RefId, string NewsId, double Score, do
 /// <summary>Поля поста, які живий конвеєр може змінити пізніше: тема й повтор фото.</summary>
 public sealed record RecentUpdate(string? TopicId, string? PhotoFirstDate, string? PhotoFirstChannel, long? PhotoFirstMsg);
 
+/// <summary>Джерело в каскадах корпусу (research/09_diffusion_graph/build_diffusion_graph.py): частки 0…1, затримки в хвилинах.</summary>
+public sealed record DiffusionSourceRow(string Mode, string Source, int Cascades, double OriginatorShare, double? ShareLo, double? ShareHi,
+    double ExpectedShare, double Lift, double? MedianLag, double? LagLo, double? LagHi, double? ManipPickup, bool ManipValidated);
+
 public sealed record TopicRow(string Id, string Title, string Keywords, DateTime Start, DateTime End, int NPosts, int NSources);
 
 /// <summary>Джерело: група еталону, SQI і SQI-E (шкала 0…100) з бета-інтервалами, асиметрія k3.</summary>
@@ -171,6 +175,24 @@ public sealed class AppDbReader(string path)
         var list = new List<RefutationRow>();
         while (r.Read())
             list.Add(new(r.GetString(0), r.GetString(1), Dt(r.GetString(2)), r.GetString(3), r.GetString(4), S(r, 5), r.GetString(6), S(r, 7)));
+        return list;
+    }
+
+    /// <summary>Корпусні показники джерел у каскадах поширення (крок 09; порожньо, якщо база без них).</summary>
+    public List<DiffusionSourceRow> DiffusionSources()
+    {
+        using var c = Open();
+        if (!HasTable(c, "diffusion_sources")) return [];
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = """
+            SELECT mode, source, cascades, originator_share, share_lo, share_hi, expected_share, lift, median_lag_min,
+                   lag_lo, lag_hi, manip_pickup_share, manip_validated FROM diffusion_sources
+            """;
+        using var r = cmd.ExecuteReader();
+        var list = new List<DiffusionSourceRow>();
+        while (r.Read())
+            list.Add(new(r.GetString(0), r.GetString(1), r.GetInt32(2), r.GetDouble(3), D(r, 4), D(r, 5), r.GetDouble(6),
+                r.GetDouble(7), D(r, 8), D(r, 9), D(r, 10), D(r, 11), r.GetInt64(12) == 1));
         return list;
     }
 

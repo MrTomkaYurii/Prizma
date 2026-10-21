@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import argparse
 import shutil
+
+import numpy as np
 import sys
 from pathlib import Path
 
@@ -38,6 +40,9 @@ def main():
     ap.add_argument("--attn", default=None, help="реалізація уваги; для Gemma 2 — «eager»")
     ap.add_argument("--augment-translations", action="store_true",
                     help="H4: додати до навчання переклади постів іншою мовою (research/core/C4_translation_aug/translate_unlp_train.py)")
+    ap.add_argument("--extra-train", default=None,
+                    help="назва набору абзаців статей у C:/prizma/data/annotation (напр. art_train_v1): "
+                         "<назва>_texts.jsonl + <назва>_labels_claude_v2.jsonl додаються до навчання кожного фолду")
     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
     a = ap.parse_args()
     if not a.run and not a.smoke:
@@ -67,9 +72,22 @@ def main():
         aug = [tr_map.get(i) for i in d.train["id"][:len(train_texts)]]
         print(f"Переклади для навчання: {sum(x is not None for x in aug)} з {len(aug)}")
 
+    ex_t = ex_y = None
+    if a.extra_train:
+        import json
+        from prizma.config import DATA_DIR
+        from prizma.data.unlp import TECHNIQUES
+        ann = DATA_DIR / "annotation"
+        texts = {r["idx"]: r["text"] for r in map(json.loads, open(ann / f"{a.extra_train}_texts.jsonl", encoding="utf-8"))}
+        labs = [r for r in map(json.loads, open(ann / f"{a.extra_train}_labels_claude_v2.jsonl", encoding="utf-8")) if "idx" in r]
+        ex_t = [texts[r["idx"]] for r in labs]
+        ex_y = np.array([[int(t in r["techniques"]) for t in TECHNIQUES] for r in labs], dtype=y.dtype)
+        print(f"Абзаци статей для навчання: {len(ex_t)}, з технікою: {int((ex_y.sum(1) > 0).sum())}")
+
     out = MODELS_DIR / "m1_text" / a.run
     res = xlmr.run_cv(cfg, train_texts, y, test_texts, folds, out, folds_to_run=folds_to_run,
-                      save_model_fold=None if a.smoke else 0, aug_texts=aug)
+                      save_model_fold=None if a.smoke else 0, aug_texts=aug,
+                      extra_texts=ex_t, extra_y=ex_y)
     rep = REPORTS_DIR / "m1_text" / a.run
     rep.mkdir(parents=True, exist_ok=True)
     for f in ("logits.npz", "run.json"):

@@ -77,7 +77,7 @@
             {
                 var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
                 <div class="pz-cmp-v pz-mono">
-                    <b>+@(dn?.MedianLagMinutes.ToString("0.0") ?? "—") хв</b>
+                    <b>+@(dn?.MedianLagMinutes?.ToString("0.0") ?? "—") хв</b>
                     <span class="pz-dim pz-small" style="margin-left:6px">від першоджерела</span>
                 </div>
             }
@@ -87,7 +87,7 @@
             {
                 var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
                 <div class="pz-cmp-v pz-mono" style="color:@((dn?.ManipulativePickupShare ?? 0) >= 50 ? "#FF5A36" : "var(--pz-soft)")">
-                    <b>@(dn?.ManipulativePickupShare.ToString("0.0") ?? "—")%</b>
+                    <b>@(dn?.ManipulativePickupShare?.ToString("0.0") ?? "—")%</b>
                 </div>
             }
 

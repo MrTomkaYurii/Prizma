@@ -71,6 +71,8 @@ public sealed class DraftData
     public IReadOnlyList<DraftNews> Articles { get; private set; } = [];
     public IReadOnlyList<DraftRefutation> Refutations { get; private set; } = [];
     public IReadOnlyList<DraftClaimMatch> ClaimMatches { get; private set; } = [];
+    /// <summary>Корпусна довідка графа поширення (крок 09): показники каскадів за весь період збору.</summary>
+    public DiffusionCorpus? Diffusion { get; private set; }
     private ILookup<string, DraftClaimMatch> _matchesByNews = Array.Empty<DraftClaimMatch>().ToLookup(m => m.NewsId);
     private ILookup<string, DraftClaimMatch> _matchesByRef = Array.Empty<DraftClaimMatch>().ToLookup(m => m.Refutation.Id);
 
@@ -232,6 +234,8 @@ public sealed class DraftData
         _matchesByNews = matches.ToLookup(m => m.NewsId);
         _matchesByRef = matches.ToLookup(m => m.Refutation.Id);
     }
+
+    internal void SetDiffusion(DiffusionCorpus? corpus) => Diffusion = corpus;
 
     public DraftSource Source(string handle) => Sources.First(s => s.Source.Handle == handle);
     public DraftTopic? Topic(string id) => Topics.FirstOrDefault(t => t.Id == id);

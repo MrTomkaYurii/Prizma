@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 
@@ -21,7 +22,7 @@ from prizma.data import unlp
 from prizma.text import infer
 from prizma.text import spans as S
 
-TECH_MODEL = "gemma2_2b_lora_aug_v1"
+TECH_MODEL = os.environ.get("PRIZMA_TECH_MODEL", "gemma2_2b_lora_aug_v1")  # змінна середовища — для перевірки нових моделей
 SPAN_MODEL = "spans_xlmr_aug_v1"
 TARGET_RUN = "targets_xlmr_claude_aug_v2"
 REL_TH, TARGET_TH, NARR_SHOW = 0.7, 0.5, 0.6

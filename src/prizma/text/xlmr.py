@@ -207,7 +207,8 @@ def train_fold(cfg: XLMRConfig, tok, tr_texts, tr_y, va_texts, va_y, device, log
 
 
 def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_dir: Path,
-           folds_to_run=None, save_model_fold: int | None = 0, log=print, aug_texts=None) -> dict:
+           folds_to_run=None, save_model_fold: int | None = 0, log=print, aug_texts=None,
+           extra_texts=None, extra_y=None) -> dict:
     """Крос-валідація: для кожного фолду навчання, OOF-логіти й логіти тесту; збереження результатів.
 
     Якщо в out_dir уже є результати інших фолдів (запуск частинами через --folds або після обриву),
@@ -274,6 +275,12 @@ def run_cv(cfg: XLMRConfig, train_texts, y, test_texts, folds: np.ndarray, out_d
             tr_texts = tr_texts + [aug_texts[i] for i in extra]
             tr_y = np.concatenate([tr_y, y[extra]])
             log(f"  + {len(extra)} перекладів у навчанні (усього {len(tr_texts)})")
+        if extra_texts:
+            # Перенесення «пост → стаття»: розмічені абзаци статей додаються до навчання кожного фолду
+            # (оцінювання — лише на відкладених абзацах transfer_v1 і на UNLP), у валідацію не потрапляють.
+            tr_texts = tr_texts + list(extra_texts)
+            tr_y = np.concatenate([tr_y, np.asarray(extra_y, dtype=tr_y.dtype)])
+            log(f"  + {len(extra_texts)} абзаців статей у навчанні (усього {len(tr_texts)})")
         model, best, hist = train_fold(cfg, tok, tr_texts, tr_y,
                                        [train_texts[i] for i in va], y[va], device, log, prog)
         oof[va] = best["logits"]

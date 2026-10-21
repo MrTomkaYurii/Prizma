@@ -73,6 +73,7 @@ internal static class RealData
         var matches = db.ClaimMatches().Where(m => byId.ContainsKey(m.RefId.Replace('/', '.')))
             .Select(m => new DraftClaimMatch(byId[m.RefId.Replace('/', '.')], m.NewsId.Replace('/', '.'), m.Score, m.Overlap, m.After)).ToList();
         target.SetWebAndFactcheck(articles, refs, matches);
+        target.SetDiffusion(DiffusionCorpus.Load(db, meta));
     }
 
     public static List<DraftTopic> Topics(AppDbReader db) => db.Topics().Select(t => new DraftTopic(t.Id, t.Title,

@@ -134,21 +134,35 @@
                     <a class="pz-link pz-small" href="graph">граф каскадів →</a>
                 </header>
                 <div class="pz-target">
-                    <span>Частка першоджерела (t₀)</span>
-                    <span class="pz-mono" style="color:var(--pz-yellow)">@diffNode.OriginatorShare.ToString("0.0")%</span>
+                    <span>Каскадів @Period.Title</span>
+                    <span class="pz-mono">@diffNode.CascadesParticipated</span>
                 </div>
                 <div class="pz-target">
-                    <span>Медіанна затримка (Δt)</span>
-                    <span class="pz-mono">+@diffNode.MedianLagMinutes.ToString("0.0") хв</span>
+                    <span>Перший у сюжеті (випадково — @diffNode.ExpectedShare.ToString("0.0")%)</span>
+                    <span class="pz-mono" style="color:var(--pz-yellow)">@diffNode.OriginatorShare.ToString("0.0")% · lift @(diffNode.Lift?.ToString("0.00") ?? "—")</span>
                 </div>
                 <div class="pz-target">
-                    <span>Маніпулятивний підхват</span>
-                    <span class="pz-mono" style="color:#FF8A6E">@diffNode.ManipulativePickupShare.ToString("0.0")%</span>
+                    <span>Медіанна затримка від першої появи</span>
+                    <span class="pz-mono">@(diffNode.MedianLagMinutes is { } lg ? $"+{lg:0.0} хв" : "—")</span>
                 </div>
+                @if (diffNode.ManipulativePickupShare is { } mp)
+                {
+                    <div class="pz-target">
+                        <span>Підхопив сюжет з техніками</span>
+                        <span class="pz-mono" style="color:#FF8A6E">@mp.ToString("0.0")%</span>
+                    </div>
+                }
                 <div class="pz-target">
-                    <span>Потоки у графі (Out / In)</span>
-                    <span class="pz-mono">@diffNode.OutDegree / @diffNode.InDegree каналів</span>
+                    <span>Переходи в графі (після нього / він після)</span>
+                    <span class="pz-mono">@diffNode.OutDegree / @diffNode.InDegree джерел</span>
                 </div>
+                @if (diffNode.Corpus is { } cs)
+                {
+                    <div class="pz-dim pz-small" style="margin-top:4px">
+                        Корпус (усі каскади, @(cs.Mode == "telegram" ? "лише Telegram" : "з сайтами")): перший @cs.OriginatorShare.ToString("0.0")%,
+                        випадково @cs.ExpectedShare.ToString("0.0")%, lift @cs.Lift.ToString("0.00") · @cs.Cascades каскадів
+                    </div>
+                }
             }
             }
         </aside>

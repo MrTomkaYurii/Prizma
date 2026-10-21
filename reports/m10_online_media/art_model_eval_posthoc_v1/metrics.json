@@ -1,0 +1,221 @@
+{
+ "run": "art_model_eval_posthoc_v1",
+ "base": {
+  "articles": {
+   "n": 198,
+   "gold_any_share": 0.071,
+   "pred_any_share": 0.293,
+   "any_precision": 0.155,
+   "any_recall": 0.643,
+   "any_f1": 0.25,
+   "neutral_fpr": 0.266,
+   "micro_f1": 0.164,
+   "per_technique": {
+    "loaded_language": {
+     "support": 9,
+     "f1": 0.235
+    },
+    "cherry_picking": {
+     "support": 3,
+     "f1": 0.286
+    }
+   }
+  },
+  "telegram": {
+   "n": 100,
+   "gold_any_share": 0.17,
+   "pred_any_share": 0.35,
+   "any_precision": 0.429,
+   "any_recall": 0.882,
+   "any_f1": 0.577,
+   "neutral_fpr": 0.241,
+   "micro_f1": 0.362,
+   "per_technique": {
+    "fud": {
+     "support": 7,
+     "f1": 0.444
+    },
+    "loaded_language": {
+     "support": 12,
+     "f1": 0.526
+    }
+   }
+  },
+  "unlp": {
+   "oof_macro_f1@0.5": 0.4292,
+   "oof_macro_f1_tuned": 0.4502,
+   "ece_raw": 0.1033,
+   "ece_temperature": 0.1144,
+   "ece_calibrated": 0.0048,
+   "test_ece_raw": 0.0638,
+   "test_ece_calibrated": 0.0129,
+   "test_private_macro_f1": 0.464,
+   "test_public_macro_f1": 0.4384,
+   "test_all_macro_f1": 0.4556,
+   "test_all_micro_f1": 0.5985,
+   "test_private_ci_lo": 0.4495,
+   "test_private_ci_hi": 0.4773,
+   "test_uk_macro_f1": 0.4351,
+   "test_uk_n": 3226,
+   "test_ru_macro_f1": 0.4411,
+   "test_ru_n": 2509
+  }
+ },
+ "new": {
+  "articles": {
+   "n": 198,
+   "gold_any_share": 0.071,
+   "pred_any_share": 0.066,
+   "any_precision": 0.538,
+   "any_recall": 0.5,
+   "any_f1": 0.519,
+   "neutral_fpr": 0.033,
+   "micro_f1": 0.368,
+   "per_technique": {
+    "loaded_language": {
+     "support": 9,
+     "f1": 0.556
+    },
+    "cherry_picking": {
+     "support": 3,
+     "f1": 0.25
+    }
+   }
+  },
+  "telegram": {
+   "n": 100,
+   "gold_any_share": 0.17,
+   "pred_any_share": 0.29,
+   "any_precision": 0.517,
+   "any_recall": 0.882,
+   "any_f1": 0.652,
+   "neutral_fpr": 0.169,
+   "micro_f1": 0.315,
+   "per_technique": {
+    "fud": {
+     "support": 7,
+     "f1": 0.462
+    },
+    "loaded_language": {
+     "support": 12,
+     "f1": 0.556
+    }
+   }
+  },
+  "unlp": {
+   "oof_macro_f1@0.5": 0.4303,
+   "oof_macro_f1_tuned": 0.4535,
+   "ece_raw": 0.0948,
+   "ece_temperature": 0.1021,
+   "ece_calibrated": 0.0051,
+   "test_ece_raw": 0.0619,
+   "test_ece_calibrated": 0.0126,
+   "test_private_macro_f1": 0.4837,
+   "test_public_macro_f1": 0.4512,
+   "test_all_macro_f1": 0.4731,
+   "test_all_micro_f1": 0.5878,
+   "test_private_ci_lo": 0.4694,
+   "test_private_ci_hi": 0.497,
+   "test_uk_macro_f1": 0.4486,
+   "test_uk_n": 3226,
+   "test_ru_macro_f1": 0.4593,
+   "test_ru_n": 2509
+  }
+ },
+ "n_articles": 198,
+ "n_telegram": 100,
+ "excluded_duplicates_of_train": [
+  61,
+  112
+ ],
+ "control_labels": "claude_v2",
+ "post_hoc": true,
+ "base_article_thresholds_ref": {
+  "delta": 0.36,
+  "articles": {
+   "n": 198,
+   "gold_any_share": 0.071,
+   "pred_any_share": 0.061,
+   "any_precision": 0.5,
+   "any_recall": 0.429,
+   "any_f1": 0.462,
+   "neutral_fpr": 0.033,
+   "micro_f1": 0.414,
+   "per_technique": {
+    "loaded_language": {
+     "support": 9,
+     "f1": 0.5
+    },
+    "cherry_picking": {
+     "support": 3,
+     "f1": 0.5
+    }
+   }
+  },
+  "note": "δ підібрано на цих самих абзацах — оцінка оптимістична"
+ },
+ "diff_new_minus_base": {
+  "micro_f1": {
+   "articles": {
+    "diff": 0.204,
+    "ci95": [
+     0.049,
+     0.352
+    ]
+   },
+   "telegram": {
+    "diff": -0.047,
+    "ci95": [
+     -0.114,
+     0.017
+    ]
+   }
+  },
+  "any_f1": {
+   "articles": {
+    "diff": 0.269,
+    "ci95": [
+     0.078,
+     0.439
+    ]
+   },
+   "telegram": {
+    "diff": 0.075,
+    "ci95": [
+     0.0,
+     0.161
+    ]
+   }
+  },
+  "neutral_fpr": {
+   "articles": {
+    "diff": -0.233,
+    "ci95": [
+     -0.295,
+     -0.174
+    ]
+   },
+   "telegram": {
+    "diff": -0.072,
+    "ci95": [
+     -0.148,
+     0.0
+    ]
+   }
+  },
+  "unlp_private_macro_f1": {
+   "diff": 0.0196,
+   "ci95": [
+    0.0084,
+    0.0306
+   ]
+  }
+ },
+ "decision": {
+  "articles_better": true,
+  "telegram_ok": true,
+  "unlp_ok": true,
+  "adopt_new": true,
+  "rule": "статті: нижня межа ІВ micro-F1 > 0 або FPR −10 п. п.; пости: micro-F1 ≥ −0,05; UNLP Private ≥ −0,01"
+ }
+}

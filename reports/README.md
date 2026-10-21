@@ -15,6 +15,7 @@
 | `m3_sqi_e/` | [core/C2](../research/core/C2_sqi_e/), [core/C5](../research/core/C5_residual_ablations/) | `sqi_e_*` (metrics.json, sources.csv), `ablations/`, `h5_within_channel_*` |
 | `m4_images/` | [05_images](../research/05_images/) | підсумок фото (ноутбук 04) |
 | `m5_narratives/` | [06_narratives](../research/06_narratives/) | вибірка пілоту, ключ форми автора, підсумок |
+| `m9_graph/` | [09_diffusion_graph](../research/09_diffusion_graph/) | `diffusion_graph_v1.json` (v1, з хибними групами — лише «до / після»), `article_events_v1/` (статті → події), `diffusion_graph_v2/` (summary.json, sources.csv, edges.csv, cascades.csv) |
 | `automation/` | [_automation](../research/_automation/) | підсумки нічних черг; **`LATEST.md` — останній запуск** |
 
 Тимчасові перевірки коду (`*smoke*`, `*_codecheck`) у git не потрапляють (`.gitignore`).

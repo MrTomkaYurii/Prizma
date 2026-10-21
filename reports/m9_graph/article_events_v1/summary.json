@@ -1,0 +1,198 @@
+{
+ "run": "article_events_v1",
+ "threshold": 0.92,
+ "margin_h": 24.0,
+ "min_sources": 2,
+ "max_chars": 700,
+ "articles": 26827,
+ "window": [
+  "2026-07-15T19:42:24+00:00",
+  "2026-10-15T18:50:05+00:00"
+ ],
+ "events": {
+  "events_v2": {
+   "candidate_events": 7542,
+   "assigned": 10514,
+   "share": 0.3919,
+   "events_with_article": 4001,
+   "sim_quantiles": {
+    "0.5": 0.8976,
+    "0.9": 0.9595,
+    "0.95": 0.9665,
+    "0.99": 0.9751
+   },
+   "assigned_at": {
+    "0.88": 15520,
+    "0.9": 13101,
+    "0.92": 10514,
+    "0.94": 7105
+   },
+   "per_site": {
+    "web:babel.ua": {
+     "assigned": 1306,
+     "articles": 1717
+    },
+    "web:focus.ua": {
+     "assigned": 375,
+     "articles": 1795
+    },
+    "web:graty.me": {
+     "assigned": 3,
+     "articles": 27
+    },
+    "web:hromadske.radio": {
+     "assigned": 839,
+     "articles": 1754
+    },
+    "web:hromadske.ua": {
+     "assigned": 764,
+     "articles": 1393
+    },
+    "web:lb.ua": {
+     "assigned": 714,
+     "articles": 1839
+    },
+    "web:novynarnia.com": {
+     "assigned": 1146,
+     "articles": 1754
+    },
+    "web:nv.ua": {
+     "assigned": 525,
+     "articles": 1512
+    },
+    "web:pravda.com.ua": {
+     "assigned": 509,
+     "articles": 1786
+    },
+    "web:radiosvoboda.org": {
+     "assigned": 1007,
+     "articles": 1797
+    },
+    "web:rbc.ua": {
+     "assigned": 300,
+     "articles": 1456
+    },
+    "web:ria.ru": {
+     "assigned": 62,
+     "articles": 1784
+    },
+    "web:slovoidilo.ua": {
+     "assigned": 1096,
+     "articles": 1838
+    },
+    "web:suspilne.media": {
+     "assigned": 936,
+     "articles": 1770
+    },
+    "web:texty.org.ua": {
+     "assigned": 228,
+     "articles": 594
+    },
+    "web:tyzhden.ua": {
+     "assigned": 13,
+     "articles": 335
+    },
+    "web:unian.ua": {
+     "assigned": 308,
+     "articles": 1841
+    },
+    "web:zn.ua": {
+     "assigned": 383,
+     "articles": 1835
+    }
+   }
+  },
+  "events_v3": {
+   "candidate_events": 8999,
+   "assigned": 11132,
+   "share": 0.415,
+   "events_with_article": 4444,
+   "sim_quantiles": {
+    "0.5": 0.9005,
+    "0.9": 0.9602,
+    "0.95": 0.9665,
+    "0.99": 0.9745
+   },
+   "assigned_at": {
+    "0.88": 15605,
+    "0.9": 13457,
+    "0.92": 11132,
+    "0.94": 7683
+   },
+   "per_site": {
+    "web:babel.ua": {
+     "assigned": 1358,
+     "articles": 1717
+    },
+    "web:focus.ua": {
+     "assigned": 412,
+     "articles": 1795
+    },
+    "web:graty.me": {
+     "assigned": 3,
+     "articles": 27
+    },
+    "web:hromadske.radio": {
+     "assigned": 857,
+     "articles": 1754
+    },
+    "web:hromadske.ua": {
+     "assigned": 818,
+     "articles": 1393
+    },
+    "web:lb.ua": {
+     "assigned": 766,
+     "articles": 1839
+    },
+    "web:novynarnia.com": {
+     "assigned": 1182,
+     "articles": 1754
+    },
+    "web:nv.ua": {
+     "assigned": 561,
+     "articles": 1512
+    },
+    "web:pravda.com.ua": {
+     "assigned": 561,
+     "articles": 1786
+    },
+    "web:radiosvoboda.org": {
+     "assigned": 1052,
+     "articles": 1797
+    },
+    "web:rbc.ua": {
+     "assigned": 329,
+     "articles": 1456
+    },
+    "web:ria.ru": {
+     "assigned": 71,
+     "articles": 1784
+    },
+    "web:slovoidilo.ua": {
+     "assigned": 1142,
+     "articles": 1838
+    },
+    "web:suspilne.media": {
+     "assigned": 983,
+     "articles": 1770
+    },
+    "web:texty.org.ua": {
+     "assigned": 239,
+     "articles": 594
+    },
+    "web:tyzhden.ua": {
+     "assigned": 10,
+     "articles": 335
+    },
+    "web:unian.ua": {
+     "assigned": 329,
+     "articles": 1841
+    },
+    "web:zn.ua": {
+     "assigned": 459,
+     "articles": 1835
+    }
+   }
+  }
+ }
+}

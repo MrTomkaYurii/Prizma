@@ -48,25 +48,25 @@ else
         <div class="pz-pol-kpi">
             <div>
                 <span class="pz-label">Віральність Вінера v(T)</span>
-                <b class="pz-mono" style="color:var(--pz-yellow)">@cascade.StructuralVirality.ToString("0.00")</b>
-                <span class="pz-dim pz-small">макс. глибина дерева d = @cascade.MaxDepth</span>
+                <b class="pz-mono" style="color:var(--pz-yellow)">@cascade.ViralityEvidence.ToString("0.00") – @cascade.StructuralVirality.ToString("0.00")</b>
+                <span class="pz-dim pz-small">лише доведені ребра – «найближчий раніший» · глибина d = @cascade.MaxDepth</span>
             </div>
             <div>
-                <span class="pz-label">Постів / Унікальних каналів</span>
-                <b class="pz-mono">@cascade.NodeCount / @cascade.UniqueChannels</b>
-                <span class="pz-dim pz-small">показано @cascade.Steps.Count ключових вузлів вступу</span>
+                <span class="pz-label">Публікацій / джерел (сайтів)</span>
+                <b class="pz-mono">@cascade.NodeCount / @cascade.UniqueChannels (@cascade.SiteCount)</b>
+                <span class="pz-dim pz-small">на дереві — перша поява кожного джерела @Period.Title</span>
             </div>
             <div>
                 <span class="pz-label">Час розгортання</span>
                 <b class="pz-mono">@cascade.DurationMinutes.ToString("0") хв</b>
-                <span class="pz-dim pz-small">@cascade.Burst15MinCount синхронних сплесків ≤20 хв</span>
+                <span class="pz-dim pz-small">@cascade.Burst15MinCount приєднань ≤ @DiffusionGraphStats.BurstMinutes.ToString("0") хв після попередника</span>
             </div>
             <div>
-                <span class="pz-label">Зміщення маніпулятивності</span>
-                <b class="pz-mono" style="color:@(cascade.AvgManipDelta > 10 ? "#FF5A36" : "var(--pz-text)")">
-                    @(cascade.AvgManipDelta >= 0 ? "+" : "")@cascade.AvgManipDelta.ToString("0.0")
+                <span class="pz-label">Підхопили з техніками</span>
+                <b class="pz-mono" style="color:@((cascade.JoinManipShare ?? 0) >= 50 ? "#FF5A36" : "var(--pz-text)")">
+                    @(cascade.JoinManipShare is { } js ? $"{js:0}%" : "—")
                 </b>
-                <span class="pz-dim pz-small">від першоджерела @cascade.OriginatorName</span>
+                <span class="pz-dim pz-small">канали після першої появи · перша (@cascade.OriginatorName): @(cascade.OriginatorIsSite ? "сайт, не оцінюється" : cascade.RootManip ? "з техніками" : "без технік")</span>
             </div>
         </div>
 
@@ -81,7 +81,7 @@ else
                     </button>
                     <button type="button" class="@(_yMode == YLayoutMode.GroupLanes ? "on" : "")"
                             @onclick="() => _yMode = YLayoutMode.GroupLanes">
-                        За групами (ІМІ / Агрегатори / СБУ)
+                        За групами (ІМІ / без позначки / переліки)
                     </button>
                 </div>
             </header>
@@ -105,8 +105,8 @@ else
                                 <rect x="20" y="180" width="940" height="132" fill="#141414" stroke="#222222" />
                                 <rect x="20" y="322" width="940" height="132" fill="#181211" stroke="#222222" />
                                 <text x="34" y="56" class="pz-svg-col-hdr" fill="#8AB4F8">БІЛИЙ СПИСОК ІМІ</text>
-                                <text x="34" y="198" class="pz-svg-col-hdr" fill="#C9C9C2">НЕМАРКОВАНІ АГРЕГАТОРИ</text>
-                                <text x="34" y="340" class="pz-svg-col-hdr" fill="#FF5A36">ПЕРЕЛІКИ СБУ / РНБО</text>
+                                <text x="34" y="198" class="pz-svg-col-hdr" fill="#C9C9C2">БЕЗ ПОЗНАЧКИ</text>
+                                <text x="34" y="340" class="pz-svg-col-hdr" fill="#FF5A36">ПЕРЕЛІКИ СБУ / РНБО · САНКЦІЇ</text>
                             </g>
                         }
 
@@ -129,7 +129,8 @@ else
                                 posByNewsId.TryGetValue(st.ParentNewsId, out var pPos) &&
                                 posByNewsId.TryGetValue(st.NewsId, out var cPos))
                             {
-                                bool isManipJump = st.ManipScore >= 55;
+                                bool isManipJump = st.Manip && !st.IsSite;
+                                bool weak = st.Edge is DiffusionGraphStats.EdgeKind.Temporal or DiffusionGraphStats.EdgeKind.Late;
                                 bool isConnectedToSel = selectedStep is not null &&
                                     (st.NewsId == selectedStep.NewsId || st.ParentNewsId == selectedStep.NewsId);
 
@@ -139,7 +140,7 @@ else
                                 var (d, _, _) = DiffusionGraphStats.ComputeTrimmedBezier(pPos.X, pPos.Y, rParent, cPos.X, cPos.Y, 10.5, padEnd: 6.5);
 
                                 <g>
-                                    <path d="@d" fill="none" stroke="@stroke"
+                                    <path d="@d" fill="none" stroke="@stroke" stroke-dasharray="@(weak ? "6 3" : "none")"
                                           stroke-width="@(isConnectedToSel ? "2.8" : "1.8")"
                                           stroke-opacity="@(isConnectedToSel ? "0.96" : "0.62")"
                                           marker-end="@marker" />
@@ -172,7 +173,14 @@ else
                                     <circle cx="@F(x)" cy="@F(y)" r="19" fill="none" stroke="#FFD400" stroke-width="1.5" stroke-opacity="0.65" />
                                 }
 
-                                <circle cx="@F(x)" cy="@F(y)" r="@F(r)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                                @if (st.IsSite)
+                                {
+                                    <rect x="@F(x - r * 0.9)" y="@F(y - r * 0.9)" width="@F(r * 1.8)" height="@F(r * 1.8)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                                }
+                                else
+                                {
+                                    <circle cx="@F(x)" cy="@F(y)" r="@F(r)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                                }
 
                                 <text x="@F(x)" y="@F(y + 3.5)" text-anchor="middle"
                                       style="font-family:var(--pz-mono); font-size:9px; font-weight:700; fill:#0A0A0A; pointer-events:none">
@@ -183,8 +191,8 @@ else
                                     @ShortName(st.SourceName)
                                 </text>
                                 <text x="@F(x)" y="@F(scoreY)" text-anchor="middle" class="pz-svg-col-hdr"
-                                      fill="@(st.ManipScore >= 55 ? "#FF5A36" : "#FFD400")">
-                                    М:@st.ManipScore%
+                                      fill="@(st.Manip && !st.IsSite ? "#FF5A36" : "#7D7D78")">
+                                    @(st.TechniqueCount > 0 ? $"техн. {st.TechniqueCount}" : "—")
                                 </text>
                             </g>
                         }
@@ -194,7 +202,9 @@ else
                         <span><i class="pz-dot" style="--c:#8AB4F8"></i> Білий список ІМІ</span>
                         <span><i class="pz-dot" style="--c:#C9C9C2"></i> Без позначки</span>
                         <span><i class="pz-dot" style="--c:#FF5A36"></i> СБУ / РНБО</span>
-                        <span><i class="pz-dot" style="--c:#FFD400"></i> Жовта стрілка — спокійний перехід · Червона — маніпулятивний підхват (М ≥ 55%)</span>
+                        <span>● канал · ■ сайт</span>
+                        <span>Суцільна — те саме фото · пунктир — лише збіг у часі (≤ 24 год) або пізніше</span>
+                        <span><i class="pz-dot" style="--c:#FF5A36"></i> Червона — джерело підхопило з виявленими техніками</span>
                     </div>
                 </div>
 
@@ -213,8 +223,8 @@ else
 
                         <div class="pz-graph-insp-metrics">
                             <div>
-                                <span class="pz-graph-insp-val" style="color:@(selectedStep.ManipScore >= 55 ? "#FF5A36" : "var(--pz-yellow)")">@selectedStep.ManipScore%</span>
-                                <span class="pz-graph-insp-lbl">Оцінка маніпуляції</span>
+                                <span class="pz-graph-insp-val" style="color:@(selectedStep.Manip ? "#FF5A36" : "var(--pz-yellow)")">@selectedStep.TechniqueCount</span>
+                                <span class="pz-graph-insp-lbl">@(selectedStep.IsSite ? "Технік (на статтях ще перевіряється)" : "Виявлено технік")</span>
                             </div>
                             <div>
                                 <span class="pz-graph-insp-val">@(selectedStep.OrderIndex == 1 ? "0 хв" : $"+{selectedStep.LagFromParentMinutes:0} хв")</span>
@@ -223,11 +233,12 @@ else
                         </div>
 
                         <div class="pz-graph-insp-sec">
-                            <div class="pz-graph-insp-hdr">Маршрут запозичення (P → A)</div>
+                            <div class="pz-graph-insp-hdr">Попередник у каскаді</div>
                             <div class="pz-mono pz-small">
                                 @(selectedStep.ParentSourceName is not null
-                                    ? $"Запозичено у «{selectedStep.ParentSourceName}» через +{selectedStep.LagFromParentMinutes:0} хв"
-                                    : "Перша зафіксована публікація сюжету в корпусі (Root)")
+                                    ? $"Після «{selectedStep.ParentSourceName}» через +{selectedStep.LagFromParentMinutes:0} хв · {Graph.EdgeName(selectedStep.Edge)}"
+                                      + (selectedStep.Edge == DiffusionGraphStats.EdgeKind.Photo ? " (те саме фото вже публікував попередник)" : " (лише порядок у часі — запозичення не доведено)")
+                                    : "Найраніша публікація сюжету серед спостережуваних джерел (справжнє першоджерело може бути поза вибіркою)")
                             </div>
                         </div>
 
@@ -278,7 +289,7 @@ else
                             <th>Час</th>
                             <th class="is-num">Лаг від t₀</th>
                             <th>Канал</th>
-                            <th>Імовірне джерело (P → A)</th>
+                            <th>Попередник</th>
                             <th>Заголовок публікації</th>
                             <th>Виявлені техніки</th>
                             <th>Ознаки переходу</th>
@@ -297,7 +308,7 @@ else
                                     <a class="pz-link" href="@($"sources/{st.SourceHandle}")" @onclick:stopPropagation="true"><b>@st.SourceName</b></a>
                                 </td>
                                 <td class="pz-mono pz-small">
-                                    @(st.ParentSourceName is not null ? $"← {st.ParentSourceName} (+{st.LagFromParentMinutes:0} хв)" : "Першоджерело")
+                                    @(st.ParentSourceName is not null ? $"← {st.ParentSourceName} (+{st.LagFromParentMinutes:0} хв, {Graph.EdgeName(st.Edge)})" : "перша поява")
                                 </td>
                                 <td>
                                     <a class="pz-link" href="@($"news/{st.NewsId}")" @onclick:stopPropagation="true">@st.Headline</a>
@@ -317,15 +328,15 @@ else
                                 <td class="pz-mono pz-small">
                                     @if (st.OrderIndex == 1)
                                     {
-                                        <span class="pz-graph-badge is-yellow">ROOT</span>
+                                        <span class="pz-graph-badge is-yellow">ПЕРША ПОЯВА</span>
                                     }
                                     @if (st.IsBurst15Min)
                                     {
-                                        <span class="pz-graph-badge is-red">BURST ≤20m</span>
+                                        <span class="pz-graph-badge is-red">≤ 15 хв</span>
                                     }
                                     @if (st.IsPhotoReuse)
                                     {
-                                        <span class="pz-graph-badge is-blue">PDQ PHOTO</span>
+                                        <span class="pz-graph-badge is-blue">ТЕ САМЕ ФОТО</span>
                                     }
                                     @if (st.IsCrossLangJump)
                                     {

@@ -1,0 +1,109 @@
+{
+ "run": "transfer_eval_v1",
+ "scores": "articles_scores_v1",
+ "articles": {
+  "n": 200,
+  "gold_any_share": 0.125,
+  "pred_any_share": 0.3,
+  "any_precision": 0.283,
+  "any_recall": 0.68,
+  "any_f1": 0.4,
+  "neutral_fpr": 0.246,
+  "micro_f1": 0.224,
+  "per_technique": {
+   "fud": {
+    "support": 6,
+    "f1": 0.25
+   },
+   "loaded_language": {
+    "support": 14,
+    "f1": 0.31
+   },
+   "glittering_generalities": {
+    "support": 4,
+    "f1": 0.286
+   },
+   "cherry_picking": {
+    "support": 3,
+    "f1": 0.286
+   }
+  }
+ },
+ "telegram": {
+  "n": 100,
+  "gold_any_share": 0.19,
+  "pred_any_share": 0.31,
+  "any_precision": 0.548,
+  "any_recall": 0.895,
+  "any_f1": 0.68,
+  "neutral_fpr": 0.173,
+  "micro_f1": 0.452,
+  "per_technique": {
+   "appeal_to_fear": {
+    "support": 3,
+    "f1": 0.6
+   },
+   "fud": {
+    "support": 8,
+    "f1": 0.526
+   },
+   "loaded_language": {
+    "support": 14,
+    "f1": 0.632
+   }
+  }
+ },
+ "articles_missing_scores": 0,
+ "bootstrap": {
+  "micro_f1": {
+   "articles_ci": [
+    0.127,
+    0.323
+   ],
+   "telegram_ci": [
+    0.312,
+    0.564
+   ],
+   "diff": -0.226,
+   "diff_ci": [
+    -0.379,
+    -0.057
+   ]
+  },
+  "any_f1": {
+   "articles_ci": [
+    0.254,
+    0.525
+   ],
+   "telegram_ci": [
+    0.511,
+    0.809
+   ],
+   "diff": -0.276,
+   "diff_ci": [
+    -0.467,
+    -0.068
+   ]
+  },
+  "neutral_fpr": {
+   "articles_ci": [
+    0.182,
+    0.308
+   ],
+   "telegram_ci": [
+    0.095,
+    0.26
+   ],
+   "diff": 0.071,
+   "diff_ci": [
+    -0.038,
+    0.167
+   ]
+  }
+ },
+ "decision": {
+  "retrain": true,
+  "rule": "micro-F1 статей нижчий на > 0,05 (95 % ІВ різниці < 0) або FPR нейтральних вищий на > 10 п. п.",
+  "text": "донавчання на абзацах статей"
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "run": "article_thresholds_v2",
+ "n": 196,
+ "base_thresholds": {
+  "straw_man": 0.11,
+  "appeal_to_fear": 0.22,
+  "fud": 0.26,
+  "bandwagon": 0.15,
+  "whataboutism": 0.1,
+  "loaded_language": 0.37,
+  "glittering_generalities": 0.26,
+  "euphoria": 0.28,
+  "cherry_picking": 0.27,
+  "cliche": 0.16
+ },
+ "delta": 0.36,
+ "article_thresholds": {
+  "straw_man": 0.47,
+  "appeal_to_fear": 0.58,
+  "fud": 0.62,
+  "bandwagon": 0.51,
+  "whataboutism": 0.46,
+  "loaded_language": 0.73,
+  "glittering_generalities": 0.62,
+  "euphoria": 0.64,
+  "cherry_picking": 0.63,
+  "cliche": 0.52
+ },
+ "before_all": {
+  "micro_f1": 0.167,
+  "any_f1": 0.25,
+  "neutral_fpr": 0.269,
+  "pred_any_share": 0.296
+ },
+ "after_all_in_sample": {
+  "micro_f1": 0.414,
+  "any_f1": 0.462,
+  "neutral_fpr": 0.033,
+  "pred_any_share": 0.061
+ },
+ "cv_5fold": {
+  "deltas": [
+   0.4,
+   0.36,
+   0.36,
+   0.34,
+   0.36
+  ],
+  "micro_f1": 0.187,
+  "any_f1": 0.222,
+  "neutral_fpr": 0.038,
+  "pred_any_share": 0.056
+ },
+ "note": "after_all_in_sample — оптимістична оцінка (δ підібрано на тих самих 200); чесна — cv_5fold.",
+ "chosen_delta": 0.36,
+ "chosen_reason": "медіана δ у 5-кратній CV (0,34–0,40) на розмітці v2 (суворе правило цитат, κ з автором після уточнення правила)"
+}
