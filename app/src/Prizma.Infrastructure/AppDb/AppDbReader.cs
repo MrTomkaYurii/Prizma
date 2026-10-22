@@ -26,7 +26,7 @@ public sealed record RefutationRow(string Id, string Factchecker, DateTime Date,
     string Url, string? Lang);
 
 /// <summary>Збіг «пост/стаття ↔ спростування»: схожість ембедінгів, частка спільних слів, чи пост вийшов після спростування.</summary>
-public sealed record ClaimMatchRow(string RefId, string NewsId, double Score, double Overlap, bool After);
+public sealed record ClaimMatchRow(string RefId, string NewsId, double Score, double Overlap, bool After, string Stance = "");
 
 /// <summary>Поля поста, які живий конвеєр може змінити пізніше: тема й повтор фото.</summary>
 public sealed record RecentUpdate(string? TopicId, string? PhotoFirstDate, string? PhotoFirstChannel, long? PhotoFirstMsg);
@@ -202,11 +202,13 @@ public sealed class AppDbReader(string path)
         using var c = Open();
         if (!HasTable(c, "claim_matches")) return [];
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT ref_id, news_id, score, COALESCE(overlap, 0), after FROM claim_matches";
+        // stance (spread / debunk) — з claim_matches_v1 (крок 11); у старих базах колонки немає
+        var stance = HasColumn(c, "claim_matches", "stance") ? "COALESCE(stance, '')" : "''";
+        cmd.CommandText = $"SELECT ref_id, news_id, score, COALESCE(overlap, 0), after, {stance} FROM claim_matches";
         using var r = cmd.ExecuteReader();
         var list = new List<ClaimMatchRow>();
         while (r.Read())
-            list.Add(new(r.GetString(0), r.GetString(1), r.GetDouble(2), r.GetDouble(3), r.GetInt64(4) == 1));
+            list.Add(new(r.GetString(0), r.GetString(1), r.GetDouble(2), r.GetDouble(3), r.GetInt64(4) == 1, r.GetString(5)));
         return list;
     }
 

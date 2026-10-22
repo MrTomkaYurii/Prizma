@@ -1,7 +1,8 @@
 @using Prizma.Web.Demo
 @inject DraftData Data
 @* Блок «Перевірка фактів» на сторінці новини: спростування фактчекерів, схожі на твердження в тексті.
-   ПРОТОТИП пошуку (ембедінги e5 + частка спільних слів), поріг ще не відкалібровано — показуємо як «можливий збіг».
+   Пошук: e5 + частка рідкісних спільних слів (IDF), правило з розмітки (точність ≈ 0,70, крок 11, claim_matches_v1);
+   позиція: «повторює» або «сам спростовує» (словник маркерів спростування).
    Вердикт належить фактчекеру; ПРИЗМА сама правдивість не визначає. *@
 
 @{ var matches = Data.MatchesOf(NewsId).Take(3).ToList(); }
@@ -18,18 +19,27 @@
         }
         else
         {
-            <div class="pz-small" style="margin-top:6px">Можливий збіг з уже перевіреним твердженням:</div>
+            <div class="pz-small" style="margin-top:6px">Схоже на твердження, яке вже перевіряли фактчекери:</div>
             @foreach (var m in matches)
             {
                 <a class="pz-fc-item" href="@m.Refutation.Url" target="_blank" rel="noopener">
                     <span class="pz-fc-verdict @(m.Refutation.IsFalse ? "false" : "")">@m.Refutation.VerdictText</span>
                     <span class="pz-fc-claim">@m.Refutation.Claim</span>
+                    @if (m.Debunks)
+                    {
+                        <span class="pz-small">цей текст сам спростовує або заперечує твердження</span>
+                    }
+                    else if (m.Stance == "spread")
+                    {
+                        <span class="pz-small">цей текст повторює твердження</span>
+                    }
                     <span class="pz-dim pz-small">@m.Refutation.FactcheckerName · @m.Refutation.Date.ToString("dd.MM.yyyy")
                         · @(m.After ? "пост вийшов після спростування" : "спростування вийшло пізніше") ↗</span>
                 </a>
             }
             <div class="pz-dim pz-small" style="margin-top:6px">
-                Збіг знайдено автоматично (прототип, точність ще перевіряється). Вердикт належить фактчекеру, а не ПРИЗМІ.
+                Збіг знайдено автоматично: приблизно 7 з 10 таких збігів — справді те саме твердження. Вердикт належить
+                фактчекеру, а не ПРИЗМІ; оцінка «маніпуляція» може стосуватися й частково правдивого твердження.
             </div>
         }
     </div>

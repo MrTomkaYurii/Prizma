@@ -71,7 +71,7 @@ internal static class RealData
             .OrderByDescending(r => r.Date).ToList();
         var byId = refs.ToDictionary(r => r.Id);
         var matches = db.ClaimMatches().Where(m => byId.ContainsKey(m.RefId.Replace('/', '.')))
-            .Select(m => new DraftClaimMatch(byId[m.RefId.Replace('/', '.')], m.NewsId.Replace('/', '.'), m.Score, m.Overlap, m.After)).ToList();
+            .Select(m => new DraftClaimMatch(byId[m.RefId.Replace('/', '.')], m.NewsId.Replace('/', '.'), m.Score, m.Overlap, m.After, m.Stance)).ToList();
         target.SetWebAndFactcheck(articles, refs, matches);
         target.SetDiffusion(DiffusionCorpus.Load(db, meta));
     }

@@ -39,7 +39,11 @@ public sealed record DraftRefutation(string Id, string Factchecker, DateTime Dat
 }
 
 /// <summary>Збіг поста/статті зі спростуванням (прототип: ембедінги e5 + частка спільних слів).</summary>
-public sealed record DraftClaimMatch(DraftRefutation Refutation, string NewsId, double Score, double Overlap, bool After);
+public sealed record DraftClaimMatch(DraftRefutation Refutation, string NewsId, double Score, double Overlap, bool After, string Stance = "")
+{
+    /// <summary>Пост сам спростовує / заперечує твердження (не «поширює» його).</summary>
+    public bool Debunks => Stance == "debunk";
+}
 
 /// <summary>Показники джерела з політичного шару й SQI (лише для реальних даних).</summary>
 public sealed record SourceStats(double? SqiRaw, double? ShareRu, double? SharePolitical, double? K3);
@@ -250,7 +254,7 @@ public sealed class DraftData
     public IEnumerable<DraftClaimMatch> MatchesOfRefutation(string refId) => _matchesByRef[refId].OrderByDescending(m => m.Score);
     /// <summary>Скільки різних спростованих тверджень поширило джерело.</summary>
     public int RefutedClaimsSpreadBy(string handle) =>
-        ClaimMatches.Where(m => m.Refutation.IsFalse && FindNews(m.NewsId)?.SourceHandle == handle).Select(m => m.Refutation.Id).Distinct().Count();
+        ClaimMatches.Where(m => m.Refutation.IsFalse && !m.Debunks && FindNews(m.NewsId)?.SourceHandle == handle).Select(m => m.Refutation.Id).Distinct().Count();
 
     /// <summary>Частка новин з кожною технікою (для «спектральної смуги» теми чи джерела).</summary>
     public static IReadOnlyDictionary<string, double> TechniqueShare(IEnumerable<DraftNews> news)

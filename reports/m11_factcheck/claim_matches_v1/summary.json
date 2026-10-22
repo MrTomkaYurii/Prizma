@@ -1,0 +1,51 @@
+{
+ "run": "claim_matches_v1",
+ "rule": {
+  "lex": 0.6,
+  "p_entail": 0.0,
+  "e5": 0.9,
+  "n": 30,
+  "precision": 0.7,
+  "spread_share": 0.533,
+  "precision_ci95": [
+   0.533,
+   0.867
+  ]
+ },
+ "candidates": 26820,
+ "matches": 30,
+ "by_stance": {
+  "spread": 28,
+  "debunk": 2
+ },
+ "by_kind": {
+  "telegram": 19,
+  "web": 11
+ },
+ "after_refutation_share": 0.167,
+ "top_spreaders": {
+  "truexanewsua": 5,
+  "openukraine": 3,
+  "operativnoZSU": 3,
+  "web:slovoidilo.ua": 2,
+  "novynarnia": 2,
+  "web:hromadske.ua": 2,
+  "zerada1": 2,
+  "web:zn.ua": 2,
+  "web:focus.ua": 2,
+  "web:ria.ru": 1,
+  "nvua_official": 1,
+  "Tsaplienko": 1,
+  "web:ukraina.ru": 1,
+  "lachentyt": 1
+ },
+ "app_db": {
+  "from": "app_v9.sqlite",
+  "to": "app_v10.sqlite",
+  "matches_in_app": 8,
+  "by_stance_in_app": {
+   "spread": 7,
+   "debunk": 1
+  }
+ }
+}
