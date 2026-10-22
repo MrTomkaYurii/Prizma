@@ -1,0 +1,140 @@
+{
+ "run": "sqi_sites_v1",
+ "scores": "articles_scores_art_v1",
+ "events": "article_events_v1/events_v2 (sim ≥ 0.92)",
+ "k0": 3.0,
+ "tau_days": 30.0,
+ "main_variant": "article",
+ "articles": 74275,
+ "paragraphs": 695163,
+ "sites": 22,
+ "t_ref": "2026-10-20 20:17:00+00:00",
+ "share_articles_in_event": 0.1416,
+ "share_articles_adjusted": 0.1192,
+ "share_articles_adjusted_naive_mode": 0.1192,
+ "share_W_adjusted": 0.2492,
+ "icc1_k1_paragraphs_within_article": 0.4048,
+ "design_effect_mean_npar": 4.38,
+ "AUC_sanctioned_vs_imi": {
+  "raw": 0.794,
+  "event_adjusted": 0.794,
+  "exact_p_raw": 0.117,
+  "exact_p_adjusted": 0.117,
+  "n_low": 2,
+  "n_high": 17
+ },
+ "variants": {
+  "article": {
+   "n0_raw": 2.374,
+   "n0_adjusted": 2.425,
+   "m_raw": 0.0656,
+   "within_var_raw": 0.00464,
+   "auc_raw": 0.794,
+   "auc_event_adjusted": 0.794,
+   "auc_raw_exact_p": 0.117,
+   "auc_adjusted_exact_p": 0.117,
+   "median_ci_width": 0.793,
+   "median_ci_width_E": 0.789,
+   "sites_enough_data": 19,
+   "kendall_raw_vs_adjusted": 0.957,
+   "spearman_SQI_vs_exposure_raw": -0.196,
+   "spearman_SQI_vs_exposure_adjusted": -0.166,
+   "mean_SQI_E_by_group": {
+    "imi_white": 93.96,
+    "sanctioned": 88.56,
+    "unlabeled": 94.69
+   },
+   "median_boot_ci_width": 0.515
+  },
+  "paragraph_w": {
+   "n0_raw": 8.121,
+   "n0_adjusted": 8.334,
+   "m_raw": 0.0656,
+   "within_var_raw": 0.01589,
+   "auc_raw": 0.794,
+   "auc_event_adjusted": 0.765,
+   "auc_raw_exact_p": 0.117,
+   "auc_adjusted_exact_p": 0.1462,
+   "median_ci_width": 1.46,
+   "median_ci_width_E": 1.457,
+   "sites_enough_data": 19,
+   "kendall_raw_vs_adjusted": 0.965,
+   "spearman_SQI_vs_exposure_raw": -0.354,
+   "spearman_SQI_vs_exposure_adjusted": -0.337,
+   "mean_SQI_E_by_group": {
+    "imi_white": 93.81,
+    "sanctioned": 89.03,
+    "unlabeled": 94.67
+   }
+  },
+  "paragraph_naive": {
+   "n0_raw": 6.861,
+   "n0_adjusted": 6.948,
+   "m_raw": 0.0726,
+   "within_var_raw": 0.01589,
+   "auc_raw": 0.765,
+   "auc_event_adjusted": 0.735,
+   "auc_raw_exact_p": 0.1462,
+   "auc_adjusted_exact_p": 0.1754,
+   "median_ci_width": 0.536,
+   "median_ci_width_E": 0.535,
+   "sites_enough_data": 22,
+   "kendall_raw_vs_adjusted": 0.957,
+   "spearman_SQI_vs_exposure_raw": -0.106,
+   "spearman_SQI_vs_exposure_adjusted": -0.04,
+   "mean_SQI_E_by_group": {
+    "imi_white": 93.05,
+    "sanctioned": 85.93,
+    "unlabeled": 94.43
+   }
+  }
+ },
+ "variant_comparison": {
+  "kendall_SQI_E_article_vs_paragraph_w": 0.861,
+  "kendall_SQI_E_article_vs_paragraph_naive": 0.619,
+  "kendall_SQI_E_paragraph_w_vs_paragraph_naive": 0.481,
+  "max_abs_diff_SQI_E_article_vs_paragraph_w": 1.447
+ },
+ "group_effect_raw": {
+  "coef": 0.0352,
+  "lo": -0.0114,
+  "hi": 0.1229
+ },
+ "group_effect_adjusted": {
+  "coef": 0.0347,
+  "lo": -0.012,
+  "hi": 0.1224
+ },
+ "language_effect_raw": {
+  "coef": 0.0076,
+  "lo": -0.002,
+  "hi": 0.0156
+ },
+ "language_effect_adjusted": {
+  "coef": 0.0069,
+  "lo": -0.0026,
+  "hi": 0.015
+ },
+ "unlabeled_effect_raw": {
+  "coef": -0.0008,
+  "lo": -0.0117,
+  "hi": 0.0095
+ },
+ "group_effect_n_boot_ok": 833,
+ "lang_pairs": {
+  "pairs": 10271,
+  "sites": 9,
+  "delta_k1_ru_minus_uk": 0.0039,
+  "ci95": [
+   0.0035,
+   0.0043
+  ],
+  "mean_abs_delta_SQI_sites": 0.3,
+  "mean_delta_SQI_sites": -0.3
+ },
+ "site_vs_channel": {
+  "pairs": 15,
+  "spearman_SQI_E": 0.357,
+  "note": "SQI-E каналу — інша модель (aug_v1) і інша одиниця (пост); порівнюємо ранги, не рівні"
+ }
+}

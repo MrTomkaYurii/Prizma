@@ -1,7 +1,8 @@
 """Нова версія бази застосунку з онлайн-виданнями й перевіркою тверджень (кроки 10–11).
 
 Бере найновішу `app_vN.sqlite`, копіює її в `app_v{N+1}.sqlite` (стару не змінюємо — правило «нова назва») і додає:
-  • sources: сайти з `articles.sqlite` (колонка kind = 'web'; SQI сайтів ще не обчислено — етап 8 кроку 10);
+  • sources: сайти з `articles.sqlite` (колонка kind = 'web'); SQI / SQI-E сайтів з інтервалами — зі звіту
+    research/10_online_media/site_sqi.py (--site-sqi sqi_sites_v1; reports/m10_online_media/<run>/sources.csv);
   • news: статті, для яких уже є оцінки моделей (`article_scores`): текст = абзаци через порожній рядок,
     фрагменти підсвітки зсунуто на позицію абзацу, техніки — максимум по абзацах, заголовок і адреса — окремо;
   • refutations: спростування фактчекерів з `refutations.sqlite` (твердження = заголовок без вердикту);
@@ -16,6 +17,8 @@
 Запуск:  python research/08_app/export_web_factcheck.py --scores articles_scores_v1 --threshold 0.88 --diffusion diffusion_graph_v2
 Лише теми статей і граф (без перерахунку оцінок і збігів, без GPU):
          python research/08_app/export_web_factcheck.py --topics-only --diffusion diffusion_graph_v2
+Лише SQI сайтів (нова копія найновішої бази, без перерахунку решти):
+         python research/08_app/export_web_factcheck.py --site-sqi-only --site-sqi sqi_sites_v1
 """
 from __future__ import annotations
 
@@ -136,6 +139,38 @@ def add_diffusion(dst: sqlite3.Connection, run: str) -> None:
     print(f"Граф поширення {run}: {len(rows)} рядків джерел")
 
 
+def add_site_sqi(dst: sqlite3.Connection, run: str) -> None:
+    """SQI і SQI-E сайтів з інтервалами (site_sqi.py) у sources (kind = 'web'); notes — одиниця й достатність даних."""
+    import pandas as pd
+    sq = pd.read_csv(REPORTS_DIR / "m10_online_media" / run / "sources.csv", encoding="utf-8-sig")
+    m = json.loads((REPORTS_DIR / "m10_online_media" / run / "metrics.json").read_text(encoding="utf-8"))
+    rows = []
+    for r in sq.itertuples():
+        note = (f"SQI сайту: {int(r.articles)} статей, {int(r.paragraphs)} абзаців (стаття = середнє абзаців), "
+                f"W = {r.W:.0f}" + ("" if r.enough_data else " — мало свіжих статей, оцінка ненадійна"))
+        rows.append((r.SQI, r.SQI_ci_lo, r.SQI_ci_hi, r.SQI_E, r.SQI_ci_lo_E, r.SQI_ci_hi_E, r.exposure, r.share_ru,
+                     note, r.channel))
+    n = dst.executemany('UPDATE sources SET SQI = ?, SQI_ci_lo = ?, SQI_ci_hi = ?, SQI_E = ?, SQI_ci_lo_E = ?, SQI_ci_hi_E = ?, '
+                        "exposure = ?, share_ru = ?, notes = ? WHERE channel = ? AND kind = 'web'", rows).rowcount
+    dst.execute("DELETE FROM meta WHERE key = 'site_sqi'")
+    dst.execute("INSERT INTO meta (key, value) VALUES (?, ?)", ("site_sqi", json.dumps(
+        {"run": run, "unit": m["main_variant"], "scores": m["scores"], "auc": m["AUC_sanctioned_vs_imi"]}, ensure_ascii=False)))
+    print(f"SQI сайтів {run}: оновлено {n} рядків")
+
+
+def site_sqi_only(a) -> None:
+    """Копія найновішої бази лише з SQI сайтів (без перерахунку оцінок, збігів і тем)."""
+    src_path, n = newest_app()
+    dst_path = APP_DIR / f"app_v{n + 1}.sqlite"
+    app, dst = sqlite3.connect(src_path), sqlite3.connect(dst_path)
+    app.backup(dst)
+    app.close()
+    add_site_sqi(dst, a.site_sqi)
+    dst.commit()
+    dst.close()
+    print(f"Готово: {dst_path} (з {src_path.name})")
+
+
 def topics_only(a) -> None:
     """Копія найновішої бази з темами статей і корпусними показниками графа — без перерахунку оцінок і збігів."""
     src_path, n = newest_app()
@@ -157,6 +192,8 @@ def main():
     ap.add_argument("--topics-only", action="store_true", help="лише теми статей і граф поширення (нова копія найновішої бази)")
     ap.add_argument("--topic-threshold", type=float, default=0.92, help="схожість статті з центроїдом теми")
     ap.add_argument("--topic-margin-h", type=float, default=24.0)
+    ap.add_argument("--site-sqi", default=None, help="запуск site_sqi.py (reports/m10_online_media/<run>/sources.csv)")
+    ap.add_argument("--site-sqi-only", action="store_true", help="лише SQI сайтів (нова копія найновішої бази)")
     ap.add_argument("--diffusion", default=None, help="запуск build_diffusion_graph.py (reports/m9_graph/<run>/summary.json)")
     ap.add_argument("--threshold", type=float, default=0.88, help="косинусна схожість e5 для збігу (не відкалібровано)")
     ap.add_argument("--min-overlap", type=float, default=0.5, help="частка основ слів твердження в тексті")
@@ -165,6 +202,10 @@ def main():
     ap.add_argument("--dry", action="store_true", help="лише показати найкращі збіги, базу не створювати")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    if a.site_sqi_only:
+        if not a.site_sqi:
+            sys.exit("--site-sqi-only потребує --site-sqi <run>")
+        return site_sqi_only(a)
     if a.topics_only:
         return topics_only(a)
 
@@ -269,7 +310,7 @@ def main():
                         "LEFT JOIN posts p ON p.channel = c.handle AND p.source != 'alt' GROUP BY c.handle").fetchall()
     dst.execute("DELETE FROM sources WHERE kind = 'web'")
     dst.executemany('INSERT INTO sources (channel, title, "group", ref_label, posts, window_posts, kind, url, notes) '
-                    "VALUES (?,?,?,?,?,?,'web',?,'SQI сайту ще не обчислено')",
+                    "VALUES (?,?,?,?,?,?,'web',?,NULL)",
                     [(h, t, GROUP.get(g, "unlabeled"), r, cnt, cnt, u) for h, t, g, r, u, cnt in sites])
     cols = ["id", "channel", "msg_id", "date", "text", "views", "lang", "techniques", "detected", "spans", "k1",
             "relevant_p", "narr_p", "narratives", "targets", "kind", "title", "url"]
@@ -293,6 +334,8 @@ def main():
     assign_article_topics(dst, a.topic_threshold, a.topic_margin_h)
     if a.diffusion:
         add_diffusion(dst, a.diffusion)
+    if a.site_sqi:
+        add_site_sqi(dst, a.site_sqi)
     dst.commit()
     out = REPORTS_DIR / "m11_factcheck" / f"claim_matches_proto_{dst_path.stem}"
     out.mkdir(parents=True, exist_ok=True)

@@ -42,9 +42,11 @@ public sealed record SourceRow(
     string Channel, string Title, string Group, int Posts, double? Sqi, double? SqiLo, double? SqiHi,
     double? SqiE, double? SqiELo, double? SqiEHi, double? ShareRu, double? K3, double? SharePolitical, int WindowPosts)
 {
-    /// <summary>telegram — канал, web — сайт (SQI сайтів ще не обчислено).</summary>
+    /// <summary>telegram — канал, web — сайт (SQI сайту — за абзацами статей, research/10_online_media/site_sqi.py).</summary>
     public string Kind { get; init; } = "telegram";
     public string? Url { get; init; }
+    /// <summary>Примітка експорту (для сайтів — одиниця агрегації, кількість статей і чи досить свіжих даних).</summary>
+    public string? Notes { get; init; }
 }
 
 /// <summary>Читає базу застосунку (лише читання; моделі пишуть її в Python).</summary>
@@ -78,7 +80,7 @@ public sealed class AppDbReader(string path)
         var kind = HasColumn(c, "sources", "kind");
         cmd.CommandText = $"""
             SELECT channel, title, "group", COALESCE(posts, 0), SQI, SQI_ci_lo, SQI_ci_hi, SQI_E, SQI_ci_lo_E, SQI_ci_hi_E,
-                   share_ru, k3_sd, share_political, COALESCE(window_posts, 0), {(kind ? "kind, url" : "NULL, NULL")} FROM sources
+                   share_ru, k3_sd, share_political, COALESCE(window_posts, 0), {(kind ? "kind, url" : "NULL, NULL")}, notes FROM sources
             """;
         using var r = cmd.ExecuteReader();
         var list = new List<SourceRow>();
@@ -88,6 +90,7 @@ public sealed class AppDbReader(string path)
             {
                 Kind = S(r, 14) ?? "telegram",
                 Url = S(r, 15),
+                Notes = S(r, 16),
             });
         return list;
     }

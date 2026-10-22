@@ -47,7 +47,12 @@
             {
                 <span>Онлайн-видання.
                     @if (_s.Url is { } u) { <a class="pz-link" href="@u" target="_blank" rel="noopener">@u.Replace("https://", "") ↗</a> }
-                    SQI сайту ще не обчислено; оцінки статей попередні (моделі навчено на постах Telegram).</span>
+                    @if (_s.Rated)
+                    {
+                        <text>SQI сайту рахується за абзацами статей моделлю для статей (стаття = середнє її абзаців), тож шкала інша,
+                        ніж у каналів: порівнюйте сайт з іншими сайтами, а не з каналами.</text>
+                    }
+                    else { <text>SQI сайту ще не обчислено.</text> }</span>
             }
             @if (refuted > 0)
             {
@@ -61,7 +66,7 @@
     <div class="pz-summary pz-summary-3">
         <div class="pz-stat-box wide">
             <div class="pz-label">@(Mode.Analyst ? "Індекс якості джерела (SQI)" : "Надійність джерела")</div>
-            <SqiMeter Sqi="_s.Sqi" Rated="_s.Rated" Large="true" />
+            <SqiMeter Sqi="_s.Sqi" Rated="_s.Rated" SiteBand="@_s.SiteBand" Large="true" />
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">Новин з ознаками</div>
@@ -183,6 +188,12 @@
         var top = Spectrum.Bands.Where(b => _share[b.Code] > 0).OrderByDescending(b => _share[b.Code]).Take(2)
             .Select(b => Technique.Get(b.Code).Name.ToLowerInvariant()).ToList();
         var rel = !_s.Rated ? "Надійність цього сайту ще не оцінено"
+            : _s.SiteBand is { } band
+                ? $"Надійність {Math.Round(_s.Sqi.Value * 100)} з 100 — " + band switch
+                {
+                    "high" => "одна з вищих серед сайтів", "mid" => "середня серед сайтів", "low" => "одна з нижчих серед сайтів",
+                    _ => "замало свіжих статей для висновку",
+                }
             : $"Надійність {Math.Round(_s.Sqi.Value * 100)} з 100 — {(_s.Sqi.Value >= 0.7 ? "висока" : _s.Sqi.Value >= 0.45 ? "середня" : "низька")}";
         var tech = top.Count == 0 ? "прийомів маніпуляції не знайдено"
             : $"найчастіше трапляються {string.Join(" і ", top)}";
