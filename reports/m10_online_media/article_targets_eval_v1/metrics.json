@@ -1,0 +1,102 @@
+{
+ "run": "article_targets_eval_v1",
+ "n": 132,
+ "claude_relevant_share": 0.803,
+ "claude_with_targets": 102,
+ "claude_with_narratives": 13,
+ "posts_oof_reference": {
+  "relevant_f1": 0.8744,
+  "actor_tone_macro_f1": 0.6969,
+  "any_narrative_f1": 0.8487,
+  "composite": 0.8067
+ },
+ "units": {
+  "paragraphs_max": {
+   "scores": {
+    "relevant_f1": 0.743,
+    "any_narrative_f1": 0.642,
+    "narratives_macro_f1": 0.167,
+    "actor_tone_macro_f1": 0.506,
+    "target_presence_f1": 0.583,
+    "tone_given_target_acc": 0.741,
+    "composite": 0.63
+   },
+   "alpha_vs_claude": {
+    "relevant": {
+     "n": 132,
+     "alpha": 0.487,
+     "agree": 0.879
+    },
+    "any_narrative": {
+     "n": 106,
+     "alpha": 0.275,
+     "agree": 0.887
+    },
+    "target_tone_all_actors": {
+     "n": 1060,
+     "alpha": 0.454,
+     "agree": 0.835
+    },
+    "target_presence": {
+     "n": 1060,
+     "alpha": 0.522,
+     "agree": 0.862
+    },
+    "tone_given_both_target": {
+     "n": 112,
+     "alpha": 0.454,
+     "agree": 0.741
+    }
+   },
+   "predicted_relevant_share": 0.924,
+   "mean_relevant_p_on_claude_nonpolitical": 0.682,
+   "targets_per_article": 1.95
+  },
+  "lead": {
+   "scores": {
+    "relevant_f1": 0.868,
+    "any_narrative_f1": 0.547,
+    "narratives_macro_f1": 0.095,
+    "actor_tone_macro_f1": 0.629,
+    "target_presence_f1": 0.704,
+    "tone_given_target_acc": 0.84,
+    "composite": 0.682
+   },
+   "alpha_vs_claude": {
+    "relevant": {
+     "n": 132,
+     "alpha": 0.738,
+     "agree": 0.924
+    },
+    "any_narrative": {
+     "n": 104,
+     "alpha": 0.085,
+     "agree": 0.885
+    },
+    "target_tone_all_actors": {
+     "n": 1040,
+     "alpha": 0.625,
+     "agree": 0.925
+    },
+    "target_presence": {
+     "n": 1040,
+     "alpha": 0.679,
+     "agree": 0.938
+    },
+    "tone_given_both_target": {
+     "n": 81,
+     "alpha": 0.608,
+     "agree": 0.84
+    }
+   },
+   "predicted_relevant_share": 0.848,
+   "mean_relevant_p_on_claude_nonpolitical": 0.406,
+   "targets_per_article": 0.79
+  }
+ },
+ "decision": {
+  "unit": "lead",
+  "transfer_ok": true,
+  "rule": "одиниця з вищим composite; прийнятно, якщо relevant_f1 і actor_tone_macro_f1 ≥ постові OOF − 0,10"
+ }
+}

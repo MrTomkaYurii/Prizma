@@ -1,9 +1,12 @@
 """Етап 5 кроку 11: правило збігу (match_rule) → усі кандидати → таблиця claim_matches нової бази застосунку.
 
     python research/11_factcheck/apply_matches.py --run claim_matches_v1 --candidates claim_nli_v1 --rule match_rule_v1
+    python research/11_factcheck/apply_matches.py --run claim_matches_v2 --scores claim_xenc_scores_v1 [--combine or]
 
 1) Кандидати (reports/m11_factcheck/<candidates>/candidates.csv: e5, lex, p_entail для пар «твердження ↔ пост/стаття»)
    фільтруються правилом з reports/m11_factcheck/<rule>/rule.json (на розмічених парах точність ≥ 0,70).
+   З --scores <run> — власною моделлю збігів (score_claim_pairs.py): p_xenc ≥ поріг моделі (OOF-точність ≥ 0,80);
+   --combine or — модель АБО правило.
 2) Позиція поста щодо твердження (stance): «debunk», якщо в тексті є маркери спростування (фейк, роспроп,
    спростування, заперечили…; на розмічених парах — точність 18/18, повнота 18/28), інакше «spread» (точність 0,82).
    У профілі джерела «поширив спростоване» рахуються лише збіги spread.
@@ -49,6 +52,8 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--candidates", default="claim_nli_v1")
     ap.add_argument("--rule", default="match_rule_v1")
+    ap.add_argument("--scores", default="", help="run score_claim_pairs.py — збіги за власною моделлю")
+    ap.add_argument("--combine", choices=["model", "or"], default="model")
     ap.add_argument("--no-app", action="store_true", help="лише звіт, без нової бази застосунку")
     a = ap.parse_args()
     rep = REPORTS_DIR / "m11_factcheck"
@@ -57,7 +62,19 @@ def main():
         raise FileExistsError(f"{a.run} уже є — нова назва запуску.")
     rule = json.loads((rep / a.rule / "rule.json").read_text(encoding="utf-8"))["rule"]
     c = pd.read_csv(rep / a.candidates / "candidates.csv")
-    m = c[(c.lex >= rule["lex"]) & (c.p_entail >= rule["p_entail"]) & (c.e5 >= rule["e5"])].copy()
+    by_rule = (c.lex >= rule["lex"]) & (c.p_entail >= rule["p_entail"]) & (c.e5 >= rule["e5"])
+    method = f"правило {a.rule}"
+    if a.scores:
+        sc = pd.read_csv(rep / a.scores / "scores.csv")
+        thr = json.loads((rep / a.scores / "summary.json").read_text(encoding="utf-8"))["threshold"]
+        c = c.merge(sc[["ref_channel", "ref_msg_id", "channel", "msg_id", "p_xenc"]], how="left",
+                    on=["ref_channel", "ref_msg_id", "channel", "msg_id"])
+        by_rule = (c.lex >= rule["lex"]) & (c.p_entail >= rule["p_entail"]) & (c.e5 >= rule["e5"])
+        by_model = c.p_xenc >= thr
+        rule = {**rule, "model_scores": a.scores, "model_threshold": thr, "combine": a.combine}
+        method = f"модель {a.scores} (поріг {thr})" + (f" або правило {a.rule}" if a.combine == "or" else "")
+        by_rule = (by_model | by_rule) if a.combine == "or" else by_model
+    m = c[by_rule].copy()
     txt = texts_for(m[["kind", "channel", "msg_id"]].drop_duplicates())
     m["stance"] = [("debunk" if DEBUNK.search(txt.get((r.channel, int(r.msg_id)), "")) else "spread") for r in m.itertuples()]
     m["ref_id"] = m.ref_channel + "/" + m.ref_msg_id.astype("int64").astype(str)
@@ -87,7 +104,7 @@ def main():
                       [(r.ref_id, r.news_id, float(r.e5), float(r.lex), int(r.after), r.stance, a.run) for r in keep.itertuples()])
         d.execute("DELETE FROM meta WHERE key IN ('claim_match_model', 'claim_match_threshold', 'claim_match_rule')")
         d.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", [
-            ("claim_match_model", json.dumps(f"e5 + IDF-основи + NLI ({a.candidates}); правило {a.rule}; позиція — словник маркерів", ensure_ascii=False)),
+            ("claim_match_model", json.dumps(f"кандидати e5 ({a.candidates}); {method}; позиція — словник маркерів", ensure_ascii=False)),
             ("claim_match_rule", json.dumps(rule, ensure_ascii=False))])
         d.commit(); d.close()
         summ["app_db"] = {"from": src.name, "to": dst.name, "matches_in_app": int(len(keep)),

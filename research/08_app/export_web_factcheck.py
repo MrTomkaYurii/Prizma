@@ -141,6 +141,57 @@ def add_site_sqi(dst: sqlite3.Connection, run: str) -> None:
     print(f"SQI сайтів {run}: оновлено {n} рядків")
 
 
+ACTOR_NAMES = {"A1": "Президент і ОП", "A2": "Уряд і держоргани", "A3": "Рада й політики", "A4": "Сили оборони / ТЦК",
+               "A5": "Правоохоронці й суди", "A6": "Суспільство", "A7": "США", "A8": "ЄС і НАТО",
+               "A9": "Росія", "A10": "Інші держави"}   # як у export_app_db.py
+
+
+def add_article_targets(dst: sqlite3.Connection, tag: str, narratives: str = "none") -> dict:
+    """Політичний шар статей з оцінки ЛІДА (score_article_targets.py; перевірка article_targets_eval_v1: лід узгоджується
+    з розміткою Claude краще за max по абзацах — політичність α 0,49 → 0,74, мішень+тон 0,45 → 0,63). Наративи статей
+    обидві одиниці відтворюють погано (α ≤ 0,28 на 13 прикладах), тому за замовчуванням їх не показуємо (narratives="none")."""
+    an = sqlite3.connect(f"file:{(DATA_DIR / 'analysis.sqlite').as_posix()}?mode=ro", uri=True)
+    acts = [f"A{i}" for i in range(1, 11)]
+    cols = ", ".join(f"{a}_{s}" for a in acts for s in ("none", "neg", "neu", "pos"))
+    sc = {(r[0], r[1]): r[2:] for r in an.execute(f"SELECT channel, msg_id, relevant_p, {cols} FROM article_target_scores WHERE model = ?", (tag,))}
+    upd, miss = [], 0
+    for nid, ch, mid in dst.execute("SELECT id, channel, msg_id FROM news WHERE kind = 'web'").fetchall():
+        r = sc.get((ch, int(mid)))
+        if r is None:
+            miss += 1
+            continue
+        rel, P = r[0], r[1:]
+        tg = []
+        for k, ac in enumerate(acts):
+            none, neg, neu, pos = P[4 * k: 4 * k + 4]
+            if none < 0.5:
+                tone = max([("neg", neg), ("neu", neu), ("pos", pos)], key=lambda x: x[1])[0]
+                tg.append({"actor": ac, "name": ACTOR_NAMES[ac], "tone": tone, "p": round(1 - none, 3)})
+        upd.append((float(rel), json.dumps(tg, ensure_ascii=False), nid))
+    dst.executemany("UPDATE news SET relevant_p = ?, targets = ? WHERE id = ?", upd)
+    if narratives == "none":
+        dst.execute("UPDATE news SET narratives = '[]', narr_p = 0 WHERE kind = 'web'")
+    dst.execute("DELETE FROM meta WHERE key = 'article_targets'")
+    info = {"model": tag, "unit": "лід (заголовок + 1 000 символів)", "updated": len(upd), "missing": miss,
+            "narratives": narratives, "check": "article_targets_eval_v1"}
+    dst.execute("INSERT INTO meta (key, value) VALUES ('article_targets', ?)", (json.dumps(info, ensure_ascii=False),))
+    print(f"Політичний шар статей ({tag}): оновлено {len(upd)}, без оцінки ліду {miss}")
+    return info
+
+
+def article_targets_only(a) -> None:
+    """Копія найновішої бази з політичним шаром статей за лідом (без перерахунку оцінок, збігів і тем)."""
+    src_path, n = newest_app()
+    dst_path = APP_DIR / f"app_v{n + 1}.sqlite"
+    app, dst = sqlite3.connect(src_path), sqlite3.connect(dst_path)
+    app.backup(dst)
+    app.close()
+    add_article_targets(dst, a.article_targets, a.article_narratives)
+    dst.commit()
+    dst.close()
+    print(f"Готово: {dst_path} (з {src_path.name})")
+
+
 def site_sqi_only(a) -> None:
     """Копія найновішої бази лише з SQI сайтів (без перерахунку оцінок, збігів і тем)."""
     src_path, n = newest_app()
@@ -182,6 +233,9 @@ def main():
     ap.add_argument("--min-overlap", type=float, default=None, help="поріг lex (IDF-частка основ; за замовчуванням — match_rule_v1)")
     ap.add_argument("--days", type=int, default=60, help="пости застосунку за останні N днів беруть участь у пошуку")
     ap.add_argument("--article-thresholds", help="JSON з порогами технік для статей (article_thresholds.py); інакше — пороги моделі")
+    ap.add_argument("--article-targets", default=None, help="тег оцінок лідів (score_article_targets.py), напр. targets_xlmr_claude_aug_v2_ens_lead")
+    ap.add_argument("--article-targets-only", action="store_true", help="лише політичний шар статей за лідом (нова копія найновішої бази)")
+    ap.add_argument("--article-narratives", choices=["none", "paragraphs"], default="none")
     ap.add_argument("--dry", action="store_true", help="лише показати найкращі збіги, базу не створювати")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -191,6 +245,10 @@ def main():
         return site_sqi_only(a)
     if a.topics_only:
         return topics_only(a)
+    if a.article_targets_only:
+        if not a.article_targets:
+            sys.exit("--article-targets-only потребує --article-targets <тег>")
+        return article_targets_only(a)
 
     src_path, n = newest_app()
     dst_path = APP_DIR / f"app_v{n + 1}.sqlite"
