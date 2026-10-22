@@ -1,0 +1,75 @@
+{
+ "run": "author_agreement_v1",
+ "form": "author_check_claims_v1",
+ "n": 50,
+ "author_counts": {
+  "topic": 21,
+  "spread": 19,
+  "debunk": 10
+ },
+ "claude_counts": {
+  "topic": 25,
+  "spread": 13,
+  "debunk": 12
+ },
+ "agree_4": 0.82,
+ "alpha_4": 0.721,
+ "alpha_4_ci95": [
+  0.539,
+  0.877
+ ],
+ "agree_same": 0.84,
+ "alpha_same": 0.681,
+ "alpha_same_ci95": [
+  0.448,
+  0.88
+ ],
+ "confusion_claude_rows_author_cols": {
+  "spread": {
+   "spread": 12,
+   "debunk": 0,
+   "topic": 1,
+   "none": 0
+  },
+  "debunk": {
+   "spread": 1,
+   "debunk": 10,
+   "topic": 1,
+   "none": 0
+  },
+  "topic": {
+   "spread": 6,
+   "debunk": 0,
+   "topic": 19,
+   "none": 0
+  },
+  "none": {
+   "spread": 0,
+   "debunk": 0,
+   "topic": 0,
+   "none": 0
+  }
+ },
+ "author_same_given_claude_yes": 0.92,
+ "author_same_given_claude_no": 0.24,
+ "top200_same_share_claude": 0.365,
+ "top200_same_share_author_reweighted": 0.488,
+ "rule": {
+  "lex": 0.6,
+  "e5": 0.9,
+  "p_entail": 0.0
+ },
+ "rule_pairs_in_form": 12,
+ "rule_precision_author": 0.917,
+ "rule_precision_claude_same_pairs": 0.833,
+ "rule_precision_author_ci95": [
+  0.75,
+  1.0
+ ],
+ "stance_author_same_n": 29,
+ "stance_marker_vs_author": {
+  "debunk_precision": 1.0,
+  "debunk_recall": 0.7,
+  "agree": 0.897
+ }
+}
