@@ -2,6 +2,8 @@
 
 Ті самі моделі, пороги й калібрування, що й у базі застосунку (research/08_app/export_app_db.py):
   • техніки — Gemma 2-2B + LoRA з перекладами (`gemma2_2b_lora_aug_v1`, фолд 0), Платт і пороги з OOF;
+    для статей сайтів — другий LoRA-адаптер на тій самій базі Gemma (`gemma2_2b_lora_art_v1`, рішення автора 21.10.2026):
+    обидва адаптери в пам'яті, перемикаються `set_adapter` (Gemma не завантажується двічі), калібрування — своє в кожного;
   • фрагменти підсвітки — XLM-R (`spans_xlmr_aug_v1`, фолд 0), поріг з metrics.json;
   • політичний шар — XLM-R (`targets_xlmr_claude_aug_v2`), середнє 5 фолдів.
 Результат `analyze()` — словники в форматі таблиці `news` бази застосунку.
@@ -23,6 +25,7 @@ from prizma.text import infer
 from prizma.text import spans as S
 
 TECH_MODEL = os.environ.get("PRIZMA_TECH_MODEL", "gemma2_2b_lora_aug_v1")  # змінна середовища — для перевірки нових моделей
+ART_MODEL = os.environ.get("PRIZMA_ART_MODEL", "gemma2_2b_lora_art_v1")    # техніки в абзацах статей сайтів
 SPAN_MODEL = "spans_xlmr_aug_v1"
 TARGET_RUN = "targets_xlmr_claude_aug_v2"
 REL_TH, TARGET_TH, NARR_SHOW = 0.7, 0.5, 0.6
@@ -32,16 +35,28 @@ ACTOR_NAMES = {"A1": "Президент і ОП", "A2": "Уряд і держо
 
 
 class Models:
-    def __init__(self, log=print):
+    def __init__(self, log=print, article_model: str | None = None):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.lock = threading.Lock()  # GPU — по одному запиту за раз
         t0 = time.time()
         post = json.loads((REPORTS_DIR / "m1_text" / "postprocess_Gemma_2-2B_plus_LoRA.json").read_text(encoding="utf-8"))
         self.techniques = post["techniques"]
+        y = unlp.load().y_train
         z = np.load(REPORTS_DIR / "m1_text" / TECH_MODEL / "logits.npz")
-        self.calib, self.th = infer.calibration_from_oof(z["oof"], unlp.load().y_train)
+        self.calib, self.th = infer.calibration_from_oof(z["oof"], y)
         log("Завантаження Gemma (техніки)…")
         self.g_tok, self.g_model = infer.load_gemma(self.device, run=TECH_MODEL)
+        # адаптер «post» — для постів Telegram і аналізу тексту; «article» — для абзаців статей (якщо задано)
+        self.heads = {"post": ("default", TECH_MODEL, self.calib, self.th)}
+        if article_model and article_model != TECH_MODEL:
+            log(f"Другий LoRA-адаптер для статей ({article_model})…")
+            self.g_model.load_adapter(str(MODELS_DIR / "m1_text" / article_model / "model_fold0"), adapter_name="article")
+            self.g_model.to(self.device).eval()
+            za = np.load(REPORTS_DIR / "m1_text" / article_model / "logits.npz")
+            self.heads["article"] = ("article", article_model, *infer.calibration_from_oof(za["oof"], y))
+        elif article_model:
+            self.heads["article"] = self.heads["post"]
+        self.g_model.set_adapter("default")
 
         log("Завантаження моделі підсвітки…")
         from transformers import AutoModelForTokenClassification, AutoTokenizer
@@ -64,7 +79,17 @@ class Models:
 
     @property
     def version(self) -> dict:
-        return {"techniques": f"{TECH_MODEL}_fold0", "spans": f"{SPAN_MODEL}_fold0", "targets": f"{TARGET_RUN}_ens"}
+        v = {"techniques": f"{TECH_MODEL}_fold0", "spans": f"{SPAN_MODEL}_fold0", "targets": f"{TARGET_RUN}_ens"}
+        if "article" in self.heads:
+            v["techniques_articles"] = f"{self.heads['article'][1]}_fold0"
+        return v
+
+    def _use(self, kind: str):
+        """Вмикає LoRA-адаптер технік для `kind` ('post' / 'article') і повертає його (Платт, пороги). Під self.lock."""
+        name, _, calib, th = self.heads[kind]
+        if self.g_model.active_adapter != name:
+            self.g_model.set_adapter(name)
+        return calib, th
 
     ATTR_MIN = 0.3  # фрагменту приписуємо техніку, лише якщо модель оцінює її на його реченні ≥ 0,3
 
@@ -78,7 +103,7 @@ class Models:
         return text[a:b].strip() or text[s:e]
 
     @torch.inference_mode()
-    def attribute(self, texts: list[str], spans: list[list], detected: list[list[str]]) -> list[list]:
+    def attribute(self, texts: list[str], spans: list[list], detected: list[list[str]], kind: str = "post") -> list[list]:
         """Техніка для кожного фрагмента підсвітки: модель технік (Gemma) оцінює речення з фрагментом, обираємо
         найімовірнішу серед технік, виявлених у всьому пості. Повертає фрагменти як [s, e] або [s, e, код]."""
         jobs = [(i, j, self._sentence(texts[i], sp[0], sp[1]))
@@ -86,7 +111,8 @@ class Models:
         out = [[list(sp[:2]) for sp in sps] for sps in spans]
         if not jobs:
             return out
-        P = infer.score([t for _, _, t in jobs], self.g_tok, self.g_model, self.calib, self.device, batch=16, max_len=256)
+        calib, _ = self._use(kind)
+        P = infer.score([t for _, _, t in jobs], self.g_tok, self.g_model, calib, self.device, batch=16, max_len=256)
         idx = {x: k for k, x in enumerate(self.techniques)}
         for (i, j, _), p in zip(jobs, P):
             best = max(detected[i], key=lambda c: p[idx[c]])
@@ -95,15 +121,17 @@ class Models:
         return out
 
     @torch.inference_mode()
-    def analyze(self, texts: list[str]) -> list[dict]:
+    def analyze(self, texts: list[str], kind: str = "post") -> list[dict]:
+        """kind = 'post' — пости й довільний текст (модель технік для постів); 'article' — абзаци статей сайтів."""
         if not texts:
             return []
         with self.lock:
-            P = infer.score(texts, self.g_tok, self.g_model, self.calib, self.device, batch=8)
+            calib, th = self._use(kind)
+            P = infer.score(texts, self.g_tok, self.g_model, calib, self.device, batch=8)
             probs = S.predict_char_probs(self.s_model, self.s_tok, texts, self.s_cfg, self.device, self.device.type == "cuda")
             spans = S.probs_to_spans(texts, probs, self.span_th)
-            det_all = [[x for k, x in enumerate(self.techniques) if P[i, k] >= self.th[k]] for i in range(len(texts))]
-            spans = self.attribute(texts, [[list(sp) for sp in x] for x in spans], det_all)
+            det_all = [[x for k, x in enumerate(self.techniques) if P[i, k] >= th[k]] for i in range(len(texts))]
+            spans = self.attribute(texts, [[list(sp) for sp in x] for x in spans], det_all, kind)
             # у постах з техніками непоприсвоєні фрагменти позначаємо "" (уже оброблено)
             spans = [[x if len(x) == 3 or not det_all[i] else x + [""] for x in sp] for i, sp in enumerate(spans)]
             enc = self.t_tok(texts, truncation=True, max_length=self.t_max)
@@ -115,7 +143,7 @@ class Models:
             pr, pn, pa = (sum(o[j] for o in outs) / len(outs) for j in range(3))
         res = []
         for i, t in enumerate(texts):
-            det = [x for k, x in enumerate(self.techniques) if P[i, k] >= self.th[k]]
+            det = det_all[i]
             tg = []
             for k, ac in enumerate(ACTORS):
                 none, neg, neu, pos = map(float, pa[i, k])

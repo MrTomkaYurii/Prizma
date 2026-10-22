@@ -56,7 +56,9 @@ class LiveTopics:
         """Перераховує теми останніх horizon_h годин і записує їх у базу застосунку. Повертає підсумок."""
         con = sqlite3.connect(app_db)
         since = (datetime.now(timezone.utc) - timedelta(hours=self.horizon_h)).isoformat(timespec="seconds")
-        D = pd.read_sql("SELECT id, channel, date, text, topic_id FROM news WHERE date >= ? ORDER BY date", con, params=(since,))
+        # лише пости Telegram; статті сайтів отримують тему окремо — за центроїдом постів теми (web_live.assign_topics)
+        tg = " AND (kind IS NULL OR kind = 'telegram')" if "kind" in {r[1] for r in con.execute("PRAGMA table_info(news)")} else ""
+        D = pd.read_sql(f"SELECT id, channel, date, text, topic_id FROM news WHERE date >= ?{tg} ORDER BY date", con, params=(since,))
         if D.empty:
             con.close()
             return {"posts": 0, "topics": 0}
@@ -99,7 +101,7 @@ class LiveTopics:
             con.executemany('INSERT INTO topics (id, title, keywords, start, "end", n_posts, n_sources, updated_at) '
                             "VALUES (?,?,?,?,?,?,?,?)",
                             [(r["id"], r["title"], r["keywords"], r["start"], r["end"], r["n_posts"], r["n_sources"], now) for r in rows])
-            con.execute("UPDATE news SET topic_id = NULL WHERE date >= ? AND topic_id LIKE 'L%'", (since,))
+            con.execute(f"UPDATE news SET topic_id = NULL WHERE date >= ? AND topic_id LIKE 'L%'{tg}", (since,))
             con.executemany("UPDATE news SET topic_id = ? WHERE id = ?", assign)
             # дублікати номерів (з попередньої версії) — лишаємо найновіший рядок
             con.execute("DELETE FROM topics WHERE rowid NOT IN (SELECT MAX(rowid) FROM topics GROUP BY id)")

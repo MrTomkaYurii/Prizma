@@ -6,7 +6,8 @@
   2. Пости з posts.sqlite, яких ще немає в базі застосунку (довжина ≥ 20, не старші за `max_age_h`),
      оцінюються всіма моделями.
   3. Результати дописуються в таблицю `news` бази застосунку з часом надходження `ingested_at`.
-Тему (подію) новим постам поки не призначаємо — це робить пакетне групування (export_app_db.py).
+Повільний цикл (раз на interval): фото, кольори фрагментів, живі теми постів; після тем — теми статей сайтів
+(якщо працює цикл сайтів prizma.service.web_live: номери живих тем можуть змінитися).
 """
 from __future__ import annotations
 
@@ -35,8 +36,8 @@ def _now() -> str:
 
 class LivePipeline:
     def __init__(self, models, app_db: Path, interval: int = 300, max_age_h: int = 48, collect: bool = True, log=print,
-                 topics=None, poll: int = 60):
-        self.topics, self.poll = topics, poll
+                 topics=None, poll: int = 60, web=None):
+        self.topics, self.poll, self.web = topics, poll, web
         self.models, self.app_db, self.interval, self.max_age_h, self.collect, self.log = models, app_db, interval, max_age_h, collect, log
         self.status = {"app_db": str(app_db), "cycles": 0, "last_cycle": None, "last_collect": None, "last_new": 0,
                        "total_new": 0, "collect_ok": None, "error": None}
@@ -94,6 +95,8 @@ class LivePipeline:
         self.status["spans_attributed"] = self.status.get("spans_attributed", 0) + await asyncio.to_thread(self._attribute_old)
         if self.topics is not None:
             self.status["topics"] = await asyncio.to_thread(self._topics_locked)
+            if self.web is not None and not self.web.status["running"]:
+                self.status["article_topics"] = await asyncio.to_thread(self.web.assign_topics)
         self.status["last_slow"] = _now()
 
     def _topics_locked(self) -> dict:
@@ -221,8 +224,10 @@ class LivePipeline:
     def _attribute_old(self, limit: int = 1500) -> int:
         """Старі пости (пакетний експорт) мають фрагменти без техніки — доопрацьовуємо поступово, найновіші першими."""
         app = sqlite3.connect(self.app_db)
+        # лише пости Telegram: фрагменти статей уже мають техніку від моделі для статей
         rows = app.execute("SELECT id, text, spans, detected FROM news WHERE detected != '' AND spans != '[]' "
-                           "AND spans NOT LIKE '%\"%' ORDER BY date DESC LIMIT ?", (limit,)).fetchall()
+                           "AND spans NOT LIKE '%\"%' AND (kind IS NULL OR kind = 'telegram') ORDER BY date DESC LIMIT ?",
+                           (limit,)).fetchall()
         if not rows:
             app.close(); return 0
         with self.models.lock:

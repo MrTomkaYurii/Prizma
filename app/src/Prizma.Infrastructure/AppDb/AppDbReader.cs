@@ -196,6 +196,20 @@ public sealed class AppDbReader(string path)
         return list;
     }
 
+    /// <summary>Кількість спростувань і збігів — щоб перечитувати їх лише тоді, коли живий цикл сайтів дописав нові.</summary>
+    public (long Refutations, long Matches) FactcheckCounts()
+    {
+        using var c = Open();
+        if (!HasTable(c, "refutations")) return (0, 0);
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = HasTable(c, "claim_matches")
+            ? "SELECT (SELECT COUNT(*) FROM refutations), (SELECT COUNT(*) FROM claim_matches)"
+            : "SELECT (SELECT COUNT(*) FROM refutations), 0";
+        using var r = cmd.ExecuteReader();
+        r.Read();
+        return (r.GetInt64(0), r.GetInt64(1));
+    }
+
     /// <summary>Збіги «пост/стаття ↔ спростування» (прототип пошуку, крок 11).</summary>
     public List<ClaimMatchRow> ClaimMatches()
     {

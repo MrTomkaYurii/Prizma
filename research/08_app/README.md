@@ -33,6 +33,16 @@ python research/08_app/export_app_db.py --run app_v2      # ≈ 3,5 хв на GP
 пакетному експорту на 20 постах: фрагменти 20/20, рішення щодо технік 18/20 (ймовірності ±0,015 — пакетування й bf16).
 Швидкість ≈ 0,35 с/пост на RTX 5070. Застосунок дочитує нові рядки кожні 20 с (`AppDbWatcher`). Інструкція — `docs/guides/13`.
 
+## Живий цикл сайтів і фактчекерів (22.10.2026)
+`src/prizma/service/web_live.py` — другий цикл сервісу моделей (`run_service.py --web-every 1800`, с; 0 — вимкнено):
+RSS 22 сайтів і фактчекерів → абзаци → **модель технік для статей** `gemma2_2b_lora_art_v1` (другий LoRA-адаптер на
+тій самій Gemma, `models.py`: `load_adapter` / `set_adapter`; пости й «Аналіз тексту» — `aug_v1`) → `paragraph_scores` /
+`article_scores` з run `articles_scores_art_v1` → нові статті в `news` (kind = 'web', ті самі функції, що й пакетний
+експорт: `src/prizma/service/articles.py`) і нові спростування в `refutations`; теми статтям — центроїд постів живої
+теми; збіги — `prizma.service.claims.find_matches` (прототип). Живі теми постів (`topics.py`) тепер беруть лише пости
+Telegram. Застосунок: `AppDbWatcher` додає нові статті в список статей і перечитує спростування, коли їх кількість
+змінилась. Стан — `GET /status` → `web`. Інструкція — `docs/guides/13`.
+
 ## Теми статтям і граф поширення (`app_v7`, 21.10.2026)
 `export_web_factcheck.py --topics-only --diffusion diffusion_graph_v2` — копія найновішої бази (без перерахунку оцінок і
 збігів, без GPU) + `news.topic_id` статей (центроїд постів теми e5, поріг 0,92, вікно теми ± 24 год; 506 з 10 079 статей

@@ -4,7 +4,8 @@ namespace Prizma.Web.Demo;
 
 /// <summary>
 /// Кожні 20 с дочитує з бази застосунку пости, які дописав живий конвеєр (src/prizma/service/live.py),
-/// і додає їх у дані сторінок — «Наживо» показує їх одразу.
+/// і додає їх у дані сторінок — «Наживо» показує їх одразу. Так само — статті сайтів і спростування
+/// живого циклу сайтів (src/prizma/service/web_live.py).
 /// </summary>
 public sealed class AppDbWatcher(DraftData data, AppDbReader db, ILogger<AppDbWatcher> log) : BackgroundService
 {
@@ -14,6 +15,7 @@ public sealed class AppDbWatcher(DraftData data, AppDbReader db, ILogger<AppDbWa
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
         var known = data.Sources.Select(s => s.Source.Handle).ToHashSet();
         var changedSince = DateTime.UtcNow;
+        var fcCounts = db.FactcheckCounts();
         while (await timer.WaitForNextTickAsync(ct))
         {
             try
@@ -23,7 +25,14 @@ public sealed class AppDbWatcher(DraftData data, AppDbReader db, ILogger<AppDbWa
                 {
                     var fresh = rows.Where(r => known.Contains(r.Channel)).Select(r => RealData.ToNews(r, data.ModelVersion)).ToList();
                     data.Append(fresh, rows.Max(r => r.RowId));
-                    log.LogInformation("Нових постів від живого конвеєра: {Count}", fresh.Count);
+                    log.LogInformation("Нових постів і статей від живого конвеєра: {Count}", fresh.Count);
+                }
+                var counts = db.FactcheckCounts();
+                if (counts != fcCounts)
+                {
+                    RealData.LoadFactcheck(data, db);
+                    log.LogInformation("Спростувань: {Refs}, збігів: {Matches}", counts.Refutations, counts.Matches);
+                    fcCounts = counts;
                 }
                 var check = DateTime.UtcNow.AddMinutes(-2); // запас: пачку могли записати пізніше за її позначку часу
                 var changed = db.NewsChanged(changedSince);
