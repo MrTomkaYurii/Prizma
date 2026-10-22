@@ -20,7 +20,7 @@
             <span class="pz-mono pz-small" style="color:var(--c)">p = @score.Probability.ToString("0.00")</span>
         }
     </header>
-    <a class="pz-texample-title" href="@($"news/{News.Id}")">@News.Title</a>
+    <a class="pz-texample-title" href="@($"news/{News.Id}")"><TrTitle Key="@News.Id" Text="@News.Title" /></a>
 
     @if (_full)
     {
@@ -32,23 +32,28 @@
             @if (_cut.Before) { <span class="pz-dim">… </span> }
             @foreach (var (seg, marked) in _cut.Segments)
             {
-                if (marked) { <mark style="--c:@Spectrum.Color(Code)" title="@Technique.Get(Code).Name">@seg</mark> }
+                if (marked) { <mark style="--c:@Spectrum.Color(Code)" title="@(L[Technique.Get(Code).Name])">@seg</mark> }
                 else { @seg }
             }
             @if (_cut.After) { <span class="pz-dim"> …</span> }
         </p>
+        @if (L.En && _cut.Segments.Count > 0)
+        {
+            @* переклад уривка — лише для читання; підсвітка лишається на оригіналі *@
+            <p class="pz-small pz-dim" lang="en">@L["Машинний переклад:"] <TrTitle Text="@string.Concat(_cut.Segments.Select(x => x.Text))" /></p>
+        }
     }
 
     <footer class="pz-texample-foot">
         @if (_cut.Before || _cut.After || _full)
         {
-            <button type="button" class="pz-link pz-small" @onclick="() => _full = !_full">@(_full ? "згорнути" : "показати весь текст")</button>
+            <button type="button" class="pz-link pz-small" @onclick="() => _full = !_full">@(_full ? L["згорнути"] : L["показати весь текст"])</button>
         }
         @if (!_cut.HasMark && !_full)
         {
-            <span class="pz-dim pz-small">Модель знайшла прийом у тексті загалом, без окремої фрази.</span>
+            <span class="pz-dim pz-small">@L["Модель знайшла прийом у тексті загалом, без окремої фрази."]</span>
         }
-        <a class="pz-link pz-small" href="@($"news/{News.Id}")" style="margin-left:auto">відкрити новину →</a>
+        <a class="pz-link pz-small" href="@($"news/{News.Id}")" style="margin-left:auto">@L["відкрити новину →"]</a>
     </footer>
 </article>
 

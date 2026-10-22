@@ -7,7 +7,7 @@
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
-<PageTitle>Техніки маніпуляції — ПРИЗМА</PageTitle>
+<PageTitle>@L["Техніки маніпуляції — ПРИЗМА"]</PageTitle>
 
 @{
     var newsInPeriod = Period.Filter(Data.News).ToList();
@@ -103,10 +103,10 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Спектр ПРИЗМИ · 10 технік · таксономія UNLP 2025 · модель Gemma 2-2B + LoRA</div>
-            <h1 class="pz-h1">Техніки маніпуляції</h1>
+            <div class="pz-label">@L["Спектр ПРИЗМИ · 10 технік · таксономія UNLP 2025 · модель Gemma 2-2B + LoRA"]</div>
+            <h1 class="pz-h1">@L["Техніки маніпуляції"]</h1>
             <p class="pz-dim" style="max-width:760px">
-                Розподіл десяти риторичних прийомів впливу по групах Telegram-каналів, топ-джерела для кожного прийому та реальні підсвічені фрагменти з новин за вибраний період.
+                @L["Розподіл десяти риторичних прийомів впливу по групах Telegram-каналів, топ-джерела для кожного прийому та реальні підсвічені фрагменти з новин за вибраний період."]
             </p>
         </div>
     </header>
@@ -115,43 +115,43 @@
     <!-- 1. ЗВЕДЕНА АНАЛІТИКА ПЕРШОГО ЕКРАНА (KPI STRIP) -->
     <div class="pz-pol-kpi">
         <div>
-            <span class="pz-label">Постів з техніками маніпуляції</span>
+            <span class="pz-label">@L["Постів з техніками маніпуляції"]</span>
             <b class="pz-mono">@manipPosts.Count.ToString("N0")</b>
-            <span class="pz-dim pz-small">@manipShare.ToString("0.0")% з @totalPosts.ToString("N0") постів за @Period.Title</span>
+            <span class="pz-dim pz-small">@manipShare.ToString("0.0")@L["% з"] @totalPosts.ToString("N0") @L["постів за"] @(L[Period.Title])</span>
         </div>
         <div>
-            <span class="pz-label">Найчастіший прийом</span>
-            <b class="pz-mono" style="color:@topTech.Band.Color">@topTech.Tech.Name</b>
-            <span class="pz-dim pz-small">@topTech.Count.ToString("N0") постів (@topTech.ShareOfCorpus.ToString("0.0")% вибірки)</span>
+            <span class="pz-label">@L["Найчастіший прийом"]</span>
+            <b class="pz-mono pz-ink-c" style="--c:@topTech.Band.Color">@(L[topTech.Tech.Name])</b>
+            <span class="pz-dim pz-small">@topTech.Count.ToString("N0") @L["постів ("]@topTech.ShareOfCorpus.ToString("0.0")@L["% вибірки)"]</span>
         </div>
         <div>
-            <span class="pz-label">Найбільший перекіс СБУ/РНБО vs ІМІ</span>
-            <b class="pz-mono" style="color:#FF5A36">@mostSbuSkewed.Tech.Name</b>
-            <span class="pz-dim pz-small">у @mostSbuSkewed.SbuRatioVsImi.ToString("0.1")× частіше у списках СБУ/РНБО</span>
+            <span class="pz-label">@L["Найбільший перекіс СБУ/РНБО vs ІМІ"]</span>
+            <b class="pz-mono" style="color:var(--pz-red-text)">@(L[mostSbuSkewed.Tech.Name])</b>
+            <span class="pz-dim pz-small">@L["у"] @mostSbuSkewed.SbuRatioVsImi.ToString("0.1")@L["× частіше у списках СБУ/РНБО"]</span>
         </div>
         <div>
-            <span class="pz-label">Контраст груп (СБУ/РНБО vs ІМІ)</span>
-            <b class="pz-mono" style="color:var(--pz-yellow)">@sbuManipRate.ToString("0")% vs @imiManipRate.ToString("0")%</b>
-            <span class="pz-dim pz-small">частка постів з ≥1 технікою у групі</span>
+            <span class="pz-label">@L["Контраст груп (СБУ/РНБО vs ІМІ)"]</span>
+            <b class="pz-mono" style="color:var(--pz-accent)">@sbuManipRate.ToString("0")% vs @imiManipRate.ToString("0")%</b>
+            <span class="pz-dim pz-small">@L["частка постів з ≥1 технікою у групі"]</span>
         </div>
     </div>
 
     <!-- 2. ПОРІВНЯЛЬНИЙ ПРОФІЛЬ 10 ТЕХНІК ЗА ГРУПАМИ ДЖЕРЕЛ (ОДРАЗУ НА ПЕРШОМУ ЕКРАНІ) -->
     <section class="pz-block">
         <header class="pz-panel-head">
-            <span class="pz-label">Частота застосування кожної техніки за групами джерел (% постів групи, де виявлено прийом)</span>
-            <span class="pz-mono pz-dim pz-small">Клік по назві відкриває детальну сторінку техніки</span>
+            <span class="pz-label">@L["Частота застосування кожної техніки за групами джерел (% постів групи, де виявлено прийом)"]</span>
+            <span class="pz-mono pz-dim pz-small">@L["Клік по назві відкриває детальну сторінку техніки"]</span>
         </header>
         <div class="pz-graph-table-wrap">
             <table class="pz-graph-table">
                 <thead>
                     <tr>
-                        <th>Техніка маніпуляції</th>
-                        <th class="is-num">Усього постів</th>
-                        <th>Білий список ІМІ</th>
-                        <th>Без позначки (агрегатори)</th>
-                        <th>Переліки СБУ / РНБО</th>
-                        <th>Топ-канали за цим прийомом</th>
+                        <th>@L["Техніка маніпуляції"]</th>
+                        <th class="is-num">@L["Усього постів"]</th>
+                        <th>@L["Білий список ІМІ"]</th>
+                        <th>@L["Без позначки (агрегатори)"]</th>
+                        <th>@L["Переліки СБУ / РНБО"]</th>
+                        <th>@L["Топ-канали за цим прийомом"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -161,27 +161,27 @@
                         <tr>
                             <td>
                                 <a class="pz-link" href="@($"techniques/{st.Band.Code}")" style="--c:@st.Band.Color">
-                                    <i class="pz-swatch on"></i> <b>@st.Tech.Name</b>
+                                    <i class="pz-swatch on"></i> <b>@(L[st.Tech.Name])</b>
                                 </a>
-                                <div class="pz-dim pz-small">@st.Band.Family</div>
+                                <div class="pz-dim pz-small">@(L[st.Band.Family])</div>
                             </td>
                             <td class="is-num pz-mono"><b>@st.Count.ToString("N0")</b></td>
                             <td style="min-width:135px">
                                 <div class="pz-tech-rate-cell">
-                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.ImiRate / maxRate * 100)%; background:#8AB4F8"></i></span>
+                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.ImiRate / maxRate * 100)%; background:var(--pz-blue)"></i></span>
                                     <span class="pz-mono pz-small">@st.ImiRate.ToString("0.1")%</span>
                                 </div>
                             </td>
                             <td style="min-width:135px">
                                 <div class="pz-tech-rate-cell">
-                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.UnlRate / maxRate * 100)%; background:#C9C9C2"></i></span>
+                                    <span class="pz-tech-rate-bar"><i style="width:@F(st.UnlRate / maxRate * 100)%; background:var(--pz-soft)"></i></span>
                                     <span class="pz-mono pz-small">@st.UnlRate.ToString("0.1")%</span>
                                 </div>
                             </td>
                             <td style="min-width:135px">
                                 <div class="pz-tech-rate-cell">
                                     <span class="pz-tech-rate-bar"><i style="width:@F(st.SbuRate / maxRate * 100)%; background:#FF5A36"></i></span>
-                                    <span class="pz-mono pz-small" style="color:#FF8A6E; font-weight:600">@st.SbuRate.ToString("0.1")%</span>
+                                    <span class="pz-mono pz-small" style="color:var(--pz-red-text); font-weight:600">@st.SbuRate.ToString("0.1")%</span>
                                 </div>
                             </td>
                             <td class="pz-small">
@@ -189,7 +189,7 @@
                                 {
                                     var tc = st.TopChannels[idx];
                                     if (idx > 0) { <span class="pz-dim"> · </span> }
-                                    <a class="pz-link" href="@($"sources/{tc.Source.Source.Handle}")">@tc.Source.Source.Title</a>
+                                    <a class="pz-link" href="@($"sources/{tc.Source.Source.Handle}")">@(L[tc.Source.Source.Title])</a>
                                     <span class="pz-mono pz-dim">(@tc.Count)</span>
                                 }
                             </td>
@@ -201,7 +201,7 @@
     </section>
 
     <!-- 3. КАРТКИ 10 ТЕХНІК З ЖИВИМИ ПРИКЛАДАМИ ТА ТОП-ДЖЕРЕЛАМИ -->
-    @foreach (var family in techStats.GroupBy(x => x.Band.Family))
+    @foreach (var family in techStats.GroupBy(x => L[x.Band.Family]))
     {
         var famColor = family.First().Band.Color;
         var famTotal = family.Sum(x => x.Count);
@@ -211,7 +211,7 @@
                     <i class="pz-family-bar"></i>
                     <span>@family.Key</span>
                 </div>
-                <span class="pz-mono pz-family-meta">@family.Count() техніки · @famTotal.ToString("N0") спрацювань у періоді</span>
+                <span class="pz-mono pz-family-meta">@family.Count() @L["техніки ·"] @famTotal.ToString("N0") @L["спрацювань у періоді"]</span>
             </header>
             <div class="pz-tech-grid">
                 @foreach (var st in family)
@@ -224,30 +224,30 @@
                     <div class="pz-tech-card pz-tech-card-rich" style="--c:@st.Band.Color">
                         <div class="pz-tech-card-top">
                             <i class="pz-swatch on"></i>
-                            <a class="pz-link" href="@($"techniques/{st.Band.Code}")"><b>@st.Tech.Name</b></a>
-                            <span class="pz-mono pz-dim">@st.Count.ToString("N0") нов.</span>
+                            <a class="pz-link" href="@($"techniques/{st.Band.Code}")"><b>@(L[st.Tech.Name])</b></a>
+                            <span class="pz-mono pz-dim">@st.Count.ToString("N0") @L["нов."]</span>
                         </div>
-                        <p style="margin-bottom:8px">@st.Tech.Description</p>
+                        <p style="margin-bottom:8px">@(L[st.Tech.Description])</p>
 
                         <!-- Смуга розподілу походження постів (ІМІ / Без позначки / СБУ-РНБО) -->
-                        <div class="pz-tech-group-bar" title="Частка знахідок у групах джерел">
-                            <span style="width:@F(pImi)%; background:#8AB4F8"></span>
-                            <span style="width:@F(pUnl)%; background:#7D7D78"></span>
+                        <div class="pz-tech-group-bar" title="@L["Частка знахідок у групах джерел"]">
+                            <span style="width:@F(pImi)%; background:var(--pz-blue)"></span>
+                            <span style="width:@F(pUnl)%; background:var(--pz-dim)"></span>
                             <span style="width:@F(pSbu)%; background:#FF5A36"></span>
                         </div>
                         <div class="pz-mono pz-small" style="display:flex; justify-content:space-between; font-size:11px; color:var(--pz-dim); margin-bottom:10px">
-                            <span style="color:#8AB4F8">ІМІ @pImi.ToString("0")%</span>
-                            <span>Агрег. @pUnl.ToString("0")%</span>
-                            <span style="color:#FF8A6E">СБУ/РНБО @pSbu.ToString("0")%</span>
+                            <span style="color:var(--pz-blue)">@L["ІМІ"] @pImi.ToString("0")%</span>
+                            <span>@L["Агрег."] @pUnl.ToString("0")%</span>
+                            <span style="color:var(--pz-red-text)">@L["СБУ/РНБО"] @pSbu.ToString("0")%</span>
                         </div>
 
                         <!-- Живий приклад виявленого фрагмента прямо на картці -->
                         @if (st.SampleQuote is not null)
                         {
                             <a class="pz-tech-quote" href="@($"news/{st.SampleNewsId}")">
-                                <span class="pz-tech-quote-mark">«@st.SampleQuote»</span>
+                                <span class="pz-tech-quote-mark">«<TrTitle Text="@st.SampleQuote" />»</span>
                                 <span class="pz-mono pz-dim" style="display:block; font-size:10.5px; margin-top:4px">
-                                    — @st.SampleSource · відкрити пост →
+                                    — @st.SampleSource @L["· відкрити пост →"]
                                 </span>
                             </a>
                         }
@@ -255,8 +255,8 @@
                         <div style="margin-top:auto; padding-top:8px">
                             <Sparkline Data="Data.TechniqueTrend(st.Band.Code)" Color="@st.Band.Color" Height="36" />
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px">
-                                <span class="pz-dim pz-small">Динаміка за 30 днів</span>
-                                <a class="pz-link pz-small pz-mono" href="@($"techniques/{st.Band.Code}")">Усі приклади (@st.Count) →</a>
+                                <span class="pz-dim pz-small">@L["Динаміка за 30 днів"]</span>
+                                <a class="pz-link pz-small pz-mono" href="@($"techniques/{st.Band.Code}")">@L["Усі приклади ("]@st.Count) →</a>
                             </div>
                         </div>
                     </div>
@@ -288,18 +288,18 @@
 
     <section class="pz-block">
         <header class="pz-panel-head">
-            <span class="pz-label">Матриця комбінацій прийомів (Co-occurrence) · Скільки разів дві техніки працюють разом в одному пості</span>
-            <span class="pz-mono pz-dim pz-small">Період: @Period.Title</span>
+            <span class="pz-label">@L["Матриця комбінацій прийомів (Co-occurrence) · Скільки разів дві техніки працюють разом в одному пості"]</span>
+            <span class="pz-mono pz-dim pz-small">@L["Період:"] @(L[Period.Title])</span>
         </header>
         <div class="pz-graph-table-wrap">
             <table class="pz-graph-table">
                 <thead>
                     <tr>
-                        <th>Техніка</th>
+                        <th>@L["Техніка"]</th>
                         @foreach (var b in Spectrum.Bands)
                         {
-                            <th class="is-num" title="@Technique.Get(b.Code).Name">
-                                <i class="pz-swatch on" style="--c:@b.Color; display:inline-block; width:8px; height:8px; margin-right:3px"></i>@ShortTech(Technique.Get(b.Code).Name)
+                            <th class="is-num" title="@(L[Technique.Get(b.Code).Name])">
+                                <i class="pz-swatch on" style="--c:@b.Color; display:inline-block; width:8px; height:8px; margin-right:3px"></i>@ShortTech(L[Technique.Get(b.Code).Name])
                             </th>
                         }
                     </tr>
@@ -310,7 +310,7 @@
                         <tr>
                             <td>
                                 <a class="pz-link" href="@($"techniques/{row.Code}")" style="--c:@row.Color">
-                                    <i class="pz-swatch on"></i> <b>@Technique.Get(row.Code).Name</b>
+                                    <i class="pz-swatch on"></i> <b>@(L[Technique.Get(row.Code).Name])</b>
                                 </a>
                             </td>
                             @foreach (var col in Spectrum.Bands)
@@ -324,7 +324,7 @@
                                     int cnt = coMatrix.GetValueOrDefault((row.Code, col.Code));
                                     double ratio = (double)cnt / maxPair;
                                     string bg = cnt == 0 ? "transparent" : $"rgba(255, 212, 0, {(0.08 + ratio * 0.42).ToString("0.00", CultureInfo.InvariantCulture)})";
-                                    <td class="is-num pz-mono" style="background:@bg; color:@(ratio >= 0.45 ? "var(--pz-yellow)" : "var(--pz-soft)")">
+                                    <td class="is-num pz-mono" style="background:@bg; color:@(ratio >= 0.45 ? "var(--pz-accent)" : "var(--pz-soft)")">
                                         @cnt
                                     </td>
                                 }

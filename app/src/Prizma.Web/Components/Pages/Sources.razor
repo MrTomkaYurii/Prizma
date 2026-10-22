@@ -5,7 +5,7 @@
 @inject DraftData Data
 @inject UiMode Mode
 
-<PageTitle>Джерела — ПРИЗМА</PageTitle>
+<PageTitle>@L["Джерела — ПРИЗМА"]</PageTitle>
 
 @{
     var snap = DiffusionGraphStats.Build(Data, Period);
@@ -15,13 +15,13 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">@(Mode.Analyst ? "Рейтинг джерел за індексом якості SQI та роллю в часових каскадах" : "Наскільки можна довіряти новинним джерелам")</div>
-            <h1 class="pz-h1">Джерела</h1>
+            <div class="pz-label">@(Mode.Analyst ? L["Рейтинг джерел за індексом якості SQI та роллю в часових каскадах"] : L["Наскільки можна довіряти новинним джерелам"])</div>
+            <h1 class="pz-h1">@L["Джерела"]</h1>
         </div>
         <div class="pz-head-actions">
-            @if (Mode.Analyst) { <MudButton Href="graph" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Hub">Граф потоків</MudButton> }
-            <MudButton Href="compare" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CompareArrows">Порівняти джерела</MudButton>
-            <MudTextField T="string" @bind-Value="_q" Placeholder="Пошук джерела" Variant="Variant.Outlined" Margin="Margin.Dense"
+            @if (Mode.Analyst) { <MudButton Href="graph" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Hub">@L["Граф потоків"]</MudButton> }
+            <MudButton Href="compare" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.CompareArrows">@L["Порівняти джерела"]</MudButton>
+            <MudTextField T="string" @bind-Value="_q" Placeholder="@L["Пошук джерела"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Class="pz-field pz-search" />
         </div>
     </header>
@@ -30,31 +30,31 @@
     <!-- Панель фільтрації за групою та сортування -->
     <div class="pz-graph-toolbar" style="margin-bottom:16px">
         <div class="pz-graph-tool-group">
-            <span class="pz-mono pz-dim pz-small">Тип:</span>
+            <span class="pz-mono pz-dim pz-small">@L["Тип:"]</span>
             <div class="pz-seg">
-                <button type="button" class="@(_kind is null ? "on" : "")" @onclick="() => _kind = null">Усі</button>
+                <button type="button" class="@(_kind is null ? "on" : "")" @onclick="() => _kind = null">@L["Усі"]</button>
                 <button type="button" class="@(_kind == SourceKind.TelegramChannel ? "on" : "")" @onclick="() => _kind = SourceKind.TelegramChannel">
                     Telegram (@Data.Sources.Count(s => s.Source.Kind == SourceKind.TelegramChannel))
                 </button>
                 <button type="button" class="@(_kind == SourceKind.Website ? "on" : "")" @onclick="() => _kind = SourceKind.Website">
-                    Сайти (@Data.Sources.Count(s => s.Source.Kind == SourceKind.Website))
+                    @L["Сайти ("]@Data.Sources.Count(s => s.Source.Kind == SourceKind.Website))
                 </button>
             </div>
         </div>
         <div class="pz-graph-tool-group">
-            <span class="pz-mono pz-dim pz-small">Група:</span>
+            <span class="pz-mono pz-dim pz-small">@L["Група:"]</span>
             <div class="pz-seg">
                 <button type="button" class="@(_groupFilter is null ? "on" : "")" @onclick="() => _groupFilter = null">
-                    Усі (@Data.Sources.Count)
+                    @L["Усі ("]@Data.Sources.Count)
                 </button>
                 <button type="button" class="@(_groupFilter == SourceGroup.ImiWhite ? "on" : "")" @onclick="() => _groupFilter = SourceGroup.ImiWhite">
-                    Білий список ІМІ (@Data.Sources.Count(s => s.Source.Group == SourceGroup.ImiWhite))
+                    @L["Білий список ІМІ ("]@Data.Sources.Count(s => s.Source.Group == SourceGroup.ImiWhite))
                 </button>
                 <button type="button" class="@(_groupFilter == SourceGroup.Unlabeled ? "on" : "")" @onclick="() => _groupFilter = SourceGroup.Unlabeled">
-                    Без позначки (@Data.Sources.Count(s => s.Source.Group == SourceGroup.Unlabeled))
+                    @L["Без позначки ("]@Data.Sources.Count(s => s.Source.Group == SourceGroup.Unlabeled))
                 </button>
                 <button type="button" class="@(_groupFilter == SourceGroup.OfficialList ? "on" : "")" @onclick="() => _groupFilter = SourceGroup.OfficialList">
-                    СБУ / РНБО (@Data.Sources.Count(s => s.Source.Group == SourceGroup.OfficialList))
+                    @L["СБУ / РНБО ("]@Data.Sources.Count(s => s.Source.Group == SourceGroup.OfficialList))
                 </button>
             </div>
         </div>
@@ -62,11 +62,11 @@
         @if (Mode.Analyst)
         {
         <div class="pz-graph-tool-group" style="margin-left:auto">
-            <span class="pz-mono pz-dim pz-small">Сортувати:</span>
+            <span class="pz-mono pz-dim pz-small">@L["Сортувати:"]</span>
             <div class="pz-seg">
-                <button type="button" class="@(_sort == SortMode.Sqi ? "on" : "")" @onclick="() => _sort = SortMode.Sqi">За SQI</button>
-                <button type="button" class="@(_sort == SortMode.Originator ? "on" : "")" @onclick="() => _sort = SortMode.Originator">За першоджерелом t₀</button>
-                <button type="button" class="@(_sort == SortMode.Speed ? "on" : "")" @onclick="() => _sort = SortMode.Speed">За затримкою Δt</button>
+                <button type="button" class="@(_sort == SortMode.Sqi ? "on" : "")" @onclick="() => _sort = SortMode.Sqi">@L["За SQI"]</button>
+                <button type="button" class="@(_sort == SortMode.Originator ? "on" : "")" @onclick="() => _sort = SortMode.Originator">@L["За першоджерелом t₀"]</button>
+                <button type="button" class="@(_sort == SortMode.Speed ? "on" : "")" @onclick="() => _sort = SortMode.Speed">@L["За затримкою Δt"]</button>
             </div>
         </div>
         }
@@ -74,20 +74,20 @@
 
     <div class="pz-table">
         <div class="pz-tr pz-th pz-tr-sources">
-            <span>Джерело</span>
-            <span>Еталон<InfoTip Term="group" /></span>
-            <span class="pz-col-hide-sm">@(Mode.Analyst ? "Спектр технік" : "Які прийоми")<InfoTip Term="technique" /></span>
+            <span>@L["Джерело"]</span>
+            <span>@L["Еталон"]<InfoTip Term="group" /></span>
+            <span class="pz-col-hide-sm">@(Mode.Analyst ? L["Спектр технік"] : L["Які прийоми"])<InfoTip Term="technique" /></span>
             @if (Mode.Analyst)
             {
-                <span title="SQI рахується за весь період — для оцінки потрібно багато постів">SQI · 90 % інтервал<InfoTip Term="ci" /></span>
-                <span class="pz-col-hide-md" title="Частка стартів каскаду (t₀) та медіанне запізнення від першоджерела (+Δt)">Роль у каскаді (t₀ / Δt)<InfoTip Term="t0" /></span>
+                <span title="@L["SQI рахується за весь період — для оцінки потрібно багато постів"]">@L["SQI · 90 % інтервал"]<InfoTip Term="ci" /></span>
+                <span class="pz-col-hide-md" title="@L["Частка стартів каскаду (t₀) та медіанне запізнення від першоджерела (+Δt)"]">@L["Роль у каскаді (t₀ / Δt)"]<InfoTip Term="t0" /></span>
             }
             else
             {
-                <span>Надійність 0–100<InfoTip Term="sqi" /></span>
-                <span class="pz-col-hide-md">Пише першим<InfoTip Term="t0" /></span>
+                <span>@L["Надійність 0–100"]<InfoTip Term="sqi" /></span>
+                <span class="pz-col-hide-md">@L["Пише першим"]<InfoTip Term="t0" /></span>
             }
-            <span class="r">Новин @Period.Title</span>
+            <span class="r">@L["Новин"] @(L[Period.Title])</span>
         </div>
         @foreach (var s in GetFiltered(nodeByHandle))
         {
@@ -95,7 +95,7 @@
             var dNode = nodeByHandle.GetValueOrDefault(s.Source.Handle);
             <a class="pz-tr pz-tr-sources" href="@($"sources/{s.Source.Handle}")">
                 <span>
-                    <b><span class="pz-kind" title="@(s.Source.Kind == SourceKind.Website ? "Онлайн-видання" : "Telegram-канал")">@(s.Source.Kind == SourceKind.Website ? "🌐" : "✈")</span> @s.Source.Title</b>
+                    <b><span class="pz-kind" title="@(s.Source.Kind == SourceKind.Website ? L["Онлайн-видання"] : L["Telegram-канал"])">@(s.Source.Kind == SourceKind.Website ? "🌐" : "✈")</span> @(L[s.Source.Title])</b>
                     <span class="pz-dim pz-small">@(s.Source.Kind == SourceKind.Website ? s.Source.Handle.Replace("web:", "") : "@" + s.Source.Handle)</span>
                 </span>
                 <span><GroupTag Group="s.Source.Group" /></span>
@@ -104,9 +104,9 @@
                 <span class="pz-mono pz-small pz-col-hide-md">
                     @if (dNode is not null)
                     {
-                        <b style="color:var(--pz-yellow)">@dNode.OriginatorShare.ToString("0")%</b>
-                        @if (Mode.Analyst) { <span class="pz-dim"> · @(dNode.MedianLagMinutes is { } lg ? $"+{lg:0}хв" : "—")</span> }
-                        else { <span class="pz-dim"> сюжетів</span> }
+                        <b style="color:var(--pz-accent)">@dNode.OriginatorShare.ToString("0")%</b>
+                        @if (Mode.Analyst) { <span class="pz-dim"> · @(dNode.MedianLagMinutes is { } lg ? L.F("+{0:0}хв", lg) : "—")</span> }
+                        else { <span class="pz-dim"> @L["сюжетів"]</span> }
                     }
                     else
                     {
@@ -117,8 +117,8 @@
             </a>
         }
     </div>
-    <p class="pz-note">SQI онлайн-видань рахується за абзацами статей окремою моделлю для статей (стаття = середнє її абзаців), тож шкала сайтів не збігається зі шкалою каналів: сайти порівнюйте між собою (оцінка «вища / середня / нижча серед сайтів»), канали — між собою. У списку «Усі» спершу канали, потім сайти.</p>
-    <p class="pz-note">Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Показник t₀ відображає частку сюжетів, де канал публікує новину першим у вибірці.</p>
+    <p class="pz-note">@L["SQI онлайн-видань рахується за абзацами статей окремою моделлю для статей (стаття = середнє її абзаців), тож шкала сайтів не збігається зі шкалою каналів: сайти порівнюйте між собою (оцінка «вища / середня / нижча серед сайтів»), канали — між собою. У списку «Усі» спершу канали, потім сайти."]</p>
+    <p class="pz-note">@L["Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Показник t₀ відображає частку сюжетів, де канал публікує новину першим у вибірці."]</p>
 </div>
 
 @code {

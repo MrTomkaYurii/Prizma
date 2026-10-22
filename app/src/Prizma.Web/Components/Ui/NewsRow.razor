@@ -5,22 +5,22 @@
 
 <a class="pz-news-row" href="@($"news/{News.Id}")">
     <span class="pz-news-meta">
-        <span class="pz-news-src">@Data.Source(News.SourceHandle).Source.Title</span>
+        <span class="pz-news-src">@(L[Data.Source(News.SourceHandle).Source.Title])</span>
         <span class="pz-mono pz-dim">@News.Date.ToString("dd.MM HH:mm")</span>
     </span>
-    <span class="pz-news-title">@News.Title</span>
+    <span class="pz-news-title"><TrTitle Key="@News.Id" Text="@News.Title" /></span>
     <span class="pz-news-tech">
         @foreach (var t in News.Analysis.Detected)
         {
-            <i class="pz-swatch on" style="--c:@Spectrum.Color(t.Code)" title="@Technique.Get(t.Code).Name"></i>
+            <i class="pz-swatch on" style="--c:@Spectrum.Color(t.Code)" title="@(L[Technique.Get(t.Code).Name])"></i>
         }
         @if (News.Photo is not null)
         {
-            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-photo-flag" Title="Фото з ознаками маніпуляції" />
+            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-photo-flag" Title="@L["Фото з ознаками маніпуляції"]" />
         }
         else if (News.PhotoUrl is not null)
         {
-            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-dim" Title="Пост з фото" />
+            <MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" Class="pz-dim" Title="@L["Пост з фото"]" />
         }
     </span>
     <RiskBadge Risk="News.Analysis.Risk" />

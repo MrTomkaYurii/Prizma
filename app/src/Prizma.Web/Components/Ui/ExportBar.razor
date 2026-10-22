@@ -6,7 +6,7 @@
     <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.TableView" OnClick="DownloadCsv">CSV</MudButton>
     @if (ReportHref is not null)
     {
-        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.PictureAsPdf" Href="@ReportHref" Target="_blank">Звіт PDF</MudButton>
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.PictureAsPdf" Href="@ReportHref" Target="_blank">@L["Звіт PDF"]</MudButton>
     }
 </div>
 
@@ -18,6 +18,6 @@
     private async Task DownloadCsv()
     {
         await JS.InvokeVoidAsync("prizma.download", FileName, BuildCsv(), "text/csv;charset=utf-8");
-        Snackbar.Add($"Завантажено {FileName}", Severity.Success);
+        Snackbar.Add(L.F("Завантажено {0}", FileName), Severity.Success);
     }
 }

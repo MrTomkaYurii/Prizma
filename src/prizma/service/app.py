@@ -6,8 +6,10 @@ r"""Сервіс моделей ПРИЗМИ (FastAPI): аналіз довіл�
     ... --no-collect      # без збору з Telegram (лише аналіз тексту й дооцінка вже зібраних постів)
     ... --interval 300    # як часто збирати нові пости, с
     ... --web-every 1800  # як часто збирати статті сайтів і спростування (RSS), с; 0 — цикл сайтів вимкнено
+    ... --mt-stream full     # переклад англійською в потоці: full — заголовки й тексти (типово), titles — лише
+                             # заголовки (VPS без GPU; тексти — на запит), off — лише на запит. Або PRIZMA_MT_STREAM
 
-Ендпоінти: GET /health · GET /status · POST /analyze {"text": "..."}
+Ендпоінти: GET /health · GET /status · POST /analyze {"text": "..."} · POST /translate {"texts": [...], "tgt": "en"} · POST /localize {"text", "detected", "kind"}
 """
 from __future__ import annotations
 
@@ -34,7 +36,28 @@ class AnalyzeUrlIn(BaseModel):
     url: str
 
 
-def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 1800) -> FastAPI:
+class LocalizeIn(BaseModel):
+    text: str
+    detected: list[str]
+    kind: str = "post"
+
+
+class TranslateIn(BaseModel):
+    texts: list[str]
+    tgt: str = "en"
+    src: str | None = None
+
+
+def get_translator():
+    """Один спільний перекладач (NLLB) для /translate і для живого конвеєра; модель вантажиться при першому перекладі."""
+    if "translator" not in STATE:
+        from prizma.service.translate import MODEL, Translator
+        STATE["translator"] = Translator()
+        STATE["translator_model"] = MODEL
+    return STATE["translator"]
+
+
+def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 1800, mt_stream: str | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # другий LoRA-адаптер (техніки в статтях) — лише коли увімкнено цикл сайтів
@@ -44,13 +67,18 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
         topics = await asyncio.to_thread(LiveTopics, models.device)
         app_db = newest_app_db()
         web = None
+        from prizma.service.translate import StreamQueue
+        mt = StreamQueue(get_translator, mt_stream)
+        STATE["mt"] = mt
         if web_every:
             from prizma.service.web_live import WebLivePipeline
-            web = WebLivePipeline(models, app_db, topics, every=web_every)
+            web = WebLivePipeline(models, app_db, topics, every=web_every, mt=mt if mt.mode != "off" else None)
             STATE["web"] = web
-        live = LivePipeline(models, app_db, interval=interval, collect=collect, topics=topics, poll=poll, web=web)
+        live = LivePipeline(models, app_db, interval=interval, collect=collect, topics=topics, poll=poll, web=web,
+                            mt=mt if mt.mode != "off" else None)
         STATE["live"] = live
-        tasks = [asyncio.create_task(live.run())] + ([asyncio.create_task(web.run())] if web else [])
+        tasks = [asyncio.create_task(live.run())] + ([asyncio.create_task(mt.run())] if mt.mode != "off" else [])
+        tasks += [asyncio.create_task(web.run())] if web else []
         yield
         for t in tasks:
             t.cancel()
@@ -78,7 +106,9 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
     def status():
         return {"models": STATE["models"].version if "models" in STATE else None,
                 "live": STATE["live"].status if "live" in STATE else None,
-                "web": STATE["web"].status if "web" in STATE else None}
+                "web": STATE["web"].status if "web" in STATE else None,
+                "translate": STATE["translator"].stats if "translator" in STATE else None,
+                "translate_stream": STATE["mt"].status if "mt" in STATE else None}
 
     @app.post("/analyze")
     async def analyze(body: AnalyzeIn):
@@ -89,6 +119,47 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
             raise HTTPException(503, "Моделі ще завантажуються.")
         res = (await asyncio.to_thread(STATE["models"].analyze, [text]))[0]
         return {**res, "models": STATE["models"].version}
+
+    @app.post("/localize")
+    async def localize(body: LocalizeIn):
+        """Підсвітка за техніками на вимогу (коли новину відкрили): для кожної знайденої техніки — речення, де вона явно
+        виражена, або [] («у тексті загалом»). Кеш — PRIZMA_HOME/data/app/localize.sqlite (ключ: модель + вид + текст + техніки)."""
+        if "models" not in STATE:
+            raise HTTPException(503, "Моделі ще завантажуються.")
+        if body.kind not in ("post", "article") or not 1 <= len(body.text) <= 60000:
+            raise HTTPException(422, "kind — post / article, текст до 60 000 символів.")
+        import hashlib, json as _json, sqlite3
+        from prizma.config import PRIZMA_HOME
+        m = STATE["models"]
+        det = sorted(set(body.detected) & set(m.techniques))
+        ver = m.version.get("techniques_articles" if body.kind == "article" else "techniques")
+        key = hashlib.sha1(f"{ver}|{body.kind}|{','.join(det)}|{body.text}".encode("utf-8")).hexdigest()
+        db = PRIZMA_HOME / "data" / "app" / "localize.sqlite"
+        con = sqlite3.connect(db)
+        con.execute("CREATE TABLE IF NOT EXISTS loc (h TEXT PRIMARY KEY, model TEXT, result TEXT)")
+        row = con.execute("SELECT result FROM loc WHERE h = ?", (key,)).fetchone()
+        if row:
+            con.close()
+            return {"techniques": _json.loads(row[0]), "cached": True, "model": ver}
+        res = await asyncio.to_thread(m.localize, body.text, det, body.kind)
+        con.execute("INSERT OR REPLACE INTO loc VALUES (?, ?, ?)", (key, ver, _json.dumps(res)))
+        con.commit(); con.close()
+        return {"techniques": res, "cached": False, "model": ver}
+
+    @app.get("/live/feed")
+    def live_feed():
+        """Реальний процес для сторінки «Наживо»: надійшло з Telegram → черга → пачка на GPU (етап) → збережено в БД."""
+        return STATE["live"].feed_snapshot() if "live" in STATE else {"batch": None, "queue": [], "arrived": [], "saved": []}
+
+    @app.post("/translate")
+    async def translate(body: TranslateIn):
+        """Машинний переклад для читання (оцінки — на оригіналі); речення кешуються, модель вантажиться при першому запиті."""
+        if body.tgt not in ("en", "uk", "ru") or (body.src and body.src not in ("uk", "ru", "en")):
+            raise HTTPException(422, "Підтримуються мови uk, ru, en.")
+        if not body.texts or len(body.texts) > 50 or sum(map(len, body.texts)) > 60000:
+            raise HTTPException(422, "Від 1 до 50 текстів, разом до 60 000 символів.")
+        out, segs = await asyncio.to_thread(get_translator().translate_aligned, body.texts, body.tgt, body.src)
+        return {"texts": out, "segments": segs, "model": STATE["translator_model"], "machine": True}
 
     @app.post("/analyze_url")
     async def analyze_url(body: AnalyzeUrlIn):
@@ -139,9 +210,11 @@ def main():
     ap.add_argument("--poll", type=int, default=60, help="швидкий цикл: збір і аналіз нових постів, с")
     ap.add_argument("--no-collect", action="store_true", help="без збору з Telegram")
     ap.add_argument("--web-every", type=int, default=1800, help="цикл сайтів і фактчекерів, с (30–60 хв); 0 — вимкнено")
+    ap.add_argument("--mt-stream", choices=["full", "titles", "off"], default=None,
+                    help="переклад англійською в потоці (типово PRIZMA_MT_STREAM або full)")
     a = ap.parse_args()
     import uvicorn
-    uvicorn.run(create_app(not a.no_collect, a.interval, a.poll, a.web_every), host="127.0.0.1", port=a.port)
+    uvicorn.run(create_app(not a.no_collect, a.interval, a.poll, a.web_every, a.mt_stream), host="127.0.0.1", port=a.port)
 
 
 if __name__ == "__main__":

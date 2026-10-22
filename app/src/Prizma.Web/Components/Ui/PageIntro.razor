@@ -6,18 +6,18 @@
 @if (Help.Pages.TryGetValue(Key, out var p))
 {
     <div class="pz-intro">
-        <div class="pz-intro-what"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" /><span>@p.What</span></div>
+        <div class="pz-intro-what"><MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small" /><span>@(L[p.What])</span></div>
         <details class="pz-intro-how" open="@_open">
-            <summary>Як читати цю сторінку</summary>
+            <summary>@L["Як читати цю сторінку"]</summary>
             <ul>
-                @foreach (var line in p.How) { <li>@line</li> }
+                @foreach (var line in p.How) { <li>@L[line]</li> }
                 @if (Mode.Analyst && p.Analyst.Length > 0)
                 {
-                    @foreach (var line in p.Analyst) { <li class="pz-intro-an">@line</li> }
+                    @foreach (var line in p.Analyst) { <li class="pz-intro-an">@L[line]</li> }
                 }
                 else if (!Mode.Analyst && p.Analyst.Length > 0)
                 {
-                    <li class="pz-dim">Більше показників (індекси, інтервали, розширена статистика) — у режимі «Аналітик» угорі сторінки.</li>
+                    <li class="pz-dim">@L["Більше показників (індекси, інтервали, розширена статистика) — у режимі «Аналітик» угорі сторінки."]</li>
                 }
             </ul>
         </details>

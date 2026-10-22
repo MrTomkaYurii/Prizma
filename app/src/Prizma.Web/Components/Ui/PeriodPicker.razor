@@ -5,13 +5,13 @@
 @* Перемикач періоду для всього застосунку: готові варіанти + «свій період» повзунком з двома ручками. *@
 
 <div class="pz-period">
-    <div class="pz-seg pz-seg-sm" role="group" aria-label="Період">
+    <div class="pz-seg pz-seg-sm" role="group" aria-label="@L["Період"]">
         @foreach (var (code, title) in PeriodState.Presets)
         {
-            <button class="@(Period.Code == code ? "on" : "")" @onclick="() => Period.Set(code)">@title</button>
+            <button class="@(Period.Code == code ? "on" : "")" @onclick="() => Period.Set(code)">@L[title]</button>
         }
-        <button class="@(Period.IsCustom || _open ? "on" : "")" @onclick="Toggle" title="Свій період">
-            @(Period.IsCustom ? Period.Title : "Свій")
+        <button class="@(Period.IsCustom || _open ? "on" : "")" @onclick="Toggle" title="@L["Свій період"]">
+            @(Period.IsCustom ? L[Period.Title] : L["Свій"])
         </button>
     </div>
     @if (_open)
@@ -23,19 +23,19 @@
                 <b class="pz-mono">@first.AddDays(_a).ToString("dd.MM.yyyy")</b>
                 <span class="pz-dim">—</span>
                 <b class="pz-mono">@first.AddDays(_b).ToString("dd.MM.yyyy")</b>
-                <span class="pz-dim pz-small">(@(_b - _a + 1) дн.)</span>
+                <span class="pz-dim pz-small">(@(_b - _a + 1) @L["дн.)"]</span>
             </div>
             <div class="pz-drange">
                 <div class="pz-drange-track"><span style="left:@Pct(_a, days);width:@Pct(_b - _a, days)"></span></div>
-                <input type="range" min="0" max="@days" value="@_a" aria-label="Початок періоду"
+                <input type="range" min="0" max="@days" value="@_a" aria-label="@L["Початок періоду"]"
                        @oninput="e => { _a = Math.Min(int.Parse(e.Value!.ToString()!), _b); }" />
-                <input type="range" min="0" max="@days" value="@_b" aria-label="Кінець періоду"
+                <input type="range" min="0" max="@days" value="@_b" aria-label="@L["Кінець періоду"]"
                        @oninput="e => { _b = Math.Max(int.Parse(e.Value!.ToString()!), _a); }" />
             </div>
             <div class="pz-period-foot">
-                <span class="pz-dim pz-small">Дані є з @first.ToString("dd.MM") по @last.ToString("dd.MM")</span>
+                <span class="pz-dim pz-small">@L["Дані є з"] @first.ToString("dd.MM") @L["по"] @last.ToString("dd.MM")</span>
                 <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary"
-                           OnClick="() => { _open = false; Period.Set(PeriodState.Custom(first.AddDays(_a), first.AddDays(_b))); }">Застосувати</MudButton>
+                           OnClick="() => { _open = false; Period.Set(PeriodState.Custom(first.AddDays(_a), first.AddDays(_b))); }">@L["Застосувати"]</MudButton>
             </div>
         </div>
     }

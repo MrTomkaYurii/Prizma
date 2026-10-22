@@ -13,6 +13,7 @@
 | `text/postprocess.py` | калібрування Платта, підбір порогів | 01, 04, core |
 | `text/metrics.py`, `text/evaluate.py` | macro-F1, ECE, бутстреп; єдиний протокол оцінювання (Public/Private, uk/ru) | 01, core/C4 |
 | `text/infer.py` | застосування моделей до нових текстів (`load_gemma`, `score`) і переклад NLLB / M2M-100 | 04, core/C3–C5 |
+| `service/translate.py` | машинний переклад постів і статей для англомовного інтерфейсу (NLLB-200 + глосарій абревіатур, кеш речень у SQLite, відповідність речень для перенесення підсвітки); ендпоінт сервісу `POST /translate` | 08_app |
 | `text/predictor.py` | легкий TF-IDF-класифікатор (CPU) для ноутбуків 02–05; основна модель постів — Gemma (`infer.py`) | ноутбуки |
 | `collect/` | збір Telegram (Telethon, веб-режим), реєстр каналів, сховище SQLite | 03 |
 | `images/pipeline.py` | фото: PDQ, OCR (EasyOCR) | 05 |

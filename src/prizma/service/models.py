@@ -120,20 +120,82 @@ class Models:
                 out[i][j] = [out[i][j][0], out[i][j][1], best]
         return out
 
+    @staticmethod
+    def sentences(text: str) -> list[tuple[int, int]]:
+        """Межі речень [s, e) — до розділового знака чи нового рядка (як _sentence), без порожніх і зовсім коротких."""
+        out, a = [], 0
+        for i, ch in enumerate(text + "\n"):
+            if ch in ".!?\n":
+                s, e = a, min(i + 1, len(text))
+                while s < e and text[s].isspace():
+                    s += 1
+                if e - s >= 12:
+                    out.append((s, e))
+                a = i + 1
+        return out
+
     @torch.inference_mode()
-    def analyze(self, texts: list[str], kind: str = "post") -> list[dict]:
-        """kind = 'post' — пости й довільний текст (модель технік для постів); 'article' — абзаци статей сайтів."""
+    def localize(self, text: str, detected: list[str], kind: str = "post", max_per: int = 3) -> dict:
+        """Де саме в тексті кожна знайдена техніка: модель технік (Gemma) оцінює КОЖНЕ речення; техніці дістаються
+        речення, де її ймовірність не нижча за поріг рішення цієї техніки (до max_per найсильніших). Техніка без таких
+        речень — «у тексті загалом» (порожній список). Викликається на вимогу, коли новину відкрили (не в потоці)."""
+        sents = self.sentences(text)
+        if not detected or not sents:
+            return {c: [] for c in detected}
+        with self.lock:
+            calib, th = self._use(kind)
+            P = infer.score([text[s:e] for s, e in sents], self.g_tok, self.g_model, calib, self.device, batch=16, max_len=256)
+        idx = {x: k for k, x in enumerate(self.techniques)}
+        res = {}
+        for c in detected:
+            k = idx[c]
+            hits = sorted(((float(P[j, k]), s, e) for j, (s, e) in enumerate(sents) if P[j, k] >= th[k]), reverse=True)[:max_per]
+            res[c] = [[s, e, round(p, 3)] for p, s, e in sorted(hits, key=lambda x: x[1])]
+        return res
+
+    @torch.inference_mode()
+    def political(self, texts: list[str]) -> list[dict]:
+        """Лише політичний шар (ансамбль 5 фолдів): relevant_p і мішені з тоном — для лідів статей (заголовок + 1 000
+        символів; рішення article_targets_eval_v1: лід узгоджується з розміткою краще за max по абзацах)."""
         if not texts:
             return []
         with self.lock:
+            enc = self.t_tok(texts, truncation=True, max_length=self.t_max)
+            outs = []
+            for st in self.t_states:
+                self.t_model.load_state_dict(st)
+                outs.append(self._predict(self.t_model, enc, list(range(len(texts))), 16, self.t_tok.pad_token_id,
+                                          self.device, self.device.type == "cuda"))
+            pr, _, pa = (sum(o[j] for o in outs) / len(outs) for j in range(3))
+        res = []
+        for i in range(len(texts)):
+            tg = []
+            for k, ac in enumerate(ACTORS):
+                none, neg, neu, pos = map(float, pa[i, k])
+                if none < TARGET_TH:
+                    tone = max([("neg", neg), ("neu", neu), ("pos", pos)], key=lambda x: x[1])[0]
+                    tg.append({"actor": ac, "name": ACTOR_NAMES[ac], "tone": tone, "p": round(1 - none, 3)})
+            res.append({"relevant_p": float(pr[i]), "targets": tg})
+        return res
+
+    def analyze(self, texts: list[str], kind: str = "post", on_stage=None) -> list[dict]:
+        """kind = 'post' — пости й довільний текст (модель технік для постів); 'article' — абзаци статей сайтів.
+        on_stage(name) — повідомити, який етап зараз іде на GPU (techniques / spans / political) — для живого монітора."""
+        if not texts:
+            return []
+        stage = on_stage or (lambda _: None)
+        with self.lock:
             calib, th = self._use(kind)
+            stage("techniques")
             P = infer.score(texts, self.g_tok, self.g_model, calib, self.device, batch=8)
+            stage("spans")
             probs = S.predict_char_probs(self.s_model, self.s_tok, texts, self.s_cfg, self.device, self.device.type == "cuda")
             spans = S.probs_to_spans(texts, probs, self.span_th)
             det_all = [[x for k, x in enumerate(self.techniques) if P[i, k] >= th[k]] for i in range(len(texts))]
             spans = self.attribute(texts, [[list(sp) for sp in x] for x in spans], det_all, kind)
             # у постах з техніками непоприсвоєні фрагменти позначаємо "" (уже оброблено)
             spans = [[x if len(x) == 3 or not det_all[i] else x + [""] for x in sp] for i, sp in enumerate(spans)]
+            stage("political")
             enc = self.t_tok(texts, truncation=True, max_length=self.t_max)
             outs = []
             for st in self.t_states:

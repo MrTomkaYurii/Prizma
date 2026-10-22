@@ -6,76 +6,79 @@
 @inject Prizma.Web.Demo.DraftData Data
 @inject Prizma.Web.Demo.PeriodState Period
 @inject Prizma.Web.Demo.UiMode Mode
+@inject Prizma.Web.Demo.UiTheme UiTheme
 
-<MudThemeProvider Theme="PrizmaTheme.Theme" IsDarkMode="true" />
+<MudThemeProvider Theme="PrizmaTheme.Theme" IsDarkMode="@(!UiTheme.Light)" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
 <MudLayout>
     <MudAppBar Elevation="0" Class="pz-appbar">
-        <button class="pz-burger" aria-label="Меню" aria-expanded="@_menu" @onclick="() => _menu = !_menu">
+        <button class="pz-burger" aria-label="@L["Меню"]" aria-expanded="@_menu" @onclick="() => _menu = !_menu">
             <MudIcon Icon="@(_menu ? Icons.Material.Rounded.Close : Icons.Material.Rounded.Menu)" />
         </button>
-        <a href="/" class="pz-logo" aria-label="ПРИЗМА — на головну">
+        <a href="/" class="pz-logo" aria-label="@L["ПРИЗМА — на головну"]">
             <PrismLogo Width="46" />
-            <span class="pz-logo-text">ПРИЗМА</span>
+            <span class="pz-logo-text">@L["ПРИЗМА"]</span>
         </a>
 
-        <nav class="pz-nav" aria-label="Головне меню">
-            <NavLink href="" Match="NavLinkMatch.All">Теми</NavLink>
-            <NavLink href="live" class="pz-nav-live">Наживо</NavLink>
-            <NavLink href="sources">Джерела</NavLink>
-            <NavLink href="techniques">Техніки</NavLink>
-            <NavLink href="narratives">Наративи</NavLink>
-            <NavLink href="politics">Політика</NavLink>
-            @if (Mode.Analyst) { <NavLink href="graph">Граф</NavLink> }
-            <NavLink href="refutations">Спростування</NavLink>
-            <NavLink href="analyze">Аналіз тексту</NavLink>
+        <nav class="pz-nav" aria-label="@L["Головне меню"]">
+            <NavLink href="" Match="NavLinkMatch.All">@L["Теми"]</NavLink>
+            <NavLink href="live" class="pz-nav-live">@L["Наживо"]</NavLink>
+            <NavLink href="sources">@L["Джерела"]</NavLink>
+            <NavLink href="techniques">@L["Техніки"]</NavLink>
+            <NavLink href="narratives">@L["Наративи"]</NavLink>
+            <NavLink href="politics">@L["Політика"]</NavLink>
+            @if (Mode.Analyst) { <NavLink href="graph">@L["Граф"]</NavLink> }
+            <NavLink href="refutations">@L["Спростування"]</NavLink>
+            <NavLink href="analyze">@L["Аналіз тексту"]</NavLink>
         </nav>
 
         <MudSpacer />
 
         <ModeToggle />
+        <LangToggle />
+        <ThemeToggle />
 
         <form class="pz-gsearch" role="search" @onsubmit="GoSearch">
             <MudIcon Icon="@Icons.Material.Rounded.Search" Size="Size.Small" />
-            <input id="pz-global-search" type="search" placeholder="Пошук" aria-label="Пошук по ПРИЗМІ" @bind="_q" autocomplete="off" />
+            <input id="pz-global-search" type="search" placeholder="@L["Пошук"]" aria-label="@L["Пошук по ПРИЗМІ"]" @bind="_q" autocomplete="off" />
             <kbd>Ctrl K</kbd>
         </form>
 
         @if (User.SignedIn)
         {
-            <NavLink href="notifications" class="pz-bell" title="Сповіщення">
+            <NavLink href="notifications" class="pz-bell" title="@L["Сповіщення"]">
                 <MudIcon Icon="@Icons.Material.Outlined.Notifications" />
                 @if (Alerts.Unread(User.AlertKinds) is var u && u > 0) { <span class="pz-bell-count pz-mono">@u</span> }
             </NavLink>
-            <NavLink href="me" class="pz-me" title="Персональний кабінет">
+            <NavLink href="me" class="pz-me" title="@L["Персональний кабінет"]">
                 <Avatar ImageUrl="@User.AvatarDataUrl" Initials="@User.Initials" Size="34" />
             </NavLink>
         }
         else
         {
-            <MudButton Href="login" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Class="pz-login-btn">Увійти</MudButton>
+            <MudButton Href="login" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Class="pz-login-btn">@L["Увійти"]</MudButton>
         }
         @if (_menu)
         {
-            <nav class="pz-mobile-menu" aria-label="Мобільне меню" @onclick="() => _menu = false">
+            <nav class="pz-mobile-menu" aria-label="@L["Мобільне меню"]" @onclick="() => _menu = false">
                 <form class="pz-gsearch pz-gsearch-m" role="search" @onsubmit="GoSearch" @onclick:stopPropagation="true">
                     <MudIcon Icon="@Icons.Material.Rounded.Search" Size="Size.Small" />
-                    <input type="search" placeholder="Пошук" aria-label="Пошук по ПРИЗМІ" @bind="_q" />
+                    <input type="search" placeholder="@L["Пошук"]" aria-label="@L["Пошук по ПРИЗМІ"]" @bind="_q" />
                 </form>
-                <NavLink href="" Match="NavLinkMatch.All">Теми</NavLink>
-                <NavLink href="live">Наживо</NavLink>
-                <NavLink href="sources">Джерела</NavLink>
-                <NavLink href="techniques">Техніки</NavLink>
-                <NavLink href="narratives">Наративи</NavLink>
-                <NavLink href="politics">Політика</NavLink>
-                @if (Mode.Analyst) { <NavLink href="graph">Граф</NavLink> }
-                <NavLink href="refutations">Спростування</NavLink>
-                <NavLink href="analyze">Аналіз тексту</NavLink>
-                <NavLink href="compare">Порівняння джерел</NavLink>
-                <NavLink href="method">Методологія</NavLink>
+                <NavLink href="" Match="NavLinkMatch.All">@L["Теми"]</NavLink>
+                <NavLink href="live">@L["Наживо"]</NavLink>
+                <NavLink href="sources">@L["Джерела"]</NavLink>
+                <NavLink href="techniques">@L["Техніки"]</NavLink>
+                <NavLink href="narratives">@L["Наративи"]</NavLink>
+                <NavLink href="politics">@L["Політика"]</NavLink>
+                @if (Mode.Analyst) { <NavLink href="graph">@L["Граф"]</NavLink> }
+                <NavLink href="refutations">@L["Спростування"]</NavLink>
+                <NavLink href="analyze">@L["Аналіз тексту"]</NavLink>
+                <NavLink href="compare">@L["Порівняння джерел"]</NavLink>
+                <NavLink href="method">@L["Методологія"]</NavLink>
             </nav>
         }
         <div class="pz-spectrum-strip" style="background:@Spectrum.Gradient()" aria-hidden="true"></div>
@@ -85,9 +88,9 @@
         @if (Data.IsReal && ShowPeriod)
         {
             <div class="pz-periodbar">
-                <span class="pz-label">Період</span>
+                <span class="pz-label">@L["Період"]</span>
                 <PeriodPicker />
-                <span class="pz-dim pz-small pz-mono">@Period.Filter(Data.News).Count().ToString("N0") постів @Period.Title</span>
+                <span class="pz-dim pz-small pz-mono">@Period.Filter(Data.News).Count().ToString("N0") @L["постів"] @(L[Period.Title])</span>
             </div>
         }
         <ErrorBoundary @ref="_boundary">
@@ -95,11 +98,11 @@
             <ErrorContent>
                 <div class="pz-page"><div class="pz-nb-empty pz-error">
                     <PrismLogo Width="56" />
-                    <b>Щось пішло не так</b>
-                    <span class="pz-dim">Ми вже знаємо про помилку. Спробуйте ще раз або поверніться на головну.</span>
+                    <b>@L["Щось пішло не так"]</b>
+                    <span class="pz-dim">@L["Ми вже знаємо про помилку. Спробуйте ще раз або поверніться на головну."]</span>
                     <div class="pz-actions" style="border:0; margin:0; padding:0">
-                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => _boundary?.Recover()">Спробувати знову</MudButton>
-                        <MudButton Variant="Variant.Outlined" Href="/">На головну</MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => _boundary?.Recover()">@L["Спробувати знову"]</MudButton>
+                        <MudButton Variant="Variant.Outlined" Href="/">@L["На головну"]</MudButton>
                     </div>
                 </div></div>
             </ErrorContent>
@@ -108,19 +111,19 @@
 
     <footer class="pz-footer">
         <div class="pz-footer-inner">
-            <span>ПРИЗМА показує ознаки маніпуляцій, а не вердикт «правда / неправда». Оцінки мають похибку.</span>
+            <span>@L["ПРИЗМА показує ознаки маніпуляцій, а не вердикт «правда / неправда». Оцінки мають похибку."]</span>
             <nav class="pz-footer-nav">
-                <a href="about">Про проєкт</a>
-                <a href="method">Методологія</a>
-                <a href="compare">Порівняння джерел</a>
-                <a href="privacy">Конфіденційність</a>
-                <a href="terms">Умови</a>
-                @if (User.SignedIn && User.Role == Prizma.Web.Demo.UserRole.Moderator) { <a href="admin">Модерація</a> }
+                <a href="about">@L["Про проєкт"]</a>
+                <a href="method">@L["Методологія"]</a>
+                <a href="compare">@L["Порівняння джерел"]</a>
+                <a href="privacy">@L["Конфіденційність"]</a>
+                <a href="terms">@L["Умови"]</a>
+                @if (User.SignedIn && User.Role == Prizma.Web.Demo.UserRole.Moderator) { <a href="admin">@L["Модерація"]</a> }
             </nav>
-            <span>Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026</span>
+            <span>@L["Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026"]</span>
             <span class="pz-mono pz-dim pz-small">@(Data.IsReal
-                ? $"Дані: {Data.Sources.Count} Telegram-каналів, {Data.News.Count:N0} постів до {Data.Now:dd.MM.yyyy} · моделі {Data.ModelVersion}"
-                : "Чернеткові дані: джерела вигадані")</span>
+                ? L.F("Дані: {0} Telegram-каналів, {1:N0} постів до {2:dd.MM.yyyy} · моделі {3}", Data.Sources.Count, Data.News.Count, Data.Now, Data.ModelVersion)
+                : L["Чернеткові дані: джерела вигадані"])</span>
         </div>
     </footer>
 </MudLayout>
@@ -150,11 +153,11 @@
         _q = null;
     }
 
-    protected override void OnInitialized() { User.Changed += Refresh; Alerts.Changed += Refresh; }
+    protected override void OnInitialized() { User.Changed += Refresh; Alerts.Changed += Refresh; UiTheme.Changed += Refresh; }
     private void Refresh() => InvokeAsync(StateHasChanged);
-    public void Dispose() { User.Changed -= Refresh; Alerts.Changed -= Refresh; }
+    public void Dispose() { User.Changed -= Refresh; Alerts.Changed -= Refresh; UiTheme.Changed -= Refresh; }
 }
 
 <div id="blazor-error-ui" data-nosnippet>
-    Сталася помилка. <a href="." class="reload">Оновити сторінку</a>
+    @L["Сталася помилка."] <a href="." class="reload">@L["Оновити сторінку"]</a>
 </div>

@@ -7,8 +7,8 @@
 
     private string Text => Group switch
     {
-        SourceGroup.ImiWhite => "Білий список ІМІ",
-        SourceGroup.OfficialList => "Перелік СБУ / РНБО",
-        _ => "без позначки",
+        SourceGroup.ImiWhite => L["Білий список ІМІ"],
+        SourceGroup.OfficialList => L["Перелік СБУ / РНБО"],
+        _ => L["без позначки"],
     };
 }

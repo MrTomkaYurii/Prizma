@@ -90,6 +90,15 @@ NEWS_COLS = ["id", "channel", "msg_id", "date", "text", "views", "lang", "techni
 REF_COLS = ["id", "factchecker", "date", "title", "claim", "verdict", "url", "lang", "alt_url", "lead"]
 
 
+LEAD_CHARS = 1000
+
+
+def lead(title: str | None, text: str | None, n: int = LEAD_CHARS) -> str:
+    """Лід статті — заголовок + перші n символів тексту (як research/10_online_media/score_article_targets.py)."""
+    t = re.sub(r"\s+", " ", text or "").strip()
+    return ((title or "").strip() + "\n" + t[:n]).strip()
+
+
 def clean_title(title: str | None, channel: str, site_title: str) -> str | None:
     """«… - Ґрати», «… | УНІАН» → без назви сайту (лише якщо суфікс — справді назва сайту)."""
     m_ = SITE_SUFFIX.search(title or "")

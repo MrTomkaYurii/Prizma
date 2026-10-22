@@ -2,7 +2,7 @@
 @using Prizma.Web.Demo
 @inject DraftData Data
 
-<PageTitle>Спростування — ПРИЗМА</PageTitle>
+<PageTitle>@L["Спростування — ПРИЗМА"]</PageTitle>
 
 @{
     var withMatch = Data.ClaimMatches.Select(m => m.Refutation.Id).ToHashSet();
@@ -12,15 +12,15 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Перевірка тверджень · база спростувань фактчекерів</div>
-            <h1 class="pz-h1">Спростування</h1>
+            <div class="pz-label">@L["Перевірка тверджень · база спростувань фактчекерів"]</div>
+            <h1 class="pz-h1">@L["Спростування"]</h1>
             <p class="pz-dim">
-                Твердження, які фактчекери вже перевірили, і пости та статті з нашої вибірки, де вони, ймовірно, трапляються.
-                ПРИЗМА не вирішує, що правда, — вердикт належить фактчекеру.
+                @L["Твердження, які фактчекери вже перевірили, і пости та статті з нашої вибірки, де вони, ймовірно, трапляються."]
+                @L["ПРИЗМА не вирішує, що правда, — вердикт належить фактчекеру."]
             </p>
         </div>
         <div class="pz-head-actions">
-            <MudTextField T="string" @bind-Value="_q" Placeholder="Пошук твердження" Variant="Variant.Outlined" Margin="Margin.Dense"
+            <MudTextField T="string" @bind-Value="_q" Placeholder="@L["Пошук твердження"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Search" Immediate="true" Class="pz-field pz-search" />
         </div>
     </header>
@@ -28,40 +28,40 @@
 
     <div class="pz-summary pz-summary-3">
         <div class="pz-stat-box">
-            <div class="pz-label">Спростувань у базі</div>
+            <div class="pz-label">@L["Спростувань у базі"]</div>
             <div class="pz-mono pz-big">@Data.Refutations.Count.ToString("N0")</div>
-            <div class="pz-dim pz-small">з них «фейк» / «маніпуляція»: @Data.Refutations.Count(r => r.IsFalse).ToString("N0")</div>
+            <div class="pz-dim pz-small">@L["з них «фейк» / «маніпуляція»:"] @Data.Refutations.Count(r => r.IsFalse).ToString("N0")</div>
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Твердження знайдено в постах і статтях</div>
+            <div class="pz-label">@L["Твердження знайдено в постах і статтях"]</div>
             <div class="pz-mono pz-big">@withMatch.Count.ToString("N0")</div>
-            <div class="pz-dim pz-small">збігів усього: @Data.ClaimMatches.Count.ToString("N0")</div>
+            <div class="pz-dim pz-small">@L["збігів усього:"] @Data.ClaimMatches.Count.ToString("N0")</div>
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Фактчекери</div>
+            <div class="pz-label">@L["Фактчекери"]</div>
             @foreach (var g in Data.Refutations.GroupBy(r => r.FactcheckerName).OrderByDescending(g => g.Count()))
             {
-                <div class="pz-small"><b>@g.Key</b> <span class="pz-dim pz-mono">@g.Count().ToString("N0")</span></div>
+                <div class="pz-small"><b>@L[g.Key]</b> <span class="pz-dim pz-mono">@g.Count().ToString("N0")</span></div>
             }
         </div>
     </div>
 
     <div class="pz-graph-toolbar" style="margin:16px 0">
         <div class="pz-graph-tool-group">
-            <span class="pz-mono pz-dim pz-small">Показати:</span>
+            <span class="pz-mono pz-dim pz-small">@L["Показати:"]</span>
             <div class="pz-seg">
-                <button type="button" class="@(_mode == Mode.Matched ? "on" : "")" @onclick="() => Set(Mode.Matched)">Знайдені в постах (@withMatch.Count)</button>
-                <button type="button" class="@(_mode == Mode.False ? "on" : "")" @onclick="() => Set(Mode.False)">Фейки й маніпуляції</button>
-                <button type="button" class="@(_mode == Mode.All ? "on" : "")" @onclick="() => Set(Mode.All)">Усі</button>
+                <button type="button" class="@(_mode == Mode.Matched ? "on" : "")" @onclick="() => Set(Mode.Matched)">@L["Знайдені в постах ("]@withMatch.Count)</button>
+                <button type="button" class="@(_mode == Mode.False ? "on" : "")" @onclick="() => Set(Mode.False)">@L["Фейки й маніпуляції"]</button>
+                <button type="button" class="@(_mode == Mode.All ? "on" : "")" @onclick="() => Set(Mode.All)">@L["Усі"]</button>
             </div>
         </div>
         <div class="pz-graph-tool-group">
-            <span class="pz-mono pz-dim pz-small">Фактчекер:</span>
+            <span class="pz-mono pz-dim pz-small">@L["Фактчекер:"]</span>
             <div class="pz-seg">
-                <button type="button" class="@(_fc is null ? "on" : "")" @onclick="() => { _fc = null; _shown = Page; }">Усі</button>
+                <button type="button" class="@(_fc is null ? "on" : "")" @onclick="() => { _fc = null; _shown = Page; }">@L["Усі"]</button>
                 @foreach (var name in Data.Refutations.Select(r => r.FactcheckerName).Distinct().OrderBy(n => n))
                 {
-                    <button type="button" class="@(_fc == name ? "on" : "")" @onclick="() => { _fc = name; _shown = Page; }">@name</button>
+                    <button type="button" class="@(_fc == name ? "on" : "")" @onclick="() => { _fc = name; _shown = Page; }">@L[name]</button>
                 }
             </div>
         </div>
@@ -69,7 +69,7 @@
 
     @if (list.Count == 0)
     {
-        <p class="pz-dim">Нічого не знайдено.</p>
+        <p class="pz-dim">@L["Нічого не знайдено."]</p>
     }
     <div class="pz-fc-list">
         @foreach (var r in list.Take(_shown))
@@ -77,14 +77,14 @@
             var hits = Data.MatchesOfRefutation(r.Id).ToList();
             <div class="pz-fc-card">
                 <div class="pz-fc-head">
-                    <span class="pz-fc-verdict @(r.IsFalse ? "false" : "")">@r.VerdictText</span>
-                    <span class="pz-dim pz-small pz-mono">@r.FactcheckerName · @r.Date.ToString("dd.MM.yyyy")</span>
-                    <a class="pz-link pz-small" href="@r.Url" target="_blank" rel="noopener">спростування ↗</a>
+                    <span class="pz-fc-verdict @(r.IsFalse ? "false" : "")">@L[r.VerdictText]</span>
+                    <span class="pz-dim pz-small pz-mono">@L[r.FactcheckerName] · @r.Date.ToString("dd.MM.yyyy")</span>
+                    <a class="pz-link pz-small" href="@r.Url" target="_blank" rel="noopener">@L["спростування ↗"]</a>
                 </div>
-                <div class="pz-fc-claim big">@r.Claim</div>
+                <div class="pz-fc-claim big"><TrTitle Key="@($"claim:{r.Id}")" Text="@r.Claim" /></div>
                 @if (hits.Count > 0)
                 {
-                    <div class="pz-label" style="margin-top:8px">Можливі поширення (@hits.Count)</div>
+                    <div class="pz-label" style="margin-top:8px">@L["Можливі поширення ("]@hits.Count)</div>
                     @foreach (var m in hits.Take(6))
                     {
                         var n = Data.FindNews(m.NewsId);
@@ -93,8 +93,8 @@
                         <a class="pz-fc-hit" href="@($"news/{n.Id}")">
                             <span class="pz-mono pz-dim pz-small">@n.Date.ToString("dd.MM HH:mm")</span>
                             <b class="pz-small">@(src?.Source.Title ?? n.SourceHandle)</b>
-                            <span class="pz-small">@Short(n.Title)</span>
-                            <span class="pz-fc-when @(m.After ? "after" : "")">@(m.After ? "після спростування" : "до спростування")</span>
+                            <span class="pz-small"><TrTitle Key="@n.Id" Text="@n.Title" Max="110" /></span>
+                            <span class="pz-fc-when @(m.After ? "after" : "")">@(m.After ? L["після спростування"] : L["до спростування"])</span>
                         </a>
                     }
                 }
@@ -103,13 +103,13 @@
     </div>
     @if (list.Count > _shown)
     {
-        <MudButton Variant="Variant.Outlined" OnClick="() => _shown += Page" Style="margin-top:12px">Показати ще (@(list.Count - _shown))</MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="() => _shown += Page" Style="margin-top:12px">@L["Показати ще ("]@(list.Count - _shown))</MudButton>
     }
 
     <p class="pz-note">
-        Збіги знайдено автоматично: ембедінги multilingual-e5 і частка спільних слів (прототип). Поріг ще не відкалібровано на
-        перевіреній вибірці, тому частина збігів означає лише ту саму тему, а не те саме твердження. «Після спростування» —
-        пост вийшов, коли спростування вже було опубліковано.
+        @L["Збіги знайдено автоматично: ембедінги multilingual-e5 і частка спільних слів (прототип). Поріг ще не відкалібровано на"]
+        @L["перевіреній вибірці, тому частина збігів означає лише ту саму тему, а не те саме твердження. «Після спростування» —"]
+        @L["пост вийшов, коли спростування вже було опубліковано."]
     </p>
 </div>
 
@@ -130,5 +130,4 @@
             (string.IsNullOrWhiteSpace(_q) || r.Claim.Contains(_q, StringComparison.OrdinalIgnoreCase) ||
              r.Title.Contains(_q, StringComparison.OrdinalIgnoreCase)));
 
-    private static string Short(string t) => t.Length <= 110 ? t : t[..110].TrimEnd() + "…";
 }

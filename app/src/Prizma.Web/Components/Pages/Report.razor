@@ -8,11 +8,11 @@
 @inject DraftData Data
 @inject DraftCollections Sets
 
-<PageTitle>Звіт — ПРИЗМА</PageTitle>
+<PageTitle>@L["Звіт — ПРИЗМА"]</PageTitle>
 
 <header class="pz-r-head">
-    <div class="pz-r-brand"><PrismLogo Width="40" /> <b>ПРИЗМА</b> · звіт про ознаки маніпуляцій</div>
-    <div>Сформовано: @DateTime.Now.ToString("dd.MM.yyyy HH:mm") · модель: @(Data.IsReal ? Data.ModelVersion : DemoAnalyzer.Version + " (чернетка)")</div>
+    <div class="pz-r-brand"><PrismLogo Width="40" /> <b>@L["ПРИЗМА"]</b> @L["· звіт про ознаки маніпуляцій"]</div>
+    <div>@L["Сформовано:"] @DateTime.Now.ToString("dd.MM.yyyy HH:mm") @L["· модель:"] @(Data.IsReal ? Data.ModelVersion : DemoAnalyzer.Version + L[" (чернетка)"])</div>
 </header>
 
 <h1>@_title</h1>
@@ -20,22 +20,22 @@
 
 <table class="pz-r-kpi">
     <tr>
-        <td><span>Новин</span><b>@_news.Count</b></td>
-        <td><span>З ознаками маніпуляції</span><b>@_news.Count(n => n.Analysis.Risk != RiskLevel.Low)</b></td>
-        <td><span>Високий рівень</span><b>@_news.Count(n => n.Analysis.Risk == RiskLevel.High)</b></td>
+        <td><span>@L["Новин"]</span><b>@_news.Count</b></td>
+        <td><span>@L["З ознаками маніпуляції"]</span><b>@_news.Count(n => n.Analysis.Risk != RiskLevel.Low)</b></td>
+        <td><span>@L["Високий рівень"]</span><b>@_news.Count(n => n.Analysis.Risk == RiskLevel.High)</b></td>
         @if (_source is not null)
         {
-            <td><span>SQI (90 % інтервал)</span><b>@Math.Round(_source.Sqi.Value * 100) <small>(@Math.Round(_source.Sqi.CiLow * 100)–@Math.Round(_source.Sqi.CiHigh * 100))</small></b></td>
+            <td><span>@L["SQI (90 % інтервал)"]</span><b>@Math.Round(_source.Sqi.Value * 100) <small>(@Math.Round(_source.Sqi.CiLow * 100)–@Math.Round(_source.Sqi.CiHigh * 100))</small></b></td>
         }
     </tr>
 </table>
 
-<h2>Частка новин з технікою</h2>
+<h2>@L["Частка новин з технікою"]</h2>
 <table class="pz-r-table">
     @foreach (var band in Spectrum.Bands.OrderByDescending(b => _share[b.Code]))
     {
         <tr>
-            <td><i style="background:@band.Color"></i>@Technique.Get(band.Code).Name</td>
+            <td><i style="background:@band.Color"></i>@(L[Technique.Get(band.Code).Name])</td>
             <td class="bar"><span style="width:@($"{Math.Round(_share[band.Code] * 100)}%"); background:@band.Color"></span></td>
             <td class="num">@_share[band.Code].ToString("P0")</td>
         </tr>
@@ -45,34 +45,34 @@
 @{ var narr = _news.SelectMany(n => n.Analysis.Narratives).GroupBy(n => n.Code).OrderByDescending(g => g.Count()).ToList(); }
 @if (narr.Count > 0)
 {
-    <h2>Наративи</h2>
+    <h2>@L["Наративи"]</h2>
     <table class="pz-r-table">
         @foreach (var g in narr)
         {
-            <tr><td>@g.Key · @Narrative.Get(g.Key).Title</td><td class="num">@g.Count()</td></tr>
+            <tr><td>@g.Key · @(L[Narrative.Get(g.Key).Title])</td><td class="num">@g.Count()</td></tr>
         }
     </table>
 }
 
-<h2>Новини</h2>
-@if (_news.Count > 300) { <p>Показано 300 найновіших з @_news.Count.ToString("N0"); повний перелік — у CSV.</p> }
+<h2>@L["Новини"]</h2>
+@if (_news.Count > 300) { <p>@L["Показано 300 найновіших з"] @_news.Count.ToString("N0")@L["; повний перелік — у CSV."]</p> }
 <table class="pz-r-table pz-r-news">
-    <tr><th>Дата</th><th>Джерело</th><th>Новина</th><th>Рівень</th><th>Техніки</th></tr>
+    <tr><th>@L["Дата"]</th><th>@L["Джерело"]</th><th>@L["Новина"]</th><th>@L["Рівень"]</th><th>@L["Техніки"]</th></tr>
     @foreach (var n in _news.Take(300))
     {
         <tr>
             <td>@n.Date.ToString("dd.MM HH:mm")</td>
-            <td>@Data.Source(n.SourceHandle).Source.Title</td>
-            <td>@n.Title</td>
-            <td>@(n.Analysis.Risk switch { RiskLevel.High => "Високий", RiskLevel.Medium => "Помірний", _ => "Низький" })</td>
-            <td>@string.Join(", ", n.Analysis.Detected.Select(t => Technique.Get(t.Code).Name))</td>
+            <td>@(L[Data.Source(n.SourceHandle).Source.Title])</td>
+            <td>@(L[n.Title])</td>
+            <td>@(n.Analysis.Risk switch { RiskLevel.High => L["Високий"], RiskLevel.Medium => L["Помірний"], _ => L["Низький"] })</td>
+            <td>@string.Join(", ", n.Analysis.Detected.Select(t => L[Technique.Get(t.Code).Name]))</td>
         </tr>
     }
 </table>
 
 <footer class="pz-r-foot">
-    ПРИЗМА показує ознаки маніпуляцій, а не вердикт «правда / неправда». Оцінки моделей мають похибку.
-    Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026. @(Data.IsReal ? "Оцінки — власні моделі ПРИЗМИ; окремий пост може бути оцінений помилково." : "Дані цього звіту — демонстраційні.")
+    @L["ПРИЗМА показує ознаки маніпуляцій, а не вердикт «правда / неправда». Оцінки моделей мають похибку."]
+    @L["Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026."] @(Data.IsReal ? L["Оцінки — власні моделі ПРИЗМИ; окремий пост може бути оцінений помилково."] : L["Дані цього звіту — демонстраційні."])
 </footer>
 
 @code {
@@ -90,18 +90,18 @@
     {
         if (Handle is not null && Data.Sources.FirstOrDefault(s => s.Source.Handle == Handle) is { } s)
         {
-            (_source, _title, _subtitle) = (s, $"Джерело: {s.Source.Title}", s.Description);
+            (_source, _title, _subtitle) = (s, L.F("Джерело: {0}", s.Source.Title), L[s.Description]);
             _news = Data.NewsOf(s).ToList();
         }
         else if (TopicId is not null && Data.Topic(TopicId) is { } t)
         {
-            (_title, _subtitle) = ($"Тема: {t.Title}", string.Join(" · ", t.Keywords));
+            (_title, _subtitle) = (L.F("Тема: {0}", t.Title), string.Join(" · ", t.Keywords));
             _news = Data.NewsOf(t).ToList();
         }
         else
         {
             var name = CollectionName ?? DraftCollections.Bookmarks;
-            _title = $"Добірка: {name}";
+            _title = L.F("Добірка: {0}", name);
             _news = Sets.Items(name).Select(id => Data.News.FirstOrDefault(n => n.Id == id)).OfType<DraftNews>().ToList();
         }
         _news = _news.OrderByDescending(n => n.Date).ToList();

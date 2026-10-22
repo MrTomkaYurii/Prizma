@@ -5,9 +5,9 @@
 @* Закладки й власні добірки: список добірок ліворуч, новини обраної — праворуч. *@
 
 <div class="pz-new-set">
-    <MudTextField T="string" @bind-Value="_newName" Placeholder="Назва нової добірки" Variant="Variant.Outlined"
+    <MudTextField T="string" @bind-Value="_newName" Placeholder="@L["Назва нової добірки"]" Variant="Variant.Outlined"
                   Margin="Margin.Dense" Class="pz-field" Immediate="true" />
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_newName)" OnClick="Create">Створити</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_newName)" OnClick="Create">@L["Створити"]</MudButton>
 </div>
 
 <div class="pz-sets">
@@ -25,7 +25,7 @@
         @{ var items = Sets.Items(_active).Select(id => Data.News.FirstOrDefault(n => n.Id == id)).OfType<DraftNews>().ToList(); }
         @if (items.Count == 0)
         {
-            <p class="pz-dim">Тут поки порожньо. Відкрийте новину й натисніть «В закладки» або «До добірки».</p>
+            <p class="pz-dim">@L["Тут поки порожньо. Відкрийте новину й натисніть «В закладки» або «До добірки»."]</p>
         }
         @foreach (var n in items)
         {
@@ -40,7 +40,7 @@
 
     private string BuildCsv()
     {
-        var csv = new Csv().Row("дата", "джерело", "новина", "рівень", "кількість технік");
+        var csv = new Csv().Row(L["дата"], L["джерело"], L["новина"], L["рівень"], L["кількість технік"]);
         foreach (var n in Sets.Items(_active).Select(id => Data.News.FirstOrDefault(x => x.Id == id)).OfType<DraftNews>())
             csv.Row(n.Date, Data.Source(n.SourceHandle).Source.Title, n.Title, n.Analysis.Risk, n.Analysis.Detected.Count());
         return csv.ToString();

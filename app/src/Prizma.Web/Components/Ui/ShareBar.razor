@@ -3,12 +3,12 @@
 @inject ISnackbar Snackbar
 @* Поділитися: скопіювати посилання, Telegram, Facebook, X; на телефоні — системне меню «Поділитися». *@
 
-<MudMenu Label="Поділитися" Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.IosShare" Dense="true">
-    <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="Copy">Скопіювати посилання</MudMenuItem>
+<MudMenu Label="@L["Поділитися"]" Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Outlined.IosShare" Dense="true">
+    <MudMenuItem Icon="@Icons.Material.Outlined.Link" OnClick="Copy">@L["Скопіювати посилання"]</MudMenuItem>
     <MudMenuItem Icon="@Icons.Material.Outlined.Send" Href="@($"https://t.me/share/url?url={Enc(Abs)}&text={Enc(Text)}")" Target="_blank">Telegram</MudMenuItem>
     <MudMenuItem Icon="@Icons.Custom.Brands.Facebook" Href="@($"https://www.facebook.com/sharer/sharer.php?u={Enc(Abs)}")" Target="_blank">Facebook</MudMenuItem>
     <MudMenuItem Icon="@Icons.Material.Outlined.Tag" Href="@($"https://x.com/intent/tweet?url={Enc(Abs)}&text={Enc(Text)}")" Target="_blank">X</MudMenuItem>
-    <MudMenuItem Icon="@Icons.Material.Outlined.Share" OnClick="Native">Інше…</MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Outlined.Share" OnClick="Native">@L["Інше…"]</MudMenuItem>
 </MudMenu>
 
 @code {
@@ -22,7 +22,7 @@
     private async Task Copy()
     {
         var ok = await JS.InvokeAsync<bool>("prizma.copy", Abs);
-        Snackbar.Add(ok ? "Посилання скопійовано" : "Не вдалося скопіювати — скопіюйте з адресного рядка", ok ? Severity.Success : Severity.Warning);
+        Snackbar.Add(ok ? L["Посилання скопійовано"] : L["Не вдалося скопіювати — скопіюйте з адресного рядка"], ok ? Severity.Success : Severity.Warning);
     }
 
     private async Task Native()

@@ -1,0 +1,48 @@
+@using Prizma.Web.Demo
+@implements IDisposable
+@inject ContentTranslations Tr
+@* Короткий текст зі змісту (заголовок новини, назва чи ключове слово теми, твердження фактчекера, цитата, коментар):
+   в англомовному інтерфейсі — машинний переклад (пакетом на сторінку, див. ContentTranslations.Title), поки перекладу
+   немає — оригінал. В українському інтерфейсі — як було. Назви каналів і сайтів сюди не передаємо (власні назви). *@
+@Shown
+
+@code {
+    /// <summary>Ключ кешу: id новини, "topic:id", "claim:id"; без ключа — сам текст.</summary>
+    [Parameter] public string? Key { get; set; }
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    /// <summary>Обрізати показаний текст до стількох знаків (з «…»).</summary>
+    [Parameter] public int Max { get; set; }
+
+    private string CacheKey => Key ?? "t:" + Text;
+
+    private bool _subscribed;
+
+    private string Shown => Max > 0 && Full.Length > Max ? Full[..Max].TrimEnd() + "…" : Full;
+
+    private string Full
+    {
+        get
+        {
+            var fixedEn = L[Text];                       // статичний переклад з en.json (демо-дані) — пріоритетніший
+            if (!L.En || fixedEn != Text) return fixedEn;
+            return Tr.Title(CacheKey, Text) ?? Text;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        if (!L.En) return;
+        Tr.TitlesChanged += OnTitles;
+        _subscribed = true;
+    }
+
+    private void OnTitles(IReadOnlyCollection<string> keys)
+    {
+        if (keys.Contains(CacheKey)) InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        if (_subscribed) Tr.TitlesChanged -= OnTitles;
+    }
+}

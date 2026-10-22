@@ -84,7 +84,7 @@ def main():
                              text=True, encoding="utf-8", errors="replace")
         tail = []
         for line in p.stdout:
-            log.write(line)
+            log.write(line); log.flush()  # щоб монітор (watch_queue.py) бачив хід кроку наживо
             tail = (tail + [line.rstrip()])[-8:]
             if "it/s]" not in line and "s/it]" not in line:
                 print("   " + line.rstrip()[:160], flush=True)

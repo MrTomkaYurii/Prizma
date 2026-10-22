@@ -10,34 +10,34 @@
 
 @if (_s is null)
 {
-    <div class="pz-page"><p class="pz-dim">Джерело не знайдено. <a class="pz-link" href="sources">До джерел</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Джерело не знайдено."] <a class="pz-link" href="sources">@L["До джерел"]</a></p></div>
     return;
 }
 
-<PageTitle>@_s.Source.Title — ПРИЗМА</PageTitle>
-<ShareMeta Title="@($"{_s.Source.Title}: індекс якості {Math.Round(_s.Sqi.Value * 100)} — ПРИЗМА")" Description="@_s.Description" Type="website" />
+<PageTitle>@(L[_s.Source.Title]) @L["— ПРИЗМА"]</PageTitle>
+<ShareMeta Title="@(L.F("{0}: індекс якості {1} — ПРИЗМА", _s.Source.Title, Math.Round(_s.Sqi.Value * 100)))" Description="@_s.Description" Type="website" />
 
 <div class="pz-page">
-    <nav class="pz-crumbs"><a href="sources">Джерела</a> / <span>@_s.Source.Title</span></nav>
+    <nav class="pz-crumbs"><a href="sources">@L["Джерела"]</a> / <span>@(L[_s.Source.Title])</span></nav>
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">@(_s.Source.Kind == SourceKind.Website ? "Онлайн-видання" : "Telegram-канал") · @@@_s.Source.Handle</div>
-            <h1 class="pz-h1">@_s.Source.Title</h1>
-            <p class="pz-dim">@(Mode.Analyst ? _s.Description : _s.Description.Split(" · ")[0])</p>
+            <div class="pz-label">@(_s.Source.Kind == SourceKind.Website ? L["Онлайн-видання"] : L["Telegram-канал"]) · @@@_s.Source.Handle</div>
+            <h1 class="pz-h1">@(L[_s.Source.Title])</h1>
+            <p class="pz-dim">@(L[Mode.Analyst ? _s.Description : _s.Description.Split(" · ")[0]])</p>
         </div>
         <div class="pz-head-actions">
             <GroupTag Group="_s.Source.Group" />
             <ExportBar FileName="@($"prizma_{_s.Source.Handle}.csv")" BuildCsv="BuildCsv" ReportHref="@($"report/source/{_s.Source.Handle}")" />
-            <ShareBar Path="@($"sources/{_s.Source.Handle}")" Text="@($"{_s.Source.Title}: індекс якості {Math.Round(_s.Sqi.Value * 100)} з 100 — ПРИЗМА")" />
+            <ShareBar Path="@($"sources/{_s.Source.Handle}")" Text="@(L.F("{0}: індекс якості {1} з 100 — ПРИЗМА", _s.Source.Title, Math.Round(_s.Sqi.Value * 100)))" />
             <MudButton Variant="@(User.Followed.Contains(_s.Source.Handle) ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
                        StartIcon="@(User.Followed.Contains(_s.Source.Handle) ? Icons.Material.Filled.Check : Icons.Material.Outlined.Add)"
                        OnClick="() => User.ToggleFollow(_s.Source.Handle)">
-                @(User.Followed.Contains(_s.Source.Handle) ? "Стежу" : "Стежити")
+                @(User.Followed.Contains(_s.Source.Handle) ? L["Стежу"] : L["Стежити"])
             </MudButton>
         </div>
     </header>
     <PageIntro Key="source" />
-    <p class="pz-summary-line"><b>Коротко:</b> @Summary()</p>
+    <p class="pz-summary-line"><b>@L["Коротко:"]</b> @Summary()</p>
 
     @{ var refuted = Data.RefutedClaimsSpreadBy(_s.Source.Handle); }
     @if (_s.Source.Kind == SourceKind.Website || refuted > 0)
@@ -45,19 +45,19 @@
         <div class="pz-note pz-preliminary">
             @if (_s.Source.Kind == SourceKind.Website)
             {
-                <span>Онлайн-видання.
+                <span>@L["Онлайн-видання."]
                     @if (_s.Url is { } u) { <a class="pz-link" href="@u" target="_blank" rel="noopener">@u.Replace("https://", "") ↗</a> }
                     @if (_s.Rated)
                     {
-                        <text>SQI сайту рахується за абзацами статей моделлю для статей (стаття = середнє її абзаців), тож шкала інша,
-                        ніж у каналів: порівнюйте сайт з іншими сайтами, а не з каналами.</text>
+                        <text>@L["SQI сайту рахується за абзацами статей моделлю для статей (стаття = середнє її абзаців), тож шкала інша,"]
+                        @L["ніж у каналів: порівнюйте сайт з іншими сайтами, а не з каналами."]</text>
                     }
-                    else { <text>SQI сайту ще не обчислено.</text> }</span>
+                    else { <text>@L["SQI сайту ще не обчислено."]</text> }</span>
             }
             @if (refuted > 0)
             {
-                <div style="margin-top:4px">⚠ Можливо, поширювало <b>@refuted</b> @(refuted == 1 ? "твердження" : "тверджень"),
-                    які фактчекери визнали фейком чи маніпуляцією (автоматичний збіг, прототип). <a class="pz-link" href="refutations">Спростування →</a></div>
+                <div style="margin-top:4px">@L["⚠ Можливо, поширювало"] <b>@refuted</b> @(refuted == 1 ? L["твердження"] : L["тверджень"]),
+                    @L["які фактчекери визнали фейком чи маніпуляцією (автоматичний збіг, прототип)."] <a class="pz-link" href="refutations">@L["Спростування →"]</a></div>
             }
         </div>
     }
@@ -65,23 +65,23 @@
     @* ---- Інтегральна характеристика ---- *@
     <div class="pz-summary pz-summary-3">
         <div class="pz-stat-box wide">
-            <div class="pz-label">@(Mode.Analyst ? "Індекс якості джерела (SQI)" : "Надійність джерела")</div>
+            <div class="pz-label">@(Mode.Analyst ? L["Індекс якості джерела (SQI)"] : L["Надійність джерела"])</div>
             <SqiMeter Sqi="_s.Sqi" Rated="_s.Rated" SiteBand="@_s.SiteBand" Large="true" />
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Новин з ознаками</div>
+            <div class="pz-label">@L["Новин з ознаками"]</div>
             <div class="pz-mono pz-big">@_news.Count(n => n.Analysis.Risk != RiskLevel.Low)<span class="pz-dim pz-small"> / @_news.Count</span></div>
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Найчастіша техніка</div>
+            <div class="pz-label">@L["Найчастіша техніка"]</div>
             @{ var top = Spectrum.Bands.OrderByDescending(b => _share[b.Code]).First(); }
             @if (_share[top.Code] > 0)
             {
-                <div class="pz-top-tech" style="--c:@top.Color"><i class="pz-swatch on"></i>@Technique.Get(top.Code).Name</div>
+                <div class="pz-top-tech" style="--c:@top.Color"><i class="pz-swatch on"></i>@(L[Technique.Get(top.Code).Name])</div>
             }
             else
             {
-                <div class="pz-top-tech pz-dim">— технік не виявлено</div>
+                <div class="pz-top-tech pz-dim">@L["— технік не виявлено"]</div>
             }
         </div>
     </div>
@@ -89,45 +89,45 @@
     @* ---- Тренд: лінія на кожну техніку ---- *@
     <section class="pz-block">
         <header class="pz-panel-head">
-            <span class="pz-label">Тренд технік · скільки разів кожну використано</span>
-            @if (!Data.IsReal) { <span class="pz-demo">ДЕМО-ДАНІ</span> }
+            <span class="pz-label">@L["Тренд технік · скільки разів кожну використано"]</span>
+            @if (!Data.IsReal) { <span class="pz-demo">@L["ДЕМО-ДАНІ"]</span> }
         </header>
         @if (_loading) { <Skeleton Rows="3" /> } else { <TrendChart Data="_trend" /> }
     </section>
 
     <div class="pz-two">
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Останні новини джерела</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Останні новини джерела"]</span></header>
             @foreach (var n in _news.Take(_shown)) { <NewsRow News="n" /> }
             @if (_news.Count > _shown)
             {
-                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 30">Показати ще (@(_news.Count - _shown))</MudButton></div>
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 30">@L["Показати ще ("]@(_news.Count - _shown))</MudButton></div>
             }
         </section>
         <aside class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Спектр джерела</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Спектр джерела"]</span></header>
             <SpectrumStrip Share="_share" Height="12" />
             <div class="pz-share-list col">
                 @foreach (var band in Spectrum.Bands.OrderByDescending(b => _share[b.Code]))
                 {
                     <span style="--c:@band.Color" class="@(_share[band.Code] == 0 ? "zero" : "")">
-                        <i class="pz-swatch on"></i>@Technique.Get(band.Code).Name <b class="pz-mono">@_share[band.Code].ToString("P0")</b>
+                        <i class="pz-swatch on"></i>@(L[Technique.Get(band.Code).Name]) <b class="pz-mono">@_share[band.Code].ToString("P0")</b>
                     </span>
                 }
             </div>
             @if (_s.Source.Kind != SourceKind.Website)
             {
-            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Проти кого спрямовано<InfoTip Term="target" /></span><a class="pz-link pz-small" href="politics">політична аналітика →</a></header>
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">@L["Проти кого спрямовано"]<InfoTip Term="target" /></span><a class="pz-link pz-small" href="politics">@L["політична аналітика →"]</a></header>
             @if (Mode.Analyst && Data.StatsOf(_s.Source.Handle) is { } st)
             {
-                <p class="pz-dim pz-small">Політичних постів @(st.SharePolitical?.ToString("P0") ?? "—") · асиметрія k3 @(st.K3?.ToString("0.00") ?? "—") · рос. мовою @(st.ShareRu?.ToString("P0") ?? "—")</p>
+                <p class="pz-dim pz-small">@L["Політичних постів"] @(st.SharePolitical?.ToString("P0") ?? "—") @L["· асиметрія k3"] @(st.K3?.ToString("0.00") ?? "—") @L["· рос. мовою"] @(st.ShareRu?.ToString("P0") ?? "—")</p>
             }
             var targets = _news.SelectMany(n => n.Analysis.Targets).GroupBy(t => t.Actor).OrderByDescending(g => g.Count()).ToList();
-            @if (targets.Count == 0) { <p class="pz-dim">Мішеней не визначено.</p> }
+            @if (targets.Count == 0) { <p class="pz-dim">@L["Мішеней не визначено."]</p> }
             @foreach (var g in targets)
             {
                 var neg = g.Count(t => t.Tone == Tone.Negative);
-                <div class="pz-target"><span>@g.Key</span><span class="pz-mono"><span style="color:#FF8A6E">@neg</span><span class="pz-dim"> / @g.Count() негатив</span></span></div>
+                <div class="pz-target"><span>@g.Key</span><span class="pz-mono"><span style="color:var(--pz-red-text)">@neg</span><span class="pz-dim"> / @g.Count() @L["негатив"]</span></span></div>
             }
 
             var graphSnap = DiffusionGraphStats.Build(Data, Period);
@@ -135,37 +135,37 @@
             @if (Mode.Analyst && diffNode is not null)
             {
                 <header class="pz-panel-head" style="margin-top:28px">
-                    <span class="pz-label">Роль у поширенні сюжетів</span>
-                    <a class="pz-link pz-small" href="graph">граф каскадів →</a>
+                    <span class="pz-label">@L["Роль у поширенні сюжетів"]</span>
+                    <a class="pz-link pz-small" href="graph">@L["граф каскадів →"]</a>
                 </header>
                 <div class="pz-target">
-                    <span>Каскадів @Period.Title</span>
+                    <span>@L["Каскадів"] @(L[Period.Title])</span>
                     <span class="pz-mono">@diffNode.CascadesParticipated</span>
                 </div>
                 <div class="pz-target">
-                    <span>Перший у сюжеті (випадково — @diffNode.ExpectedShare.ToString("0.0")%)</span>
-                    <span class="pz-mono" style="color:var(--pz-yellow)">@diffNode.OriginatorShare.ToString("0.0")% · lift @(diffNode.Lift?.ToString("0.00") ?? "—")</span>
+                    <span>@L["Перший у сюжеті (випадково —"] @diffNode.ExpectedShare.ToString("0.0")%)</span>
+                    <span class="pz-mono" style="color:var(--pz-accent)">@diffNode.OriginatorShare.ToString("0.0")% · lift @(diffNode.Lift?.ToString("0.00") ?? "—")</span>
                 </div>
                 <div class="pz-target">
-                    <span>Медіанна затримка від першої появи</span>
-                    <span class="pz-mono">@(diffNode.MedianLagMinutes is { } lg ? $"+{lg:0.0} хв" : "—")</span>
+                    <span>@L["Медіанна затримка від першої появи"]</span>
+                    <span class="pz-mono">@(diffNode.MedianLagMinutes is { } lg ? L.F("+{0:0.0} хв", lg) : "—")</span>
                 </div>
                 @if (diffNode.ManipulativePickupShare is { } mp)
                 {
                     <div class="pz-target">
-                        <span>Підхопив сюжет з техніками</span>
-                        <span class="pz-mono" style="color:#FF8A6E">@mp.ToString("0.0")%</span>
+                        <span>@L["Підхопив сюжет з техніками"]</span>
+                        <span class="pz-mono" style="color:var(--pz-red-text)">@mp.ToString("0.0")%</span>
                     </div>
                 }
                 <div class="pz-target">
-                    <span>Переходи в графі (після нього / він після)</span>
-                    <span class="pz-mono">@diffNode.OutDegree / @diffNode.InDegree джерел</span>
+                    <span>@L["Переходи в графі (після нього / він після)"]</span>
+                    <span class="pz-mono">@diffNode.OutDegree / @diffNode.InDegree @L["джерел"]</span>
                 </div>
                 @if (diffNode.Corpus is { } cs)
                 {
                     <div class="pz-dim pz-small" style="margin-top:4px">
-                        Корпус (усі каскади, @(cs.Mode == "telegram" ? "лише Telegram" : "з сайтами")): перший @cs.OriginatorShare.ToString("0.0")%,
-                        випадково @cs.ExpectedShare.ToString("0.0")%, lift @cs.Lift.ToString("0.00") · @cs.Cascades каскадів
+                        @L["Корпус (усі каскади,"] @(cs.Mode == "telegram" ? L["лише Telegram"] : L["з сайтами"])@L["): перший"] @cs.OriginatorShare.ToString("0.0")%,
+                        @L["випадково"] @cs.ExpectedShare.ToString("0.0")%, lift @cs.Lift.ToString("0.00") · @cs.Cascades @L["каскадів"]
                     </div>
                 }
             }
@@ -181,24 +181,24 @@
     private string Summary()
     {
         if (_s is null) return "";
-        var kind = _s.Source.Kind == SourceKind.Website ? "сайт" : "канал";
+        var kind = _s.Source.Kind == SourceKind.Website ? L["сайт"] : L["канал"];
         var n = _news.Count;
-        if (n == 0) return $"За обраний період у нас немає новин цього джерела — змініть період угорі сторінки.";
+        if (n == 0) return L.F("За обраний період у нас немає новин цього джерела — змініть період угорі сторінки.");
         var withSigns = _news.Count(x => x.Analysis.Detected.Any());
         var top = Spectrum.Bands.Where(b => _share[b.Code] > 0).OrderByDescending(b => _share[b.Code]).Take(2)
-            .Select(b => Technique.Get(b.Code).Name.ToLowerInvariant()).ToList();
-        var rel = !_s.Rated ? "Надійність цього сайту ще не оцінено"
+            .Select(b => L[Technique.Get(b.Code).Name].ToLowerInvariant()).ToList();
+        var rel = !_s.Rated ? L["Надійність цього сайту ще не оцінено"]
             : _s.SiteBand is { } band
-                ? $"Надійність {Math.Round(_s.Sqi.Value * 100)} з 100 — " + band switch
+                ? L.F("Надійність {0} з 100 — ", Math.Round(_s.Sqi.Value * 100)) + band switch
                 {
-                    "high" => "одна з вищих серед сайтів", "mid" => "середня серед сайтів", "low" => "одна з нижчих серед сайтів",
-                    _ => "замало свіжих статей для висновку",
+                    "high" => L["одна з вищих серед сайтів"], "mid" => L["середня серед сайтів"], "low" => L["одна з нижчих серед сайтів"],
+                    _ => L["замало свіжих статей для висновку"],
                 }
-            : $"Надійність {Math.Round(_s.Sqi.Value * 100)} з 100 — {(_s.Sqi.Value >= 0.7 ? "висока" : _s.Sqi.Value >= 0.45 ? "середня" : "низька")}";
-        var tech = top.Count == 0 ? "прийомів маніпуляції не знайдено"
-            : $"найчастіше трапляються {string.Join(" і ", top)}";
-        return $"{rel}. У {withSigns} з {n} новин {Period.Title} є ознаки маніпуляції; {tech}. " +
-               $"Це ознаки в текстах, а не висновок про правдивість — {kind} може подавати правдиві факти маніпулятивно.";
+            : L.F("Надійність {0} з 100 — {1}", Math.Round(_s.Sqi.Value * 100), (_s.Sqi.Value >= 0.7 ? "висока" : _s.Sqi.Value >= 0.45 ? "середня" : "низька"));
+        var tech = top.Count == 0 ? L["прийомів маніпуляції не знайдено"]
+            : L.F("найчастіше трапляються {0}", string.Join(" і ", top));
+        return L.F("{0}. У {1} з {2} новин {3} є ознаки маніпуляції; {4}. ", rel, withSigns, n, Period.Title, tech) +
+               L.F("Це ознаки в текстах, а не висновок про правдивість — {0} може подавати правдиві факти маніпулятивно.", kind);
     }
 
     private DraftSource? _s;
@@ -214,14 +214,14 @@
 
     private string BuildCsv()
     {
-        var csv = new Csv().Row("дата", "джерело", "новина", "рівень", "техніки", "наративи");
+        var csv = new Csv().Row(L["дата"], L["джерело"], L["новина"], L["рівень"], L["техніки"], L["наративи"]);
         foreach (var n in _news)
-            csv.Row(n.Date, _s!.Source.Title, n.Title, n.Analysis.Risk, string.Join(", ", n.Analysis.Detected.Select(t => Technique.Get(t.Code).Name)),
+            csv.Row(n.Date, _s!.Source.Title, n.Title, n.Analysis.Risk, string.Join(", ", n.Analysis.Detected.Select(t => L[Technique.Get(t.Code).Name])),
                     string.Join(", ", n.Analysis.Narratives.Select(x => x.Code)));
-        csv.Row().Row("дата", "техніка", Data.IsReal ? "постів з технікою" : "кількість (демо-тренд)");
+        csv.Row().Row(L["дата"], L["техніка"], Data.IsReal ? L["постів з технікою"] : L["кількість (демо-тренд)"]);
         foreach (var (day, counts) in _trend)
             foreach (var kv in counts.Where(kv => kv.Value > 0))
-                csv.Row(day.ToString("yyyy-MM-dd"), Technique.Get(kv.Key).Name, kv.Value);
+                csv.Row(day.ToString("yyyy-MM-dd"), L[Technique.Get(kv.Key).Name], kv.Value);
         return csv.ToString();
     }
 

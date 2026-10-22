@@ -3,46 +3,46 @@
 @inject DraftUser User
 @inject NavigationManager Nav
 
-<PageTitle>Вхід — ПРИЗМА</PageTitle>
+<PageTitle>@L["Вхід — ПРИЗМА"]</PageTitle>
 
 <div class="pz-auth">
     <div class="pz-auth-card">
         <PrismLogo Width="64" />
-        <h1 class="pz-h1">@(_register ? "Створити акаунт" : "Увійти в ПРИЗМУ")</h1>
-        <p class="pz-dim">Акаунт потрібен для добірок, підписок на джерела, сповіщень і коментарів. Читати новини й аналізи можна без нього.</p>
+        <h1 class="pz-h1">@(_register ? L["Створити акаунт"] : L["Увійти в ПРИЗМУ"])</h1>
+        <p class="pz-dim">@L["Акаунт потрібен для добірок, підписок на джерела, сповіщень і коментарів. Читати новини й аналізи можна без нього."]</p>
 
         <MudButton Variant="Variant.Outlined" FullWidth="true" Size="Size.Large" Class="pz-google" OnClick="Google">
-            <span class="pz-g">G</span> Продовжити з Google
+            <span class="pz-g">G</span> @L["Продовжити з Google"]
         </MudButton>
 
-        <div class="pz-or"><span>або поштою</span></div>
+        <div class="pz-or"><span>@L["або поштою"]</span></div>
 
         @if (_register)
         {
-            <MudTextField T="string" @bind-Value="_name" Label="Ім'я" Variant="Variant.Outlined" Class="pz-field" MaxLength="60" />
+            <MudTextField T="string" @bind-Value="_name" Label="@L["Ім'я"]" Variant="Variant.Outlined" Class="pz-field" MaxLength="60" />
         }
         <MudTextField T="string" @bind-Value="_email" Label="Email" InputType="InputType.Email" Variant="Variant.Outlined" Class="pz-field" />
-        <MudTextField T="string" @bind-Value="_password" Label="Пароль" InputType="InputType.Password" Variant="Variant.Outlined" Class="pz-field"
-                      HelperText="@(_register ? "Щонайменше 10 символів" : null)" />
+        <MudTextField T="string" @bind-Value="_password" Label="@L["Пароль"]" InputType="InputType.Password" Variant="Variant.Outlined" Class="pz-field"
+                      HelperText="@(_register ? L["Щонайменше 10 символів"] : null)" />
         @if (_error is not null) { <p class="pz-auth-err">@_error</p> }
 
         <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" Size="Size.Large" OnClick="Submit">
-            @(_register ? "Зареєструватися" : "Увійти")
+            @(_register ? L["Зареєструватися"] : L["Увійти"])
         </MudButton>
 
         <div class="pz-auth-foot">
             @if (_register)
             {
-                <span>Вже маєте акаунт? <button class="pz-link-btn" @onclick="() => _register = false">Увійти</button></span>
+                <span>@L["Вже маєте акаунт?"] <button class="pz-link-btn" @onclick="() => _register = false">@L["Увійти"]</button></span>
             }
             else
             {
-                <span>Немає акаунта? <button class="pz-link-btn" @onclick="() => _register = true">Зареєструватися</button></span>
-                <button class="pz-link-btn">Забули пароль?</button>
+                <span>@L["Немає акаунта?"] <button class="pz-link-btn" @onclick="() => _register = true">@L["Зареєструватися"]</button></span>
+                <button class="pz-link-btn">@L["Забули пароль?"]</button>
             }
         </div>
-        <p class="pz-note">Реєструючись, ви погоджуєтеся з <a class="pz-link" href="terms">умовами</a> і <a class="pz-link" href="privacy">політикою конфіденційності</a>.</p>
-        <p class="pz-note">Чернетка: вхід імітується, пароль нікуди не надсилається й не зберігається. Спосіб входу для робочої версії ще не обрано.</p>
+        <p class="pz-note">@L["Реєструючись, ви погоджуєтеся з"] <a class="pz-link" href="terms">@L["умовами"]</a> @L["і"] <a class="pz-link" href="privacy">@L["політикою конфіденційності"]</a>.</p>
+        <p class="pz-note">@L["Чернетка: вхід імітується, пароль нікуди не надсилається й не зберігається. Спосіб входу для робочої версії ще не обрано."]</p>
     </div>
 </div>
 
@@ -50,13 +50,13 @@
     private bool _register;
     private string? _name, _email, _password, _error;
 
-    private void Google() { User.SignIn("Аналітик", "analyst@gmail.com"); Nav.NavigateTo("me"); }
+    private void Google() { User.SignIn(L["Аналітик"], "analyst@gmail.com"); Nav.NavigateTo("me"); }
 
     private void Submit()
     {
         _error = null;
-        if (string.IsNullOrWhiteSpace(_email) || !_email.Contains('@')) { _error = "Вкажіть коректний email."; return; }
-        if (string.IsNullOrEmpty(_password) || (_register && _password.Length < 10)) { _error = _register ? "Пароль — щонайменше 10 символів." : "Вкажіть пароль."; return; }
+        if (string.IsNullOrWhiteSpace(_email) || !_email.Contains('@')) { _error = L["Вкажіть коректний email."]; return; }
+        if (string.IsNullOrEmpty(_password) || (_register && _password.Length < 10)) { _error = _register ? L["Пароль — щонайменше 10 символів."] : L["Вкажіть пароль."]; return; }
         User.SignIn(_register ? _name ?? "" : "", _email);
         _password = null;
         Nav.NavigateTo("me");

@@ -4,9 +4,9 @@
 @implements IDisposable
 @* Обговорення під новиною. *@
 
-<section class="pz-comments" aria-label="Обговорення">
+<section class="pz-comments" aria-label="@L["Обговорення"]">
     <header class="pz-panel-head">
-        <span class="pz-label">Обговорення · @_list.Count</span>
+        <span class="pz-label">@L["Обговорення ·"] @_list.Count</span>
     </header>
 
     @foreach (var c in _list)
@@ -19,32 +19,32 @@
                     @if (User.SignedIn && c.UserId != User.Id)
                     {
                         <button class="pz-report @(c.Reports.Contains(User.Id) ? "done" : "")" @onclick="() => Comments.Report(c, User.Id)"
-                                disabled="@c.Reports.Contains(User.Id)">@(c.Reports.Contains(User.Id) ? "скаргу надіслано" : "поскаржитися")</button>
+                                disabled="@c.Reports.Contains(User.Id)">@(c.Reports.Contains(User.Id) ? L["скаргу надіслано"] : L["поскаржитися"])</button>
                     }
                 </div>
-                <p>@c.Text</p>
+                <p><TrTitle Text="@c.Text" /></p>
             </div>
         </div>
     }
     @if (_list.Count == 0)
     {
-        <p class="pz-dim">Поки ніхто не коментував. Будьте першим.</p>
+        <p class="pz-dim">@L["Поки ніхто не коментував. Будьте першим."]</p>
     }
 
     @if (!User.SignedIn)
     {
-        <p class="pz-dim" style="margin-top:18px"><a class="pz-link" href="login">Увійдіть</a>, щоб коментувати.</p>
+        <p class="pz-dim" style="margin-top:18px"><a class="pz-link" href="login">@L["Увійдіть"]</a>@L[", щоб коментувати."]</p>
     }
     else
     {
     <div class="pz-comment-form">
         <Avatar ImageUrl="@User.AvatarDataUrl" Initials="@User.Initials" Size="34" />
         <div>
-            <MudTextField T="string" @bind-Value="_draft" Variant="Variant.Outlined" Lines="3" Placeholder="Ваш коментар…"
+            <MudTextField T="string" @bind-Value="_draft" Variant="Variant.Outlined" Lines="3" Placeholder="@L["Ваш коментар…"]"
                           Class="pz-field" Immediate="true" MaxLength="@DraftComments.MaxLength" />
             <div class="pz-comment-bar">
-                <span class="pz-dim pz-small">Пишіть по суті й з повагою. Коментарі проходитимуть модерацію.</span>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_draft)" OnClick="Send">Надіслати</MudButton>
+                <span class="pz-dim pz-small">@L["Пишіть по суті й з повагою. Коментарі проходитимуть модерацію."]</span>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@string.IsNullOrWhiteSpace(_draft)" OnClick="Send">@L["Надіслати"]</MudButton>
             </div>
         </div>
     </div>

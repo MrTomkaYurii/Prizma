@@ -1,0 +1,55 @@
+{
+ "run": "claim_matches_v2",
+ "rule": {
+  "lex": 0.6,
+  "p_entail": 0.0,
+  "e5": 0.9,
+  "n": 30,
+  "precision": 0.7,
+  "spread_share": 0.533,
+  "precision_ci95": [
+   0.533,
+   0.867
+  ],
+  "model_scores": "claim_xenc_scores_v1",
+  "model_threshold": 0.4154,
+  "combine": "or"
+ },
+ "candidates": 26820,
+ "matches": 234,
+ "by_stance": {
+  "spread": 142,
+  "debunk": 92
+ },
+ "by_kind": {
+  "web": 140,
+  "telegram": 94
+ },
+ "after_refutation_share": 0.376,
+ "top_spreaders": {
+  "truexanewsua": 16,
+  "web:ukraina.ru": 16,
+  "openukraine": 15,
+  "Tsaplienko": 10,
+  "web:zn.ua": 7,
+  "operativnoZSU": 6,
+  "novynarnia": 6,
+  "web:hromadske.ua": 6,
+  "insiderUKR": 6,
+  "web:slovoidilo.ua": 5,
+  "nvua_official": 5,
+  "zerada1": 5,
+  "uniannet": 4,
+  "web:ria.ru": 4,
+  "hromadske_ua": 4
+ },
+ "app_db": {
+  "from": "app_v11.sqlite",
+  "to": "app_v12.sqlite",
+  "matches_in_app": 94,
+  "by_stance_in_app": {
+   "debunk": 49,
+   "spread": 45
+  }
+ }
+}

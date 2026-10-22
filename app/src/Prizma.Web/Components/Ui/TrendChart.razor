@@ -5,12 +5,12 @@
    Режими: «Лінії» (кожна техніка окремо) і «Накопичення» (стос шарів: загальний обсяг і внесок кожної техніки). *@
 
 <div class="pz-tc">
-    <aside class="pz-tc-filter" aria-label="Техніки на графіку">
+    <aside class="pz-tc-filter" aria-label="@L["Техніки на графіку"]">
         <div class="pz-tc-filter-head">
-            <span class="pz-label">Техніки · @_on.Count / @Spectrum.Bands.Count</span>
+            <span class="pz-label">@L["Техніки ·"] @_on.Count / @Spectrum.Bands.Count</span>
             <span>
-                <button class="pz-link-btn" @onclick="All">Усі</button>
-                <button class="pz-link-btn" @onclick="None">Жодної</button>
+                <button class="pz-link-btn" @onclick="All">@L["Усі"]</button>
+                <button class="pz-link-btn" @onclick="None">@L["Жодної"]</button>
             </span>
         </div>
         @foreach (var family in Spectrum.Bands.GroupBy(b => b.Family))
@@ -21,14 +21,14 @@
                 <label class="pz-tc-fam-title">
                     <input type="checkbox" checked="@(onCount == codes.Count)" class="@(onCount > 0 && onCount < codes.Count ? "partial" : "")"
                            @onchange="() => ToggleFamily(codes)" />
-                    <span>@family.Key</span>
+                    <span>@L[family.Key]</span>
                 </label>
                 @foreach (var band in family)
                 {
                     <label class="pz-tc-item @(_on.Contains(band.Code) ? "" : "off")" style="--c:@band.Color"
                            @onmouseenter="() => _focus = band.Code" @onmouseleave="() => _focus = null">
                         <input type="checkbox" checked="@_on.Contains(band.Code)" @onchange="() => Toggle(band.Code)" />
-                        <span class="pz-tc-name">@Technique.Get(band.Code).Name</span>
+                        <span class="pz-tc-name">@(L[Technique.Get(band.Code).Name])</span>
                         <span class="pz-mono pz-tc-total">@Total(band.Code)</span>
                     </label>
                 }
@@ -41,22 +41,22 @@
             <div class="pz-seg">
                 @foreach (var d in new[] { 7, 14, 30 })
                 {
-                    <button class="@(_days == d ? "on" : "")" @onclick="() => _days = d">@d днів</button>
+                    <button class="@(_days == d ? "on" : "")" @onclick="() => _days = d">@d @L["днів"]</button>
                 }
             </div>
             <div class="pz-seg">
-                <button class="@(!_stacked ? "on" : "")" @onclick="() => _stacked = false">Лінії</button>
-                <button class="@(_stacked ? "on" : "")" @onclick="() => _stacked = true">Накопичення</button>
+                <button class="@(!_stacked ? "on" : "")" @onclick="() => _stacked = false">@L["Лінії"]</button>
+                <button class="@(_stacked ? "on" : "")" @onclick="() => _stacked = true">@L["Накопичення"]</button>
             </div>
-            <div class="pz-seg" title="Ковзне середнє за 7 днів прибирає щоденний шум і показує тенденцію">
-                <button class="@(!_smooth ? "on" : "")" @onclick="() => _smooth = false">По днях</button>
-                <button class="@(_smooth ? "on" : "")" @onclick="() => _smooth = true">Середнє за 7 днів</button>
+            <div class="pz-seg" title="@L["Ковзне середнє за 7 днів прибирає щоденний шум і показує тенденцію"]">
+                <button class="@(!_smooth ? "on" : "")" @onclick="() => _smooth = false">@L["По днях"]</button>
+                <button class="@(_smooth ? "on" : "")" @onclick="() => _smooth = true">@L["Середнє за 7 днів"]</button>
             </div>
-            <span class="pz-dim pz-small pz-tc-sum">Усього за період: <b class="pz-mono">@_on.Sum(Total)</b></span>
+            <span class="pz-dim pz-small pz-tc-sum">@L["Усього за період:"] <b class="pz-mono">@_on.Sum(Total)</b></span>
         </div>
 
         <div class="pz-tc-plot" @onmouseleave="() => _hover = null">
-            <svg viewBox="0 0 @F(W) @F(H)" class="pz-tc-svg" role="img" aria-label="Тренд технік маніпуляції по днях">
+            <svg viewBox="0 0 @F(W) @F(H)" class="pz-tc-svg" role="img" aria-label="@L["Тренд технік маніпуляції по днях"]">
                 <defs>
                     @foreach (var band in Spectrum.Bands)
                     {
@@ -70,8 +70,8 @@
                 @for (var g = 0; g <= 4; g++)
                 {
                     var v = Max * g / 4.0;
-                    <line x1="@F(L)" x2="@F(W - R)" y1="@F(Y(v))" y2="@F(Y(v))" class="pz-tc-grid" />
-                    @Label(L - 8, Y(v) + 4, v.ToString("0.#", CultureInfo.InvariantCulture), "end")
+                    <line x1="@F(PadL)" x2="@F(W - R)" y1="@F(Y(v))" y2="@F(Y(v))" class="pz-tc-grid" />
+                    @Label(PadL - 8, Y(v) + 4, v.ToString("0.#", CultureInfo.InvariantCulture), "end")
                 }
                 @foreach (var i in Ticks)
                 {
@@ -80,7 +80,7 @@
 
                 @if (_on.Count == 0)
                 {
-                    @Label((L + W - R) / 2, (T + H - B) / 2, "Оберіть хоча б одну техніку ліворуч", "middle")
+                    @Label((PadL + W - R) / 2, (T + H - B) / 2, L["Оберіть хоча б одну техніку ліворуч"], "middle")
                 }
                 else if (_stacked)
                 {
@@ -113,7 +113,7 @@
                     {
                         var v = S(band.Code)[h];
                         acc += v;
-                        <circle cx="@F(X(h))" cy="@F(Y(_stacked ? acc : v))" r="4" fill="#0A0A0A" stroke="@band.Color" stroke-width="2" />
+                        <circle cx="@F(X(h))" cy="@F(Y(_stacked ? acc : v))" r="4" fill="var(--pz-bg)" stroke="@band.Color" stroke-width="2" />
                     }
                 }
 
@@ -131,12 +131,12 @@
                 <div class="pz-tc-tip" style="@TipPosition(hv)">
                     <div class="pz-tc-tip-head">
                         <b class="pz-mono">@View[hv].Day.ToString("dd.MM.yyyy")</b>
-                        <span class="pz-dim">@(_smooth ? "середнє за 7 дн." : "усього") <b class="pz-mono">@N(rows.Sum(r => r.v))</b></span>
+                        <span class="pz-dim">@(_smooth ? L["середнє за 7 дн."] : L["усього"]) <b class="pz-mono">@N(rows.Sum(r => r.v))</b></span>
                     </div>
                     @foreach (var (b, v) in rows)
                     {
                         <div class="pz-tc-tip-row @(v < 0.05 ? "zero" : "")" style="--c:@b.Color">
-                            <i class="pz-swatch on"></i><span>@Technique.Get(b.Code).Name</span><b class="pz-mono">@N(v)</b>
+                            <i class="pz-swatch on"></i><span>@(L[Technique.Get(b.Code).Name])</span><b class="pz-mono">@N(v)</b>
                         </div>
                     }
                 </div>
@@ -148,7 +148,7 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> Data { get; set; } = default!;
 
-    private const double W = 900, H = 320, L = 40, R = 12, T = 12, B = 28;
+    private const double W = 900, H = 320, PadL = 40, R = 12, T = 12, B = 28;
 
     private readonly HashSet<string> _on = Spectrum.Bands.Select(b => b.Code).ToHashSet();
     private int _days = 30;
@@ -158,7 +158,7 @@
     private string? _focus;
 
     private IReadOnlyList<(DateOnly Day, IReadOnlyDictionary<string, int> Counts)> View => Data.Skip(Math.Max(0, Data.Count - _days)).ToList();
-    private double Step => (W - L - R) / Math.Max(View.Count - 1, 1);
+    private double Step => (W - PadL - R) / Math.Max(View.Count - 1, 1);
     private IEnumerable<int> Ticks => Enumerable.Range(0, View.Count).Where(i => i % Math.Max(1, View.Count / 6) == 0 || i == View.Count - 1).Distinct();
 
     /// <summary>Верхня межа осі: максимум лінії або максимум стосу — з округленням до «гарного» числа.</summary>
@@ -172,7 +172,7 @@
         }
     }
 
-    private double X(int i) => L + i * Step;
+    private double X(int i) => PadL + i * Step;
     private double Y(double v) => (H - B) - v / Max * (H - B - T);
     private bool Dim(string code) => _focus is not null && _focus != code;
     private int Total(string code) => View.Sum(d => d.Counts.GetValueOrDefault(code));

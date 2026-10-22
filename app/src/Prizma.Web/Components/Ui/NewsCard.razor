@@ -5,7 +5,7 @@
 
 <a class="pz-ncard" href="@($"news/{News.Id}")">
     <div class="pz-ncard-meta">
-        <span class="pz-news-src">@Data.Source(News.SourceHandle).Source.Title</span>
+        <span class="pz-news-src">@(L[Data.Source(News.SourceHandle).Source.Title])</span>
         <span class="pz-mono pz-dim">@News.Date.ToString("dd.MM.yyyy · HH:mm")</span>
         <RiskBadge Risk="News.Analysis.Risk" />
     </div>
@@ -13,19 +13,19 @@
     {
         <img class="pz-ncard-img" src="@url" alt="" loading="lazy" />
     }
-    <div class="pz-ncard-title">@News.Title</div>
+    <div class="pz-ncard-title"><TrTitle Key="@News.Id" Text="@News.Title" /></div>
     <div class="pz-ncard-tech">
         @foreach (var t in News.Analysis.Detected)
         {
-            <span style="--c:@Spectrum.Color(t.Code)"><i class="pz-swatch on"></i>@Technique.Get(t.Code).Name</span>
+            <span style="--c:@Spectrum.Color(t.Code)"><i class="pz-swatch on"></i>@(L[Technique.Get(t.Code).Name])</span>
         }
         @if (!News.Analysis.Detected.Any())
         {
-            <span class="pz-dim">технік не виявлено</span>
+            <span class="pz-dim">@L["технік не виявлено"]</span>
         }
         @if (News.Photo is not null)
         {
-            <span class="pz-ncard-photo"><MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" />фото з ознаками</span>
+            <span class="pz-ncard-photo"><MudIcon Icon="@Icons.Material.Outlined.Image" Size="Size.Small" />@L["фото з ознаками"]</span>
         }
     </div>
 </a>

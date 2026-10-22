@@ -9,32 +9,32 @@
 
 @if (_a is null)
 {
-    <div class="pz-page"><p class="pz-dim">Мішень не знайдено. <a class="pz-link" href="politics">До політичної аналітики</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Мішень не знайдено."] <a class="pz-link" href="politics">@L["До політичної аналітики"]</a></p></div>
     return;
 }
 
-<PageTitle>@_a.Name — політична аналітика — ПРИЗМА</PageTitle>
+<PageTitle>@(L[_a.Name]) @L["— політична аналітика — ПРИЗМА"]</PageTitle>
 
 <div class="pz-page">
-    <div class="pz-crumbs"><a href="politics">Політична аналітика</a> / <span>Мішень</span></div>
+    <div class="pz-crumbs"><a href="politics">@L["Політична аналітика"]</a> / <span>@L["Мішень"]</span></div>
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">@_a.Code · мішень · @_a.Examples</div>
-            <h1 class="pz-h1">@_a.Name</h1>
+            <div class="pz-label">@_a.Code @L["· мішень ·"] @(L[_a.Examples])</div>
+            <h1 class="pz-h1">@(L[_a.Name])</h1>
         </div>
     </header>
     <PageIntro Key="actor" />
 
     <div class="pz-pol-kpi">
-        <div><span class="pz-label">Згадок як мішені</span><b class="pz-mono">@_total.N.ToString("N0")</b><span class="pz-dim pz-small">за 30 днів</span></div>
-        <div><span class="pz-label">Негатив</span><b class="pz-mono" style="color:#FF8A6E">@_total.NegShare.ToString("P0")</b><span class="pz-dim pz-small">@_total.Neg згадок</span></div>
-        <div><span class="pz-label">Нейтрально</span><b class="pz-mono">@((_total.N == 0 ? 0 : _total.Neu / (double)_total.N).ToString("P0"))</b></div>
-        <div><span class="pz-label">Позитив</span><b class="pz-mono" style="color:#7BD88F">@_total.PosShare.ToString("P0")</b><span class="pz-dim pz-small">@_total.Pos згадок</span></div>
+        <div><span class="pz-label">@L["Згадок як мішені"]</span><b class="pz-mono">@_total.N.ToString("N0")</b><span class="pz-dim pz-small">@L["за 30 днів"]</span></div>
+        <div><span class="pz-label">@L["Негатив"]</span><b class="pz-mono" style="color:var(--pz-red-text)">@_total.NegShare.ToString("P0")</b><span class="pz-dim pz-small">@_total.Neg @L["згадок"]</span></div>
+        <div><span class="pz-label">@L["Нейтрально"]</span><b class="pz-mono">@((_total.N == 0 ? 0 : _total.Neu / (double)_total.N).ToString("P0"))</b></div>
+        <div><span class="pz-label">@L["Позитив"]</span><b class="pz-mono" style="color:#7BD88F">@_total.PosShare.ToString("P0")</b><span class="pz-dim pz-small">@_total.Pos @L["згадок"]</span></div>
     </div>
 
     <section class="pz-block">
-        <header class="pz-panel-head"><span class="pz-label">Частка негативних згадок по днях · за групами джерел</span></header>
-        <svg viewBox="0 0 900 220" class="pz-tc-svg" role="img" aria-label="Тон щодо мішені в часі">
+        <header class="pz-panel-head"><span class="pz-label">@L["Частка негативних згадок по днях · за групами джерел"]</span></header>
+        <svg viewBox="0 0 900 220" class="pz-tc-svg" role="img" aria-label="@L["Тон щодо мішені в часі"]">
             @for (var g = 0; g <= 4; g++)
             {
                 var y = 200 - g * 45;
@@ -54,33 +54,33 @@
         <div class="pz-legend">
             @foreach (var g in PoliticsStats.Groups)
             {
-                <span style="--c:@PoliticsStats.GroupColor(g)"><i class="pz-swatch on"></i>@PoliticsStats.GroupName(g) (@_byGroup[g].N згадок, негатив @_byGroup[g].NegShare.ToString("P0"))</span>
+                <span style="--c:@PoliticsStats.GroupColor(g)"><i class="pz-swatch on"></i>@(L[PoliticsStats.GroupName(g)]) (@_byGroup[g].N @L["згадок, негатив"] @_byGroup[g].NegShare.ToString("P0"))</span>
             }
         </div>
-        <p class="pz-note">Точка дня — лише коли згадок у групі ≥ 3; лінія з пропусками означає дні з малою кількістю даних.</p>
+        <p class="pz-note">@L["Точка дня — лише коли згадок у групі ≥ 3; лінія з пропусками означає дні з малою кількістю даних."]</p>
     </section>
 
     <div class="pz-two">
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Найновіші пости з негативом щодо мішені</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Найновіші пости з негативом щодо мішені"]</span></header>
             @foreach (var n in _neg.Take(_shown)) { <NewsRow News="n" /> }
-            @if (_neg.Count == 0) { <p class="pz-dim">Немає.</p> }
+            @if (_neg.Count == 0) { <p class="pz-dim">@L["Немає."]</p> }
             @if (_neg.Count > _shown)
             {
-                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 20">Показати ще (@(_neg.Count - _shown))</MudButton></div>
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 20">@L["Показати ще ("]@(_neg.Count - _shown))</MudButton></div>
             }
         </section>
         <aside class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Канали · частка негативу</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Канали · частка негативу"]</span></header>
             @foreach (var (s, t) in _channels)
             {
                 <a class="pz-pol-chan" href="@($"sources/{s.Source.Handle}")">
-                    <span><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(s.Source.Group)"></i>@s.Source.Title</span>
+                    <span><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(s.Source.Group)"></i>@(L[s.Source.Title])</span>
                     <span class="pz-pol-bar"><span class="neg" style="width:@Pct(t.NegShare)"></span><span class="pos" style="width:@Pct(t.PosShare)"></span></span>
                     <span class="pz-mono">@t.NegShare.ToString("P0") <span class="pz-dim pz-small">n=@t.N</span></span>
                 </a>
             }
-            <p class="pz-note">Лише канали з ≥ @PoliticsStats.MinMentions згадками.</p>
+            <p class="pz-note">@L["Лише канали з ≥"] @PoliticsStats.MinMentions @L["згадками."]</p>
         </aside>
     </div>
 </div>

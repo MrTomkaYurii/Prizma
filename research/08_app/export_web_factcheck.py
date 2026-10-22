@@ -87,6 +87,7 @@ def assign_article_topics(dst: sqlite3.Connection, threshold: float, margin_h: f
     best, sim = assign(E, arts.date, np.stack([cent[t] for t in topics.id]), topics.start, topics.end, margin_h)
     ok = sim >= threshold
     tid = topics.id.to_numpy()
+    dst.execute("CREATE INDEX IF NOT EXISTS ix_news_id ON news(id)")  # інакше UPDATE за id — повний перегляд таблиці
     dst.execute("UPDATE news SET topic_id = NULL WHERE kind = 'web'")
     dst.executemany("UPDATE news SET topic_id = ? WHERE id = ?", [(tid[b], i) for i, b, o in zip(arts.id, best, ok) if o])
     res = {"articles_in_window": len(arts), "assigned": int(ok.sum()), "topics_with_articles": int(len(set(best[ok]))),
@@ -154,6 +155,8 @@ def add_article_targets(dst: sqlite3.Connection, tag: str, narratives: str = "no
     acts = [f"A{i}" for i in range(1, 11)]
     cols = ", ".join(f"{a}_{s}" for a in acts for s in ("none", "neg", "neu", "pos"))
     sc = {(r[0], r[1]): r[2:] for r in an.execute(f"SELECT channel, msg_id, relevant_p, {cols} FROM article_target_scores WHERE model = ?", (tag,))}
+    # без індексу кожен UPDATE ... WHERE id = ? переглядає всю таблицю (86 тис. × 115 тис. рядків — години); з індексом — секунди
+    dst.execute("CREATE INDEX IF NOT EXISTS ix_news_id ON news(id)")
     upd, miss = [], 0
     for nid, ch, mid in dst.execute("SELECT id, channel, msg_id FROM news WHERE kind = 'web'").fetchall():
         r = sc.get((ch, int(mid)))

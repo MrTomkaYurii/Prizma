@@ -23,13 +23,13 @@
     </svg>
     @if (ShowAxis && Data.Count > 1)
     {
-        <div class="pz-spark-axis pz-mono"><span>@Data[0].Day.ToString("dd.MM")</span><span>макс. @max на день</span><span>@Data[^1].Day.ToString("dd.MM")</span></div>
+        <div class="pz-spark-axis pz-mono"><span>@Data[0].Day.ToString("dd.MM")</span><span>@L["макс."] @max @L["на день"]</span><span>@Data[^1].Day.ToString("dd.MM")</span></div>
     }
 </div>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<(DateOnly Day, int Count)> Data { get; set; } = default!;
-    [Parameter] public string Color { get; set; } = "#FFD400";
+    [Parameter] public string Color { get; set; } = "var(--pz-accent-line)";
     [Parameter] public int Height { get; set; } = 60;
     [Parameter] public bool ShowAxis { get; set; }
 

@@ -8,12 +8,16 @@
   3. Результати дописуються в таблицю `news` бази застосунку з часом надходження `ingested_at`.
 Повільний цикл (раз на interval): фото, кольори фрагментів, живі теми постів; після тем — теми статей сайтів
 (якщо працює цикл сайтів prizma.service.web_live: номери живих тем можуть змінитися).
+Переклад у потоці (якщо переданий `mt` — prizma.service.translate.StreamQueue): заголовки й тексти нових постів —
+одразу після запису, назви тем і свіжі новини — у повільному циклі. Переклад лише прогріває кеш речень
+(translations.sqlite), тож стрічки й новини в режимі EN відкриваються без очікування моделі; оцінки — за оригіналом.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import sqlite3
+from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -30,17 +34,28 @@ def newest_app_db() -> Path:
     return dbs[-1]
 
 
+def _brief(r) -> dict:
+    """Короткий опис поста для живого монітора: id, канал, дата, перший рядок тексту."""
+    c, m, d, t = r[0], r[1], r[2], r[3] or ""
+    first = next((x.strip() for x in t.splitlines() if x.strip()), "")
+    return {"id": f"{c}/{m}", "channel": c, "date": d, "title": first[:110]}
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class LivePipeline:
     def __init__(self, models, app_db: Path, interval: int = 300, max_age_h: int = 48, collect: bool = True, log=print,
-                 topics=None, poll: int = 60, web=None):
+                 topics=None, poll: int = 60, web=None, mt=None):
         self.topics, self.poll, self.web = topics, poll, web
+        self.mt = mt  # StreamQueue: переклад англійською в потоці (EN-інтерфейс); None — вимкнено
         self.models, self.app_db, self.interval, self.max_age_h, self.collect, self.log = models, app_db, interval, max_age_h, collect, log
         self.status = {"app_db": str(app_db), "cycles": 0, "last_cycle": None, "last_collect": None, "last_new": 0,
                        "total_new": 0, "collect_ok": None, "error": None}
+        # реальний процес для сторінки «Наживо» (GET /live/feed): що надійшло, черга, пачка на GPU з етапом, що збережено
+        self.feed = {"queue_total": 0, "queue": [], "batch": None, "arrived": deque(maxlen=40), "saved": deque(maxlen=40)}
+        self._seen: set[str] = set()
         con = sqlite3.connect(app_db)
         con.execute("PRAGMA journal_mode=WAL")  # застосунок читає, поки ми пишемо
         cols = {r[1] for r in con.execute("PRAGMA table_info(news)")}
@@ -73,13 +88,46 @@ class LivePipeline:
             self.status["collect_ok"] = await self._collect()
             self.status["last_collect"] = _now()
         new = self._pending()
-        if new:
-            res = await asyncio.to_thread(self.models.analyze, [t for _, _, _, t, _ in new])
-            photos = await asyncio.to_thread(self._photos, new)
-            self._write(new, res, photos)
+        now = _now()
+        for r in new:  # «надійшло»: уперше побачили пост, що чекає на моделі
+            k = f"{r[0]}/{r[1]}"
+            if k not in self._seen:
+                self._seen.add(k)
+                self.feed["arrived"].appendleft({**_brief(r), "at": now})
+        self.feed["queue"] = [_brief(r) for r in new]
+        # пачками по CHUNK: кожна пачка одразу йде в базу (пости з'являються в застосунку поступово, а не після
+        # всіх 600), а в status — хід циклу «розібрано X з N» для монітора; між пачками GPU-замок вільний
+        CHUNK = 32
+        for b in range(0, len(new), CHUNK):
+            part = new[b:b + CHUNK]
+            self.status["analyzing"] = f"{b}/{len(new)}"
+            self.feed["queue"] = [_brief(r) for r in new[b + CHUNK:]]
+            batch = {"items": [_brief(r) for r in part], "stage": "wait_gpu", "started": _now(), "stage_at": _now(),
+                     "done": b, "of": len(new)}
+            self.feed["batch"] = batch
+
+            def on_stage(name, batch=batch):
+                batch["stage"], batch["stage_at"] = name, _now()
+
+            res = await asyncio.to_thread(self.models.analyze, [t for _, _, _, t, _ in part], "post", on_stage)
+            on_stage("spectrum")  # результати моделей готові: техніки, фрагменти, мішені → фото
+            batch["results"] = [{"id": f"{c}/{m}", "detected": r["detected"], "k1": round(r["k1"], 3)}
+                                for (c, m, *_), r in zip(part, res)]
+            photos = await asyncio.to_thread(self._photos, part)
+            on_stage("saving")
+            self._write(part, res, photos)
+            saved_at = _now()
+            for x, r in zip(batch["items"], res):
+                self.feed["saved"].appendleft({**x, "detected": r["detected"], "k1": round(r["k1"], 3), "at": saved_at})
+            self.feed["batch"] = None
             self.status["last_new_at"] = _now()
-        self.status.update(cycles=self.status["cycles"] + 1, last_cycle=_now(), last_new=len(new),
-                           total_new=self.status["total_new"] + len(new))
+            self.status["total_new"] = self.status["total_new"] + len(part)
+            if self.mt is not None:
+                from prizma.service.translate import title_of
+                self.mt.add([title_of(t) for _, _, _, t, _ in part], [t for _, _, _, t, _ in part])
+        self.status.pop("analyzing", None)
+        self.feed["queue"] = []
+        self.status.update(cycles=self.status["cycles"] + 1, last_cycle=_now(), last_new=len(new))
         if new:
             self.log(f"[live] нових постів {len(new)}")
 
@@ -97,7 +145,23 @@ class LivePipeline:
             self.status["topics"] = await asyncio.to_thread(self._topics_locked)
             if self.web is not None and not self.web.status["running"]:
                 self.status["article_topics"] = await asyncio.to_thread(self.web.assign_topics)
+        if self.mt is not None:
+            await asyncio.to_thread(self._warm_recent)
         self.status["last_slow"] = _now()
+
+    def _warm_recent(self, limit: int = 400) -> None:
+        """У чергу перекладу: назви тем (ключові слова — ні: без контексту NLLB їх спотворює) і найсвіжіші новини (зокрема статті сайтів і пости до запуску сервісу);
+        уже перекладені речення беруться з кешу й моделі не чіпають."""
+        from prizma.service.translate import title_of
+        since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
+        con = sqlite3.connect(self.app_db)
+        cols = {r[1] for r in con.execute("PRAGMA table_info(news)")}
+        art = "kind, title" if {"kind", "title"} <= cols else "NULL, NULL"
+        rows = con.execute(f"SELECT text, {art} FROM news WHERE date >= ? ORDER BY date DESC LIMIT ?", (since, limit)).fetchall()
+        topics = [t for (t,) in con.execute("SELECT title FROM topics WHERE title IS NOT NULL")]
+        con.close()
+        news = [tt if k == "web" and tt else title_of(t or "") for t, k, tt in rows]
+        self.mt.add(topics + news, [t for t, _, _ in rows if t])
 
     def _topics_locked(self) -> dict:
         with self.models.lock:  # GPU спільний з моделями аналізу
@@ -158,6 +222,13 @@ class LivePipeline:
         con.commit()
         self.status["photos_backfilled"] = self.status.get("photos_backfilled", 0) + n
 
+    def feed_snapshot(self) -> dict:
+        f = self.feed
+        b = f["batch"]
+        return {"now": _now(), "queue_total": f["queue_total"], "queue_n": len(f["queue"]), "queue": f["queue"][:12],
+                "batch": dict(b) if b else None, "arrived": list(f["arrived"])[:20], "saved": list(f["saved"])[:20],
+                "last_collect": self.status.get("last_collect"), "next_fast": self.status.get("next_fast")}
+
     def _pending(self) -> list[tuple]:
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
         app = sqlite3.connect(self.app_db)
@@ -169,7 +240,9 @@ class LivePipeline:
                           "ORDER BY date DESC", (since,)).fetchall()
         pc.close()
         # спершу найновіші (живий потік), решта — у наступних циклах; не більше 600 за цикл
-        return [r for r in rows if f"{r[0]}/{r[1]}" not in have and r[0] in known][:600]
+        todo = [r for r in rows if f"{r[0]}/{r[1]}" not in have and r[0] in known]
+        self.feed["queue_total"] = len(todo)
+        return todo[:600]
 
     _H: "np.ndarray | None" = None   # PDQ усіх фото (по 32 байти), для пошуку повторів
     _H_meta: list = []

@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddMudServices();
+Prizma.Web.Demo.I18n.Load(builder.Environment.ContentRootPath);  // переклади інтерфейсу: i18n/en.json
 
 var prizmaHome = Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma";
 var mediaDir = Path.Combine(prizmaHome, "data", "telegram", "media");
@@ -31,6 +32,10 @@ builder.Services.AddScoped<Prizma.Web.Demo.DraftCollections>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftUser>();
 builder.Services.AddScoped<Prizma.Web.Demo.PeriodState>();
 builder.Services.AddScoped<Prizma.Web.Demo.UiMode>();  // режим «Простий / Аналітик»
+builder.Services.AddScoped<Prizma.Web.Demo.UiTheme>(); // тема «Темна / Світла»
+builder.Services.AddScoped<Prizma.Web.Demo.UiLang>();  // мова інтерфейсу UA / EN
+builder.Services.AddSingleton<Prizma.Web.Demo.ContentTranslations>();
+builder.Services.AddSingleton<Prizma.Web.Demo.TechniqueLocalizations>(); // підсвітка за техніками на вимогу // переклад новин на вимогу (EN)
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftComments>();
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftSourceQueue>();
 builder.Services.AddScoped<Prizma.Web.Demo.DraftNotifications>();
@@ -46,6 +51,14 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+// Культура запиту (дати, числа) — з cookie pz_lang: uk-UA типово, en-US для англійської
+var localization = new RequestLocalizationOptions()
+    .SetDefaultCulture("uk-UA").AddSupportedCultures("uk-UA", "en-US").AddSupportedUICultures("uk-UA", "en-US");
+localization.RequestCultureProviders.Insert(0, new Microsoft.AspNetCore.Localization.CustomRequestCultureProvider(ctx =>
+    Task.FromResult<Microsoft.AspNetCore.Localization.ProviderCultureResult?>(
+        new(ctx.Request.Cookies[Prizma.Web.Demo.UiLang.Cookie] == Prizma.Web.Demo.UiLang.EnCode ? "en-US" : "uk-UA"))));
+app.UseRequestLocalization(localization);
+
 app.UseAntiforgery();
 
 app.MapStaticAssets();
@@ -56,6 +69,8 @@ if (Directory.Exists(mediaDir))  // фото постів Telegram (лише ч�
         RequestPath = "/media",
         OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "public,max-age=86400",
     });
+if (app.Environment.IsDevelopment())  // написи без англійського перекладу (для дописування i18n/en.json)
+    app.MapGet("/dev/i18n-missing", () => Results.Text(string.Join("\n", Prizma.Web.Demo.I18n.Missing.Keys.Order())));
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

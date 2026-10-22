@@ -1,0 +1,9 @@
+{
+ "run": "claim_xenc_scores_v1",
+ "model_run": "claim_xenc_v1",
+ "threshold": 0.4154,
+ "candidates": 26820,
+ "above_threshold": 224,
+ "above_and_rule": 20,
+ "minutes": 1.1
+}

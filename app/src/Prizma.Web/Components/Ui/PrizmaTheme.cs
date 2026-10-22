@@ -35,6 +35,29 @@ public static class PrizmaTheme
             Success = "#7BD88F",
             Info = "#8AB4F8",
         },
+        // Світла тема: жовтий лишається для заливок (кнопки, активні вкладки) з чорним текстом
+        PaletteLight = new PaletteLight
+        {
+            Primary = Yellow,
+            PrimaryContrastText = Black,
+            Secondary = "#141414",
+            Background = "#F7F7F3",
+            BackgroundGray = "#EFEFE9",
+            Surface = "#FFFFFF",
+            DrawerBackground = "#F7F7F3",
+            AppbarBackground = "rgba(247,247,243,0.88)",
+            AppbarText = "#141414",
+            TextPrimary = "#141414",
+            TextSecondary = "#5E5E58",
+            ActionDefault = "#5E5E58",
+            LinesDefault = "#E2E2DA",
+            LinesInputs = "#D0D0C6",
+            Divider = "#E2E2DA",
+            Warning = "#8A6400",
+            Error = "#C0391B",
+            Success = "#17884A",
+            Info = "#2F6BD0",
+        },
         Typography = new Typography
         {
             Default = new DefaultTypography { FontFamily = Body, LetterSpacing = "0" },

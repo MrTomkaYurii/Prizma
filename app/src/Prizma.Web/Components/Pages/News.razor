@@ -3,20 +3,22 @@
 @inject DraftData Data
 @inject DraftCollections Sets
 @inject UiMode Mode
+@inject ContentTranslations Tr
+@inject TechniqueLocalizations Loc
 @implements IDisposable
 
 @if (_news is null)
 {
-    <div class="pz-page"><p class="pz-dim">Новину не знайдено. <a class="pz-link" href="">До тем</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Новину не знайдено."] <a class="pz-link" href="">@L["До тем"]</a></p></div>
     return;
 }
 
-<PageTitle>@_news.Title — ПРИЗМА</PageTitle>
-<ShareMeta Title="@($"{_news.Title} — ПРИЗМА")" Description="@ShareText" />
+<PageTitle>@(ShowTranslation && _tr is not null ? _tr.Title : _news.Title) @L["— ПРИЗМА"]</PageTitle>
+<ShareMeta Title="@(L.F("{0} — ПРИЗМА", _news.Title))" Description="@ShareText" />
 
 <div class="pz-page">
     <nav class="pz-crumbs">
-        <a href="">Теми</a> / @if (_topic is not null) { <a href="@($"topics/{_topic.Id}")">@_topic.Title</a> <text> / </text> } else { <a href="@($"sources/{_news.SourceHandle}")">@_source?.Source.Title</a> <text> / </text> }<span>Новина</span>
+        <a href="">@L["Теми"]</a> / @if (_topic is not null) { <a href="@($"topics/{_topic.Id}")">@(L[_topic.Title])</a> <text> / </text> } else { <a href="@($"sources/{_news.SourceHandle}")">@_source?.Source.Title</a> <text> / </text> }<span>@L["Новина"]</span>
     </nav>
     <PageIntro Key="news" />
 
@@ -24,49 +26,72 @@
         @* ---- Повний текст з підсвіткою ---- *@
         <article class="pz-article">
             <div class="pz-article-meta">
-                <a class="pz-news-src" href="@($"sources/{_source!.Source.Handle}")">@_source.Source.Title</a>
+                <a class="pz-news-src" href="@($"sources/{_source!.Source.Handle}")">@(L[_source.Source.Title])</a>
                 @if (_news.IsArticle)
                 {
-                    <span class="pz-mono pz-dim">Стаття · @_news.Date.ToString("dd.MM.yyyy HH:mm")</span>
+                    <span class="pz-mono pz-dim">@L["Стаття ·"] @_news.Date.ToString("dd.MM.yyyy HH:mm")</span>
                     @if (_news.Url is { } src)
                     {
-                        <a class="pz-link pz-small" href="@src" target="_blank" rel="noopener">оригінал статті ↗</a>
+                        <a class="pz-link pz-small" href="@src" target="_blank" rel="noopener">@L["оригінал статті ↗"]</a>
                     }
                 }
                 else
                 {
-                    <span class="pz-mono pz-dim">@_news.Date.ToString("dd.MM.yyyy HH:mm") · @_news.Views.ToString("N0") переглядів</span>
+                    <span class="pz-mono pz-dim">@_news.Date.ToString("dd.MM.yyyy HH:mm") · @_news.Views.ToString("N0") @L["переглядів"]</span>
                 }
             </div>
-            <h1 class="pz-h1 pz-article-title">@_news.Title</h1>
+            <h1 class="pz-h1 pz-article-title">@(ShowTranslation && _tr is not null ? _tr.Title : _news.Title)</h1>
+            @if (L.En)
+            {
+                <div class="pz-mt-bar">
+                    <span class="pz-mt-note">
+                        @if (_trFailed) { @L["Сервіс перекладу недоступний — показано оригінал."] }
+                        else if (_tr is null) { @L["Перекладаю…"] }
+                        else if (ShowTranslation) { @L["Машинний переклад (NLLB-200). Оцінки — за оригіналом; підсвітку перенесено на речення перекладу наближено."] }
+                        else { @L["Оригінал з підсвіткою фраз."] }
+                    </span>
+                    <div class="pz-seg pz-seg-sm" role="group" aria-label="@L["Мова тексту"]">
+                        <button class="@(ShowTranslation ? "on" : "")" disabled="@(_tr is null)" @onclick="() => _original = false">English</button>
+                        <button class="@(ShowTranslation ? "" : "on")" @onclick="() => _original = true">@L["Оригінал"]</button>
+                    </div>
+                </div>
+            }
             @if (_news.IsArticle)
             {
                 <div class="pz-note pz-preliminary">
-                    Статтю оцінено по абзацах окремою моделлю для статей сайтів: її довчили на 1 000 розмічених абзацах, тож вона
-                    не вважає маніпуляцією цитати й аналітику. Підсвітку фраз робить та сама модель, що й для постів. Політичний шар
-                    для статей поки не показуємо.
+                    @L["Статтю оцінено по абзацах окремою моделлю для статей сайтів: її довчили на 1 000 розмічених абзацах, тож вона"]
+                    @L["не вважає маніпуляцією цитати й аналітику. Підсвітку фраз робить та сама модель, що й для постів. Політичний шар"]
+                    @L["для статей поки не показуємо."]
                 </div>
             }
             @if (!string.IsNullOrEmpty(_news.Analysis.Explanation))
             {
-                <p class="pz-summary-line"><b>Коротко:</b> @_news.Analysis.Explanation<InfoTip Term="fragment" /></p>
+                <p class="pz-summary-line"><b>@L["Коротко:"]</b> @Explain.For(_news.Analysis, L)<InfoTip Term="fragment" /></p>
             }
-            <HighlightedText Analysis="_news.Analysis" Large="true" />
+            @if (_locLoading) { <div class="pz-loc-note pz-mono">@L["уточнюю підсвітку за техніками…"]</div> }
+            @if (ShowTranslation && _tr is not null)
+            {
+                <div lang="en"><HighlightedText Analysis="TrShown" Large="true" /></div>
+            }
+            else
+            {
+                <HighlightedText Analysis="Shown" Large="true" />
+            }
 
             <div class="pz-actions">
                 <MudButton Variant="@(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? Variant.Filled : Variant.Outlined)" Color="Color.Primary"
                            StartIcon="@(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? Icons.Material.Filled.Bookmark : Icons.Material.Outlined.BookmarkBorder)"
                            OnClick="() => Sets.Toggle(DraftCollections.Bookmarks, _news.Id)">
-                    @(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? "У закладках" : "В закладки")
+                    @(Sets.IsIn(DraftCollections.Bookmarks, _news.Id) ? L["У закладках"] : L["В закладки"])
                 </MudButton>
-                <MudMenu Label="До добірки" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PlaylistAdd" Dense="true">
+                <MudMenu Label="@L["До добірки"]" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.PlaylistAdd" Dense="true">
                     @foreach (var name in Sets.Names.Where(n => n != DraftCollections.Bookmarks))
                     {
                         <MudMenuItem OnClick="() => Sets.Toggle(name, _news.Id)">
                             @(Sets.IsIn(name, _news.Id) ? "✓ " : "")@name
                         </MudMenuItem>
                     }
-                    <MudMenuItem Href="me/collections">Нова добірка…</MudMenuItem>
+                    <MudMenuItem Href="me/collections">@L["Нова добірка…"]</MudMenuItem>
                 </MudMenu>
                 <ShareBar Path="@($"news/{_news.Id}")" Text="@ShareText" />
             </div>
@@ -84,16 +109,16 @@
                 <ChildContent><SpectrumBars Analysis="_news.Analysis" Compact="true" /></ChildContent>
                 <Else>
                     <div class="pz-side-block">
-                        <div class="pz-label">Знайдені прийоми<InfoTip Term="technique" /></div>
+                        <div class="pz-label">@L["Знайдені прийоми"]<InfoTip Term="technique" /></div>
                         @if (!_news.Analysis.Detected.Any())
                         {
-                            <div class="pz-dim pz-small" style="margin-top:6px">Прийомів маніпуляції не знайдено.</div>
+                            <div class="pz-dim pz-small" style="margin-top:6px">@L["Прийомів маніпуляції не знайдено."]</div>
                         }
-                        @foreach (var t in _news.Analysis.Detected)
+                        @foreach (var t in Shown.Detected)
                         {
                             <a class="pz-simple-tech" href="@($"techniques/{t.Code}")" style="--c:@Spectrum.Color(t.Code)">
-                                <i class="pz-swatch on"></i>@Prizma.Domain.Catalog.Technique.Get(t.Code).Name
-                                <span class="pz-dim pz-small">@(t.Probability >= 0.7 ? "чітко" : "ймовірно")</span>
+                                <i class="pz-swatch on"></i>@(L[Prizma.Domain.Catalog.Technique.Get(t.Code).Name])
+                                <span class="pz-dim pz-small">@(t.Probability >= 0.7 ? L["чітко"] : L["ймовірно"]) · @(t.Evidence.Count > 0 ? L.F("позначено місць: {0}", t.Evidence.Count) : L["у тексті загалом"])</span>
                             </a>
                         }
                     </div>
@@ -106,8 +131,8 @@
                 <AiExplain Analysis="_news.Analysis" />
             </div>
             <a class="pz-side-block pz-src-card" href="@($"sources/{_source.Source.Handle}")">
-                <div class="pz-label">Джерело</div>
-                <div class="pz-src-card-title">@_source.Source.Title</div>
+                <div class="pz-label">@L["Джерело"]</div>
+                <div class="pz-src-card-title">@(L[_source.Source.Title])</div>
                 <SqiMeter Sqi="_source.Sqi" Rated="_source.Rated" SiteBand="@_source.SiteBand" />
             </a>
 
@@ -122,21 +147,21 @@
                     var lagMin = Math.Max(0, (_news.Date - rootPost.Date).TotalMinutes);
                     <div class="pz-side-block">
                         <div class="pz-label" style="display:flex; justify-content:space-between">
-                            <span>Позиція в каскаді події</span>
-                            <a class="pz-link pz-small" href="@($"graph/{_topic.Id}")">дерево каскаду →</a>
+                            <span>@L["Позиція в каскаді події"]</span>
+                            <a class="pz-link pz-small" href="@($"graph/{_topic.Id}")">@L["дерево каскаду →"]</a>
                         </div>
                         <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:8px">
                             <div>
-                                <div class="pz-mono" style="font-size:16px; font-weight:700; color:var(--pz-yellow)">#@(idx + 1) з @topicNews.Count</div>
-                                <div class="pz-dim pz-small">порядок публікації</div>
+                                <div class="pz-mono" style="font-size:16px; font-weight:700; color:var(--pz-accent)">#@(idx + 1) @L["з"] @topicNews.Count</div>
+                                <div class="pz-dim pz-small">@L["порядок публікації"]</div>
                             </div>
                             <div>
-                                <div class="pz-mono" style="font-size:16px; font-weight:700">@(idx == 0 ? "t₀ (старт)" : $"+{lagMin:0} хв")</div>
-                                <div class="pz-dim pz-small">від першоджерела</div>
+                                <div class="pz-mono" style="font-size:16px; font-weight:700">@(idx == 0 ? L["t₀ (старт)"] : L.F("+{0:0} хв", lagMin))</div>
+                                <div class="pz-dim pz-small">@L["від першоджерела"]</div>
                             </div>
                         </div>
                         <div class="pz-dim pz-small" style="margin-top:8px">
-                            Першоджерело сюжету: <b style="color:var(--pz-text)">@rootSrc.Source.Title</b> (@rootPost.Date.ToString("dd.MM HH:mm"))
+                            @L["Першоджерело сюжету:"] <b style="color:var(--pz-text)">@(L[rootSrc.Source.Title])</b> (@rootPost.Date.ToString("dd.MM HH:mm"))
                         </div>
                     </div>
                 }
@@ -145,25 +170,25 @@
             @if (_news.Photo is null && _news.PhotoUrl is { } url)
             {
                 <div class="pz-side-block pz-photo">
-                    <div class="pz-label">Фото поста</div>
-                    <a href="@url" target="_blank" rel="noopener"><img class="pz-photo-img" src="@url" alt="Фото з поста" loading="lazy" /></a>
-                    <div class="pz-dim pz-small">Повторів цього фото в інших постах не знайдено.</div>
+                    <div class="pz-label">@L["Фото поста"]</div>
+                    <a href="@url" target="_blank" rel="noopener"><img class="pz-photo-img" src="@url" alt="@L["Фото з поста"]" loading="lazy" /></a>
+                    <div class="pz-dim pz-small">@L["Повторів цього фото в інших постах не знайдено."]</div>
                 </div>
             }
             @if (_news.Photo is { } photo)
             {
                 <div class="pz-side-block pz-photo">
-                    <div class="pz-label">Фото з ознаками маніпуляції</div>
+                    <div class="pz-label">@L["Фото з ознаками маніпуляції"]</div>
                     @if (_news.PhotoUrl is { } purl)
                     {
-                        <a href="@purl" target="_blank" rel="noopener"><img class="pz-photo-img" src="@purl" alt="Фото з поста" loading="lazy" /></a>
+                        <a href="@purl" target="_blank" rel="noopener"><img class="pz-photo-img" src="@purl" alt="@L["Фото з поста"]" loading="lazy" /></a>
                     }
                     else
                     {
                         <div class="pz-photo-frame"><MudIcon Icon="@Icons.Material.Outlined.Image" /></div>
                     }
-                    <div class="pz-photo-issue">@photo.Issue</div>
-                    <div class="pz-dim pz-small">Уперше з'являлося <b class="pz-mono">@photo.FirstSeen.ToString("dd.MM.yyyy")</b>: @photo.FirstSeenWhere</div>
+                    <div class="pz-photo-issue">@L[photo.Issue]</div>
+                    <div class="pz-dim pz-small">@L["Уперше з'являлося"] <b class="pz-mono">@photo.FirstSeen.ToString("dd.MM.yyyy")</b>: @photo.FirstSeenWhere.Replace(", пост ", L.En ? ", post " : ", пост ")</div>
                 </div>
             }
         </aside>
@@ -188,14 +213,58 @@
     }
 
     private string ShareText => _news is null ? "" :
-        $"ПРИЗМА: рівень ознак маніпуляції — {RiskWord(_news.Analysis.Risk)}, технік: {_news.Analysis.Detected.Count()}";
+        L.F("ПРИЗМА: рівень ознак маніпуляції — {0}, технік: {1}", RiskWord(_news.Analysis.Risk), _news.Analysis.Detected.Count());
 
-    private static string RiskWord(Prizma.Domain.Analysis.RiskLevel r) => r switch
+    private string RiskWord(Prizma.Domain.Analysis.RiskLevel r) => r switch
     {
-        Prizma.Domain.Analysis.RiskLevel.High => "високий",
-        Prizma.Domain.Analysis.RiskLevel.Medium => "помірний",
-        _ => "низький",
+        Prizma.Domain.Analysis.RiskLevel.High => L["високий"],
+        Prizma.Domain.Analysis.RiskLevel.Medium => L["помірний"],
+        _ => L["низький"],
     };
+
+    // Англомовний інтерфейс: текст новини перекладаємо на вимогу (сервіс моделей, NLLB-200; оцінки — за оригіналом)
+    private ContentTranslations.Translated? _tr;
+    private bool _trFailed, _original;
+    private bool ShowTranslation => L.En && !_original && !_trFailed;
+
+    // Підсвітка за техніками — на вимогу: сторінка відкривається з поточною, уточнена (речення кожної техніки) підтягується
+    private Prizma.Domain.Analysis.PostAnalysis? _loc;
+    private bool _locLoading;
+    private Prizma.Domain.Analysis.PostAnalysis Shown => _loc ?? _news!.Analysis;
+    private Prizma.Domain.Analysis.PostAnalysis TrShown =>
+        _tr is { Segments: { } s } ? ContentTranslations.Project(Shown, _tr.Text, s) : _tr!.Analysis;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_news is null) return;
+        var n = _news;
+        _loc = Loc.Cached(n.Id);
+        var locTask = _loc is null ? LoadLocAsync(n) : Task.CompletedTask;
+        if (L.En)
+        {
+            _original = false;
+            _trFailed = false;
+            _tr = Tr.Cached(n.Id);
+            if (_tr is null)
+            {
+                _tr = await Tr.GetAsync(n);
+                if (n == _news) _trFailed = _tr is null;   // поки перекладали, могли відкрити іншу новину
+            }
+        }
+        await locTask;
+    }
+
+    private async Task LoadLocAsync(DraftNews n)
+    {
+        if (!n.Analysis.Detected.Any()) return;
+        _locLoading = true;
+        await InvokeAsync(StateHasChanged);
+        var a = await Loc.GetAsync(n);
+        if (n != _news) return;
+        _loc = a;
+        _locLoading = false;
+        await InvokeAsync(StateHasChanged);
+    }
 
     private void Refresh() => InvokeAsync(StateHasChanged);
     public void Dispose() => Sets.Changed -= Refresh;

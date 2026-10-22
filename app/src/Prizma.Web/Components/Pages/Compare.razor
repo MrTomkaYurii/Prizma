@@ -8,7 +8,7 @@
 @inject NavigationManager Nav
 @inject Prizma.Web.Demo.UiMode Mode
 
-<PageTitle>Порівняння джерел — ПРИЗМА</PageTitle>
+<PageTitle>@L["Порівняння джерел — ПРИЗМА"]</PageTitle>
 
 @{
     var snap = DiffusionGraphStats.Build(Data, Period);
@@ -18,15 +18,15 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">@(Mode.Analyst ? "До 4 джерел поруч · Спектр технік, SQI та роль у каскадах" : "До 4 джерел поруч · надійність, прийоми, хто пише першим")</div>
-            <h1 class="pz-h1">Порівняння джерел</h1>
+            <div class="pz-label">@(Mode.Analyst ? L["До 4 джерел поруч · Спектр технік, SQI та роль у каскадах"] : L["До 4 джерел поруч · надійність, прийоми, хто пише першим"])</div>
+            <h1 class="pz-h1">@L["Порівняння джерел"]</h1>
         </div>
-        <MudSelect T="string" Label="Джерела для порівняння" MultiSelection="true" @bind-SelectedValues="_sel" @bind-SelectedValues:after="Sync"
+        <MudSelect T="string" Label="@L["Джерела для порівняння"]" MultiSelection="true" @bind-SelectedValues="_sel" @bind-SelectedValues:after="Sync"
                    Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field pz-f-src" Style="min-width:min(320px, 100%)"
-                   MultiSelectionTextFunc="@(v => $"Обрано: {v.Count} з 4")">
+                   MultiSelectionTextFunc="@(v => L.F("Обрано: {0} з 4", v.Count))">
             @foreach (var s in Data.Sources)
             {
-                <MudSelectItem T="string" Value="@s.Source.Handle" Disabled="@(_sel.Count >= 4 && !_sel.Contains(s.Source.Handle))">@s.Source.Title</MudSelectItem>
+                <MudSelectItem T="string" Value="@s.Source.Handle" Disabled="@(_sel.Count >= 4 && !_sel.Contains(s.Source.Handle))">@(L[s.Source.Title])</MudSelectItem>
             }
         </MudSelect>
     </header>
@@ -34,17 +34,17 @@
 
     <!-- Швидкі дослідницькі пресети -->
     <div class="pz-graph-toolbar" style="margin-bottom:18px">
-        <span class="pz-mono pz-dim pz-small">Швидкі пресети порівняння:</span>
+        <span class="pz-mono pz-dim pz-small">@L["Швидкі пресети порівняння:"]</span>
         <div class="pz-seg">
-            <button type="button" @onclick="PresetImiVsSbu">ІМІ проти СБУ / РНБО</button>
-            <button type="button" @onclick="PresetTopOriginators">Ядро першоджерел (ІМІ)</button>
-            <button type="button" @onclick="PresetAggregators">Мега-агрегатори vs Ретранслятори</button>
+            <button type="button" @onclick="PresetImiVsSbu">@L["ІМІ проти СБУ / РНБО"]</button>
+            <button type="button" @onclick="PresetTopOriginators">@L["Ядро першоджерел (ІМІ)"]</button>
+            <button type="button" @onclick="PresetAggregators">@L["Мега-агрегатори vs Ретранслятори"]</button>
         </div>
     </div>
 
     @if (Chosen.Count < 2)
     {
-        <div class="pz-nb-empty"><b>Оберіть щонайменше 2 джерела</b><span class="pz-dim">Наприклад, одне з білого списку ІМІ й одне з переліку СБУ / РНБО.</span></div>
+        <div class="pz-nb-empty"><b>@L["Оберіть щонайменше 2 джерела"]</b><span class="pz-dim">@L["Наприклад, одне з білого списку ІМІ й одне з переліку СБУ / РНБО."]</span></div>
     }
     else
     {
@@ -54,49 +54,49 @@
             @foreach (var (s, i) in Chosen.Select((s, i) => (s, i)))
             {
                 <div class="pz-cmp-head" style="--sc:@Palette[i]">
-                    <i class="pz-cmp-dot"></i><a href="@($"sources/{s.Source.Handle}")">@s.Source.Title</a>
+                    <i class="pz-cmp-dot"></i><a href="@($"sources/{s.Source.Handle}")">@(L[s.Source.Title])</a>
                     <GroupTag Group="s.Source.Group" />
                 </div>
             }
 
-            <div class="pz-cmp-k">Індекс якості SQI</div>
+            <div class="pz-cmp-k">@L["Індекс якості SQI"]</div>
             @foreach (var s in Chosen) { <div class="pz-cmp-v"><SqiMeter Sqi="s.Sqi" Rated="s.Rated" SiteBand="@s.SiteBand" Large="true" /></div> }
 
-            <div class="pz-cmp-k">Частка першоджерела (t₀)</div>
+            <div class="pz-cmp-k">@L["Частка першоджерела (t₀)"]</div>
             @foreach (var s in Chosen)
             {
                 var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
                 <div class="pz-cmp-v pz-mono">
-                    <b style="color:var(--pz-yellow); font-size:15px">@(dn?.OriginatorShare.ToString("0.0") ?? "—")%</b>
-                    <span class="pz-dim pz-small" style="margin-left:6px">стартів сюжету</span>
+                    <b style="color:var(--pz-accent); font-size:15px">@(dn?.OriginatorShare.ToString("0.0") ?? "—")%</b>
+                    <span class="pz-dim pz-small" style="margin-left:6px">@L["стартів сюжету"]</span>
                 </div>
             }
 
-            <div class="pz-cmp-k">Медіанна затримка (+Δt)</div>
+            <div class="pz-cmp-k">@L["Медіанна затримка (+Δt)"]</div>
             @foreach (var s in Chosen)
             {
                 var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
                 <div class="pz-cmp-v pz-mono">
-                    <b>+@(dn?.MedianLagMinutes?.ToString("0.0") ?? "—") хв</b>
-                    <span class="pz-dim pz-small" style="margin-left:6px">від першоджерела</span>
+                    <b>+@(dn?.MedianLagMinutes?.ToString("0.0") ?? "—") @L["хв"]</b>
+                    <span class="pz-dim pz-small" style="margin-left:6px">@L["від першоджерела"]</span>
                 </div>
             }
 
-            <div class="pz-cmp-k">Маніпулятивний підхват</div>
+            <div class="pz-cmp-k">@L["Маніпулятивний підхват"]</div>
             @foreach (var s in Chosen)
             {
                 var dn = nodeMap.GetValueOrDefault(s.Source.Handle);
-                <div class="pz-cmp-v pz-mono" style="color:@((dn?.ManipulativePickupShare ?? 0) >= 50 ? "#FF5A36" : "var(--pz-soft)")">
+                <div class="pz-cmp-v pz-mono" style="color:@((dn?.ManipulativePickupShare ?? 0) >= 50 ? "var(--pz-red-text)" : "var(--pz-soft)")">
                     <b>@(dn?.ManipulativePickupShare?.ToString("0.0") ?? "—")%</b>
                 </div>
             }
 
-            <div class="pz-cmp-k">Спектр технік</div>
+            <div class="pz-cmp-k">@L["Спектр технік"]</div>
             @foreach (var s in Chosen) { <div class="pz-cmp-v"><SpectrumStrip Share="DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))" Height="12" /></div> }
 
             @foreach (var band in Spectrum.Bands)
             {
-                <div class="pz-cmp-k pz-cmp-tech" style="--c:@band.Color"><i class="pz-swatch on"></i>@Technique.Get(band.Code).Name</div>
+                <div class="pz-cmp-k pz-cmp-tech" style="--c:@band.Color"><i class="pz-swatch on"></i>@(L[Technique.Get(band.Code).Name])</div>
                 @foreach (var s in Chosen)
                 {
                     var v = DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))[band.Code];
@@ -116,12 +116,12 @@
             .ToList();
         <section class="pz-block">
             <header class="pz-panel-head">
-                <span class="pz-label">Прямі переходи сюжетів між обраними джерелами (A → B у часових каскадах)</span>
-                <a class="pz-link pz-small" href="graph">відкрити повний граф →</a>
+                <span class="pz-label">@L["Прямі переходи сюжетів між обраними джерелами (A → B у часових каскадах)"]</span>
+                <a class="pz-link pz-small" href="graph">@L["відкрити повний граф →"]</a>
             </header>
             @if (pairEdges.Count == 0)
             {
-                <p class="pz-dim pz-small">Прямих каскадних переходів між цією парою в поточному вікні не зафіксовано (вони працюють через посередників-агрегаторів).</p>
+                <p class="pz-dim pz-small">@L["Прямих каскадних переходів між цією парою в поточному вікні не зафіксовано (вони працюють через посередників-агрегаторів)."]</p>
             }
             else
             {
@@ -129,11 +129,11 @@
                     <table class="pz-graph-table">
                         <thead>
                             <tr>
-                                <th>Маршрут запозичення (A → B)</th>
-                                <th class="is-num">Спільних каскадів</th>
-                                <th class="is-num">Медіанний лаг Δt</th>
-                                <th class="is-num">Маніпулятивних</th>
-                                <th class="is-num">Сплески ≤20 хв</th>
+                                <th>@L["Маршрут запозичення (A → B)"]</th>
+                                <th class="is-num">@L["Спільних каскадів"]</th>
+                                <th class="is-num">@L["Медіанний лаг Δt"]</th>
+                                <th class="is-num">@L["Маніпулятивних"]</th>
+                                <th class="is-num">@L["Сплески ≤20 хв"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -143,13 +143,13 @@
                                     <td>
                                         <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(pe.SourceGroup)"></i>
                                         <b>@pe.SourceName</b>
-                                        <span class="pz-mono" style="color:var(--pz-yellow); margin:0 6px">→</span>
+                                        <span class="pz-mono" style="color:var(--pz-accent); margin:0 6px">→</span>
                                         <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(pe.TargetGroup)"></i>
                                         <b>@pe.TargetName</b>
                                     </td>
-                                    <td class="is-num pz-mono" style="color:var(--pz-yellow); font-weight:600">@pe.CascadeCount</td>
-                                    <td class="is-num pz-mono">+@pe.MedianLagMinutes.ToString("0.0") хв</td>
-                                    <td class="is-num pz-mono" style="color:#FF5A36">@pe.ManipulativeCascadeCount</td>
+                                    <td class="is-num pz-mono" style="color:var(--pz-accent); font-weight:600">@pe.CascadeCount</td>
+                                    <td class="is-num pz-mono">+@pe.MedianLagMinutes.ToString("0.0") @L["хв"]</td>
+                                    <td class="is-num pz-mono" style="color:var(--pz-red-text)">@pe.ManipulativeCascadeCount</td>
                                     <td class="is-num pz-mono">@pe.Burst15MinCount</td>
                                 </tr>
                             }
@@ -160,12 +160,12 @@
         </section>
 
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Кількість виявлених технік по днях (усі пости джерела) · 30 днів</span>@if (!Data.IsReal) { <span class="pz-demo">ДЕМО-ДАНІ</span> }</header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Кількість виявлених технік по днях (усі пости джерела) · 30 днів"]</span>@if (!Data.IsReal) { <span class="pz-demo">@L["ДЕМО-ДАНІ"]</span> }</header>
             @{
                 var series = Chosen.Select(s => DraftData.DailyTotal(s)).ToList();
                 var max = Math.Max(4, series.SelectMany(x => x.Select(d => d.Count)).Max());
             }
-            <svg viewBox="0 0 900 220" class="pz-tc-svg" role="img" aria-label="Порівняння динаміки маніпуляцій">
+            <svg viewBox="0 0 900 220" class="pz-tc-svg" role="img" aria-label="@L["Порівняння динаміки маніпуляцій"]">
                 @for (var g = 0; g <= 4; g++)
                 {
                     var y = 200 - g * 45;
@@ -180,7 +180,7 @@
             <div class="pz-legend">
                 @foreach (var (s, i) in Chosen.Select((s, i) => (s, i)))
                 {
-                    <span style="--c:@Palette[i]"><i class="pz-swatch on"></i>@s.Source.Title</span>
+                    <span style="--c:@Palette[i]"><i class="pz-swatch on"></i>@(L[s.Source.Title])</span>
                 }
             </div>
         </section>
@@ -190,7 +190,7 @@
 @code {
     [SupplyParameterFromQuery(Name = "s")] public string? S { get; set; }
 
-    private static readonly string[] Palette = ["#F2F2EC", "#FFD400", "#8AB4F8", "#C9A0FF"];
+    private static readonly string[] Palette = ["var(--pz-text)", "var(--pz-accent-line)", "var(--pz-blue)", "var(--pz-violet)"];
     private IReadOnlyCollection<string> _sel = [];
 
     private List<DraftSource> Chosen => _sel.Select(h => Data.Sources.FirstOrDefault(s => s.Source.Handle == h)).OfType<DraftSource>().Take(4).ToList();

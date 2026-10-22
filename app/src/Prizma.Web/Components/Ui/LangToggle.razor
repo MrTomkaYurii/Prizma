@@ -1,0 +1,6 @@
+@* Перемикач мови інтерфейсу в шапці: UA / EN (тексти постів і статей — мовою оригіналу або машинний переклад). *@
+
+<div class="pz-lang" role="group" aria-label="@L["Мова інтерфейсу"]">
+    <button type="button" class="@(L.En ? "" : "on")" title="Українська" lang="uk" @onclick="() => L.SetAsync(false)">UA</button>
+    <button type="button" class="@(L.En ? "on" : "")" title="English" lang="en" @onclick="() => L.SetAsync(true)">EN</button>
+</div>

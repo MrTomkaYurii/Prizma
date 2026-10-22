@@ -9,7 +9,7 @@
 <div class="pz-fb">
     <button class="pz-fb-toggle" @onclick="() => _open = !_open" aria-expanded="@_open">
         <MudIcon Icon="@Icons.Material.Outlined.FlagCircle" Size="Size.Small" />
-        Модель помилилась?
+        @L["Модель помилилась?"]
         @if (_mine.Count > 0) { <span class="pz-mono pz-hl">@_mine.Count</span> }
         <MudIcon Icon="@(_open ? Icons.Material.Rounded.ExpandLess : Icons.Material.Rounded.ExpandMore)" Size="Size.Small" />
     </button>
@@ -18,46 +18,46 @@
     {
         @if (!User.SignedIn)
         {
-            <p class="pz-dim pz-small"><a class="pz-link" href="login">Увійдіть</a>, щоб позначати помилки моделі.</p>
+            <p class="pz-dim pz-small"><a class="pz-link" href="login">@L["Увійдіть"]</a>@L[", щоб позначати помилки моделі."]</p>
         }
         else
         {
-            <p class="pz-dim pz-small">Ваші позначки допомагають знайти слабкі місця моделей і покращити їх. Позначки перевіряє автор перед використанням.</p>
+            <p class="pz-dim pz-small">@L["Ваші позначки допомагають знайти слабкі місця моделей і покращити їх. Позначки перевіряє автор перед використанням."]</p>
 
-            <div class="pz-label">Знайдено помилково</div>
+            <div class="pz-label">@L["Знайдено помилково"]</div>
             @foreach (var t in Analysis.Detected)
             {
                 var my = _mine.FirstOrDefault(f => f.Technique == t.Code);
                 <div class="pz-fb-row" style="--c:@Spectrum.Color(t.Code)">
-                    <span><i class="pz-swatch on"></i>@Technique.Get(t.Code).Name</span>
+                    <span><i class="pz-swatch on"></i>@(L[Technique.Get(t.Code).Name])</span>
                     @if (my?.Kind == FeedbackKind.FalsePositive)
                     {
-                        <button class="pz-fb-btn on" @onclick="() => Undo(t.Code)">✓ позначено · скасувати</button>
+                        <button class="pz-fb-btn on" @onclick="() => Undo(t.Code)">@L["✓ позначено · скасувати"]</button>
                     }
                     else
                     {
-                        <button class="pz-fb-btn" @onclick="() => Mark(t.Code, FeedbackKind.FalsePositive)">тут цього немає</button>
+                        <button class="pz-fb-btn" @onclick="() => Mark(t.Code, FeedbackKind.FalsePositive)">@L["тут цього немає"]</button>
                     }
                 </div>
             }
-            @if (!Analysis.Detected.Any()) { <p class="pz-dim pz-small">Модель не знайшла технік.</p> }
+            @if (!Analysis.Detected.Any()) { <p class="pz-dim pz-small">@L["Модель не знайшла технік."]</p> }
 
-            <div class="pz-label" style="margin-top:14px">Пропущено техніку</div>
+            <div class="pz-label" style="margin-top:14px">@L["Пропущено техніку"]</div>
             <div class="pz-fb-missed">
-                <MudSelect T="string" @bind-Value="_missed" Placeholder="Яку техніку модель пропустила?" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field" Dense="true">
+                <MudSelect T="string" @bind-Value="_missed" Placeholder="@L["Яку техніку модель пропустила?"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field" Dense="true">
                     @foreach (var t in Technique.All.Where(t => !Analysis.Detected.Any(d => d.Code == t.Code)))
                     {
-                        <MudSelectItem T="string" Value="@t.Code">@t.Name</MudSelectItem>
+                        <MudSelectItem T="string" Value="@t.Code">@(L[t.Name])</MudSelectItem>
                     }
                 </MudSelect>
-                <MudTextField T="string" @bind-Value="_comment" Placeholder="Де саме? (необов'язково)" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field" MaxLength="300" />
-                <MudButton Variant="Variant.Outlined" Disabled="@(_missed is null)" OnClick="() => Mark(_missed!, FeedbackKind.Missed)">Надіслати</MudButton>
+                <MudTextField T="string" @bind-Value="_comment" Placeholder="@L["Де саме? (необов'язково)"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field" MaxLength="300" />
+                <MudButton Variant="Variant.Outlined" Disabled="@(_missed is null)" OnClick="() => Mark(_missed!, FeedbackKind.Missed)">@L["Надіслати"]</MudButton>
             </div>
             @foreach (var f in _mine.Where(f => f.Kind == FeedbackKind.Missed))
             {
                 <div class="pz-fb-row" style="--c:@Spectrum.Color(f.Technique)">
-                    <span><i class="pz-swatch on"></i>пропущено: @Technique.Get(f.Technique).Name</span>
-                    <button class="pz-fb-btn on" @onclick="() => Undo(f.Technique)">скасувати</button>
+                    <span><i class="pz-swatch on"></i>@L["пропущено:"] @(L[Technique.Get(f.Technique).Name])</span>
+                    <button class="pz-fb-btn on" @onclick="() => Undo(f.Technique)">@L["скасувати"]</button>
                 </div>
             }
         }
@@ -79,7 +79,7 @@
         Feedback.Add(NewsId, code, kind, kind == FeedbackKind.Missed ? _comment : null, User.Id, Analysis.ModelVersion);
         (_missed, _comment) = (null, null);
         _mine = Feedback.For(NewsId, User.Id);
-        Snackbar.Add("Дякуємо! Позначку збережено.", Severity.Success);
+        Snackbar.Add(L["Дякуємо! Позначку збережено."], Severity.Success);
     }
 
     private void Undo(string code)

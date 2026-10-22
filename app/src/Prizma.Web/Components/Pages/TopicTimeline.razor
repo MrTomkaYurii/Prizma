@@ -5,21 +5,21 @@
 
 @if (_topic is null)
 {
-    <div class="pz-page"><p class="pz-dim">Тему не знайдено. <a class="pz-link" href="">До тем</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Тему не знайдено."] <a class="pz-link" href="">@L["До тем"]</a></p></div>
     return;
 }
 
-<PageTitle>Хронологія: @_topic.Title — ПРИЗМА</PageTitle>
+<PageTitle>@L["Хронологія:"] @(L[_topic.Title]) @L["— ПРИЗМА"]</PageTitle>
 
 <div class="pz-page pz-narrow">
-    <nav class="pz-crumbs"><a href="">Теми</a> / <a href="@($"topics/{_topic.Id}")">@_topic.Title</a> / <span>Хронологія</span></nav>
+    <nav class="pz-crumbs"><a href="">@L["Теми"]</a> / <a href="@($"topics/{_topic.Id}")">@(L[_topic.Title])</a> / <span>@L["Хронологія"]</span></nav>
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Хто першим написав · хто підхопив · як змінювалось подання</div>
-            <h1 class="pz-h1">Хронологія події</h1>
+            <div class="pz-label">@L["Хто першим написав · хто підхопив · як змінювалось подання"]</div>
+            <h1 class="pz-h1">@L["Хронологія події"]</h1>
         </div>
         <div class="pz-head-actions">
-            <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">Дерево каскаду</MudButton>
+            <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">@L["Дерево каскаду"]</MudButton>
         </div>
     </header>
     <PageIntro Key="timeline" />
@@ -33,29 +33,29 @@
                 <div class="pz-tl-time pz-mono">
                     <b>@n.Date.ToString("HH:mm")</b>
                     <span class="pz-dim">@n.Date.ToString("dd.MM")</span>
-                    @if (i > 0) { <span class="pz-tl-delta">+@((int)delta.TotalHours) год @delta.Minutes хв</span> }
+                    @if (i > 0) { <span class="pz-tl-delta">+@((int)delta.TotalHours) @L["год"] @delta.Minutes @L["хв"]</span> }
                 </div>
                 <div class="pz-tl-dot"></div>
                 <a class="pz-tl-card" href="@($"news/{n.Id}")">
                     <div class="pz-ncard-meta">
-                        <span class="pz-news-src">@s.Source.Title</span>
+                        <span class="pz-news-src">@(L[s.Source.Title])</span>
                         <GroupTag Group="s.Source.Group" />
                         <RiskBadge Risk="n.Analysis.Risk" />
                     </div>
-                    @if (i == 0) { <span class="pz-tl-first">Першоджерело в нашій вибірці</span> }
-                    <div class="pz-ncard-title">@n.Title</div>
+                    @if (i == 0) { <span class="pz-tl-first">@L["Першоджерело в нашій вибірці"]</span> }
+                    <div class="pz-ncard-title">@(L[n.Title])</div>
                     <div class="pz-ncard-tech">
                         @foreach (var t in n.Analysis.Detected)
                         {
-                            <span style="--c:@Spectrum.Color(t.Code)"><i class="pz-swatch on"></i>@Technique.Get(t.Code).Name</span>
+                            <span style="--c:@Spectrum.Color(t.Code)"><i class="pz-swatch on"></i>@(L[Technique.Get(t.Code).Name])</span>
                         }
-                        @if (!n.Analysis.Detected.Any()) { <span class="pz-dim">технік не виявлено</span> }
+                        @if (!n.Analysis.Detected.Any()) { <span class="pz-dim">@L["технік не виявлено"]</span> }
                     </div>
                 </a>
             </li>
         }
     </ol>
-    <p class="pz-note">Порядок — за часом публікації. «Першоджерело» — найраніший пост у наших даних, а не обов'язково справжнє першоджерело події.</p>
+    <p class="pz-note">@L["Порядок — за часом публікації. «Першоджерело» — найраніший пост у наших даних, а не обов'язково справжнє першоджерело події."]</p>
 </div>
 
 @code {

@@ -16,11 +16,11 @@
     @if (ShowMeta)
     {
         <div class="pz-ntrend-meta">
-            <span class="pz-mono pz-dim">@Series.FirstOrDefault().Label</span>
+            <span class="pz-mono pz-dim">@(L[Series.FirstOrDefault().Label])</span>
             <span class="pz-ntrend-dir @(dir > 0 ? "up" : dir < 0 ? "down" : "")">
-                @(dir > 0 ? "↑ зростає" : dir < 0 ? "↓ спадає" : "→ стабільно")
+                @(dir > 0 ? L["↑ зростає"] : dir < 0 ? L["↓ спадає"] : L["→ стабільно"])
             </span>
-            <span class="pz-mono pz-dim">@Series.LastOrDefault().Label</span>
+            <span class="pz-mono pz-dim">@(L[Series.LastOrDefault().Label])</span>
         </div>
     }
 </div>

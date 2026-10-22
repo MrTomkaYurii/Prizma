@@ -11,7 +11,7 @@
 {
     <div class="pz-sqi @(Large ? "large" : "")">
         <span class="pz-mono pz-sqi-value pz-dim">—</span>
-        <span class="pz-dim pz-small">ще не оцінено</span><InfoTip Term="rated" />
+        <span class="pz-dim pz-small">@L["ще не оцінено"]</span><InfoTip Term="rated" />
     </div>
 }
 else if (!Mode.Analyst)
@@ -19,7 +19,7 @@ else if (!Mode.Analyst)
     <div class="pz-sqi @(Large ? "large" : "")">
         <span class="pz-mono pz-sqi-value" style="color:@Color">@Math.Round(Sqi.Value * 100)</span>
         <span style="display:grid">
-            <span class="pz-sqi-word" style="color:@Color">@(SiteBand is null ? $"{Word} надійність" : Word)</span>
+            <span class="pz-sqi-word" style="color:@Color">@(SiteBand is null ? L.F("{0} надійність", Word) : Word)</span>
             <span class="pz-sqi-acc">@Accuracy</span>
         </span>
         @if (Large) { <InfoTip Term="@(SiteBand is null ? "sqi" : "sqi_site")" /> }
@@ -35,7 +35,7 @@ else
         </span>
         @if (Large)
         {
-            <span class="pz-mono pz-dim pz-sqi-range">90 % інтервал: @Math.Round(Sqi.CiLow * 100)–@Math.Round(Sqi.CiHigh * 100)<InfoTip Term="ci" /></span>
+            <span class="pz-mono pz-dim pz-sqi-range">@L["90 % інтервал:"] @Math.Round(Sqi.CiLow * 100)–@Math.Round(Sqi.CiHigh * 100)<InfoTip Term="ci" /></span>
             @if (SiteBand is not null) { <span class="pz-dim pz-small">@Word<InfoTip Term="sqi_site" /></span> }
         }
     </div>
@@ -49,16 +49,16 @@ else
 
     private string Color => SiteBand switch
     {
-        "high" => "#3DDC84", "mid" => "#FFD400", "low" => "#FF5A36", "few" => "#9E9E9E",
-        _ => Sqi.Value >= 0.7 ? "#3DDC84" : Sqi.Value >= 0.45 ? "#FFD400" : "#FF5A36",
+        "high" => "var(--pz-green)", "mid" => "var(--pz-accent)", "low" => "var(--pz-red-text)", "few" => "var(--pz-dim)",
+        _ => Sqi.Value >= 0.7 ? "var(--pz-green)" : Sqi.Value >= 0.45 ? "var(--pz-accent)" : "var(--pz-red-text)",
     };
     private string Word => SiteBand switch
     {
-        "high" => "вища серед сайтів", "mid" => "середня серед сайтів", "low" => "нижча серед сайтів", "few" => "замало свіжих статей",
-        _ => Sqi.Value >= 0.7 ? "висока" : Sqi.Value >= 0.45 ? "середня" : "низька",
+        "high" => L["вища серед сайтів"], "mid" => L["середня серед сайтів"], "low" => L["нижча серед сайтів"], "few" => L["замало свіжих статей"],
+        _ => Sqi.Value >= 0.7 ? L["висока"] : Sqi.Value >= 0.45 ? L["середня"] : L["низька"],
     };
     /// <summary>Точність словами за шириною 90 % інтервалу.</summary>
-    private string Accuracy => SiteBand == "few" ? "висновків не робити"
-        : Sqi.Width <= 0.1 ? "оцінка точна" : Sqi.Width <= 0.25 ? "оцінка приблизна" : "замало даних для висновку";
+    private string Accuracy => SiteBand == "few" ? L["висновків не робити"]
+        : Sqi.Width <= 0.1 ? L["оцінка точна"] : Sqi.Width <= 0.25 ? L["оцінка приблизна"] : L["замало даних для висновку"];
     private static string P(double v) => $"{Math.Round(v * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}%";
 }

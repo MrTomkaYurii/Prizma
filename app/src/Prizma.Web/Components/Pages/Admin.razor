@@ -9,21 +9,21 @@
 @implements IDisposable
 @using Prizma.Domain.Catalog
 
-<PageTitle>Модерація — ПРИЗМА</PageTitle>
+<PageTitle>@L["Модерація — ПРИЗМА"]</PageTitle>
 
 @if (!User.SignedIn || User.Role != UserRole.Moderator)
 {
-    <div class="pz-page"><p class="pz-dim">Розділ доступний лише модераторам. <a class="pz-link" href="login">Увійти</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Розділ доступний лише модераторам."] <a class="pz-link" href="login">@L["Увійти"]</a></p></div>
     return;
 }
 
 <div class="pz-page">
-    <header class="pz-page-head"><div><div class="pz-label">Лише для модераторів</div><h1 class="pz-h1">Модерація</h1></div></header>
+    <header class="pz-page-head"><div><div class="pz-label">@L["Лише для модераторів"]</div><h1 class="pz-h1">@L["Модерація"]</h1></div></header>
 
     <nav class="pz-tabs">
-        <a href="admin/sources" class="@(Current == "sources" ? "on" : "")">Заявки на джерела <span class="pz-mono pz-hl">@Queue.All.Count(s => s.Status == CustomSourceStatus.Queued)</span></a>
-        <a href="admin/feedback" class="@(Current == "feedback" ? "on" : "")">Помилки моделі <span class="pz-mono pz-hl">@Feedback.All.Count</span></a>
-        <a href="admin/comments" class="@(Current == "comments" ? "on" : "")">Коментарі й скарги <span class="pz-mono pz-hl">@Comments.ForModeration().Count(c => c.Reports.Count > 0 && c.State == CommentState.Visible)</span></a>
+        <a href="admin/sources" class="@(Current == "sources" ? "on" : "")">@L["Заявки на джерела"] <span class="pz-mono pz-hl">@Queue.All.Count(s => s.Status == CustomSourceStatus.Queued)</span></a>
+        <a href="admin/feedback" class="@(Current == "feedback" ? "on" : "")">@L["Помилки моделі"] <span class="pz-mono pz-hl">@Feedback.All.Count</span></a>
+        <a href="admin/comments" class="@(Current == "comments" ? "on" : "")">@L["Коментарі й скарги"] <span class="pz-mono pz-hl">@Comments.ForModeration().Count(c => c.Reports.Count > 0 && c.State == CommentState.Visible)</span></a>
     </nav>
 
     @if (Current == "sources")
@@ -34,54 +34,54 @@
                 <div class="pz-mod-row">
                     <span>
                         <b class="pz-mono">@s.Address</b>
-                        <span class="pz-dim pz-small">від @s.UserName · @s.AddedAt.ToString("dd.MM.yyyy HH:mm")</span>
-                        @if (s.RejectReason is not null) { <span class="pz-dim pz-small">Причина: @s.RejectReason</span> }
+                        <span class="pz-dim pz-small">@L["від"] @s.UserName · @s.AddedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                        @if (s.RejectReason is not null) { <span class="pz-dim pz-small">@L["Причина:"] @s.RejectReason</span> }
                     </span>
                     <span class="pz-status @s.Status.ToString().ToLowerInvariant()">@Status(s.Status)</span>
                     <span class="pz-mod-actions">
                         @if (s.Status == CustomSourceStatus.Queued)
                         {
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" OnClick="() => Queue.SetStatus(s, CustomSourceStatus.Collecting)">Почати збір</MudButton>
-                            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => Queue.SetStatus(s, CustomSourceStatus.Rejected, "приватний канал або не новинне джерело"))">Відхилити</MudButton>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" OnClick="() => Queue.SetStatus(s, CustomSourceStatus.Collecting)">@L["Почати збір"]</MudButton>
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => Queue.SetStatus(s, CustomSourceStatus.Rejected, L["приватний канал або не новинне джерело"]))">@L["Відхилити"]</MudButton>
                         }
                         else if (s.Status == CustomSourceStatus.Collecting)
                         {
-                            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => Queue.SetStatus(s, CustomSourceStatus.Ready)">Позначити готовим</MudButton>
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="() => Queue.SetStatus(s, CustomSourceStatus.Ready)">@L["Позначити готовим"]</MudButton>
                         }
                     </span>
                 </div>
             }
-            <p class="pz-note">Перевірка перед збором: канал публічний, це новинне джерело, не дубль. Групу-еталон (ІМІ / СБУ-РНБО) модератор не призначає — лише за офіційними переліками.</p>
+            <p class="pz-note">@L["Перевірка перед збором: канал публічний, це новинне джерело, не дубль. Групу-еталон (ІМІ / СБУ-РНБО) модератор не призначає — лише за офіційними переліками."]</p>
         </section>
     }
     else if (Current == "feedback")
     {
         <section class="pz-block pz-flat">
             <header class="pz-panel-head">
-                <span class="pz-label">Позначки користувачів · для аналізу помилок і донавчання (після перевірки автором)</span>
+                <span class="pz-label">@L["Позначки користувачів · для аналізу помилок і донавчання (після перевірки автором)"]</span>
                 <ExportBar FileName="prizma_model_feedback.csv" BuildCsv="FeedbackCsv" />
             </header>
             <div class="pz-fb-sum">
-                <div class="pz-tr pz-th"><span>Техніка</span><span>Хибні спрацювання</span><span>Пропуски</span></div>
+                <div class="pz-tr pz-th"><span>@L["Техніка"]</span><span>@L["Хибні спрацювання"]</span><span>@L["Пропуски"]</span></div>
                 @foreach (var band in Spectrum.Bands)
                 {
                     var fp = Feedback.All.Count(f => f.Technique == band.Code && f.Kind == FeedbackKind.FalsePositive);
                     var fn = Feedback.All.Count(f => f.Technique == band.Code && f.Kind == FeedbackKind.Missed);
                     <div class="pz-tr @(fp + fn == 0 ? "zero" : "")" style="--c:@band.Color">
-                        <span><i class="pz-swatch on"></i> @Technique.Get(band.Code).Name</span>
+                        <span><i class="pz-swatch on"></i> @(L[Technique.Get(band.Code).Name])</span>
                         <span class="pz-mono">@fp</span>
                         <span class="pz-mono">@fn</span>
                     </div>
                 }
             </div>
-            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Усі позначки</span></header>
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">@L["Усі позначки"]</span></header>
             @foreach (var f in Feedback.All)
             {
                 var n = Data.News.FirstOrDefault(x => x.Id == f.NewsId);
                 <div class="pz-mod-row">
                     <span>
-                        <b style="color:@Spectrum.Color(f.Technique)">@Technique.Get(f.Technique).Name</b>
-                        <span class="pz-dim pz-small">@(f.Kind == FeedbackKind.FalsePositive ? "хибне спрацювання" : "пропуск") · модель @f.ModelVersion · @f.Date.ToString("dd.MM HH:mm")</span>
+                        <b class="pz-ink-c" style="--c:@Spectrum.Color(f.Technique)">@(L[Technique.Get(f.Technique).Name])</b>
+                        <span class="pz-dim pz-small">@(f.Kind == FeedbackKind.FalsePositive ? L["хибне спрацювання"] : L["пропуск"]) @L["· модель"] @f.ModelVersion · @f.Date.ToString("dd.MM HH:mm")</span>
                         <a class="pz-link" href="@($"news/{f.NewsId}")">@(n?.Title ?? f.NewsId)</a>
                         @if (f.Comment is not null) { <span class="pz-mod-text">«@f.Comment»</span> }
                     </span>
@@ -98,25 +98,25 @@
                 var n = Data.News.FirstOrDefault(x => x.Id == c.NewsId);
                 <div class="pz-mod-row @(c.State == CommentState.Hidden ? "hidden" : "")">
                     <span>
-                        <b>@c.Author</b> <span class="pz-dim pz-small">до «@(n?.Title ?? c.NewsId)» · @c.Date.ToString("dd.MM HH:mm")</span>
-                        <span class="pz-mod-text">@c.Text</span>
+                        <b>@c.Author</b> <span class="pz-dim pz-small">@L["до «"]@(n?.Title ?? c.NewsId)» · @c.Date.ToString("dd.MM HH:mm")</span>
+                        <span class="pz-mod-text">@(L[c.Text])</span>
                     </span>
                     <span>
-                        @if (c.Reports.Count > 0) { <span class="pz-status rejected">скарг: @c.Reports.Count</span> }
-                        @if (c.State == CommentState.Hidden) { <span class="pz-status">приховано</span> }
+                        @if (c.Reports.Count > 0) { <span class="pz-status rejected">@L["скарг:"] @c.Reports.Count</span> }
+                        @if (c.State == CommentState.Hidden) { <span class="pz-status">@L["приховано"]</span> }
                     </span>
                     <span class="pz-mod-actions">
                         @if (c.State == CommentState.Visible)
                         {
-                            <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Error" OnClick="() => Comments.SetState(c, CommentState.Hidden)">Приховати</MudButton>
+                            <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Error" OnClick="() => Comments.SetState(c, CommentState.Hidden)">@L["Приховати"]</MudButton>
                             @if (c.Reports.Count > 0)
                             {
-                                <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => Comments.SetState(c, CommentState.Visible)">Скарги безпідставні</MudButton>
+                                <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => Comments.SetState(c, CommentState.Visible)">@L["Скарги безпідставні"]</MudButton>
                             }
                         }
                         else
                         {
-                            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => Comments.SetState(c, CommentState.Visible)">Відновити</MudButton>
+                            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="() => Comments.SetState(c, CommentState.Visible)">@L["Відновити"]</MudButton>
                         }
                     </span>
                 </div>
@@ -132,16 +132,16 @@
 
     private string FeedbackCsv()
     {
-        var csv = new Csv().Row("дата", "новина", "техніка", "тип", "коментар", "версія моделі");
+        var csv = new Csv().Row(L["дата"], L["новина"], L["техніка"], L["тип"], L["коментар"], L["версія моделі"]);
         foreach (var f in Feedback.All)
             csv.Row(f.Date, f.NewsId, f.Technique, f.Kind == FeedbackKind.FalsePositive ? "false_positive" : "missed", f.Comment, f.ModelVersion);
         return csv.ToString();
     }
 
-    private static string Status(CustomSourceStatus s) => s switch
+    private string Status(CustomSourceStatus s) => s switch
     {
-        CustomSourceStatus.Queued => "у черзі", CustomSourceStatus.Collecting => "збір даних",
-        CustomSourceStatus.Ready => "готово", _ => "відхилено",
+        CustomSourceStatus.Queued => L["у черзі"], CustomSourceStatus.Collecting => L["збір даних"],
+        CustomSourceStatus.Ready => L["готово"], _ => L["відхилено"],
     };
 
     protected override void OnInitialized() { Queue.Changed += Refresh; Comments.Moderated += Refresh; Feedback.Changed += Refresh; }

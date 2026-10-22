@@ -8,8 +8,8 @@
 .pz-fb-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--pz-line); font-size: 13.5px; }
 .pz-fb-row .pz-swatch { margin-right: 8px; }
 .pz-fb-btn { background: none; border: 1px solid var(--pz-line-2); color: var(--pz-soft); border-radius: 999px; padding: 4px 11px; font: 12px Inter, sans-serif; cursor: pointer; }
-.pz-fb-btn:hover { border-color: var(--pz-red); color: #FF8A6E; }
-.pz-fb-btn.on { border-color: var(--pz-yellow); color: var(--pz-yellow); }
+.pz-fb-btn:hover { border-color: var(--pz-red); color: var(--pz-red-text); }
+.pz-fb-btn.on { border-color: var(--pz-yellow); color: var(--pz-accent); }
 .pz-fb-missed { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px; }
 .pz-fb-sum .pz-tr { grid-template-columns: minmax(0, 1fr) 160px 120px; }
 .pz-fb-sum .pz-tr.zero { opacity: .4; }
@@ -26,13 +26,13 @@
 .pz-ai-badge { font-family: var(--pz-mono); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: linear-gradient(90deg, #6B73FF, #A76BFF); color: #fff; }
 .pz-ai p { margin: 0; line-height: 1.55; }
 .pz-ai-answer { display: grid; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--pz-surface); border: 1px solid rgba(167,107,255,.35); }
-.pz-ai-note { font-size: 11.5px; color: #C9A0FF; }
+.pz-ai-note { font-size: 11.5px; color: var(--pz-violet); }
 
 /* ===================== Скелетони й помилки ===================== */
 .pz-skel-wrap { display: grid; gap: 10px; }
 .pz-skel { display: grid; gap: 8px; padding: 14px 4px; border-bottom: 1px solid var(--pz-line); }
 .pz-skel.card { border: 1px solid var(--pz-line); border-radius: 12px; padding: 16px; }
-.pz-skel span { height: 10px; border-radius: 4px; background: linear-gradient(90deg, #161616 0%, #222 50%, #161616 100%); background-size: 200% 100%; animation: pz-shimmer 1.3s linear infinite; }
+.pz-skel span { height: 10px; border-radius: 4px; background: linear-gradient(90deg, var(--pz-surface) 0%, var(--pz-line) 50%, var(--pz-surface) 100%); background-size: 200% 100%; animation: pz-shimmer 1.3s linear infinite; }
 @keyframes pz-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .pz-error { gap: 12px; padding: 64px 16px; }
 
@@ -41,7 +41,7 @@
 .pz-burger:hover { background: var(--pz-surface-2); }
 .pz-mobile-menu {
     position: absolute; top: 100%; left: 0; right: 0; display: grid; gap: 2px; padding: 12px 16px 18px;
-    background: rgba(10,10,10,.98); border-bottom: 1px solid var(--pz-line); backdrop-filter: blur(10px); z-index: 1200;
+    background: color-mix(in srgb, var(--pz-bg) 98%, transparent); border-bottom: 1px solid var(--pz-line); backdrop-filter: blur(10px); z-index: 1200;
 }
 .pz-mobile-menu a { color: var(--pz-soft); text-decoration: none; padding: 12px 10px; border-radius: 8px; font-size: 16px; }
 .pz-mobile-menu a.active { color: var(--pz-black); background: var(--pz-yellow); }

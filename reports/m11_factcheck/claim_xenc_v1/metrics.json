@@ -1,0 +1,112 @@
+{
+ "run": "claim_xenc_v1",
+ "model": "xlm-roberta-large",
+ "pairs": [
+  "claim_nli_v1",
+  "claim_nli_v1b",
+  "claim_nli_v1c"
+ ],
+ "n_pairs": 1661,
+ "n_match": 92,
+ "n_claims": 890,
+ "params": {
+  "epochs": 4,
+  "lr": 1e-05,
+  "batch_size": 16,
+  "max_len": 320,
+  "folds": 5,
+  "seed": 2026,
+  "min_precision": 0.8
+ },
+ "oof": {
+  "roc_auc": 0.843,
+  "pr_auc": 0.369,
+  "pr_auc_e5": 0.042,
+  "pr_auc_lex": 0.335
+ },
+ "rule": {
+  "lex": 0.6,
+  "p_entail": 0.0,
+  "e5": 0.9,
+  "n": 30,
+  "precision": 0.611,
+  "spread_share": 0.533,
+  "precision_ci95": [
+   0.533,
+   0.867
+  ],
+  "threshold": 0.5,
+  "n_pred": 18,
+  "tp": 11,
+  "recall": 0.12
+ },
+ "model_at_threshold": {
+  "threshold": 0.4154,
+  "n_pred": 28,
+  "tp": 23,
+  "precision": 0.821,
+  "recall": 0.25
+ },
+ "model_at_rule_precision": {
+  "threshold": 0.4045,
+  "n_pred": 39,
+  "tp": 24,
+  "precision": 0.615,
+  "recall": 0.261
+ },
+ "rule_or_model": {
+  "threshold": 0.5,
+  "n_pred": 43,
+  "tp": 32,
+  "precision": 0.744,
+  "recall": 0.348
+ },
+ "by_stratum": {
+  "A": {
+   "n": 561,
+   "match": 16,
+   "found": 2
+  },
+  "B": {
+   "n": 300,
+   "match": 1,
+   "found": 0
+  },
+  "C": {
+   "n": 200,
+   "match": 0,
+   "found": 0
+  },
+  "D": {
+   "n": 150,
+   "match": 0,
+   "found": 0
+  },
+  "top500": {
+   "n": 450,
+   "match": 75,
+   "found": 21
+  }
+ },
+ "author_form": {
+  "n": 50,
+  "author_match": 29,
+  "model": {
+   "threshold": 0.4154,
+   "n_pred": 23,
+   "tp": 22,
+   "precision": 0.957,
+   "recall": 0.759
+  },
+  "rule": {
+   "threshold": 0.5,
+   "n_pred": 12,
+   "tp": 11,
+   "precision": 0.917,
+   "recall": 0.379
+  },
+  "pr_auc": 0.928
+ },
+ "weights": "C:\\prizma\\models\\m11_factcheck\\claim_xenc_v1",
+ "minutes": 162.9
+}

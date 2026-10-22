@@ -10,6 +10,8 @@
      уже оцінені статті не перераховуються (ключ channel, msg_id, run).
   3. База застосунку: нові статті — у `news` (kind = 'web', як research/08_app/export_web_factcheck.py; detected — без
      зсуву порогів, бо модель уже для статей), нові спростування — у `refutations`.
+     Політичний шар статті — за лідом (заголовок + 1 000 символів, Models.political), наративи статей не показуємо
+     (рішення 22.10.2026 за перевіркою article_targets_eval_v1, як пакетне --article-targets …_ens_lead).
   4. Теми статтям: ембедінг e5 (заголовок + початок, 700 символів) ↔ центроїд постів теми, тема активна в час статті
      ± 24 год, схожість ≥ 0,92 — метод assign_article_topics, але лише для статей за горизонт живих тем (72 год).
   5. Збіги «спростування ↔ пост/стаття»: нові спростування × пости й статті за 60 днів + усі спростування × нові пости
@@ -32,8 +34,8 @@ import numpy as np
 from prizma import events as ev
 from prizma.config import DATA_DIR, REPO_ROOT
 from prizma.service import claims
-from prizma.service.articles import (ARTICLE_SQL, NEWS_COLS, REF_COLS, REFUTATION_SQL, SCHEMA, article_news, refutation,
-                                     score_chunk, site_titles, unscored)
+from prizma.service.articles import (ARTICLE_SQL, NEWS_COLS, REF_COLS, REFUTATION_SQL, SCHEMA, article_news, lead,
+                                     refutation, score_chunk, site_titles, unscored)
 
 WEB_DB = DATA_DIR / "web" / "articles.sqlite"
 FC_DB = DATA_DIR / "factcheck" / "refutations.sqlite"
@@ -58,7 +60,8 @@ def article_text(title: str | None, text: str | None) -> str:
 
 class WebLivePipeline:
     def __init__(self, models, app_db: Path, topics, every: int = 1800, collect: bool = True, log=print,
-                 max_articles: int = 400, rss_days: int = 3, per_site: int = 60):
+                 max_articles: int = 400, rss_days: int = 3, per_site: int = 60, mt=None):
+        self.mt = mt  # StreamQueue: переклад англійською в потоці (заголовки й тексти статей, твердження спростувань)
         self.models, self.app_db, self.topics, self.every, self.collect, self.log = models, app_db, topics, every, collect, log
         self.max_articles, self.rss_days, self.per_site = max_articles, rss_days, per_site
         self.status = {"every_s": every, "scores_run": SCORES_RUN, "technique_model": models.version.get("techniques_articles"),
@@ -180,6 +183,7 @@ class WebLivePipeline:
         rows = [r for r in web.execute(ARTICLE_SQL, (SCORES_RUN,)).fetchall() if f"{r[0]}/{r[1]}" not in have]
         st = site_titles(web)
         news = [article_news(web, r, SCORES_RUN, st) for r in rows]   # ath = None: модель уже для статей
+        self._lead_politics(web, news)
         # сайти: нові — додаємо (як пакетний експорт), кількість зібраних статей — оновлюємо
         sites = web.execute("SELECT c.handle, c.title, c.grp, c.ref_label, c.url, COUNT(p.msg_id) FROM channels c "
                             "LEFT JOIN posts p ON p.channel = c.handle AND p.source != 'alt' GROUP BY c.handle").fetchall()
@@ -195,7 +199,26 @@ class WebLivePipeline:
         app.executemany(f"INSERT OR IGNORE INTO news ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
                         [[x[c] for c in NEWS_COLS] + [now] for x in sorted(news, key=lambda x: x["date"])])
         app.commit(); app.close()
+        if self.mt is not None:
+            self.mt.add([x["title"] for x in news], [x["text"] for x in news])
         return len(news)
+
+    def _lead_politics(self, web: sqlite3.Connection, news: list[dict]) -> None:
+        """Політичний шар статей — за ЛІДОМ (заголовок + 1 000 символів), як пакетний export_web_factcheck
+        --article-targets targets_xlmr_claude_aug_v2_ens_lead (перевірка article_targets_eval_v1: політичність α 0,49 → 0,74,
+        мішень+тон 0,45 → 0,63 проти max по абзацах). Наративи статей не показуємо (обидві одиниці відтворюють їх погано).
+        Статті коротші за 200 символів — як і в пакетному оцінюванні, лишаються з оцінкою по абзацах."""
+        todo = []
+        for x in news:
+            t, txt = web.execute("SELECT title, text FROM posts WHERE channel = ? AND msg_id = ?", (x["channel"], x["msg_id"])).fetchone() or (None, None)
+            x["narratives"], x["narr_p"] = "[]", 0.0
+            if len(txt or "") >= 200:
+                todo.append((x, lead(t, txt)))
+        for b in range(0, len(todo), 16):
+            part = todo[b:b + 16]
+            for (x, _), r in zip(part, self.models.political([ld for _, ld in part])):
+                x["relevant_p"] = r["relevant_p"]
+                x["targets"] = json.dumps(r["targets"], ensure_ascii=False)
 
     def _export_refutations(self) -> list[dict]:
         app = sqlite3.connect(self.app_db, timeout=60)
@@ -206,6 +229,8 @@ class WebLivePipeline:
         app.executemany(f"INSERT OR IGNORE INTO refutations ({','.join(REF_COLS)}) VALUES ({','.join('?' * len(REF_COLS))})",
                         [[r[c] for c in REF_COLS] for r in refs])
         app.commit(); app.close()
+        if self.mt is not None:  # короткі — як «заголовки»: назва матеріалу й спростоване твердження
+            self.mt.add([r["title"] for r in refs] + [r["claim"] for r in refs])
         return refs
 
     # ---------- e5 ----------

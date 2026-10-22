@@ -6,13 +6,13 @@
 {
     <MudTooltip Placement="Placement.Top" Arrow="true">
         <ChildContent>
-            <span class="pz-info" tabindex="0" role="button" aria-label="@($"Що таке «{t.Name}»")">?</span>
+            <span class="pz-info" tabindex="0" role="button" aria-label="@(L.F("Що таке «{0}»", L[t.Name]))">?</span>
         </ChildContent>
         <TooltipContent>
             <div class="pz-info-tip">
-                <b>@t.Name</b>
-                <div>@t.Plain</div>
-                @if (!string.IsNullOrEmpty(t.NotMeaning)) { <div class="pz-info-not">Не означає: @t.NotMeaning</div> }
+                <b>@(L[t.Name])</b>
+                <div>@(L[t.Plain])</div>
+                @if (!string.IsNullOrEmpty(L[t.NotMeaning])) { <div class="pz-info-not">@L["Не означає:"] @(L[t.NotMeaning])</div> }
                 @if (Mode.Analyst && !string.IsNullOrEmpty(t.Analyst)) { <div class="pz-info-an">@t.Analyst</div> }
             </div>
         </TooltipContent>

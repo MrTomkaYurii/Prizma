@@ -1,0 +1,210 @@
+@using Prizma.Domain.Catalog
+@using Prizma.Infrastructure.ModelService
+@using Prizma.Web.Demo
+@implements IAsyncDisposable
+@inject ModelServiceClient Service
+@inject DraftData Data
+@* Реальний процес живого конвеєра (не відтворення з бази): ключові числа і 5 карток-етапів зліва направо —
+   надійшло з Telegram → черга → пачка на відеокарті (етап моделей) → розкладання на спектр → збережено в БД.
+   Картка поточного етапу підсвічена; дані — GET /live/feed сервісу моделей, щосекунди. *@
+
+<div class="pz-rt-kpis">
+    <div class="pz-rt-kpi"><b class="pz-mono">@HourN</b><span>@L["постів за годину"]</span></div>
+    <div class="pz-rt-kpi"><b class="pz-mono">@HourManip.ToString("P0")</b><span>@L["з ознаками маніпуляції"]</span></div>
+    <div class="pz-rt-kpi"><b class="pz-mono">@DayN.ToString("N0")</b><span>@L["за добу"]</span></div>
+    <div class="pz-rt-kpi"><b class="pz-mono pz-hl">@((_feed?.QueueTotal ?? 0).ToString("N0"))</b><span>@L["чекають на моделі"]</span></div>
+    <div class="pz-rt-kpi"><b class="pz-mono @(_feed?.Batch is null ? "" : "pz-hl")">@(_feed?.Batch is null ? L["вільна"] : L["працює"])</b><span>@L["відеокарта"]</span></div>
+</div>
+
+@if (_feed is null)
+{
+    <div class="pz-live-idle">@(_checked ? L["Сервіс моделей не відповідає — реальний процес не видно."] : L["Підключаюсь до сервісу моделей…"])</div>
+}
+else
+{
+    var b = _feed.Batch;
+    <div class="pz-rt-band">
+        @* 01 — надійшло *@
+        <section class="pz-rt-card @StepClass("arrive")">
+            <header><span class="pz-mono">01</span>@L["Надійшло з Telegram"]</header>
+            <ul class="pz-rt-list">
+                @foreach (var x in _feed.Arrived.Take(4))
+                {
+                    <li @key="@("a" + x.Id)" class="@(Fresh(x.At) ? "pz-rt-new" : "")">
+                        <span class="pz-rt-meta"><span class="pz-mono">@Local(x.At)</span> · @(L[Data.Source(x.Channel).Source.Title])</span>
+                        <span class="pz-rt-t"><TrTitle Key="@x.Id" Text="@x.Title" Max="90" /></span>
+                    </li>
+                }
+                @if (_feed.Arrived.Count == 0) { <li class="pz-dim">@L["Ще нічого не надійшло."]</li> }
+            </ul>
+            <footer class="pz-mono">@L["збір з Telegram:"] @Ago(_feed.LastCollect)</footer>
+        </section>
+
+        @* 02 — черга *@
+        <section class="pz-rt-card @StepClass("queue")">
+            <header><span class="pz-mono">02</span>@L["Черга"]</header>
+            <div class="pz-rt-big pz-mono">@_feed.QueueTotal.ToString("N0")</div>
+            <ul class="pz-rt-list">
+                @foreach (var x in _feed.Queue.Take(3))
+                {
+                    <li @key="@("q" + x.Id)">
+                        <span class="pz-rt-meta">@(L[Data.Source(x.Channel).Source.Title])</span>
+                        <span class="pz-rt-t"><TrTitle Key="@x.Id" Text="@x.Title" Max="90" /></span>
+                    </li>
+                }
+                @if (_feed.Queue.Count == 0) { <li class="pz-dim">@L["Черга порожня."]</li> }
+            </ul>
+            <footer class="pz-mono">@L["найновіші — першими, пачками по 32"]</footer>
+        </section>
+
+        @* 03 — відеокарта *@
+        <section class="pz-rt-card pz-rt-gpu @StepClass("models")">
+            <header><span class="pz-mono">03</span>@L["Аналіз моделями"]</header>
+            <div class="pz-rt-prism">
+                <PrismStage Lit="@(b is not null)" Busy="@(b is not null && b.Stage is "techniques" or "spans" or "political")"
+                            RunKey="@(b?.Done ?? -1)" Hits="@Hits(b)" />
+            </div>
+            <div class="pz-rt-stages">
+                @foreach (var (key, title) in GpuStages)
+                {
+                    <span class="pz-rp-chip @ChipClass(b?.Stage, key)">@L[title]</span>
+                }
+            </div>
+            <footer class="pz-mono">
+                @if (b is null) { @L["відеокарта вільна"] }
+                else if (b.Stage == "wait_gpu") { @L.F("пачка з {0} · чекає на відеокарту ({1} с)", b.Items.Count, Secs(b.StageAt)) }
+                else { @L.F("пачка з {0} · етап {1} с · цикл {2}/{3}", b.Items.Count, Secs(b.StageAt), b.Done, b.Of) }
+            </footer>
+        </section>
+
+        @* 04 — розкладання на спектр (результат останньої пачки) *@
+        <section class="pz-rt-card @StepClass("spectrum")">
+            <header><span class="pz-mono">04</span>@L["Розкладання на спектр"]</header>
+            @{ var counts = SpectrumCounts(b); var top = Math.Max(1, counts.Values.DefaultIfEmpty(0).Max()); }
+            <ol class="pz-rt-bins">
+                @foreach (var band in Spectrum.Bands)
+                {
+                    var n = counts.GetValueOrDefault(band.Code);
+                    <li style="--c:@band.Color" class="@(n > 0 ? "on" : "")">
+                        <span class="pz-rt-bin-name">@(L[Technique.Get(band.Code).Name])</span>
+                        <span class="pz-rt-bin-bar"><span style="width:@((100.0 * n / top).ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span></span>
+                        <span class="pz-mono">@n</span>
+                    </li>
+                }
+            </ol>
+            <footer class="pz-mono">@L.F("техніки в останніх {0} постах", _lastBatchSize)</footer>
+        </section>
+
+        @* 05 — збережено в БД *@
+        <section class="pz-rt-card @StepClass("saving")">
+            <header><span class="pz-mono">05</span>@L["Збережено в БД"]</header>
+            <ul class="pz-rt-list">
+                @foreach (var x in _feed.Saved.Take(3))
+                {
+                    <li @key="@("s" + x.Id)" class="@(Fresh(x.At) ? "pz-rt-new" : "")">
+                        <span class="pz-rt-meta">
+                            <span class="pz-mono">@Local(x.At)</span> · @(L[Data.Source(x.Channel).Source.Title])
+                            @foreach (var t in x.Detected ?? []) { <i class="pz-swatch on" style="--c:@Spectrum.Color(t)" title="@(L[Technique.Get(t).Name])"></i> }
+                        </span>
+                        <span class="pz-rt-t"><TrTitle Key="@x.Id" Text="@x.Title" Max="90" /></span>
+                    </li>
+                }
+                @if (_feed.Saved.Count == 0) { <li class="pz-dim">@L["Після запуску сервісу ще нічого не записано."]</li> }
+            </ul>
+            <footer class="pz-mono">@L["далі — у стрічці нижче й на сайті"]</footer>
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public int HourN { get; set; }
+    [Parameter] public double HourManip { get; set; }
+    [Parameter] public int DayN { get; set; }
+
+    private static readonly (string Key, string Title)[] GpuStages =
+        [("techniques", "Gemma · техніки"), ("spans", "XLM-R · фрагменти"), ("political", "XLM-R ×5 · політичний шар")];
+    private static readonly string[] Order = ["arrive", "queue", "models", "spectrum", "saving"];
+
+    private LiveFeed? _feed;
+    private bool _checked;
+    private Dictionary<string, int> _lastCounts = new();
+    private int _lastBatchSize;
+    private readonly CancellationTokenSource _cts = new();
+
+    protected override void OnAfterRender(bool first)
+    {
+        if (first) _ = PollAsync(_cts.Token);
+    }
+
+    private async Task PollAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            _feed = await Service.LiveFeedAsync(ct);
+            _checked = true;
+            if (_feed?.Batch?.Results is { Count: > 0 } r)
+            {
+                _lastCounts = r.SelectMany(x => x.Detected).GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
+                _lastBatchSize = r.Count;
+            }
+            else if (_lastBatchSize == 0 && _feed is { Saved.Count: > 0 } f)
+            {
+                var last = f.Saved.Take(32).ToList();
+                _lastCounts = last.SelectMany(x => x.Detected ?? []).GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
+                _lastBatchSize = last.Count;
+            }
+            await InvokeAsync(StateHasChanged);
+            try { await Task.Delay(1000, ct); } catch (OperationCanceledException) { break; }
+        }
+    }
+
+    /// <summary>Який етап зараз реально йде: пачка на GPU → її етап; інакше — черга чи очікування надходжень.</summary>
+    private string Current => _feed?.Batch?.Stage switch
+    {
+        "wait_gpu" or "techniques" or "spans" or "political" => "models",
+        "spectrum" => "spectrum",
+        "saving" => "saving",
+        _ => _feed is { QueueN: > 0 } ? "queue" : "arrive",
+    };
+
+    private string StepClass(string key)
+    {
+        int cur = Array.IndexOf(Order, Current), me = Array.IndexOf(Order, key);
+        return me == cur ? "now" : me < cur ? "done" : "";
+    }
+
+    private static string ChipClass(string? stage, string key)
+    {
+        if (stage is null or "wait_gpu") return "";
+        if (stage is "spectrum" or "saving") return "done";
+        var order = GpuStages.Select(s => s.Key).ToList();
+        int cur = order.IndexOf(stage), me = order.IndexOf(key);
+        return me == cur ? "now" : me < cur ? "done" : "";
+    }
+
+    private Dictionary<string, int> SpectrumCounts(LiveFeedBatch? b) => _lastCounts;
+
+    /// <summary>Промені призми — техніки, які моделі щойно знайшли в пачці (етапи спектра й запису).</summary>
+    private static IReadOnlySet<string> Hits(LiveFeedBatch? b) =>
+        b?.Results is { } r && b.Stage is "spectrum" or "saving" ? r.SelectMany(x => x.Detected).ToHashSet() : new HashSet<string>();
+
+    private static int Secs(string? iso) =>
+        DateTimeOffset.TryParse(iso, out var t) ? Math.Max(0, (int)(DateTimeOffset.UtcNow - t).TotalSeconds) : 0;
+
+    private static bool Fresh(string? iso) => Secs(iso) < 15;
+
+    private static string Local(string? iso) => DateTimeOffset.TryParse(iso, out var t) ? t.ToLocalTime().ToString("HH:mm:ss") : "";
+
+    private string Ago(string? iso)
+    {
+        if (!DateTimeOffset.TryParse(iso, out _)) return "—";
+        var s = Secs(iso);
+        return s < 90 ? L.F("{0} с тому", s) : L.F("{0} хв тому", s / 60);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _cts.CancelAsync();
+        _cts.Dispose();
+    }
+}

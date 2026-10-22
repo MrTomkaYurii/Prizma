@@ -14,6 +14,18 @@ window.prizma = {
         try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
     },
     print() { window.print(); },
+    // Мова інтерфейсу: cookie на рік (сторінку перезавантажує Blazor)
+    setLang(code) {
+        document.cookie = `pz_lang=${code}; path=/; max-age=31536000; samesite=lax`;
+        document.documentElement.lang = code;
+    },
+    // Тема: атрибут на <html> (CSS-змінні в app.css) + cookie на рік, щоб сервер одразу рендерив потрібну тему
+    setTheme(code) {
+        document.documentElement.dataset.theme = code;
+        document.cookie = `pz_theme=${code}; path=/; max-age=31536000; samesite=lax`;
+        const m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.content = code === "light" ? "#F7F7F3" : "#0A0A0A";
+    },
     async share(title, url) {
         if (navigator.share) { try { await navigator.share({ title, url }); return true; } catch { return false; } }
         return false;

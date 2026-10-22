@@ -6,7 +6,7 @@
 @inject Prizma.Web.Demo.PeriodState Period
 @inject DraftData Data
 
-<PageTitle>Наративи — ПРИЗМА</PageTitle>
+<PageTitle>@L["Наративи — ПРИЗМА"]</PageTitle>
 
 @{
     var rows = Ranked.Select(n =>
@@ -50,16 +50,16 @@
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Які ідеї просуваються · 10 наративів кодової книги · ансамбль XLM-RoBERTa</div>
-            <h1 class="pz-h1">Наративи</h1>
+            <div class="pz-label">@L["Які ідеї просуваються · 10 наративів кодової книги · ансамбль XLM-RoBERTa"]</div>
+            <h1 class="pz-h1">@L["Наративи"]</h1>
             <p class="pz-dim" style="max-width:740px">
-                Наратив — це систематична теза, до якої текст підводить читача. На цій сторінці одразу видно, які канали генерують кожен наратив, яка частка припадає на мережу СБУ/РНБО та як він звучить у свіжих публікаціях.
+                @L["Наратив — це систематична теза, до якої текст підводить читача. На цій сторінці одразу видно, які канали генерують кожен наратив, яка частка припадає на мережу СБУ/РНБО та як він звучить у свіжих публікаціях."]
             </p>
         </div>
         <div class="pz-seg">
             @foreach (var p in Enum.GetValues<DraftData.Period>())
             {
-                <button class="@(_period == p ? "on" : "")" @onclick="() => _period = p">@DraftData.PeriodTitle(p)</button>
+                <button class="@(_period == p ? "on" : "")" @onclick="() => _period = p">@(L[DraftData.PeriodTitle(p)])</button>
             }
         </div>
     </header>
@@ -68,24 +68,24 @@
     <!-- KPI STRIP -->
     <div class="pz-pol-kpi">
         <div>
-            <span class="pz-label">Усього спрацювань наративів</span>
+            <span class="pz-label">@L["Усього спрацювань наративів"]</span>
             <b class="pz-mono">@totalNarrHits.ToString("N0")</b>
-            <span class="pz-dim pz-small">постів з імовірністю наративу p ≥ 0,60</span>
+            <span class="pz-dim pz-small">@L["постів з імовірністю наративу p ≥ 0,60"]</span>
         </div>
         <div>
-            <span class="pz-label">Домінуючий наратив періоду</span>
-            <b class="pz-mono" style="color:var(--pz-yellow)">@(topRow?.Narr.Code ?? "N1") · @(topRow?.Narr.Title ?? "—")</b>
-            <span class="pz-dim pz-small">@(topRow?.News.Count ?? 0) публікацій</span>
+            <span class="pz-label">@L["Домінуючий наратив періоду"]</span>
+            <b class="pz-mono" style="color:var(--pz-accent)">@(topRow?.Narr.Code ?? "N1") · @(topRow is null ? "—" : L[topRow.Narr.Title])</b>
+            <span class="pz-dim pz-small">@(topRow?.News.Count ?? 0) @L["публікацій"]</span>
         </div>
         <div>
-            <span class="pz-label">Частка каналів СБУ / РНБО</span>
-            <b class="pz-mono" style="color:#FF5A36">@sbuGlobalShare.ToString("0.0")%</b>
-            <span class="pz-dim pz-small">@totalSbuHits з @totalNarrHits постів з наративами</span>
+            <span class="pz-label">@L["Частка каналів СБУ / РНБО"]</span>
+            <b class="pz-mono" style="color:var(--pz-red-text)">@sbuGlobalShare.ToString("0.0")%</b>
+            <span class="pz-dim pz-small">@totalSbuHits @L["з"] @totalNarrHits @L["постів з наративами"]</span>
         </div>
         <div>
-            <span class="pz-label">Горизонт тренду</span>
-            <b class="pz-mono">@DraftData.PeriodTitle(_period)</b>
-            <span class="pz-dim pz-small">період фільтрації: @Period.Title</span>
+            <span class="pz-label">@L["Горизонт тренду"]</span>
+            <b class="pz-mono">@(L[DraftData.PeriodTitle(_period)])</b>
+            <span class="pz-dim pz-small">@L["період фільтрації:"] @(L[Period.Title])</span>
         </div>
     </div>
 
@@ -96,8 +96,8 @@
                 <div class="pz-narr-rich-main">
                     <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap">
                         <span class="pz-mono pz-hl pz-narr-code">@r.Narr.Code</span>
-                        <a class="pz-link" href="@($"narratives/{r.Narr.Code}")" style="font-size:16px"><b>@r.Narr.Title</b></a>
-                        <span class="pz-dim pz-small">· @NarrativeText.Get(r.Narr.Code).Signs</span>
+                        <a class="pz-link" href="@($"narratives/{r.Narr.Code}")" style="font-size:16px"><b>@(L[r.Narr.Title])</b></a>
+                        <span class="pz-dim pz-small">· @L[NarrativeText.Get(r.Narr.Code).Signs]</span>
                     </div>
 
                     <!-- Візуальна смуга походження постів (ІМІ / Агрегатори / СБУ-РНБО) -->
@@ -105,24 +105,24 @@
                     {
                         <div style="margin-top:10px; max-width:540px">
                             <div class="pz-tech-group-bar">
-                                <span style="width:@F(r.ImiPct)%; background:#8AB4F8"></span>
-                                <span style="width:@F(r.UnlPct)%; background:#7D7D78"></span>
+                                <span style="width:@F(r.ImiPct)%; background:var(--pz-blue)"></span>
+                                <span style="width:@F(r.UnlPct)%; background:var(--pz-dim)"></span>
                                 <span style="width:@F(r.SbuPct)%; background:#FF5A36"></span>
                             </div>
                             <div class="pz-mono pz-small" style="display:flex; gap:14px; font-size:11px; color:var(--pz-dim); margin-top:4px">
-                                <span style="color:#8AB4F8">ІМІ: @r.ImiCnt (@r.ImiPct.ToString("0")%)</span>
-                                <span>Без позначки: @r.UnlCnt (@r.UnlPct.ToString("0")%)</span>
-                                <span style="color:#FF8A6E">СБУ/РНБО: @r.SbuCnt (@r.SbuPct.ToString("0")%)</span>
+                                <span style="color:var(--pz-blue)">@L["ІМІ:"] @r.ImiCnt (@r.ImiPct.ToString("0")%)</span>
+                                <span>@L["Без позначки:"] @r.UnlCnt (@r.UnlPct.ToString("0")%)</span>
+                                <span style="color:var(--pz-red-text)">@L["СБУ/РНБО:"] @r.SbuCnt (@r.SbuPct.ToString("0")%)</span>
                             </div>
                         </div>
 
                         <div class="pz-small" style="margin-top:8px">
-                            <span class="pz-dim">Головні поширювачі: </span>
+                            <span class="pz-dim">@L["Головні поширювачі:"] </span>
                             @for (int idx = 0; idx < r.TopSources.Count; idx++)
                             {
                                 var ts = r.TopSources[idx];
                                 if (idx > 0) { <span class="pz-dim"> · </span> }
-                                <a class="pz-link" href="@($"sources/{ts.Source.Source.Handle}")"><b>@ts.Source.Source.Title</b></a>
+                                <a class="pz-link" href="@($"sources/{ts.Source.Source.Handle}")"><b>@(L[ts.Source.Source.Title])</b></a>
                                 <span class="pz-mono pz-dim">(@ts.Count)</span>
                             }
                         </div>
@@ -130,8 +130,8 @@
                         @if (r.LatestPost is { } lp)
                         {
                             <div class="pz-small" style="margin-top:6px; color:var(--pz-soft)">
-                                <span class="pz-dim">Останній приклад (@lp.Date.ToString("dd.MM HH:mm")): </span>
-                                <a class="pz-link" href="@($"news/{lp.Id}")">«@(lp.Title.Length > 95 ? lp.Title[..95] + "…" : lp.Title)»</a>
+                                <span class="pz-dim">@L["Останній приклад ("]@lp.Date.ToString("dd.MM HH:mm")): </span>
+                                <a class="pz-link" href="@($"news/{lp.Id}")">«<TrTitle Key="@lp.Id" Text="@lp.Title" Max="95" />»</a>
                             </div>
                         }
                     }
@@ -140,15 +140,15 @@
                 <div class="pz-narr-rich-right">
                     <span class="pz-narr-spark"><NarrativeTrend Series="Data.NarrativeSeries(r.Narr.Code, _period)" Height="36" /></span>
                     <div style="display:flex; gap:16px; align-items:center">
-                        <span class="pz-narr-stat"><b class="pz-mono">@r.News.Count</b><span class="pz-label">новин</span></span>
-                        <span class="pz-narr-stat"><b class="pz-mono">@r.News.Select(x => x.SourceHandle).Distinct().Count()</b><span class="pz-label">джерел</span></span>
-                        <a class="pz-link pz-mono pz-small" href="@($"narratives/{r.Narr.Code}")">Розбір →</a>
+                        <span class="pz-narr-stat"><b class="pz-mono">@r.News.Count</b><span class="pz-label">@L["новин"]</span></span>
+                        <span class="pz-narr-stat"><b class="pz-mono">@r.News.Select(x => x.SourceHandle).Distinct().Count()</b><span class="pz-label">@L["джерел"]</span></span>
+                        <a class="pz-link pz-mono pz-small" href="@($"narratives/{r.Narr.Code}")">@L["Розбір →"]</a>
                     </div>
                 </div>
             </div>
         }
     </div>
-    <p class="pz-note">Наративи визначає власний класифікатор політичного шару; показується наратив з імовірністю ≥ 0,6. Наративи N5–N10 мали лише 1–10 навчальних прикладів — їх кількості орієнтовні.</p>
+    <p class="pz-note">@L["Наративи визначає власний класифікатор політичного шару; показується наратив з імовірністю ≥ 0,6. Наративи N5–N10 мали лише 1–10 навчальних прикладів — їх кількості орієнтовні."]</p>
 </div>
 
 @code {

@@ -7,33 +7,33 @@
 
 <div class="pz-ai">
     <div class="pz-ai-head">
-        <span class="pz-ai-badge">ШІ</span>
-        <b>Розгорнуте пояснення</b>
-        <span class="pz-dim pz-small">платна опція · ваш ключ API</span>
+        <span class="pz-ai-badge">@L["ШІ"]</span>
+        <b>@L["Розгорнуте пояснення"]</b>
+        <span class="pz-dim pz-small">@L["платна опція · ваш ключ API"]</span>
     </div>
 
     @if (_text is not null)
     {
         <div class="pz-ai-answer">
             <p>@_text</p>
-            <div class="pz-mono pz-dim pz-small">@User.AiProvider · ≈ $@Cost.ToString("0.000") · витрачено цього місяця $@User.AiSpentUsd.ToString("0.000") з $@User.AiMonthlyLimitUsd.ToString("0.00")</div>
-            <div class="pz-ai-note">ДЕМО: тут буде відповідь мовної моделі. Результат кешується — повторний перегляд безкоштовний.</div>
+            <div class="pz-mono pz-dim pz-small">@User.AiProvider · ≈ $@Cost.ToString("0.000") @L["· витрачено цього місяця $"]@User.AiSpentUsd.ToString("0.000") @L["з $"]@User.AiMonthlyLimitUsd.ToString("0.00")</div>
+            <div class="pz-ai-note">@L["ДЕМО: тут буде відповідь мовної моделі. Результат кешується — повторний перегляд безкоштовний."]</div>
         </div>
     }
     else if (!User.SignedIn)
     {
-        <p class="pz-dim pz-small"><a class="pz-link" href="login">Увійдіть</a> і підключіть свій ключ API, щоб отримати розгорнуте пояснення простою мовою.</p>
+        <p class="pz-dim pz-small"><a class="pz-link" href="login">@L["Увійдіть"]</a> @L["і підключіть свій ключ API, щоб отримати розгорнуте пояснення простою мовою."]</p>
     }
     else if (!User.AiEnabled)
     {
-        <p class="pz-dim pz-small">Мовна модель пояснить простою мовою, як саме текст впливає на читача. Запит оплачується з вашого ключа API (≈ $0,002 за новину).</p>
-        <MudButton Href="me/settings" Variant="Variant.Outlined" Size="Size.Small">Підключити в налаштуваннях</MudButton>
+        <p class="pz-dim pz-small">@L["Мовна модель пояснить простою мовою, як саме текст впливає на читача. Запит оплачується з вашого ключа API (≈ $0,002 за новину)."]</p>
+        <MudButton Href="me/settings" Variant="Variant.Outlined" Size="Size.Small">@L["Підключити в налаштуваннях"]</MudButton>
     }
     else
     {
         <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="Run" Disabled="_busy">
-            @if (_busy) { <MudProgressCircular Indeterminate Size="Size.Small" Class="mr-2" /> <span>Генерую…</span> }
-            else { <span>Пояснити (≈ $@Cost.ToString("0.000"))</span> }
+            @if (_busy) { <MudProgressCircular Indeterminate Size="Size.Small" Class="mr-2" /> <span>@L["Генерую…"]</span> }
+            else { <span>@L["Пояснити (≈ $"]@Cost.ToString("0.000"))</span> }
         </MudButton>
         @if (_error is not null) { <p class="pz-auth-err">@_error</p> }
     }
@@ -49,15 +49,15 @@
     private async Task Run()
     {
         _error = null;
-        if (!User.ChargeAi(Cost)) { _error = "Досягнуто місячного ліміту витрат. Змініть ліміт у налаштуваннях."; return; }
+        if (!User.ChargeAi(Cost)) { _error = L["Досягнуто місячного ліміту витрат. Змініть ліміт у налаштуваннях."]; return; }
         _busy = true;
         await Task.Delay(1200);
-        var techs = Analysis.Detected.Select(t => Technique.Get(t.Code).Name.ToLowerInvariant()).ToList();
+        var techs = Analysis.Detected.Select(t => L[Technique.Get(t.Code).Name].ToLowerInvariant()).ToList();
         _text = techs.Count == 0
-            ? "У тексті немає типових прийомів впливу: він переважно інформує, а не переконує. Це не гарантує точності фактів, але подача нейтральна."
-            : $"Автор поєднує {string.Join(", ", techs)}. Такі прийоми змушують реагувати емоційно ще до того, як читач перевірить факти. "
-              + (Analysis.Targets.Count > 0 ? $"Негатив спрямовано на «{Analysis.Targets[0].Actor}». " : "")
-              + "Зверніть увагу на узагальнення без джерел і слова-оцінки — саме вони формують висновок замість аргументів.";
+            ? L["У тексті немає типових прийомів впливу: він переважно інформує, а не переконує. Це не гарантує точності фактів, але подача нейтральна."]
+            : L.F("Автор поєднує {0}. Такі прийоми змушують реагувати емоційно ще до того, як читач перевірить факти. ", string.Join(", ", techs))
+              + (Analysis.Targets.Count > 0 ? L.F("Негатив спрямовано на «{0}». ", Analysis.Targets[0].Actor) : "")
+              + L["Зверніть увагу на узагальнення без джерел і слова-оцінки — саме вони формують висновок замість аргументів."];
         _busy = false;
     }
 }

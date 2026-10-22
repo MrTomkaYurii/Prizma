@@ -6,38 +6,38 @@
 
 @if (_band is null)
 {
-    <div class="pz-page"><p class="pz-dim">Техніку не знайдено. <a class="pz-link" href="techniques">Усі техніки</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Техніку не знайдено."] <a class="pz-link" href="techniques">@L["Усі техніки"]</a></p></div>
     return;
 }
 
-<PageTitle>@_t.Name — ПРИЗМА</PageTitle>
+<PageTitle>@(L[_t.Name]) @L["— ПРИЗМА"]</PageTitle>
 
 <div class="pz-page" style="--c:@_band.Color">
-    <nav class="pz-crumbs"><a href="techniques">Техніки</a> / <span>@_t.Name</span></nav>
+    <nav class="pz-crumbs"><a href="techniques">@L["Техніки"]</a> / <span>@(L[_t.Name])</span></nav>
     <header class="pz-tech-hero">
         <span class="pz-tech-hero-bar"></span>
         <div>
-            <div class="pz-label">@_band.Family · колір спектра @_band.Color</div>
-            <h1 class="pz-h1">@_t.Name</h1>
-            <p class="pz-lead-sm">@_t.Description</p>
+            <div class="pz-label">@(L[_band.Family]) @L["· колір спектра"] @_band.Color</div>
+            <h1 class="pz-h1">@(L[_t.Name])</h1>
+            <p class="pz-lead-sm">@(L[_t.Description])</p>
         </div>
     </header>
     <PageIntro Key="technique" />
 
     <div class="pz-summary pz-summary-3">
         <div class="pz-stat-box wide">
-            <div class="pz-label">Скільки разів використано за 30 днів · усі джерела</div>
+            <div class="pz-label">@L["Скільки разів використано за 30 днів · усі джерела"]</div>
             <Sparkline Data="_trend" Color="@_band.Color" Height="90" ShowAxis="true" />
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Новин з технікою</div>
-            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Period.Filter(Data.News).Count() @Period.Title</span></div>
+            <div class="pz-label">@L["Новин з технікою"]</div>
+            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Period.Filter(Data.News).Count() @(L[Period.Title])</span></div>
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Найчастіше поруч</div>
+            <div class="pz-label">@L["Найчастіше поруч"]</div>
             @foreach (var (code, k) in _together.Take(3))
             {
-                <a class="pz-together" href="@($"techniques/{code}")" style="--c:@Spectrum.Color(code)"><i class="pz-swatch on"></i>@Technique.Get(code).Name <span class="pz-mono pz-dim">×@k</span></a>
+                <a class="pz-together" href="@($"techniques/{code}")" style="--c:@Spectrum.Color(code)"><i class="pz-swatch on"></i>@(L[Technique.Get(code).Name]) <span class="pz-mono pz-dim">×@k</span></a>
             }
             @if (_together.Count == 0) { <span class="pz-dim">—</span> }
         </div>
@@ -45,8 +45,8 @@
 
     <div class="pz-two">
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Приклади з підсвіткою · @_news.Count @(_news.Count == 1 ? "новина" : "новин") @Period.Title</span></header>
-            @if (_news.Count == 0) { <p class="pz-dim">У поточних новинах техніку не виявлено.</p> }
+            <header class="pz-panel-head"><span class="pz-label">@L["Приклади з підсвіткою ·"] @_news.Count @(_news.Count == 1 ? L["новина"] : L["новин"]) @(L[Period.Title])</span></header>
+            @if (_news.Count == 0) { <p class="pz-dim">@L["У поточних новинах техніку не виявлено."]</p> }
             <div class="pz-texample-list">
                 @foreach (var n in _news.Take(_shown))
                 {
@@ -56,21 +56,21 @@
             @if (_news.Count > _shown)
             {
                 <MudButton Variant="Variant.Outlined" Style="margin-top:14px" OnClick="() => _shown += 6">
-                    Показати ще (@(_news.Count - _shown))
+                    @L["Показати ще ("]@(_news.Count - _shown))
                 </MudButton>
             }
         </section>
         <aside class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Хто використовує найчастіше</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Хто використовує найчастіше"]</span></header>
             @foreach (var (s, share) in _bySource)
             {
                 <a class="pz-rank" href="@($"sources/{s.Source.Handle}")">
-                    <span>@s.Source.Title</span>
+                    <span>@(L[s.Source.Title])</span>
                     <span class="pz-rank-bar"><span style="width:@($"{Math.Round(share * 100)}%")"></span></span>
                     <span class="pz-mono">@share.ToString("P0")</span>
                 </a>
             }
-            <p class="pz-note">Частка новин джерела, у яких виявлено техніку.</p>
+            <p class="pz-note">@L["Частка новин джерела, у яких виявлено техніку."]</p>
         </aside>
     </div>
 </div>

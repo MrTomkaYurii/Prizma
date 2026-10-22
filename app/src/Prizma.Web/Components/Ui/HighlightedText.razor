@@ -1,15 +1,23 @@
 @using Prizma.Domain.Analysis
 @using Prizma.Domain.Catalog
-@* Текст новини з підсвіткою фраз кольором техніки. Клік на техніку в легенді лишає підсвіченою лише її. *@
+@* Текст новини з підсвіткою фраз кольором техніки. Клік на техніку в легенді лишає підсвіченою лише її.
+   Правило: фраза, яку впевнено віднесено до техніки, — кольором цієї техніки; фрагмент без певної техніки — нейтральний
+   (сірий пунктир, не жовтий: жовтий — колір «Ейфорії»); техніка без окремої фрази — у легенді «у тексті загалом». *@
 
 <div class="pz-marked @(Large ? "large" : "")">
-    @foreach (var (seg, code) in Segments())
+    @foreach (var (seg, code, all) in Segments())
     {
-        if (code is null || (_only is not null && code != _only)) { @seg }
+        if (code is null) { @seg }
         else
         {
-            <mark style="--c:@(code == Fragment ? "#FFD400" : Spectrum.Color(code))"
-                  title="@(code == Fragment ? "маніпулятивний фрагмент (модель підсвітки)" : Technique.Get(code).Name)">@seg</mark>
+            if (code == Fragment)
+            {
+                <mark class="pz-mark-frag" title="@L["маніпулятивний фрагмент: техніку не визначено"]">@seg</mark>
+            }
+            else
+            {
+                <mark style="--c:@Spectrum.Color(code)" title="@string.Join(" · ", all.Select(c => L[Technique.Get(c).Name]))">@seg</mark>
+            }
         }
     }
 </div>
@@ -18,20 +26,24 @@
     <div class="pz-legend">
         @if (Analysis.Fragments.Count > 0 && _only is null)
         {
-            <span class="pz-legend-note" title="Модель підсвітки знаходить маніпулятивні фрази, але не називає техніку">
-                <i class="pz-swatch" style="--c:#FFD400"></i>фрагмент, позначений моделлю підсвітки
-            </span>
+            @if (Analysis.Fragments.Any(f => !Analysis.Detected.Any(t => t.Evidence.Contains(f))))
+            {
+                <span class="pz-legend-note" title="@L["Модель підсвітки знайшла маніпулятивну фразу, але жодну техніку не можна впевнено пов'язати саме з нею"]">
+                    <i class="pz-swatch pz-swatch-frag"></i>@L["фрагмент, техніку не визначено"]
+                </span>
+            }
         }
         @foreach (var t in Analysis.Detected)
         {
             <button class="@(_only == t.Code ? "on" : _only is null ? "" : "off")" style="--c:@Spectrum.Color(t.Code)"
                     @onclick="() => _only = _only == t.Code ? null : t.Code">
-                <i class="pz-swatch"></i>@Technique.Get(t.Code).Name
+                <i class="pz-swatch"></i>@(L[Technique.Get(t.Code).Name])
+                <span class="pz-legend-where">@(t.Evidence.Count > 0 ? L.F("позначено місць: {0}", t.Evidence.Count) : L["у тексті загалом"])</span>
             </button>
         }
         @if (_only is not null)
         {
-            <button class="pz-legend-reset" @onclick="() => _only = null">показати всі</button>
+            <button class="pz-legend-reset" @onclick="() => _only = null">@L["показати всі"]</button>
         }
     </div>
 }
@@ -48,15 +60,23 @@
 
     protected override void OnParametersSet() => _only ??= Only;
 
-    /// <summary>Ділить текст на шматки; позначений шматок несе код техніки, решта — null.</summary>
-    private IEnumerable<(string, string?)> Segments()
+    /// <summary>
+    /// Ділить текст на шматки; позначений шматок несе колір (найсильніша техніка цього місця — за порядком Detected) і всі
+    /// техніки цього місця (для підказки): одне речення може мати кілька технік. Решта — null.
+    /// </summary>
+    private IEnumerable<(string, string?, string[])> Segments()
     {
         var text = Analysis.Text;
         if (text.Length == 0) yield break;
-        var marks = new string?[text.Length];
+        var marks = new string?[text.Length];   // "код1|код2|…" у порядку сили; "*" — фрагмент без техніки
         foreach (var t in Analysis.Detected)
+        {
+            if (_only is not null && t.Code != _only) continue;
             foreach (var sp in t.Evidence)
-                for (var i = sp.Start; i < Math.Min(sp.End, marks.Length); i++) marks[i] ??= t.Code;
+                for (var i = sp.Start; i < Math.Min(sp.End, marks.Length); i++)
+                    if (marks[i] is null) marks[i] = t.Code;
+                    else if (!marks[i]!.Split('|').Contains(t.Code)) marks[i] += "|" + t.Code;
+        }
         if (_only is null)
             foreach (var sp in Analysis.Fragments)
                 for (var i = sp.Start; i < Math.Min(sp.End, marks.Length); i++) marks[i] ??= Fragment;
@@ -64,7 +84,8 @@
         for (var i = 1; i <= text.Length; i++)
             if (i == text.Length || marks[i] != marks[start])
             {
-                yield return (text[start..i], marks[start]);
+                var codes = marks[start]?.Split('|') ?? [];
+                yield return (text[start..i], codes.FirstOrDefault(), codes);
                 start = i;
             }
     }

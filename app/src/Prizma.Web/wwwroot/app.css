@@ -1,7 +1,9 @@
+/* Теми: темна — типова; світла — html[data-theme="light"]. Жовтий #FFD400 — для заливок; як колір тексту — --pz-accent. */
 :root {
     --pz-yellow: #FFD400;
     --pz-yellow-dim: rgba(255, 212, 0, 0.14);
-    --pz-black: #0A0A0A;
+    --pz-black: #0A0A0A;            /* «чорнило» на жовтому й червоному — однакове в обох темах */
+    --pz-bg: #0A0A0A;               /* тло сторінки */
     --pz-surface: #111111;
     --pz-surface-2: #181818;
     --pz-line: #232323;
@@ -9,18 +11,56 @@
     --pz-text: #F2F2EC;
     --pz-soft: #C9C9C2;
     --pz-dim: #7D7D78;
+    --pz-dim-2: #4A4A46;
+    --pz-fg-rgb: 255, 255, 255;     /* для напівпрозорих накладок rgba(var(--pz-fg-rgb), .03) */
     --pz-red: #FF5A36;
+    --pz-red-text: #FF8A6E;
+    --pz-accent: #FFD400;           /* жовтий як колір тексту */
+    --pz-accent-line: #FFD400;      /* жовті лінії й обводки в графіках */
+    --pz-green: #3DDC84;
+    --pz-blue: #8AB4F8;
+    --pz-violet: #C9A0FF;
+    --pz-col-a: #111419;            /* колонки графа: ІМІ / без позначки / переліки */
+    --pz-col-b: #141414;
+    --pz-col-c: #181211;
     --pz-mono: "JetBrains Mono", ui-monospace, monospace;
     --pz-display: Unbounded, Inter, sans-serif;
+    color-scheme: dark;
 }
+html[data-theme="light"] {
+    --pz-yellow-dim: rgba(255, 196, 0, 0.18);
+    --pz-bg: #F7F7F3;
+    --pz-surface: #FFFFFF;
+    --pz-surface-2: #EFEFE9;
+    --pz-line: #E2E2DA;
+    --pz-line-2: #D0D0C6;
+    --pz-text: #141414;
+    --pz-soft: #3A3A36;
+    --pz-dim: #6B6B65;
+    --pz-dim-2: #A8A8A0;
+    --pz-fg-rgb: 0, 0, 0;
+    --pz-red: #F04A26;
+    --pz-red-text: #C0391B;
+    --pz-accent: #8A6400;
+    --pz-accent-line: #D9A800;
+    --pz-green: #17884A;
+    --pz-blue: #2F6BD0;
+    --pz-violet: #7440D0;
+    --pz-col-a: #EEF3FB;
+    --pz-col-b: #F1F1EC;
+    --pz-col-c: #FBF0EC;
+    color-scheme: light;
+}
+html[data-theme="light"] .pz-nav a.active, html[data-theme="light"] .pz-mode button.on { box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+html[data-theme="light"] .pz-marked mark { background: color-mix(in srgb, var(--c) 24%, transparent); }
 
-html, body { background: var(--pz-black); color: var(--pz-text); }
+html, body { background: var(--pz-bg); color: var(--pz-text); }
 body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--pz-yellow); color: var(--pz-black); }
 
 .pz-mono { font-family: var(--pz-mono); font-feature-settings: "tnum"; }
 .pz-dim { color: var(--pz-dim); }
-.pz-hl { color: var(--pz-yellow); }
+.pz-hl { color: var(--pz-accent); }
 .pz-label {
     font-family: var(--pz-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pz-dim);
 }
@@ -47,7 +87,7 @@ body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antial
     display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1px;
     background: var(--pz-line); border-bottom: 1px solid var(--pz-line);
 }
-.pz-panel { background: var(--pz-black); padding: 24px 28px 28px; min-width: 0; }
+.pz-panel { background: var(--pz-bg); padding: 24px 28px 28px; min-width: 0; }
 .pz-panel-head {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--pz-line);
@@ -62,7 +102,7 @@ body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antial
 .pz-seg button.on { background: var(--pz-surface-2); color: var(--pz-text); }
 
 .pz-field .mud-input-outlined-border { border-color: var(--pz-line-2) !important; border-radius: 10px; }
-.pz-field .mud-input:hover .mud-input-outlined-border { border-color: #444 !important; }
+.pz-field .mud-input:hover .mud-input-outlined-border { border-color: var(--pz-line-2) !important; }
 .pz-field .mud-input.mud-input-outlined.mud-focused .mud-input-outlined-border { border-color: var(--pz-yellow) !important; border-width: 1px !important; }
 .pz-textarea textarea { font-size: 15.5px; line-height: 1.65; }
 
@@ -96,18 +136,18 @@ kbd {
 
 /* ---------- Спектр ---------- */
 .pz-demo {
-    font-family: var(--pz-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--pz-yellow);
+    font-family: var(--pz-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--pz-accent);
     border: 1px dashed rgba(255, 212, 0, 0.5); padding: 3px 8px; border-radius: 6px;
 }
 .pz-verdict {
     display: flex; justify-content: space-between; align-items: flex-end; padding: 18px 20px; margin-bottom: 18px;
     border: 1px solid var(--pz-line); border-left: 4px solid var(--pz-line-2); border-radius: 0;
 }
-.pz-verdict.low { border-left-color: #6B6B66; }
+.pz-verdict.low { border-left-color: var(--pz-dim-2); }
 .pz-verdict.mid { border-left-color: var(--pz-yellow); }
 .pz-verdict.high { border-left-color: var(--pz-red); }
 .pz-verdict-value { font-family: var(--pz-display); font-weight: 700; font-size: 30px; margin-top: 6px; letter-spacing: -0.01em; }
-.pz-verdict.mid .pz-verdict-value { color: var(--pz-yellow); }
+.pz-verdict.mid .pz-verdict-value { color: var(--pz-accent); }
 .pz-verdict.high .pz-verdict-value { color: var(--pz-red); }
 .pz-verdict-count { text-align: right; }
 .pz-verdict-count .pz-mono { font-size: 30px; font-weight: 600; }
@@ -128,7 +168,7 @@ kbd {
 
 .pz-bar { position: relative; height: 6px; background: var(--pz-surface-2); border-radius: 1px; }
 .pz-bar-fill {
-    position: absolute; inset: 0 auto 0 0; background: #4A4A46; border-radius: 1px;
+    position: absolute; inset: 0 auto 0 0; background: var(--pz-dim-2); border-radius: 1px;
     transition: width .6s cubic-bezier(.2, .8, .2, 1);
 }
 .pz-spectrum li.hit .pz-bar-fill { background: var(--c); box-shadow: 0 0 12px -2px var(--c); }
@@ -147,7 +187,7 @@ kbd {
 .pz-k { font-family: var(--pz-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pz-dim); padding-top: 17px; }
 .pz-v { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pz-tag { border: 1px solid var(--pz-line-2); padding: 4px 10px; border-radius: 6px; font-size: 13px; color: var(--pz-soft); }
-.pz-tag.neg { border-color: rgba(255, 90, 54, 0.5); color: #FFB3A1; }
+.pz-tag.neg { border-color: rgba(255, 90, 54, 0.5); color: var(--pz-red-text); }
 .pz-narr { width: 100%; font-size: 14.5px; line-height: 1.5; }
 .pz-narr .pz-mono { margin-right: 8px; }
 .pz-explain { font-size: 15px; line-height: 1.65; color: var(--pz-text); display: block; }
@@ -168,3 +208,20 @@ kbd {
     padding: 0.6rem 1.25rem; position: fixed; width: 100%; z-index: 1000;
 }
 #blazor-error-ui .reload { color: var(--pz-black); font-weight: 600; }
+
+/* Текст кольором техніки: у світлій темі колір затемнюється, щоб жовтий і салатовий лишались читабельними */
+.pz-ink-c { color: var(--c); }
+html[data-theme="light"] .pz-ink-c { color: color-mix(in srgb, var(--c) 60%, #000); }
+/* MudBlazor у світлій темі: «жовтий» текст кнопок, посилань і чипів — темніший, заливки лишаються жовтими */
+html[data-theme="light"] .mud-button-text-primary,
+html[data-theme="light"] .mud-button-outlined-primary,
+html[data-theme="light"] .mud-icon-button.mud-primary-text,
+html[data-theme="light"] .mud-chip-outlined.mud-chip-color-primary,
+html[data-theme="light"] .mud-chip-text.mud-chip-color-primary,
+html[data-theme="light"] .mud-primary-text:not(.mud-button-filled) { color: var(--pz-accent) !important; }
+html[data-theme="light"] .mud-button-outlined-primary { border-color: var(--pz-accent-line) !important; }
+
+/* Фрагмент без певної техніки — нейтральний (жовтий зайнятий «Ейфорією»): сірий пунктир */
+.pz-marked mark.pz-mark-frag { background: rgba(var(--pz-fg-rgb), .07); border-bottom: 2px dashed var(--pz-dim); }
+.pz-swatch.pz-swatch-frag { background: transparent !important; border: 1.5px dashed var(--pz-dim); }
+.pz-legend-where { margin-left: 6px; font-size: 11px; color: var(--pz-dim); }

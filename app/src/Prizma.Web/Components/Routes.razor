@@ -1,6 +1,23 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿@inject Prizma.Web.Demo.UiTheme UiTheme
+@inject Prizma.Web.Demo.UiLang UiLang
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    /// <summary>Тема з cookie (читає App.razor під час першого рендеру).</summary>
+    [Parameter] public string? Theme { get; set; }
+
+    /// <summary>Мова інтерфейсу з cookie.</summary>
+    [Parameter] public string? Lang { get; set; }
+
+    protected override void OnInitialized()
+    {
+        UiTheme.Init(Theme);
+        UiLang.Init(Lang);
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.CurrentUICulture = UiLang.Culture;
+    }
+}

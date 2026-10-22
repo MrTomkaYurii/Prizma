@@ -9,32 +9,32 @@
 @inject IMediator Mediator
 @inject DraftData Data
 
-<PageTitle>Аналіз тексту — ПРИЗМА</PageTitle>
+<PageTitle>@L["Аналіз тексту — ПРИЗМА"]</PageTitle>
 
 <div class="pz-page" style="padding-bottom:0"><PageIntro Key="analyze" /></div>
 <div class="pz-work">
-    <section class="pz-panel" aria-label="Текст для аналізу">
+    <section class="pz-panel" aria-label="@L["Текст для аналізу"]">
         <header class="pz-panel-head">
-            <span class="pz-label">01 · Вхід</span>
+            <span class="pz-label">@L["01 · Вхід"]</span>
             <div class="pz-seg" role="tablist">
-                <button role="tab" aria-selected="@(!_urlMode)" class="@(!_urlMode ? "on" : "")" @onclick="() => _urlMode = false">Текст</button>
-                <button role="tab" aria-selected="@_urlMode" class="@(_urlMode ? "on" : "")" @onclick="() => _urlMode = true">Посилання</button>
+                <button role="tab" aria-selected="@(!_urlMode)" class="@(!_urlMode ? "on" : "")" @onclick="() => _urlMode = false">@L["Текст"]</button>
+                <button role="tab" aria-selected="@_urlMode" class="@(_urlMode ? "on" : "")" @onclick="() => _urlMode = true">@L["Посилання"]</button>
             </div>
         </header>
 
         @if (_urlMode)
         {
-            <MudTextField T="string" @bind-Value="_url" Variant="Variant.Outlined" Placeholder="https://t.me/channel/1234 або адреса статті"
+            <MudTextField T="string" @bind-Value="_url" Variant="Variant.Outlined" Placeholder="@L["https://t.me/channel/1234 або адреса статті"]"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Rounded.Link" Class="pz-field" Immediate="true" />
-            <p class="pz-note">Пост Telegram (t.me/канал/номер) або стаття з сайту. Моделі навчено на постах — для довгих статей
-                текст ділиться на частини, а результат зводиться; якість на статтях ще не перевірено.</p>
-            @if (_urlError is not null) { <p class="pz-note" style="color:#FF8A6E">@_urlError</p> }
+            <p class="pz-note">@L["Пост Telegram (t.me/канал/номер) або стаття з сайту. Моделі навчено на постах — для довгих статей"]
+                @L["текст ділиться на частини, а результат зводиться; якість на статтях ще не перевірено."]</p>
+            @if (_urlError is not null) { <p class="pz-note" style="color:var(--pz-red-text)">@_urlError</p> }
             @if (_urlSource is { } us)
             {
-                <p class="pz-note">Проаналізовано: <b>@us.Title</b>@(us.Site is { } site ? $" · {site}" : "")@(us.PublishedDate is { } dt ? $" · {dt[..Math.Min(10, dt.Length)]}" : "")@(_urlChunks > 1 ? $" · {_urlChunks} частин" : "")
+                <p class="pz-note">@L["Проаналізовано:"] <b>@(L[us.Title])</b>@(us.Site is { } site ? $" · {site}" : "")@(us.PublishedDate is { } dt ? $" · {dt[..Math.Min(10, dt.Length)]}" : "")@(_urlChunks > 1 ? L.F(" · {0} частин", _urlChunks) : "")
                     @if (us.ExistsInCorpus && us.Channel is { } ch && us.MessageId is { } mid && Data.News.Any(n => n.Id == $"{ch}.{mid}"))
                     {
-                        <text> · </text><a class="pz-link" href="@($"news/{ch}.{mid}")">відкрити в стрічці ПРИЗМИ</a>
+                        <text> · </text><a class="pz-link" href="@($"news/{ch}.{mid}")">@L["відкрити в стрічці ПРИЗМИ"]</a>
                     }
                 </p>
             }
@@ -42,16 +42,16 @@
         else
         {
             <MudTextField T="string" @bind-Value="_text" Variant="Variant.Outlined" Lines="9" MaxLines="18" Sizing="InputSizing.Auto"
-                          Placeholder="Вставте текст поста чи статті…" Class="pz-field pz-textarea" Immediate="true"
+                          Placeholder="@L["Вставте текст поста чи статті…"]" Class="pz-field pz-textarea" Immediate="true"
                           MaxLength="20000" OnKeyDown="OnKey" />
-            @if (_textError is not null) { <p class="pz-note" style="color:#FF8A6E">@_textError</p> }
+            @if (_textError is not null) { <p class="pz-note" style="color:var(--pz-red-text)">@_textError</p> }
         }
 
         <div class="pz-examples">
-            <span class="pz-label">Приклади</span>
+            <span class="pz-label">@L["Приклади"]</span>
             @foreach (var (title, sample) in Samples)
             {
-                <button class="pz-chip" @onclick="() => { _urlMode = false; _text = sample; _textError = null; }">@title</button>
+                <button class="pz-chip" @onclick="() => { _urlMode = false; _text = sample; _textError = null; }">@L[title]</button>
             }
         </div>
 
@@ -63,11 +63,11 @@
                 @if (_busy)
                 {
                     <MudProgressCircular Indeterminate Size="Size.Small" Class="mr-2" Style="color:#0A0A0A" />
-                    <span>Аналізую…</span>
+                    <span>@L["Аналізую…"]</span>
                 }
                 else
                 {
-                    <span>Розкласти текст</span>
+                    <span>@L["Розкласти текст"]</span>
                 }
             </MudButton>
         </footer>
@@ -75,7 +75,7 @@
         @if (_history.Count > 0)
         {
             <div class="pz-history">
-                <span class="pz-label">Історія сесії</span>
+                <span class="pz-label">@L["Історія сесії"]</span>
                 @foreach (var h in _history)
                 {
                     <button class="pz-history-item" @onclick="() => { _result = h; _text = h.Text; _urlMode = false; }">
@@ -88,31 +88,31 @@
         }
     </section>
 
-    <section class="pz-panel" aria-label="Спектр технік">
+    <section class="pz-panel" aria-label="@L["Спектр технік"]">
         <header class="pz-panel-head">
-            <span class="pz-label">02 · Спектр технік</span>
+            <span class="pz-label">@L["02 · Спектр технік"]</span>
             @if (_result is not null && _real)
             {
-                <span class="pz-label" title="Власні навчені моделі ПРИЗМИ">моделі · @_result.ModelVersion</span>
+                <span class="pz-label" title="@L["Власні навчені моделі ПРИЗМИ"]">@L["моделі ·"] @_result.ModelVersion</span>
             }
             else if (_result is not null)
             {
-                <span class="pz-demo" title="Сервіс моделей не запущено (src/prizma/service/app.py) — показано демо-аналізатор за ключовими словами">ДЕМО · сервіс моделей вимкнено</span>
+                <span class="pz-demo" title="@L["Сервіс моделей не запущено (src/prizma/service/app.py) — показано демо-аналізатор за ключовими словами"]">@L["ДЕМО · сервіс моделей вимкнено"]</span>
             }
         </header>
         <AnalysisVerdict Analysis="_result" />
         <SpectrumBars Analysis="_result" />
-        <p class="pz-note">Шкала — відкалібрована ймовірність, %. Риска — поріг рішення. Наведіть на назву, щоб побачити пояснення.</p>
+        <p class="pz-note">@L["Шкала — відкалібрована ймовірність, %. Риска — поріг рішення. Наведіть на назву, щоб побачити пояснення."]</p>
     </section>
 
     @if (_result is not null)
     {
-        <section class="pz-panel" aria-label="Текст з підсвіткою">
-            <header class="pz-panel-head"><span class="pz-label">03 · Де саме</span></header>
+        <section class="pz-panel" aria-label="@L["Текст з підсвіткою"]">
+            <header class="pz-panel-head"><span class="pz-label">@L["03 · Де саме"]</span></header>
             <HighlightedText Analysis="_result" />
         </section>
-        <section class="pz-panel" aria-label="Мішень, наратив, висновок">
-            <header class="pz-panel-head"><span class="pz-label">04 · Проти кого · яка ідея · до чого підводить</span></header>
+        <section class="pz-panel" aria-label="@L["Мішень, наратив, висновок"]">
+            <header class="pz-panel-head"><span class="pz-label">@L["04 · Проти кого · яка ідея · до чого підводить"]</span></header>
             <AnalysisLayers Analysis="_result" />
         </section>
     }
@@ -148,7 +148,7 @@
             var outcome = await Mediator.Send(new AnalyzeUrlCommand(_url));
             if (!outcome.IsSuccess || outcome.Analysis is null)
             {
-                _urlError = outcome.ErrorMessage ?? "Не вдалося проаналізувати.";
+                _urlError = outcome.ErrorMessage ?? L["Не вдалося проаналізувати."];
                 return;
             }
             _real = true;

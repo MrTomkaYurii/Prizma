@@ -29,6 +29,21 @@ public sealed record UrlSource(
 public sealed record UrlAnalysis(string? Text, UrlSource? Source, int Chunks, AnalyzeResult? Result, string? Error);
 
 /// <summary>Стан живого конвеєра (час — UTC).</summary>
+/// <summary>Машинний переклад: тексти й відповідність речень оригіналу та перекладу.</summary>
+public sealed record TranslationResult(string[] Texts, IReadOnlyList<IReadOnlyList<int[]>> Segments);
+
+/// <summary>Пост у живому моніторі: id «канал/номер», канал, дата, перший рядок; після моделей — техніки й час запису.</summary>
+public sealed record LiveFeedItem(string Id, string Channel, string? Date, string Title, string? At, List<string>? Detected, double? K1);
+
+public sealed record LiveFeedResult(string Id, List<string> Detected, double K1);
+
+/// <summary>Пачка постів на GPU: етап (wait_gpu / techniques / spans / political / spectrum / saving) і коли він почався.</summary>
+public sealed record LiveFeedBatch(List<LiveFeedItem> Items, string Stage, string Started, string StageAt, int Done, int Of,
+    List<LiveFeedResult>? Results);
+
+public sealed record LiveFeed(string Now, int QueueTotal, int QueueN, List<LiveFeedItem> Queue, LiveFeedBatch? Batch,
+    List<LiveFeedItem> Arrived, List<LiveFeedItem> Saved, string? LastCollect, string? NextFast);
+
 public sealed record LiveStatus(DateTime? LastCollect, DateTime? NextPoll, DateTime? LastNewAt, bool CollectOk);
 
 /// <summary>Клієнт Python-сервісу моделей. Якщо сервіс не запущено — повертає null (інтерфейс показує це явно).</summary>
@@ -76,6 +91,70 @@ public sealed class ModelServiceClient(HttpClient http)
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException) { return null; }
     }
+
+    /// <summary>
+    /// Машинний переклад для читання (NLLB-200 у сервісі, з кешем речень); null — сервіс недоступний.
+    /// Segments[i] — відповідність речень i-го тексту: [оригінал_від, до, переклад_від, до].
+    /// </summary>
+    public async Task<TranslationResult?> TranslateAsync(IReadOnlyList<string> texts, string tgt = "en", CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await http.PostAsJsonAsync("translate", new { texts, tgt }, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            var j = await resp.Content.ReadFromJsonAsync<JsonElement>(ct);
+            var outTexts = j.GetProperty("texts").EnumerateArray().Select(x => x.GetString() ?? "").ToArray();
+            var segs = j.TryGetProperty("segments", out var s) && s.ValueKind == JsonValueKind.Array
+                ? s.EnumerateArray().Select(t => (IReadOnlyList<int[]>)t.EnumerateArray()
+                    .Select(x => x.EnumerateArray().Select(v => v.GetInt32()).ToArray()).ToList()).ToList()
+                : [];
+            return new(outTexts, segs);
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Підсвітка за техніками на вимогу (POST /localize): для кожної знайденої техніки — речення [від, до, ймовірність],
+    /// де вона явно виражена; порожній список — «у тексті загалом». null — сервіс недоступний.
+    /// </summary>
+    public async Task<Dictionary<string, List<double[]>>?> LocalizeAsync(string text, IEnumerable<string> detected, string kind = "post",
+        CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await http.PostAsJsonAsync("localize", new { text, detected = detected.ToList(), kind }, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            var j = await resp.Content.ReadFromJsonAsync<JsonElement>(ct);
+            return j.GetProperty("techniques").EnumerateObject().ToDictionary(p => p.Name,
+                p => p.Value.EnumerateArray().Select(x => x.EnumerateArray().Select(v => v.GetDouble()).ToArray()).ToList());
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or InvalidOperationException
+                                   or TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Реальний процес живого конвеєра (GET /live/feed): черга, пачка на GPU з етапом, що надійшло й збережено.</summary>
+    public async Task<LiveFeed?> LiveFeedAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            return await http.GetFromJsonAsync<LiveFeed>("live/feed", Json, ct);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+    };
 
     public async Task<bool> IsUpAsync(CancellationToken ct = default)
     {

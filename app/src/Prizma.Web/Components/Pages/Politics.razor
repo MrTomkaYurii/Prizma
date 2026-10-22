@@ -7,17 +7,17 @@
 @inject DraftData Data
 @inject UiMode Mode
 
-<PageTitle>Політична аналітика — ПРИЗМА</PageTitle>
+<PageTitle>@L["Політична аналітика — ПРИЗМА"]</PageTitle>
 
 <div class="pz-page">
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Надбудова над аналізом маніпуляцій · лише політичні пости</div>
-            <h1 class="pz-h1">Політична аналітика</h1>
+            <div class="pz-label">@L["Надбудова над аналізом маніпуляцій · лише політичні пости"]</div>
+            <h1 class="pz-h1">@L["Політична аналітика"]</h1>
             <p class="pz-dim" style="max-width:760px">
-                На кого спрямовано політичні тексти і в якому тоні. Це не політична орієнтація джерела, а спостережуваний
-                розподіл: мішені й тон визначає власна модель (XLM-R, ансамбль 5 фолдів), узгодженість з ручною
-                перевіркою автора α = 0,59 (мішень + тон) — тож окремий пост може бути оцінений помилково, надійні лише великі числа.
+                @L["На кого спрямовано політичні тексти і в якому тоні. Це не політична орієнтація джерела, а спостережуваний"]
+                @L["розподіл: мішені й тон визначає власна модель (XLM-R, ансамбль 5 фолдів), узгодженість з ручною"]
+                @L["перевіркою автора α = 0,59 (мішень + тон) — тож окремий пост може бути оцінений помилково, надійні лише великі числа."]
             </p>
         </div>
     </header>
@@ -25,29 +25,29 @@
 
     @if (!Data.IsReal)
     {
-        <div class="pz-nb-empty"><b>Політичний шар доступний лише на реальних даних</b><span class="pz-dim">Зберіть базу застосунку: research/08_app/export_app_db.py</span></div>
+        <div class="pz-nb-empty"><b>@L["Політичний шар доступний лише на реальних даних"]</b><span class="pz-dim">@L["Зберіть базу застосунку: research/08_app/export_app_db.py"]</span></div>
     }
     else
     {
         <div class="pz-pol-kpi">
-            <div><span class="pz-label">Політичних постів</span><b class="pz-mono">@_political.ToString("N0")</b><span class="pz-dim pz-small">з @_all.ToString("N0") (@(((double)_political / Math.Max(1, _all)).ToString("P0")))</span></div>
-            <div><span class="pz-label">З мішенню</span><b class="pz-mono">@_withTarget.ToString("N0")</b><span class="pz-dim pz-small">хоча б один актор</span></div>
-            <div><span class="pz-label">З негативом до когось</span><b class="pz-mono">@_withNeg.ToString("N0")</b><span class="pz-dim pz-small">@(((double)_withNeg / Math.Max(1, _political)).ToString("P0")) політичних</span></div>
-            <div><span class="pz-label">Період</span><b class="pz-mono">@Period.Title</b><span class="pz-dim pz-small">до @Data.Now.ToString("dd.MM.yyyy")</span></div>
+            <div><span class="pz-label">@L["Політичних постів"]</span><b class="pz-mono">@_political.ToString("N0")</b><span class="pz-dim pz-small">@L["з"] @_all.ToString("N0") (@(((double)_political / Math.Max(1, _all)).ToString("P0")))</span></div>
+            <div><span class="pz-label">@L["З мішенню"]</span><b class="pz-mono">@_withTarget.ToString("N0")</b><span class="pz-dim pz-small">@L["хоча б один актор"]</span></div>
+            <div><span class="pz-label">@L["З негативом до когось"]</span><b class="pz-mono">@_withNeg.ToString("N0")</b><span class="pz-dim pz-small">@(((double)_withNeg / Math.Max(1, _political)).ToString("P0")) @L["політичних"]</span></div>
+            <div><span class="pz-label">@L["Період"]</span><b class="pz-mono">@(L[Period.Title])</b><span class="pz-dim pz-small">@L["до"] @Data.Now.ToString("dd.MM.yyyy")</span></div>
         </div>
 
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Мішені й тон за групами джерел · частка негативних згадок</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Мішені й тон за групами джерел · частка негативних згадок"]</span></header>
             <div class="pz-pol-table">
-                <div class="pz-pol-th">Мішень</div>
-                <div class="pz-pol-th pz-num">Згадок</div>
+                <div class="pz-pol-th">@L["Мішень"]</div>
+                <div class="pz-pol-th pz-num">@L["Згадок"]</div>
                 @foreach (var g in PoliticsStats.Groups)
                 {
-                    <div class="pz-pol-th"><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(g)"></i>@PoliticsStats.GroupName(g)</div>
+                    <div class="pz-pol-th"><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(g)"></i>@L[PoliticsStats.GroupName(g)]</div>
                 }
                 @foreach (var a in _actors)
                 {
-                    <a class="pz-pol-actor" href="@($"politics/actors/{a.Actor.Code}")"><b>@a.Actor.Name</b><span class="pz-dim pz-small">@a.Actor.Examples</span></a>
+                    <a class="pz-pol-actor" href="@($"politics/actors/{a.Actor.Code}")"><b>@(L[a.Actor.Name])</b><span class="pz-dim pz-small">@(L[a.Actor.Examples])</span></a>
                     <div class="pz-mono pz-num">@a.Total.N.ToString("N0")</div>
                     @foreach (var g in PoliticsStats.Groups)
                     {
@@ -58,57 +58,57 @@
                                 <span class="pz-pol-bar"><span class="neg" style="width:@Pct(t.NegShare)"></span><span class="pos" style="width:@Pct(t.PosShare)"></span></span>
                                 <span class="pz-mono">@t.NegShare.ToString("P0")</span><span class="pz-dim pz-small"> · n=@t.N</span>
                             }
-                            else { <span class="pz-dim pz-small">замало (n=@t.N)</span> }
+                            else { <span class="pz-dim pz-small">@L["замало (n="]@t.N)</span> }
                         </div>
                     }
                 }
             </div>
-            <p class="pz-note">Смужка: червоне — частка негативних згадок, зелене — позитивних (решта — нейтральні). Показано, коли згадок ≥ @PoliticsStats.MinMentions.
-                Мовний ярлик моделі перевірено на 1 038 парах «та сама новина двома мовами»: різниця в негативі ru − uk −0,004 (не значуща).</p>
+            <p class="pz-note">@L["Смужка: червоне — частка негативних згадок, зелене — позитивних (решта — нейтральні). Показано, коли згадок ≥"] @PoliticsStats.MinMentions.
+                @L["Мовний ярлик моделі перевірено на 1 038 парах «та сама новина двома мовами»: різниця в негативі ru − uk −0,004 (не значуща)."]</p>
         </section>
 
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Карта «канал × мішень» · частка негативу</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Карта «канал × мішень» · частка негативу"]</span></header>
             <div class="pz-heat" style="grid-template-columns: minmax(170px, 1.4fr) 70px repeat(@Actor.All.Count, minmax(44px, 1fr))">
-                <div class="pz-pol-th">Канал</div>
-                <div class="pz-pol-th pz-num" title="Асиметрія k3: наскільки нерівно канал розподіляє негатив між акторами">@(Mode.Analyst ? "k3" : "Однобокість")<InfoTip Term="k3" /></div>
-                @foreach (var a in Actor.All) { <div class="pz-pol-th pz-heat-h" title="@a.Name">@a.Name</div> }
+                <div class="pz-pol-th">@L["Канал"]</div>
+                <div class="pz-pol-th pz-num" title="@L["Асиметрія k3: наскільки нерівно канал розподіляє негатив між акторами"]">@(Mode.Analyst ? "k3" : L["Однобокість"])<InfoTip Term="k3" /></div>
+                @foreach (var a in Actor.All) { <div class="pz-pol-th pz-heat-h" title="@L[a.Name]">@(L[a.Name])</div> }
                 @foreach (var s in _heatSources)
                 {
-                    <a class="pz-heat-src" href="@($"sources/{s.Source.Handle}")"><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(s.Source.Group)"></i>@s.Source.Title</a>
+                    <a class="pz-heat-src" href="@($"sources/{s.Source.Handle}")"><i class="pz-dot" style="--c:@PoliticsStats.GroupColor(s.Source.Group)"></i>@(L[s.Source.Title])</a>
                     <div class="pz-mono pz-num">@(Data.StatsOf(s.Source.Handle)?.K3 is { } k ? k.ToString("0.00") : "—")</div>
                     @foreach (var a in Actor.All)
                     {
                         var t = _heat[(s.Source.Handle, a.Code)];
                         if (t.N >= PoliticsStats.MinMentions)
                         {
-                            <div class="pz-heat-c" style="--v:@F(t.NegShare)" title="@($"{s.Source.Title} → {a.Name}: {t.NegShare:P0} негативу з {t.N} згадок")">@Math.Round(t.NegShare * 100)</div>
+                            <div class="pz-heat-c" style="--v:@F(t.NegShare)" title="@(L.F("{0} → {1}: {2:P0} негативу з {3} згадок", s.Source.Title, a.Name, t.NegShare, t.N))">@Math.Round(t.NegShare * 100)</div>
                         }
-                        else { <div class="pz-heat-c empty" title="замало згадок (@t.N)">·</div> }
+                        else { <div class="pz-heat-c empty" title="@L.F("замало згадок ({0})", t.N)">·</div> }
                     }
                 }
             </div>
-            <p class="pz-note">Число — % негативних згадок актора в політичних постах каналу (порожньо — менше @PoliticsStats.MinMentions згадок).
-                <b>k3</b> — індекс асиметрії: стандартне відхилення частки негативу між акторами. У каналах з переліків СБУ / РНБО він вищий,
-                ніж у білому списку ІМІ (AUC 0,89), але до індексу надійності SQI-E k3 нічого не додає — тому показується як профіль, а не як оцінка.</p>
+            <p class="pz-note">@L["Число — % негативних згадок актора в політичних постах каналу (порожньо — менше"] @PoliticsStats.MinMentions @L["згадок)."]
+                <b>k3</b> @L["— індекс асиметрії: стандартне відхилення частки негативу між акторами. У каналах з переліків СБУ / РНБО він вищий,"]
+                @L["ніж у білому списку ІМІ (AUC 0,89), але до індексу надійності SQI-E k3 нічого не додає — тому показується як профіль, а не як оцінка."]</p>
         </section>
 
         <section class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Наративи · останні 7 днів</span><a class="pz-link" href="narratives">усі наративи →</a></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Наративи · останні 7 днів"]</span><a class="pz-link" href="narratives">@L["усі наративи →"]</a></header>
             <div class="pz-pol-narr">
                 @foreach (var (n, week, prev, byGroup) in _narr)
                 {
                     <a class="pz-pol-narr-row" href="@($"narratives/{n.Code}")">
                         <span class="pz-mono pz-hl">@n.Code</span>
-                        <span>@n.Title</span>
+                        <span>@(L[n.Title])</span>
                         <span class="pz-mono">@week</span>
                         <span class="pz-mono @(week > prev ? "up" : week < prev ? "down" : "")">@(week > prev ? "▲" : week < prev ? "▼" : "=") @prev</span>
-                        <span class="pz-dim pz-small">@string.Join(" · ", byGroup.Where(x => x.Value > 0).Select(x => $"{PoliticsStats.GroupName(x.Key)}: {x.Value}"))</span>
+                        <span class="pz-dim pz-small">@string.Join(" · ", byGroup.Where(x => x.Value > 0).Select(x => $"{L[PoliticsStats.GroupName(x.Key)]}: {x.Value}"))</span>
                     </a>
                 }
             </div>
-            <p class="pz-note">Тиждень проти попереднього тижня. Наратив показується, коли ймовірність моделі ≥ 0,6 (точність на сліпій перевірці автора 0,89).
-                Окремі наративи N5–N10 мали лише 1–10 навчальних прикладів — їх кількості орієнтовні.</p>
+            <p class="pz-note">@L["Тиждень проти попереднього тижня. Наратив показується, коли ймовірність моделі ≥ 0,6 (точність на сліпій перевірці автора 0,89)."]
+                @L["Окремі наративи N5–N10 мали лише 1–10 навчальних прикладів — їх кількості орієнтовні."]</p>
         </section>
     }
 </div>

@@ -6,7 +6,7 @@
 @inject DraftData Data
 @inject PeriodState Period
 
-<PageTitle>Дерево каскаду — ПРИЗМА</PageTitle>
+<PageTitle>@L["Дерево каскаду — ПРИЗМА"]</PageTitle>
 
 @{
     var snap = DiffusionGraphStats.Build(Data, Period);
@@ -17,7 +17,7 @@
 @if (cascade is null)
 {
     <div class="pz-page">
-        <p class="pz-dim">Каскад не знайдено. <a class="pz-link" href="graph">Повернутися до графа поширення →</a></p>
+        <p class="pz-dim">@L["Каскад не знайдено."] <a class="pz-link" href="graph">@L["Повернутися до графа поширення →"]</a></p>
     </div>
 }
 else
@@ -29,17 +29,17 @@ else
 
     <div class="pz-page">
         <nav class="pz-crumbs">
-            <a href="graph">Граф поширення</a> / <a href="@($"topics/{cascade.TopicId}")">@cascade.TopicTitle</a> / <span>Дерево каскаду</span>
+            <a href="graph">@L["Граф поширення"]</a> / <a href="@($"topics/{cascade.TopicId}")">@cascade.TopicTitle</a> / <span>@L["Дерево каскаду"]</span>
         </nav>
 
         <header class="pz-page-head">
             <div>
-                <div class="pz-label">Часове дерево каскаду T_k · @cascade.KeywordsLine</div>
+                <div class="pz-label">@L["Часове дерево каскаду T_k ·"] @cascade.KeywordsLine</div>
                 <h1 class="pz-h1">@cascade.TopicTitle</h1>
             </div>
             <div class="pz-head-actions">
-                <MudButton Href="@($"topics/{cascade.TopicId}")" Variant="Variant.Outlined">Картка теми</MudButton>
-                <MudButton Href="@($"topics/{cascade.TopicId}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">Хронологія</MudButton>
+                <MudButton Href="@($"topics/{cascade.TopicId}")" Variant="Variant.Outlined">@L["Картка теми"]</MudButton>
+                <MudButton Href="@($"topics/{cascade.TopicId}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">@L["Хронологія"]</MudButton>
             </div>
         </header>
         <PageIntro Key="cascade" />
@@ -47,51 +47,51 @@ else
         <!-- KPI STRIP -->
         <div class="pz-pol-kpi">
             <div>
-                <span class="pz-label">Віральність Вінера v(T)</span>
-                <b class="pz-mono" style="color:var(--pz-yellow)">@cascade.ViralityEvidence.ToString("0.00") – @cascade.StructuralVirality.ToString("0.00")</b>
-                <span class="pz-dim pz-small">лише доведені ребра – «найближчий раніший» · глибина d = @cascade.MaxDepth</span>
+                <span class="pz-label">@L["Віральність Вінера v(T)"]</span>
+                <b class="pz-mono" style="color:var(--pz-accent)">@cascade.ViralityEvidence.ToString("0.00") – @cascade.StructuralVirality.ToString("0.00")</b>
+                <span class="pz-dim pz-small">@L["лише доведені ребра – «найближчий раніший» · глибина d ="] @cascade.MaxDepth</span>
             </div>
             <div>
-                <span class="pz-label">Публікацій / джерел (сайтів)</span>
+                <span class="pz-label">@L["Публікацій / джерел (сайтів)"]</span>
                 <b class="pz-mono">@cascade.NodeCount / @cascade.UniqueChannels (@cascade.SiteCount)</b>
-                <span class="pz-dim pz-small">на дереві — перша поява кожного джерела @Period.Title</span>
+                <span class="pz-dim pz-small">@L["на дереві — перша поява кожного джерела"] @(L[Period.Title])</span>
             </div>
             <div>
-                <span class="pz-label">Час розгортання</span>
-                <b class="pz-mono">@cascade.DurationMinutes.ToString("0") хв</b>
-                <span class="pz-dim pz-small">@cascade.Burst15MinCount приєднань ≤ @DiffusionGraphStats.BurstMinutes.ToString("0") хв після попередника</span>
+                <span class="pz-label">@L["Час розгортання"]</span>
+                <b class="pz-mono">@cascade.DurationMinutes.ToString("0") @L["хв"]</b>
+                <span class="pz-dim pz-small">@cascade.Burst15MinCount @L["приєднань ≤"] @DiffusionGraphStats.BurstMinutes.ToString("0") @L["хв після попередника"]</span>
             </div>
             <div>
-                <span class="pz-label">Підхопили з техніками</span>
-                <b class="pz-mono" style="color:@((cascade.JoinManipShare ?? 0) >= 50 ? "#FF5A36" : "var(--pz-text)")">
+                <span class="pz-label">@L["Підхопили з техніками"]</span>
+                <b class="pz-mono" style="color:@((cascade.JoinManipShare ?? 0) >= 50 ? "var(--pz-red-text)" : "var(--pz-text)")">
                     @(cascade.JoinManipShare is { } js ? $"{js:0}%" : "—")
                 </b>
-                <span class="pz-dim pz-small">канали після першої появи · перша (@cascade.OriginatorName): @(cascade.OriginatorIsSite ? "сайт, не оцінюється" : cascade.RootManip ? "з техніками" : "без технік")</span>
+                <span class="pz-dim pz-small">@L["канали після першої появи · перша ("]@cascade.OriginatorName): @(cascade.OriginatorIsSite ? L["сайт, не оцінюється"] : cascade.RootManip ? L["з техніками"] : L["без технік"])</span>
             </div>
         </div>
 
         <!-- SVG CASCADE TREE + STEP INSPECTOR -->
         <section class="pz-block">
             <header class="pz-panel-head" style="flex-wrap:wrap; gap:10px">
-                <span class="pz-label">Структурне дерево каскаду · Горизонталь = послідовність у часі · Клікни на вузол для деталей</span>
+                <span class="pz-label">@L["Структурне дерево каскаду · Горизонталь = послідовність у часі · Клікни на вузол для деталей"]</span>
                 <div class="pz-seg">
                     <button type="button" class="@(_yMode == YLayoutMode.TreeBranches ? "on" : "")"
                             @onclick="() => _yMode = YLayoutMode.TreeBranches">
-                        Гілки дерева (без накладань)
+                        @L["Гілки дерева (без накладань)"]
                     </button>
                     <button type="button" class="@(_yMode == YLayoutMode.GroupLanes ? "on" : "")"
                             @onclick="() => _yMode = YLayoutMode.GroupLanes">
-                        За групами (ІМІ / без позначки / переліки)
+                        @L["За групами (ІМІ / без позначки / переліки)"]
                     </button>
                 </div>
             </header>
 
             <div class="pz-graph-split">
                 <div class="pz-graph-canvas-wrap">
-                    <svg viewBox="0 0 980 480" class="pz-graph-svg" role="img" aria-label="Дерево поширення сюжету в часі">
+                    <svg viewBox="0 0 980 480" class="pz-graph-svg" role="img" aria-label="@L["Дерево поширення сюжету в часі"]">
                         <defs>
                             <marker id="pz-tree-arrow" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-                                <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 L 2.8 5 z" fill="#FFD400" />
+                                <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 L 2.8 5 z" fill="var(--pz-accent-line)" />
                             </marker>
                             <marker id="pz-tree-arrow-red" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
                                 <path d="M 0.5 1.2 L 9 5 L 0.5 8.8 L 2.8 5 z" fill="#FF5A36" />
@@ -101,12 +101,12 @@ else
                         @if (_yMode == YLayoutMode.GroupLanes)
                         {
                             <g>
-                                <rect x="20" y="38" width="940" height="132" fill="#111419" stroke="#222222" />
-                                <rect x="20" y="180" width="940" height="132" fill="#141414" stroke="#222222" />
-                                <rect x="20" y="322" width="940" height="132" fill="#181211" stroke="#222222" />
-                                <text x="34" y="56" class="pz-svg-col-hdr" fill="#8AB4F8">БІЛИЙ СПИСОК ІМІ</text>
-                                <text x="34" y="198" class="pz-svg-col-hdr" fill="#C9C9C2">БЕЗ ПОЗНАЧКИ</text>
-                                <text x="34" y="340" class="pz-svg-col-hdr" fill="#FF5A36">ПЕРЕЛІКИ СБУ / РНБО · САНКЦІЇ</text>
+                                <rect x="20" y="38" width="940" height="132" fill="var(--pz-col-a)" stroke="var(--pz-line)" />
+                                <rect x="20" y="180" width="940" height="132" fill="var(--pz-col-b)" stroke="var(--pz-line)" />
+                                <rect x="20" y="322" width="940" height="132" fill="var(--pz-col-c)" stroke="var(--pz-line)" />
+                                <text x="34" y="56" class="pz-svg-col-hdr" fill="var(--pz-blue)">@L["БІЛИЙ СПИСОК ІМІ"]</text>
+                                <text x="34" y="198" class="pz-svg-col-hdr" fill="var(--pz-soft)">@L["БЕЗ ПОЗНАЧКИ"]</text>
+                                <text x="34" y="340" class="pz-svg-col-hdr" fill="#FF5A36">@L["ПЕРЕЛІКИ СБУ / РНБО · САНКЦІЇ"]</text>
                             </g>
                         }
 
@@ -116,8 +116,8 @@ else
                             var (nx, _) = posByNewsId[st.NewsId];
                             <g>
                                 <line x1="@F(nx)" y1="36" x2="@F(nx)" y2="454" stroke="#1C1C1A" stroke-dasharray="2 4" />
-                                <text x="@F(nx)" y="24" text-anchor="middle" class="pz-svg-col-hdr" fill="#7D7D78">
-                                    @(st.OrderIndex == 1 ? "t₀" : $"+{st.LagFromRootMinutes:0}хв")
+                                <text x="@F(nx)" y="24" text-anchor="middle" class="pz-svg-col-hdr" fill="var(--pz-dim)">
+                                    @(st.OrderIndex == 1 ? "t₀" : L.F("+{0:0}хв", st.LagFromRootMinutes))
                                 </text>
                             </g>
                         }
@@ -134,7 +134,7 @@ else
                                 bool isConnectedToSel = selectedStep is not null &&
                                     (st.NewsId == selectedStep.NewsId || st.ParentNewsId == selectedStep.NewsId);
 
-                                string stroke = isManipJump ? "#FF5A36" : "#FFD400";
+                                string stroke = isManipJump ? "var(--pz-red-text)" : "var(--pz-accent-line)";
                                 string marker = isManipJump ? "url(#pz-tree-arrow-red)" : "url(#pz-tree-arrow)";
                                 double rParent = st.ParentNewsId == cascade.Steps[0].NewsId ? 14.0 : 10.5;
                                 var (d, _, _) = DiffusionGraphStats.ComputeTrimmedBezier(pPos.X, pPos.Y, rParent, cPos.X, cPos.Y, 10.5, padEnd: 6.5);
@@ -146,7 +146,7 @@ else
                                           marker-end="@marker" />
                                     @if (isConnectedToSel)
                                     {
-                                        <path d="@d" class="pz-svg-edge-flow" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.55" stroke-dasharray="4 14" />
+                                        <path d="@d" class="pz-svg-edge-flow" fill="none" stroke="var(--pz-text)" stroke-width="1.5" stroke-opacity="0.55" stroke-dasharray="4 14" />
                                     }
                                 </g>
                             }
@@ -166,20 +166,20 @@ else
                             <g class="pz-svg-node" style="cursor:pointer" @onclick="() => _selectedNewsId = st.NewsId">
                                 @if (isSel)
                                 {
-                                    <circle cx="@F(x)" cy="@F(y)" r="@F(r + 6)" fill="none" stroke="#FFD400" stroke-width="2" stroke-dasharray="4 2" />
+                                    <circle cx="@F(x)" cy="@F(y)" r="@F(r + 6)" fill="none" stroke="var(--pz-accent-line)" stroke-width="2" stroke-dasharray="4 2" />
                                 }
                                 else if (st.OrderIndex == 1)
                                 {
-                                    <circle cx="@F(x)" cy="@F(y)" r="19" fill="none" stroke="#FFD400" stroke-width="1.5" stroke-opacity="0.65" />
+                                    <circle cx="@F(x)" cy="@F(y)" r="19" fill="none" stroke="var(--pz-accent-line)" stroke-width="1.5" stroke-opacity="0.65" />
                                 }
 
                                 @if (st.IsSite)
                                 {
-                                    <rect x="@F(x - r * 0.9)" y="@F(y - r * 0.9)" width="@F(r * 1.8)" height="@F(r * 1.8)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                                    <rect x="@F(x - r * 0.9)" y="@F(y - r * 0.9)" width="@F(r * 1.8)" height="@F(r * 1.8)" fill="@fill" stroke="var(--pz-bg)" stroke-width="2" />
                                 }
                                 else
                                 {
-                                    <circle cx="@F(x)" cy="@F(y)" r="@F(r)" fill="@fill" stroke="#0A0A0A" stroke-width="2" />
+                                    <circle cx="@F(x)" cy="@F(y)" r="@F(r)" fill="@fill" stroke="var(--pz-bg)" stroke-width="2" />
                                 }
 
                                 <text x="@F(x)" y="@F(y + 3.5)" text-anchor="middle"
@@ -191,20 +191,20 @@ else
                                     @ShortName(st.SourceName)
                                 </text>
                                 <text x="@F(x)" y="@F(scoreY)" text-anchor="middle" class="pz-svg-col-hdr"
-                                      fill="@(st.Manip && !st.IsSite ? "#FF5A36" : "#7D7D78")">
-                                    @(st.TechniqueCount > 0 ? $"техн. {st.TechniqueCount}" : "—")
+                                      fill="@(st.Manip && !st.IsSite ? "var(--pz-red-text)" : "var(--pz-dim)")">
+                                    @(st.TechniqueCount > 0 ? L.F("техн. {0}", st.TechniqueCount) : "—")
                                 </text>
                             </g>
                         }
                     </svg>
 
                     <div class="pz-graph-legend">
-                        <span><i class="pz-dot" style="--c:#8AB4F8"></i> Білий список ІМІ</span>
-                        <span><i class="pz-dot" style="--c:#C9C9C2"></i> Без позначки</span>
-                        <span><i class="pz-dot" style="--c:#FF5A36"></i> СБУ / РНБО</span>
-                        <span>● канал · ■ сайт</span>
-                        <span>Суцільна — те саме фото · пунктир — лише збіг у часі (≤ 24 год) або пізніше</span>
-                        <span><i class="pz-dot" style="--c:#FF5A36"></i> Червона — джерело підхопило з виявленими техніками</span>
+                        <span><i class="pz-dot" style="--c:var(--pz-blue)"></i> @L["Білий список ІМІ"]</span>
+                        <span><i class="pz-dot" style="--c:var(--pz-soft)"></i> @L["Без позначки"]</span>
+                        <span><i class="pz-dot" style="--c:#FF5A36"></i> @L["СБУ / РНБО"]</span>
+                        <span>@L["● канал · ■ сайт"]</span>
+                        <span>@L["Суцільна — те саме фото · пунктир — лише збіг у часі (≤ 24 год) або пізніше"]</span>
+                        <span><i class="pz-dot" style="--c:#FF5A36"></i> @L["Червона — джерело підхопило з виявленими техніками"]</span>
                     </div>
                 </div>
 
@@ -212,63 +212,63 @@ else
                 @if (selectedStep is not null)
                 {
                     <aside class="pz-graph-inspector">
-                        <div class="pz-label">Крок каскаду #@selectedStep.OrderIndex (глибина d=@selectedStep.Depth)</div>
+                        <div class="pz-label">@L["Крок каскаду #"]@selectedStep.OrderIndex @L["(глибина d="]@selectedStep.Depth)</div>
                         <h3 class="pz-graph-insp-title">
                             <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(selectedStep.Group)"></i>
                             @selectedStep.SourceName
                         </h3>
                         <div class="pz-mono pz-dim pz-small" style="margin-bottom:12px">
-                            @selectedStep.PublishedAt.ToString("dd.MM.yyyy HH:mm") · @(selectedStep.OrderIndex == 1 ? "Першоджерело (t₀)" : $"+{selectedStep.LagFromRootMinutes:0} хв від старту")
+                            @selectedStep.PublishedAt.ToString("dd.MM.yyyy HH:mm") · @(selectedStep.OrderIndex == 1 ? L["Першоджерело (t₀)"] : L.F("+{0:0} хв від старту", selectedStep.LagFromRootMinutes))
                         </div>
 
                         <div class="pz-graph-insp-metrics">
                             <div>
-                                <span class="pz-graph-insp-val" style="color:@(selectedStep.Manip ? "#FF5A36" : "var(--pz-yellow)")">@selectedStep.TechniqueCount</span>
-                                <span class="pz-graph-insp-lbl">@(selectedStep.IsSite ? "Технік (на статтях ще перевіряється)" : "Виявлено технік")</span>
+                                <span class="pz-graph-insp-val" style="color:@(selectedStep.Manip ? "var(--pz-red-text)" : "var(--pz-accent)")">@selectedStep.TechniqueCount</span>
+                                <span class="pz-graph-insp-lbl">@(selectedStep.IsSite ? L["Технік (на статтях ще перевіряється)"] : L["Виявлено технік"])</span>
                             </div>
                             <div>
-                                <span class="pz-graph-insp-val">@(selectedStep.OrderIndex == 1 ? "0 хв" : $"+{selectedStep.LagFromParentMinutes:0} хв")</span>
-                                <span class="pz-graph-insp-lbl">Лаг від попередника</span>
+                                <span class="pz-graph-insp-val">@(selectedStep.OrderIndex == 1 ? L["0 хв"] : L.F("+{0:0} хв", selectedStep.LagFromParentMinutes))</span>
+                                <span class="pz-graph-insp-lbl">@L["Лаг від попередника"]</span>
                             </div>
                         </div>
 
                         <div class="pz-graph-insp-sec">
-                            <div class="pz-graph-insp-hdr">Попередник у каскаді</div>
+                            <div class="pz-graph-insp-hdr">@L["Попередник у каскаді"]</div>
                             <div class="pz-mono pz-small">
                                 @(selectedStep.ParentSourceName is not null
-                                    ? $"Після «{selectedStep.ParentSourceName}» через +{selectedStep.LagFromParentMinutes:0} хв · {Graph.EdgeName(selectedStep.Edge)}"
-                                      + (selectedStep.Edge == DiffusionGraphStats.EdgeKind.Photo ? " (те саме фото вже публікував попередник)" : " (лише порядок у часі — запозичення не доведено)")
-                                    : "Найраніша публікація сюжету серед спостережуваних джерел (справжнє першоджерело може бути поза вибіркою)")
+                                    ? L.F("Після «{0}» через +{1:0} хв · {2}", selectedStep.ParentSourceName, selectedStep.LagFromParentMinutes, L[Graph.EdgeName(selectedStep.Edge)])
+                                      + (selectedStep.Edge == DiffusionGraphStats.EdgeKind.Photo ? L[" (те саме фото вже публікував попередник)"] : L[" (лише порядок у часі — запозичення не доведено)"])
+                                    : L["Найраніша публікація сюжету серед спостережуваних джерел (справжнє першоджерело може бути поза вибіркою)"])
                             </div>
                         </div>
 
                         <div class="pz-graph-insp-sec">
-                            <div class="pz-graph-insp-hdr">Заголовок публікації</div>
+                            <div class="pz-graph-insp-hdr">@L["Заголовок публікації"]</div>
                             <div style="font-size:13.5px; line-height:1.45; margin-bottom:10px">
                                 <a class="pz-link" href="@($"news/{selectedStep.NewsId}")"><b>@selectedStep.Headline</b></a>
                             </div>
                         </div>
 
                         <div class="pz-graph-insp-sec">
-                            <div class="pz-graph-insp-hdr">Виявлені техніки на цьому кроці</div>
+                            <div class="pz-graph-insp-hdr">@L["Виявлені техніки на цьому кроці"]</div>
                             @if (selectedStep.TechniqueCodes.Count == 0)
                             {
-                                <div class="pz-dim pz-small">Маніпулятивних технік не виявлено (нейтральне подання).</div>
+                                <div class="pz-dim pz-small">@L["Маніпулятивних технік не виявлено (нейтральне подання)."]</div>
                             }
                             else
                             {
                                 @foreach (var code in selectedStep.TechniqueCodes)
                                 {
                                     <div style="margin-bottom:4px; --c:@Spectrum.Color(code)">
-                                        <i class="pz-swatch on"></i>@Technique.Get(code).Name
+                                        <i class="pz-swatch on"></i>@(L[Technique.Get(code).Name])
                                     </div>
                                 }
                             }
                         </div>
 
                         <div style="margin-top:14px; display:flex; gap:12px">
-                            <a class="pz-link pz-small" href="@($"news/{selectedStep.NewsId}")">Розбір поста →</a>
-                            <a class="pz-link pz-small" href="@($"sources/{selectedStep.SourceHandle}")">Профіль каналу →</a>
+                            <a class="pz-link pz-small" href="@($"news/{selectedStep.NewsId}")">@L["Розбір поста →"]</a>
+                            <a class="pz-link pz-small" href="@($"sources/{selectedStep.SourceHandle}")">@L["Профіль каналу →"]</a>
                         </div>
                     </aside>
                 }
@@ -278,37 +278,37 @@ else
         <!-- STEP-BY-STEP PROPAGATION TABLE -->
         <section class="pz-block">
             <header class="pz-panel-head">
-                <span class="pz-label">Покрокова реконструкція поширення та мутації фреймінгу вздовж каскаду</span>
-                <span class="pz-mono pz-dim pz-small">Клік по рядку виділяє вузол на дереві</span>
+                <span class="pz-label">@L["Покрокова реконструкція поширення та мутації фреймінгу вздовж каскаду"]</span>
+                <span class="pz-mono pz-dim pz-small">@L["Клік по рядку виділяє вузол на дереві"]</span>
             </header>
             <div class="pz-graph-table-wrap">
                 <table class="pz-graph-table">
                     <thead>
                         <tr>
-                            <th>Крок</th>
-                            <th>Час</th>
-                            <th class="is-num">Лаг від t₀</th>
-                            <th>Канал</th>
-                            <th>Попередник</th>
-                            <th>Заголовок публікації</th>
-                            <th>Виявлені техніки</th>
-                            <th>Ознаки переходу</th>
+                            <th>@L["Крок"]</th>
+                            <th>@L["Час"]</th>
+                            <th class="is-num">@L["Лаг від t₀"]</th>
+                            <th>@L["Канал"]</th>
+                            <th>@L["Попередник"]</th>
+                            <th>@L["Заголовок публікації"]</th>
+                            <th>@L["Виявлені техніки"]</th>
+                            <th>@L["Ознаки переходу"]</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var st in cascade.Steps)
                         {
-                            <tr style="cursor:pointer; @(selectedStep?.NewsId == st.NewsId ? "background:#1C1A10" : "")"
+                            <tr style="cursor:pointer; @(selectedStep?.NewsId == st.NewsId ? "background:var(--pz-yellow-dim)" : "")"
                                 @onclick="() => _selectedNewsId = st.NewsId">
                                 <td class="pz-mono">#@st.OrderIndex (d=@st.Depth)</td>
                                 <td class="pz-mono">@st.PublishedAt.ToString("dd.MM HH:mm")</td>
-                                <td class="is-num pz-mono">@(st.OrderIndex == 1 ? "t₀ (старт)" : $"+{st.LagFromRootMinutes:0} хв")</td>
+                                <td class="is-num pz-mono">@(st.OrderIndex == 1 ? L["t₀ (старт)"] : L.F("+{0:0} хв", st.LagFromRootMinutes))</td>
                                 <td>
                                     <i class="pz-dot" style="--c:@PoliticsStats.GroupColor(st.Group)"></i>
                                     <a class="pz-link" href="@($"sources/{st.SourceHandle}")" @onclick:stopPropagation="true"><b>@st.SourceName</b></a>
                                 </td>
                                 <td class="pz-mono pz-small">
-                                    @(st.ParentSourceName is not null ? $"← {st.ParentSourceName} (+{st.LagFromParentMinutes:0} хв, {Graph.EdgeName(st.Edge)})" : "перша поява")
+                                    @(st.ParentSourceName is not null ? L.F("← {0} (+{1:0} хв, {2})", st.ParentSourceName, st.LagFromParentMinutes, L[Graph.EdgeName(st.Edge)]) : L["перша поява"])
                                 </td>
                                 <td>
                                     <a class="pz-link" href="@($"news/{st.NewsId}")" @onclick:stopPropagation="true">@st.Headline</a>
@@ -317,7 +317,7 @@ else
                                     @foreach (var code in st.TechniqueCodes.Take(3))
                                     {
                                         <span class="pz-small" style="--c:@Spectrum.Color(code); margin-right:8px">
-                                            <i class="pz-swatch on"></i>@Technique.Get(code).Name
+                                            <i class="pz-swatch on"></i>@(L[Technique.Get(code).Name])
                                         </span>
                                     }
                                     @if (st.TechniqueCodes.Count == 0)
@@ -328,15 +328,15 @@ else
                                 <td class="pz-mono pz-small">
                                     @if (st.OrderIndex == 1)
                                     {
-                                        <span class="pz-graph-badge is-yellow">ПЕРША ПОЯВА</span>
+                                        <span class="pz-graph-badge is-yellow">@L["ПЕРША ПОЯВА"]</span>
                                     }
                                     @if (st.IsBurst15Min)
                                     {
-                                        <span class="pz-graph-badge is-red">≤ 15 хв</span>
+                                        <span class="pz-graph-badge is-red">@L["≤ 15 хв"]</span>
                                     }
                                     @if (st.IsPhotoReuse)
                                     {
-                                        <span class="pz-graph-badge is-blue">ТЕ САМЕ ФОТО</span>
+                                        <span class="pz-graph-badge is-blue">@L["ТЕ САМЕ ФОТО"]</span>
                                     }
                                     @if (st.IsCrossLangJump)
                                     {

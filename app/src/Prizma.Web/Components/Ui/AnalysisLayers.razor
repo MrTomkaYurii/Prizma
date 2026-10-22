@@ -3,26 +3,26 @@
 @* Шари «мішень — наратив — висновок» картки публікації. *@
 
 <div class="pz-kv">
-    <div class="pz-k">Мішень</div>
+    <div class="pz-k">@L["Мішень"]</div>
     <div class="pz-v">
-        @if (Analysis.Targets.Count == 0) { <span class="pz-dim">не визначено</span> }
+        @if (Analysis.Targets.Count == 0) { <span class="pz-dim">@L["не визначено"]</span> }
         @foreach (var t in Analysis.Targets)
         {
-            <span class="pz-tag @(t.Tone == Tone.Negative ? "neg" : "")">@t.Actor · @(t.Tone switch { Tone.Negative => "негатив", Tone.Positive => "позитив", _ => "нейтрально" })</span>
+            <span class="pz-tag @(t.Tone == Tone.Negative ? "neg" : "")">@L[t.Actor] · @(t.Tone switch { Tone.Negative => L["негатив"], Tone.Positive => L["позитив"], _ => L["нейтрально"] })</span>
         }
     </div>
-    <div class="pz-k">Наратив</div>
+    <div class="pz-k">@L["Наратив"]</div>
     <div class="pz-v">
-        @if (Analysis.Narratives.Count == 0) { <span class="pz-dim">відомих наративів не знайдено</span> }
+        @if (Analysis.Narratives.Count == 0) { <span class="pz-dim">@L["відомих наративів не знайдено"]</span> }
         @foreach (var n in Analysis.Narratives)
         {
-            <a class="pz-narr" href="@($"narratives/{n.Code}")"><span class="pz-mono pz-hl">@n.Code</span> @Narrative.Get(n.Code).Title</a>
+            <a class="pz-narr" href="@($"narratives/{n.Code}")"><span class="pz-mono pz-hl">@n.Code</span> @(L[Narrative.Get(n.Code).Title])</a>
         }
     </div>
-    <div class="pz-k">Висновок</div>
-    <div class="pz-v pz-explain">@Analysis.Explanation</div>
+    <div class="pz-k">@L["Висновок"]</div>
+    <div class="pz-v pz-explain">@Explain.For(Analysis, L)</div>
 </div>
-<p class="pz-note">ПРИЗМА показує ознаки маніпуляції, а не вердикт «правда / неправда».</p>
+<p class="pz-note">@L["ПРИЗМА показує ознаки маніпуляції, а не вердикт «правда / неправда»."]</p>
 
 @code {
     [Parameter, EditorRequired] public PostAnalysis Analysis { get; set; } = default!;

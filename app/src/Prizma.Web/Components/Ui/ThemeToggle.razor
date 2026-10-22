@@ -1,0 +1,8 @@
+@using Prizma.Web.Demo
+@inject UiTheme UiTheme
+@* Перемикач теми в шапці: темна (типова) / світла. *@
+
+<button type="button" class="pz-theme-btn" aria-label="@(UiTheme.Light ? L["Увімкнути темну тему"] : L["Увімкнути світлу тему"])"
+        title="@(UiTheme.Light ? L["Темна тема"] : L["Світла тема"])" @onclick="() => UiTheme.SetAsync(!UiTheme.Light)">
+    <MudIcon Icon="@(UiTheme.Light ? Icons.Material.Outlined.DarkMode : Icons.Material.Outlined.LightMode)" Size="Size.Small" />
+</button>

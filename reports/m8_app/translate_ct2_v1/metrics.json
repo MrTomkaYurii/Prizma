@@ -1,0 +1,69 @@
+{
+  "run": "translate_ct2_v1",
+  "date": "2026-10-23 00:43",
+  "model": "facebook/nllb-200-distilled-600M",
+  "posts": 30,
+  "posts_by_lang": {
+    "uk": 15,
+    "ru": 15
+  },
+  "cpu": "6 ядер / 12 потоків",
+  "torch_threads": 12,
+  "ct2_model_disk_mb": 600,
+  "decoding": "beam 2, max 320 tokens, речення, глосарій як у сервісі",
+  "rule": "ct2_int8_cpu придатний, якщо chrF vs fp32 ≥ 85, ≥ 9/10 постів без смислових розбіжностей, ≥ 2× швидше за fp32_cpu",
+  "auto_part": {
+    "chrF_ok": true,
+    "speed_ok": true
+  },
+  "variants": [
+    {
+      "variant": "fp32_cpu",
+      "backend": "hf",
+      "device": "cpu",
+      "load_s": 9.8,
+      "rss_model_mb": 1442,
+      "s_per_post_mean": 14.297,
+      "s_per_post_median": 13.179,
+      "sent_per_s": 0.6,
+      "sentences": 256,
+      "chrF_vs_fp32": 100.0,
+      "BLEU_vs_fp32": 100.0,
+      "same_sentence_share": 1.0,
+      "chrF_vs_fp32_uk": 100.0,
+      "chrF_vs_fp32_ru": 100.0,
+      "speedup_vs_fp32_cpu": 1.0
+    },
+    {
+      "variant": "ct2_int8_cpu",
+      "backend": "ct2",
+      "device": "cpu",
+      "load_s": 3.5,
+      "rss_model_mb": 838,
+      "s_per_post_mean": 1.627,
+      "s_per_post_median": 1.59,
+      "sent_per_s": 5.24,
+      "sentences": 256,
+      "chrF_vs_fp32": 92.9,
+      "BLEU_vs_fp32": 86.8,
+      "same_sentence_share": 0.555,
+      "chrF_vs_fp32_uk": 92.7,
+      "chrF_vs_fp32_ru": 93.1,
+      "speedup_vs_fp32_cpu": 8.79
+    }
+  ],
+  "manual_review": {
+    "reviewer": "Claude Opus 5.5 (мовна модель), 23.10.2026",
+    "posts": 10,
+    "no_meaning_divergence": 7,
+    "divergent": [
+      2,
+      3,
+      8
+    ],
+    "ok": false
+  },
+  "verdict": "не придатний за зафіксованим правилом: chrF 92,9 ≥ 85 і швидкість ×8,8 ≥ 2 — так, але ручний огляд 7/10 < 9/10",
+  "sample_note": "фільтр kind != 'article' не відсіяв статті сайтів (у базі kind = 'web'): у вибірці і пости Telegram, і статті",
+  "load_note": "заміри CPU під час роботи сервісу моделей (живий конвеєр на GPU, частина циклів на CPU) — абсолютні секунди можуть бути завищені; співвідношення — на тій самій машині в той самий час"
+}

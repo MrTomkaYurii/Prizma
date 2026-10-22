@@ -3,12 +3,12 @@
 
 <div class="pz-verdict @(Analysis is null ? "idle" : Analysis.Risk.ToString().ToLowerInvariant())">
     <div>
-        <div class="pz-label">Рівень ознак маніпуляції<InfoTip Term="risk" /></div>
-        <div class="pz-verdict-value">@(Analysis is null ? "—" : Text(Analysis.Risk))</div>
+        <div class="pz-label">@L["Рівень ознак маніпуляції"]<InfoTip Term="risk" /></div>
+        <div class="pz-verdict-value">@(Analysis is null ? "—" : L[Text(Analysis.Risk)])</div>
     </div>
     <div class="pz-verdict-count">
         <span class="pz-mono">@(Analysis?.Detected.Count() ?? 0)</span><span class="pz-dim"> / 10</span>
-        <div class="pz-label">технік виявлено</div>
+        <div class="pz-label">@L["технік виявлено"]</div>
     </div>
 </div>
 

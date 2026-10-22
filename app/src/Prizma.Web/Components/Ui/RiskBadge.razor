@@ -6,5 +6,5 @@
     [Parameter] public RiskLevel Risk { get; set; }
 
     private string Cls => Risk switch { RiskLevel.High => "high", RiskLevel.Medium => "mid", _ => "low" };
-    private string Text => Risk switch { RiskLevel.High => "Високий", RiskLevel.Medium => "Помірний", _ => "Низький" };
+    private string Text => Risk switch { RiskLevel.High => L["Високий"], RiskLevel.Medium => L["Помірний"], _ => L["Низький"] };
 }

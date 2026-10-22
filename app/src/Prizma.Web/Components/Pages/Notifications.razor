@@ -4,14 +4,14 @@
 @inject DraftUser User
 @implements IDisposable
 
-<PageTitle>Сповіщення — ПРИЗМА</PageTitle>
+<PageTitle>@L["Сповіщення — ПРИЗМА"]</PageTitle>
 
 <div class="pz-page">
     <header class="pz-page-head">
-        <div><div class="pz-label">За вашими підписками й добірками</div><h1 class="pz-h1">Сповіщення</h1></div>
+        <div><div class="pz-label">@L["За вашими підписками й добірками"]</div><h1 class="pz-h1">@L["Сповіщення"]</h1></div>
         @if (Alerts.Unread(User.AlertKinds) > 0)
         {
-            <MudButton Variant="Variant.Outlined" OnClick="Alerts.MarkAllRead">Позначити всі прочитаними</MudButton>
+            <MudButton Variant="Variant.Outlined" OnClick="Alerts.MarkAllRead">@L["Позначити всі прочитаними"]</MudButton>
         }
     </header>
     <PageIntro Key="notifications" />
@@ -19,29 +19,29 @@
     <div class="pz-two">
         <section>
             @{ var items = Alerts.Items(User.AlertKinds); }
-            @if (items.Count == 0) { <p class="pz-dim">Сповіщень немає. Підпишіться на джерела, щоб отримувати сплески технік.</p> }
+            @if (items.Count == 0) { <p class="pz-dim">@L["Сповіщень немає. Підпишіться на джерела, щоб отримувати сплески технік."]</p> }
             @foreach (var n in items)
             {
                 <a class="pz-alert @(n.Read ? "" : "unread")" href="@n.Link" @onclick="() => Alerts.MarkRead(n)">
                     <span class="pz-alert-icon"><MudIcon Icon="@Icon(n.Kind)" Size="Size.Small" /></span>
                     <span>
-                        <b>@n.Title</b>
-                        <span class="pz-alert-text">@n.Text</span>
+                        <b>@(L[n.Title])</b>
+                        <span class="pz-alert-text">@(L[n.Text])</span>
                     </span>
                     <span class="pz-mono pz-dim pz-small">@n.Date.ToString("dd.MM HH:mm")</span>
                 </a>
             }
         </section>
         <aside class="pz-block" style="margin-top:0">
-            <header class="pz-panel-head"><span class="pz-label">Що мені надсилати</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Що мені надсилати"]</span></header>
             @foreach (var (kind, title, hint) in DraftNotifications.Kinds)
             {
                 <label class="pz-alert-setting">
                     <input type="checkbox" checked="@User.AlertKinds.Contains(kind)" @onchange="() => User.ToggleAlert(kind)" />
-                    <span><b>@title</b><span class="pz-dim pz-small">@hint</span></span>
+                    <span><b>@L[title]</b><span class="pz-dim pz-small">@L[hint]</span></span>
                 </label>
             }
-            <p class="pz-note">У робочій версії — ще й на пошту, з вибором частоти (одразу / раз на добу).</p>
+            <p class="pz-note">@L["У робочій версії — ще й на пошту, з вибором частоти (одразу / раз на добу)."]</p>
         </aside>
     </div>
 </div>

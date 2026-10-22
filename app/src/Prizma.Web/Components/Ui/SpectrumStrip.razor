@@ -1,7 +1,7 @@
 @using Prizma.Domain.Catalog
 @* «Спектральна смуга»: розподіл технік у темі чи джерелі. Ширина сегмента — частка новин з технікою. *@
 
-<div class="pz-strip" style="height:@(Height)px" role="img" aria-label="Розподіл технік маніпуляції">
+<div class="pz-strip" style="height:@(Height)px" role="img" aria-label="@L["Розподіл технік маніпуляції"]">
     @{ var total = Share.Values.Sum(); }
     @if (total <= 0)
     {
@@ -13,7 +13,7 @@
         {
             var v = Share[band.Code];
             <span style="flex:@v.ToString(System.Globalization.CultureInfo.InvariantCulture); background:@band.Color"
-                  title="@($"{Technique.Get(band.Code).Name}: {v:P0} новин")"></span>
+                  title="@(L.F("{0}: {1:P0} новин", L[Technique.Get(band.Code).Name], v))"></span>
         }
     }
 </div>

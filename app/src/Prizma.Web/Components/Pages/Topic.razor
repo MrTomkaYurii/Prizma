@@ -6,24 +6,24 @@
 
 @if (_topic is null)
 {
-    <div class="pz-page"><p class="pz-dim">Тему не знайдено. <a class="pz-link" href="">До тем</a></p></div>
+    <div class="pz-page"><p class="pz-dim">@L["Тему не знайдено."] <a class="pz-link" href="">@L["До тем"]</a></p></div>
     return;
 }
 
-<PageTitle>@_topic.Title — ПРИЗМА</PageTitle>
+<PageTitle>@(L[_topic.Title]) @L["— ПРИЗМА"]</PageTitle>
 
 <div class="pz-page">
-    <nav class="pz-crumbs"><a href="">Теми</a> / <span>@_topic.Title</span></nav>
+    <nav class="pz-crumbs"><a href="">@L["Теми"]</a> / <span><TrTitle Key="@($"topic:{_topic.Id}")" Text="@_topic.Title" /></span></nav>
     <header class="pz-page-head">
         <div>
-            <div class="pz-label">Тема · @string.Join(" · ", _topic.Keywords)</div>
-            <h1 class="pz-h1">@_topic.Title</h1>
+            <div class="pz-label">@L["Тема ·"] <span lang="uk">@string.Join(" · ", _topic.Keywords)</span></div>
+            <h1 class="pz-h1"><TrTitle Key="@($"topic:{_topic.Id}")" Text="@_topic.Title" /></h1>
         </div>
         <div class="pz-head-actions">
         <ExportBar FileName="@($"prizma_topic_{_topic.Id}.csv")" BuildCsv="BuildCsv" ReportHref="@($"report/topic/{_topic.Id}")" />
-        <ShareBar Path="@($"topics/{_topic.Id}")" Text="@($"Тема «{_topic.Title}» у ПРИЗМІ")" />
-        <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">Граф каскаду</MudButton>
-        <MudButton Href="@($"topics/{_topic.Id}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">Хронологія події</MudButton>
+        <ShareBar Path="@($"topics/{_topic.Id}")" Text="@(L.F("Тема «{0}» у ПРИЗМІ", _topic.Title))" />
+        <MudButton Href="@($"graph/{_topic.Id}")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.AccountTree">@L["Граф каскаду"]</MudButton>
+        <MudButton Href="@($"topics/{_topic.Id}/timeline")" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Timeline">@L["Хронологія події"]</MudButton>
         </div>
     </header>
     <PageIntro Key="topic" />
@@ -31,24 +31,24 @@
     @* ---- Зведена характеристика всіх новин теми ---- *@
     <div class="pz-summary">
         <div class="pz-stat-box">
-            <div class="pz-label">Новин</div>
+            <div class="pz-label">@L["Новин"]</div>
             <div class="pz-mono pz-big">@_news.Count</div>
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">З ознаками маніпуляції</div>
+            <div class="pz-label">@L["З ознаками маніпуляції"]</div>
             <div class="pz-mono pz-big">@_news.Count(n => n.Analysis.Risk != RiskLevel.Low)<span class="pz-dim pz-small"> / @_news.Count</span></div>
         </div>
         <div class="pz-stat-box">
-            <div class="pz-label">Джерел</div>
+            <div class="pz-label">@L["Джерел"]</div>
             <div class="pz-mono pz-big">@_news.Select(n => n.SourceHandle).Distinct().Count()</div>
         </div>
         <div class="pz-stat-box wide">
-            <div class="pz-label">Спектр теми — частка новин з технікою</div>
+            <div class="pz-label">@L["Спектр теми — частка новин з технікою"]</div>
             <SpectrumStrip Share="_share" Height="12" />
             <div class="pz-share-list">
                 @foreach (var band in Spectrum.Bands.Where(b => _share[b.Code] > 0).OrderByDescending(b => _share[b.Code]).Take(4))
                 {
-                    <span style="--c:@band.Color"><i class="pz-swatch on"></i>@Technique.Get(band.Code).Name <b class="pz-mono">@_share[band.Code].ToString("P0")</b></span>
+                    <span style="--c:@band.Color"><i class="pz-swatch on"></i>@(L[Technique.Get(band.Code).Name]) <b class="pz-mono">@_share[band.Code].ToString("P0")</b></span>
                 }
             </div>
         </div>
@@ -59,10 +59,10 @@
     {
         <section class="pz-block">
             <header class="pz-panel-head">
-                <span class="pz-label">Фото теми · @photos.Count з @_news.Count постів</span>
+                <span class="pz-label">@L["Фото теми ·"] @photos.Count @L["з"] @_news.Count @L["постів"]</span>
                 @if (photos.Count(n => n.Photo is not null) is var rep && rep > 0)
                 {
-                    <span class="pz-label" style="color:#FF8A6E">@rep фото вже публікувались раніше</span>
+                    <span class="pz-label" style="color:var(--pz-red-text)">@rep @L["фото вже публікувались раніше"]</span>
                 }
             </header>
             <div class="pz-photo-grid">
@@ -70,14 +70,14 @@
                 {
                     <a class="pz-photo-tile @(n.Photo is not null ? "rep" : "")" href="@($"news/{n.Id}")" title="@n.Title">
                         <img src="@n.PhotoUrl" alt="" loading="lazy" />
-                        <span class="pz-photo-cap">@Data.Source(n.SourceHandle).Source.Title · @n.Date.ToString("dd.MM HH:mm")</span>
-                        @if (n.Photo is { } ph) { <span class="pz-photo-badge">повтор · уперше @ph.FirstSeen.ToString("dd.MM")</span> }
+                        <span class="pz-photo-cap">@(L[Data.Source(n.SourceHandle).Source.Title]) · @n.Date.ToString("dd.MM HH:mm")</span>
+                        @if (n.Photo is { } ph) { <span class="pz-photo-badge">@L["повтор · уперше"] @ph.FirstSeen.ToString("dd.MM")</span> }
                     </a>
                 }
             </div>
             @if (photos.Count > _photosShown)
             {
-                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _photosShown += 12">Ще фото (@(photos.Count - _photosShown))</MudButton></div>
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _photosShown += 12">@L["Ще фото ("]@(photos.Count - _photosShown))</MudButton></div>
             }
         </section>
     }
@@ -85,10 +85,10 @@
     <div class="pz-two">
         <section class="pz-block">
             <header class="pz-panel-head">
-                <span class="pz-label">Новини теми</span>
+                <span class="pz-label">@L["Новини теми"]</span>
                 <div class="pz-seg">
-                    <button class="@(_sort == "time" ? "on" : "")" @onclick='() => _sort = "time"'>Нові</button>
-                    <button class="@(_sort == "risk" ? "on" : "")" @onclick='() => _sort = "risk"'>Найманіпулятивніші</button>
+                    <button class="@(_sort == "time" ? "on" : "")" @onclick='() => _sort = "time"'>@L["Нові"]</button>
+                    <button class="@(_sort == "risk" ? "on" : "")" @onclick='() => _sort = "risk"'>@L["Найманіпулятивніші"]</button>
                 </div>
             </header>
             @foreach (var n in Sorted)
@@ -98,22 +98,22 @@
         </section>
 
         <aside class="pz-block">
-            <header class="pz-panel-head"><span class="pz-label">Як джерела висвітлюють тему</span></header>
+            <header class="pz-panel-head"><span class="pz-label">@L["Як джерела висвітлюють тему"]</span></header>
             @foreach (var g in _news.GroupBy(n => n.SourceHandle).OrderBy(g => Data.Source(g.Key).Sqi.Value))
             {
                 var s = Data.Source(g.Key);
                 <a class="pz-src-line" href="@($"sources/{s.Source.Handle}")">
-                    <span>@s.Source.Title <span class="pz-dim pz-small">· @g.Count() нов.</span></span>
+                    <span>@(L[s.Source.Title]) <span class="pz-dim pz-small">· @g.Count() @L["нов."]</span></span>
                     <SpectrumStrip Share="DraftData.TechniqueShare(g)" Height="5" />
                     <SqiMeter Sqi="s.Sqi" Rated="s.Rated" SiteBand="@s.SiteBand" />
                 </a>
             }
-            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">Наративи в темі</span></header>
+            <header class="pz-panel-head" style="margin-top:28px"><span class="pz-label">@L["Наративи в темі"]</span></header>
             @{ var narr = _news.SelectMany(n => n.Analysis.Narratives).GroupBy(n => n.Code).OrderByDescending(g => g.Count()).ToList(); }
-            @if (narr.Count == 0) { <p class="pz-dim">Відомих наративів не знайдено.</p> }
+            @if (narr.Count == 0) { <p class="pz-dim">@L["Відомих наративів не знайдено."]</p> }
             @foreach (var g in narr)
             {
-                <div class="pz-narr"><span class="pz-mono pz-hl">@g.Key</span> @Narrative.Get(g.Key).Title <span class="pz-dim pz-mono">×@g.Count()</span></div>
+                <div class="pz-narr"><span class="pz-mono pz-hl">@g.Key</span> @(L[Narrative.Get(g.Key).Title]) <span class="pz-dim pz-mono">×@g.Count()</span></div>
             }
         </aside>
     </div>
@@ -134,10 +134,10 @@
 
     private string BuildCsv()
     {
-        var csv = new Csv().Row("дата", "джерело", "новина", "рівень", "техніки", "наративи");
+        var csv = new Csv().Row(L["дата"], L["джерело"], L["новина"], L["рівень"], L["техніки"], L["наративи"]);
         foreach (var n in _news.OrderByDescending(n => n.Date))
             csv.Row(n.Date, Data.Source(n.SourceHandle).Source.Title, n.Title, n.Analysis.Risk,
-                    string.Join(", ", n.Analysis.Detected.Select(t => Technique.Get(t.Code).Name)), string.Join(", ", n.Analysis.Narratives.Select(x => x.Code)));
+                    string.Join(", ", n.Analysis.Detected.Select(t => L[Technique.Get(t.Code).Name])), string.Join(", ", n.Analysis.Narratives.Select(x => x.Code)));
         return csv.ToString();
     }
 
