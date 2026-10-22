@@ -3,7 +3,9 @@
 @inject UiMode Mode
 @* Надійність джерела на шкалі 0–100. Невизначеність показуємо завжди: у простому режимі — словом («оцінка точна /
    приблизна / замало даних»), у режимі аналітика — шкалою з 90 % інтервалом.
-   Rated = false — SQI ще не обчислено (сайти), показуємо прочерк, а не вигадане число. *@
+   Rated = false — SQI ще не обчислено, показуємо прочерк, а не вигадане число.
+   SiteBand — для сайтів: шкала SQI сайтів (абзаци статей, модель для статей) не збігається з каналами, тож слово й колір —
+   відносні, за місцем серед сайтів (третини), а не за порогами 0,45 / 0,7. *@
 
 @if (!Rated)
 {
@@ -17,10 +19,10 @@ else if (!Mode.Analyst)
     <div class="pz-sqi @(Large ? "large" : "")">
         <span class="pz-mono pz-sqi-value" style="color:@Color">@Math.Round(Sqi.Value * 100)</span>
         <span style="display:grid">
-            <span class="pz-sqi-word" style="color:@Color">@Word надійність</span>
+            <span class="pz-sqi-word" style="color:@Color">@(SiteBand is null ? $"{Word} надійність" : Word)</span>
             <span class="pz-sqi-acc">@Accuracy</span>
         </span>
-        @if (Large) { <InfoTip Term="sqi" /> }
+        @if (Large) { <InfoTip Term="@(SiteBand is null ? "sqi" : "sqi_site")" /> }
     </div>
 }
 else
@@ -34,6 +36,7 @@ else
         @if (Large)
         {
             <span class="pz-mono pz-dim pz-sqi-range">90 % інтервал: @Math.Round(Sqi.CiLow * 100)–@Math.Round(Sqi.CiHigh * 100)<InfoTip Term="ci" /></span>
+            @if (SiteBand is not null) { <span class="pz-dim pz-small">@Word<InfoTip Term="sqi_site" /></span> }
         }
     </div>
 }
@@ -42,10 +45,20 @@ else
     [Parameter, EditorRequired] public SqiScore Sqi { get; set; }
     [Parameter] public bool Large { get; set; }
     [Parameter] public bool Rated { get; set; } = true;
+    [Parameter] public string? SiteBand { get; set; }
 
-    private string Color => Sqi.Value >= 0.7 ? "#3DDC84" : Sqi.Value >= 0.45 ? "#FFD400" : "#FF5A36";
-    private string Word => Sqi.Value >= 0.7 ? "висока" : Sqi.Value >= 0.45 ? "середня" : "низька";
+    private string Color => SiteBand switch
+    {
+        "high" => "#3DDC84", "mid" => "#FFD400", "low" => "#FF5A36", "few" => "#9E9E9E",
+        _ => Sqi.Value >= 0.7 ? "#3DDC84" : Sqi.Value >= 0.45 ? "#FFD400" : "#FF5A36",
+    };
+    private string Word => SiteBand switch
+    {
+        "high" => "вища серед сайтів", "mid" => "середня серед сайтів", "low" => "нижча серед сайтів", "few" => "замало свіжих статей",
+        _ => Sqi.Value >= 0.7 ? "висока" : Sqi.Value >= 0.45 ? "середня" : "низька",
+    };
     /// <summary>Точність словами за шириною 90 % інтервалу.</summary>
-    private string Accuracy => Sqi.Width <= 0.1 ? "оцінка точна" : Sqi.Width <= 0.25 ? "оцінка приблизна" : "замало даних для висновку";
+    private string Accuracy => SiteBand == "few" ? "висновків не робити"
+        : Sqi.Width <= 0.1 ? "оцінка точна" : Sqi.Width <= 0.25 ? "оцінка приблизна" : "замало даних для висновку";
     private static string P(double v) => $"{Math.Round(v * 100, 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}%";
 }

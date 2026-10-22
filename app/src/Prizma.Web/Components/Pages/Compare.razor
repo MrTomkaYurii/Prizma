@@ -60,7 +60,7 @@
             }
 
             <div class="pz-cmp-k">Індекс якості SQI</div>
-            @foreach (var s in Chosen) { <div class="pz-cmp-v"><SqiMeter Sqi="s.Sqi" Rated="s.Rated" Large="true" /></div> }
+            @foreach (var s in Chosen) { <div class="pz-cmp-v"><SqiMeter Sqi="s.Sqi" Rated="s.Rated" SiteBand="@s.SiteBand" Large="true" /></div> }
 
             <div class="pz-cmp-k">Частка першоджерела (t₀)</div>
             @foreach (var s in Chosen)

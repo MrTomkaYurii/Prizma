@@ -51,8 +51,11 @@ public sealed record DraftTopic(string Id, string Title, string[] Keywords);
 
 public sealed record DraftSource(Source Source, SqiScore Sqi, string Description)
 {
-    /// <summary>Чи обчислено SQI (для сайтів — ще ні: метод перевіряється на статтях, крок 10).</summary>
+    /// <summary>Чи обчислено SQI (false — лише якщо в базі немає індексу джерела).</summary>
     public bool Rated { get; init; } = true;
+    /// <summary>Для сайтів — місце серед сайтів: high / mid / low (третини за SQI-E) або few (замало свіжих статей).
+    /// SQI сайтів рахується за абзацами статей іншою моделлю, тож шкала не збігається з каналами — словесна оцінка відносна.</summary>
+    public string? SiteBand { get; init; }
     /// <summary>Адреса сайту (для онлайн-видань).</summary>
     public string? Url { get; init; }
 }

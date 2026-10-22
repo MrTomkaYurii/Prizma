@@ -100,7 +100,7 @@
                 </span>
                 <span><GroupTag Group="s.Source.Group" /></span>
                 <span class="pz-col-hide-sm"><SpectrumStrip Share="DraftData.TechniqueShare(news)" Height="6" /></span>
-                <span><SqiMeter Sqi="s.Sqi" Rated="s.Rated" /></span>
+                <span><SqiMeter Sqi="s.Sqi" Rated="s.Rated" SiteBand="@s.SiteBand" /></span>
                 <span class="pz-mono pz-small pz-col-hide-md">
                     @if (dNode is not null)
                     {
@@ -117,7 +117,7 @@
             </a>
         }
     </div>
-    <p class="pz-note">Для онлайн-видань SQI ще не обчислено: моделі навчено на постах Telegram, і їхню роботу на статтях спершу перевіряємо (крок 10 дослідження). Статті сайтів видно в профілі видання.</p>
+    <p class="pz-note">SQI онлайн-видань рахується за абзацами статей окремою моделлю для статей (стаття = середнє її абзаців), тож шкала сайтів не збігається зі шкалою каналів: сайти порівнюйте між собою (оцінка «вища / середня / нижча серед сайтів»), канали — між собою. У списку «Усі» спершу канали, потім сайти.</p>
     <p class="pz-note">Еталон — зовнішня позначка (білий список ІМІ, переліки СБУ / РНБО), ПРИЗМА її не присвоює. Показник t₀ відображає частку сюжетів, де канал публікує новину першим у вибірці.</p>
 </div>
 
@@ -142,7 +142,7 @@
         {
             SortMode.Originator => q.OrderByDescending(s => nodeByHandle.GetValueOrDefault(s.Source.Handle)?.OriginatorShare ?? 0),
             SortMode.Speed => q.OrderBy(s => nodeByHandle.GetValueOrDefault(s.Source.Handle)?.MedianLagMinutes ?? 999),
-            _ => q.OrderByDescending(s => s.Rated).ThenByDescending(s => s.Sqi.Value)
+            _ => q.OrderByDescending(s => s.Rated).ThenBy(s => s.Source.Kind == SourceKind.Website).ThenByDescending(s => s.Sqi.Value)
         };
     }
 }

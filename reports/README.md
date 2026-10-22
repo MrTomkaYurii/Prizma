@@ -16,6 +16,7 @@
 | `m4_images/` | [05_images](../research/05_images/) | підсумок фото (ноутбук 04) |
 | `m5_narratives/` | [06_narratives](../research/06_narratives/) | вибірка пілоту, ключ форми автора, підсумок |
 | `m9_graph/` | [09_diffusion_graph](../research/09_diffusion_graph/) | `diffusion_graph_v1.json` (v1, з хибними групами — лише «до / після»), `article_events_v1/` (статті → події), `diffusion_graph_v2/` (summary.json, sources.csv, edges.csv, cascades.csv) |
+| `m10_online_media/` | [10_online_media](../research/10_online_media/) | архів (`web_archive_*`), перенесення моделей (`transfer_eval_*`, `art_model_eval_*`), мовні пари (`site_lang_pairs_*`), **SQI сайтів `sqi_sites_v1`** (sources.csv, sources_<варіант>.csv, lang_pairs_by_site.csv, metrics.json) |
 | `automation/` | [_automation](../research/_automation/) | підсумки нічних черг; **`LATEST.md` — останній запуск** |
 
 Тимчасові перевірки коду (`*smoke*`, `*_codecheck`) у git не потрапляють (`.gitignore`).

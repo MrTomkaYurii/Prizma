@@ -107,7 +107,7 @@
             <a class="pz-side-block pz-src-card" href="@($"sources/{_source.Source.Handle}")">
                 <div class="pz-label">Джерело</div>
                 <div class="pz-src-card-title">@_source.Source.Title</div>
-                <SqiMeter Sqi="_source.Sqi" Rated="_source.Rated" />
+                <SqiMeter Sqi="_source.Sqi" Rated="_source.Rated" SiteBand="@_source.SiteBand" />
             </a>
 
             @if (Mode.Analyst && _topic is not null)

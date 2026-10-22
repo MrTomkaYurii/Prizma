@@ -44,18 +44,36 @@ internal static class RealData
         var sources = srcRows.Select(r =>
         {
             var group = r.Group switch { "imi_white" => SourceGroup.ImiWhite, "official_list" => SourceGroup.OfficialList, _ => SourceGroup.Unlabeled };
-            if (r.Kind == "web")
+            if (r.Kind == "web" && r.SqiE is null && r.Sqi is null)
                 return new DraftSource(new Source(r.Channel, r.Title, SourceKind.Website, group), new SqiScore(0.5, 0, 1),
                     $"{r.Posts:N0} статей зібрано · SQI сайту ще не обчислено") { Rated = false, Url = r.Url };
             var v = (r.SqiE ?? r.Sqi ?? 50) / 100.0;
             var sqi = new SqiScore(Math.Clamp(v, 0, 1), Math.Min(v, (r.SqiELo ?? r.SqiLo ?? v * 100) / 100.0),
                 Math.Max(v, (r.SqiEHi ?? r.SqiHi ?? v * 100) / 100.0));
+            if (r.Kind == "web")
+            {
+                var few = r.Notes?.Contains("мало свіжих") == true;
+                var wp = new List<string> { $"{r.Posts:N0} статей зібрано", "SQI за абзацами статей" };
+                if (r.ShareRu is { } wru) wp.Add($"рос. мовою {wru:P0}");
+                if (r.Sqi is { } wraw) wp.Add($"сирий SQI {wraw:0.0}");
+                if (few) wp.Add("замало свіжих статей");
+                return new DraftSource(new Source(r.Channel, r.Title, SourceKind.Website, group), sqi, string.Join(" · ", wp))
+                    { Url = r.Url, SiteBand = few ? "few" : null };
+            }
             var parts = new List<string> { $"{r.WindowPosts:N0} постів за 30 днів" };
             if (r.ShareRu is { } ru) parts.Add($"рос. мовою {ru:P0}");
             if (r.SharePolitical is { } sp) parts.Add($"політичних {sp:P0}");
             if (r.Sqi is { } raw) parts.Add($"сирий SQI {raw:0.0}");
             return new DraftSource(new Source(r.Channel, r.Title, SourceKind.TelegramChannel, group), sqi, string.Join(" · ", parts));
         }).OrderByDescending(s => s.Rated).ThenByDescending(s => s.Sqi.Value).ToList();
+        // словесна оцінка сайтів — третини серед сайтів з достатніми даними (шкала сайтів інша, ніж каналів)
+        var ranked = sources.Where(s => s.Source.Kind == SourceKind.Website && s.Rated && s.SiteBand is null)
+            .OrderByDescending(s => s.Sqi.Value).ToList();
+        for (var i = 0; i < ranked.Count; i++)
+        {
+            var band = i < ranked.Count / 3.0 ? "high" : i >= ranked.Count * 2 / 3.0 ? "low" : "mid";
+            sources[sources.IndexOf(ranked[i])] = ranked[i] with { SiteBand = band };
+        }
 
         var topics = Topics(db);
 

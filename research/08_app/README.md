@@ -39,6 +39,12 @@ python research/08_app/export_app_db.py --run app_v2      # ≈ 3,5 хв на GP
 вікна — у 111 темах; `meta.article_topics`) + корпусні показники графа (`diffusion_sources`, `meta.diffusion_summary`).
 Метод і результати — [крок 09](../09_diffusion_graph/README.md).
 
+## SQI сайтів (`app_v9`, 22.10.2026)
+`export_web_factcheck.py --site-sqi-only --site-sqi sqi_sites_v1` — копія найновішої бази з SQI / SQI-E 22 сайтів та
+інтервалами в `sources` (kind = 'web'; `notes` — кількість статей і абзаців, W, позначка «мало свіжих статей»;
+`meta.site_sqi`). Без `--site-sqi-only` прапорець `--site-sqi` додає те саме до повного експорту. Метод — крок 10,
+етап 8б. У застосунку оцінка сайту — відносна (третини серед сайтів), бо шкала сайтів не збігається з каналами.
+
 ## Стиснення моделей для VPS без GPU (`quant_eval.py`, 21.10.2026)
 Питання: скільки якості втрачають моделі, якщо на VPS вони працюють на процесорі в int8 (динамічне квантування
 лінійних шарів, `torch.ao.quantization.quantize_dynamic`)? Еталон — як зараз у застосунку (відеокарта, bf16); пороги й
