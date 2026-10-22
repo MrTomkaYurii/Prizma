@@ -39,7 +39,7 @@ RSS 22 сайтів і фактчекерів → абзаци → **модел�
 тій самій Gemma, `models.py`: `load_adapter` / `set_adapter`; пости й «Аналіз тексту» — `aug_v1`) → `paragraph_scores` /
 `article_scores` з run `articles_scores_art_v1` → нові статті в `news` (kind = 'web', ті самі функції, що й пакетний
 експорт: `src/prizma/service/articles.py`) і нові спростування в `refutations`; теми статтям — центроїд постів живої
-теми; збіги — `prizma.service.claims.find_matches` (прототип). Живі теми постів (`topics.py`) тепер беруть лише пости
+теми; збіги — `prizma.service.claims.find_matches` (правило `match_rule_v1` кроку 11). Живі теми постів (`topics.py`) тепер беруть лише пости
 Telegram. Застосунок: `AppDbWatcher` додає нові статті в список статей і перечитує спростування, коли їх кількість
 змінилась. Стан — `GET /status` → `web`. Інструкція — `docs/guides/13`.
 

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import shutil
 import sqlite3
 import sys
@@ -25,9 +24,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from prizma.config import DATA_DIR, REPORTS_DIR  # noqa: E402
+from prizma.service.claims import DEBUNK  # noqa: E402  (маркери спростування — спільні з живим циклом)
 
-DEBUNK = re.compile(r"фейк|fake|роспроп|пропагандист|дезінформ|дезинформ|спростува|опроверг|заперечи|опровер|брехн|неправд|"
-                    r"нібито|якобы|вигада|выдума|ЦПД|маніпуляц|манипуляц", re.I)
 APP = DATA_DIR / "app"
 
 

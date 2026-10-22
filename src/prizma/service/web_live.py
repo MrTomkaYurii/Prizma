@@ -13,7 +13,8 @@
   4. Теми статтям: ембедінг e5 (заголовок + початок, 700 символів) ↔ центроїд постів теми, тема активна в час статті
      ± 24 год, схожість ≥ 0,92 — метод assign_article_topics, але лише для статей за горизонт живих тем (72 год).
   5. Збіги «спростування ↔ пост/стаття»: нові спростування × пости й статті за 60 днів + усі спростування × нові пости
-     й статті — через одну функцію prizma.service.claims.find_matches (прототип; замінить крос-енкодер кроку 11).
+     й статті — через одну функцію prizma.service.claims.find_matches (правило match_rule_v1 кроку 11: e5 ≥ 0,90 і
+     IDF-частка основ ≥ 0,60; позиція spread / debunk).
 """
 from __future__ import annotations
 
@@ -57,13 +58,15 @@ def article_text(title: str | None, text: str | None) -> str:
 
 class WebLivePipeline:
     def __init__(self, models, app_db: Path, topics, every: int = 1800, collect: bool = True, log=print,
-                 max_articles: int = 400, rss_days: int = 3):
+                 max_articles: int = 400, rss_days: int = 3, per_site: int = 60):
         self.models, self.app_db, self.topics, self.every, self.collect, self.log = models, app_db, topics, every, collect, log
-        self.max_articles, self.rss_days = max_articles, rss_days
+        self.max_articles, self.rss_days, self.per_site = max_articles, rss_days, per_site
         self.status = {"every_s": every, "scores_run": SCORES_RUN, "technique_model": models.version.get("techniques_articles"),
                        "runs": 0, "last_run": None, "next_run": None, "running": False, "last": {}, "total": {}, "errors": []}
         self._emb: dict[str, np.ndarray] = {}      # ембедінги e5 (ключ — хеш тексту): твердження, пости, статті
         self._refs_todo: list[dict] = []
+        self._idf, self._idf_at = None, None
+        self._backlog = False
         con = sqlite3.connect(app_db)
         con.execute("PRAGMA journal_mode=WAL")
         for col in ("kind", "title", "url", "ingested_at"):
@@ -72,7 +75,7 @@ class WebLivePipeline:
         con.execute("CREATE TABLE IF NOT EXISTS refutations (id TEXT PRIMARY KEY, factchecker TEXT, date TEXT, title TEXT, "
                     "claim TEXT, verdict TEXT, url TEXT, lang TEXT, alt_url TEXT, lead TEXT)")
         con.execute("CREATE TABLE IF NOT EXISTS claim_matches (ref_id TEXT, news_id TEXT, score REAL, overlap REAL, "
-                    "after INTEGER, PRIMARY KEY (ref_id, news_id))")
+                    "after INTEGER, stance TEXT, method TEXT, PRIMARY KEY (ref_id, news_id))")
         if con.execute("SELECT 1 FROM meta WHERE key = ?", (META_ROWID,)).fetchone() is None:
             # пакетний експорт уже шукав збіги для всього, що є в базі, — живий цикл починає з наступного рядка
             con.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
@@ -89,7 +92,8 @@ class WebLivePipeline:
         while True:
             t0 = asyncio.get_event_loop().time()
             await self.cycle()
-            wait = max(60.0, self.every - (asyncio.get_event_loop().time() - t0))
+            # після перерви (сотні неоцінених статей) — наступний цикл за хвилину, доки не наздоженемо
+            wait = 60.0 if self._backlog else max(60.0, self.every - (asyncio.get_event_loop().time() - t0))
             self.status["next_run"] = (datetime.now(timezone.utc) + timedelta(seconds=wait)).isoformat(timespec="seconds")
             await asyncio.sleep(wait)
 
@@ -114,7 +118,7 @@ class WebLivePipeline:
                     if st["site_errors"]:
                         last[f"site_errors_{name}"] = st["site_errors"]
             self.status["last_collect"] = _now()
-        last["articles_scored"] = await self._score_all(errors)
+        last["articles_scored"] = await step("оцінювання", self._score) or 0
         last["articles_added"] = await step("статті → застосунок", self._export_articles) or 0
         new_refs = await step("спростування → застосунок", self._export_refutations) or []
         last["refutations_added"] = len(new_refs)
@@ -137,7 +141,8 @@ class WebLivePipeline:
 
     def _collect(self, csv: Path, db: Path, run: str) -> dict:
         from prizma.collect import web_news as wn
-        args = Namespace(mode="rss", since=None, until=None, per_day=20, alt_every=3, limit=0, delay=1.5,
+        # ≤ per_site нових адрес сайту за цикл: великий сайт (rbc.ua — сотні в стрічці) не затримує весь цикл
+        args = Namespace(mode="rss", since=None, until=None, per_day=20, alt_every=3, limit=self.per_site, delay=1.5,
                          rss_days=self.rss_days, langs=["uk", "ru"], verbose=False, run=run)
         con = wn.connect(db)
         try:
@@ -150,21 +155,21 @@ class WebLivePipeline:
 
     # ---------- 2. оцінювання ----------
 
-    async def _score_all(self, errors: list) -> int:
-        """Нові статті — пачками по 16 (між пачками GPU вільний для постів Telegram і аналізу тексту)."""
+    def _score(self) -> int:
+        """Нові статті (найсвіжіші першими, ≤ max_articles за цикл) — пачками по 16; між пачками замок GPU вільний
+        (Models.analyze бере його на кожен виклик), тож пости Telegram і «Аналіз тексту» не чекають на весь цикл."""
+        con = sqlite3.connect(WEB_DB, timeout=120)
         try:
-            con = sqlite3.connect(WEB_DB, timeout=120)
             todo = unscored(con, SCORES_RUN, newest=True, limit=self.max_articles)
+            self._backlog = len(todo) >= self.max_articles      # лишилися неоцінені — наступний цикл раніше
             done = 0
             for b in range(0, len(todo), 16):
-                done += await asyncio.to_thread(score_chunk, con, todo[b:b + 16],
-                                                lambda t: self.models.analyze(t, kind="article"), SCORES_RUN)
-            con.close()
+                done += score_chunk(con, todo[b:b + 16], lambda t: self.models.analyze(t, kind="article"), SCORES_RUN)
+                self.status["scoring"] = f"{min(b + 16, len(todo))}/{len(todo)}"
             return done
-        except Exception as e:
-            errors.append(f"оцінювання: {type(e).__name__}: {e}"[:300])
-            self.log(f"[web] помилка (оцінювання): {type(e).__name__}: {e}")
-            return 0
+        finally:
+            con.close()
+            self.status.pop("scoring", None)
 
     # ---------- 3. база застосунку ----------
 
@@ -272,15 +277,24 @@ class WebLivePipeline:
         top = app.execute("SELECT COALESCE(MAX(rowid), 0) FROM news").fetchone()[0]
         refs = [dict(zip(("id", "claim", "verdict", "date"), r)) for r in
                 app.execute("SELECT id, claim, verdict, date FROM refutations")]
-        text = "CASE WHEN kind = 'web' THEN COALESCE(title, '') || char(10) || substr(text, 1, 1500) ELSE text END"
+        # текст для пошуку — як у research/11_factcheck/nli_rerank.py: пост цілком, стаття — назва + 600 символів
+        text = ("CASE WHEN kind = 'web' THEN COALESCE(title, '') || char(10) || substr(text, 1, 600) ELSE text END, "
+                "CASE WHEN kind = 'web' THEN COALESCE(title, '') || ' ' || substr(text, 1, 1500) ELSE text END")  # + для позиції
+        last = app.execute("SELECT max(date) FROM news").fetchone()[0]
+        recent = f"SELECT id, date, {text} FROM news WHERE date >= date(?, ?)"
+        if self._idf is None or (datetime.now(timezone.utc) - self._idf_at) > timedelta(hours=24):
+            # IDF основ — по постах і статтях за 60 днів (раз на добу)
+            self._idf = claims.build_idf([r[2] or "" for r in app.execute(recent, (last, f"-{MATCH_DAYS} days"))])
+            self._idf_at = datetime.now(timezone.utc)
         fresh = app.execute(f"SELECT id, date, {text} FROM news WHERE rowid > ? AND rowid <= ?", (start, top)).fetchall()
-        matches = claims.find_matches(refs, fresh, self._embed) if fresh else []
+        matches = claims.find_matches(refs, fresh, self._embed, self._idf) if fresh else []
         if claims.candidates(new_refs):
-            last = app.execute("SELECT max(date) FROM news").fetchone()[0]
-            pool = app.execute(f"SELECT id, date, {text} FROM news WHERE date >= date(?, ?)", (last, f"-{MATCH_DAYS} days")).fetchall()
-            matches += claims.find_matches(new_refs, pool, self._embed)
-        app.executemany("INSERT OR IGNORE INTO claim_matches VALUES (?,?,?,?,?)",
-                        [(x["ref_id"], x["news_id"], x["score"], x["overlap"], int(x["after"])) for x in matches])
+            pool = app.execute(recent, (last, f"-{MATCH_DAYS} days")).fetchall()
+            matches += claims.find_matches(new_refs, pool, self._embed, self._idf)
+        cols = [r[1] for r in app.execute("PRAGMA table_info(claim_matches)")]
+        keys = [c for c in ("ref_id", "news_id", "score", "overlap", "after", "stance", "method") if c in cols]
+        app.executemany(f"INSERT OR IGNORE INTO claim_matches ({','.join(keys)}) VALUES ({','.join('?' * len(keys))})",
+                        [[int(x[k]) if k == "after" else x[k] for k in keys] for x in matches])
         app.execute("UPDATE meta SET value = ? WHERE key = ?", (str(top), META_ROWID))
         app.commit(); app.close()
         return len(matches)
