@@ -14,7 +14,7 @@
   • diffusion_sources + meta.diffusion_summary: корпусні показники графа поширення (build_diffusion_graph.py, --diffusion)
     — застосунок показує їх як довідку поруч із числами за вибраний період.
 
-Запуск:  python research/08_app/export_web_factcheck.py --scores articles_scores_v1 --threshold 0.88 --diffusion diffusion_graph_v2
+Запуск:  python research/08_app/export_web_factcheck.py --scores articles_scores_art_v1 --diffusion diffusion_graph_v2
 Лише теми статей і граф (без перерахунку оцінок і збігів, без GPU):
          python research/08_app/export_web_factcheck.py --topics-only --diffusion diffusion_graph_v2
 Лише SQI сайтів (нова копія найновішої бази, без перерахунку решти):
@@ -178,8 +178,8 @@ def main():
     ap.add_argument("--site-sqi", default=None, help="запуск site_sqi.py (reports/m10_online_media/<run>/sources.csv)")
     ap.add_argument("--site-sqi-only", action="store_true", help="лише SQI сайтів (нова копія найновішої бази)")
     ap.add_argument("--diffusion", default=None, help="запуск build_diffusion_graph.py (reports/m9_graph/<run>/summary.json)")
-    ap.add_argument("--threshold", type=float, default=0.88, help="косинусна схожість e5 для збігу (не відкалібровано)")
-    ap.add_argument("--min-overlap", type=float, default=0.5, help="частка основ слів твердження в тексті")
+    ap.add_argument("--threshold", type=float, default=None, help="поріг e5 для збігу (за замовчуванням — match_rule_v1)")
+    ap.add_argument("--min-overlap", type=float, default=None, help="поріг lex (IDF-частка основ; за замовчуванням — match_rule_v1)")
     ap.add_argument("--days", type=int, default=60, help="пости застосунку за останні N днів беруть участь у пошуку")
     ap.add_argument("--article-thresholds", help="JSON з порогами технік для статей (article_thresholds.py); інакше — пороги моделі")
     ap.add_argument("--dry", action="store_true", help="лише показати найкращі збіги, базу не створювати")
@@ -214,12 +214,14 @@ def main():
     app = sqlite3.connect(src_path)
     last = app.execute("SELECT max(date) FROM news").fetchone()[0]
     posts = app.execute("SELECT id, date, text FROM news WHERE date >= date(?, ?)", (last, f"-{a.days} days")).fetchall()
-    pool = [(p[0], p[1], p[2]) for p in posts] + [(x["id"], x["date"], (x["title"] or "") + "\n" + x["text"][:1500]) for x in news]
+    pool = [(p[0], p[1], p[2]) for p in posts] + [(x["id"], x["date"], (x["title"] or "") + "\n" + x["text"][:600],
+                                                   (x["title"] or "") + " " + x["text"][:1500]) for x in news]
     print(f"Постів і статей для пошуку: {len(pool)}")
     from prizma.events import EventParams, embed      # той самий e5, що й для тем (префікс «passage: »)
-    ep = EventParams(max_chars=claims.POOL_CHARS)
-    matches = claims.find_matches(refs, pool, lambda texts: embed(texts, ep), a.threshold, a.min_overlap)
-    print(f"Збігів ≥ {a.threshold}: {len(matches)} (спростувань зі збігом: {len({x['ref_id'] for x in matches})})")
+    ep = EventParams(max_chars=claims.E5_CHARS)
+    rl = {**claims.rule(), **({"e5": a.threshold} if a.threshold else {}), **({"lex": a.min_overlap} if a.min_overlap else {})}
+    matches = claims.find_matches(refs, pool, lambda texts: embed(texts, ep), rule_=rl)
+    print(f"Збігів за правилом {rl}: {len(matches)} (спростувань зі збігом: {len({x['ref_id'] for x in matches})})")
     rid = {r["id"]: r for r in refs}
     tid = {p[0]: p[2] for p in pool}
     for x in sorted(matches, key=lambda x: -x["score"])[:15] + sorted(matches, key=lambda x: x["score"])[:5]:
@@ -252,14 +254,15 @@ def main():
         DROP TABLE IF EXISTS refutations; DROP TABLE IF EXISTS claim_matches;
         CREATE TABLE refutations (id TEXT PRIMARY KEY, factchecker TEXT, date TEXT, title TEXT, claim TEXT, verdict TEXT,
                                   url TEXT, lang TEXT, alt_url TEXT, lead TEXT);
-        CREATE TABLE claim_matches (ref_id TEXT, news_id TEXT, score REAL, overlap REAL, after INTEGER, PRIMARY KEY (ref_id, news_id));
+        CREATE TABLE claim_matches (ref_id TEXT, news_id TEXT, score REAL, overlap REAL, after INTEGER, stance TEXT, method TEXT,
+                                    PRIMARY KEY (ref_id, news_id));
     """)
     rc = REF_COLS
     dst.executemany(f"INSERT INTO refutations VALUES ({','.join('?' * len(rc))})", [[r[c] for c in rc] for r in refs])
-    dst.executemany("INSERT OR IGNORE INTO claim_matches VALUES (?,?,?,?,?)",
-                    [(x["ref_id"], x["news_id"], x["score"], x["overlap"], int(x["after"])) for x in matches])
+    dst.executemany("INSERT OR IGNORE INTO claim_matches VALUES (?,?,?,?,?,?,?)",
+                    [(x["ref_id"], x["news_id"], x["score"], x["overlap"], int(x["after"]), x["stance"], x["method"]) for x in matches])
     dst.executemany("INSERT INTO meta (key, value) VALUES (?, ?)", [
-        ("web_scores_run", json.dumps(a.scores)), ("claim_match_threshold", json.dumps(a.threshold)),
+        ("web_scores_run", json.dumps(a.scores)), ("claim_match_rule", json.dumps(rl)),
         ("claim_match_model", json.dumps(claims.MODEL)),
         ("article_thresholds", json.dumps(a.article_thresholds or "пороги моделі"))])
     assign_article_topics(dst, a.topic_threshold, a.topic_margin_h)
@@ -271,7 +274,7 @@ def main():
     out = REPORTS_DIR / "m11_factcheck" / f"claim_matches_proto_{dst_path.stem}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps({"app_db": dst_path.name, "articles": len(news), "refutations": len(refs),
-                                                  "pool": len(pool), "threshold": a.threshold, "matches": len(matches),
+                                                  "pool": len(pool), "rule": rl, "matches": len(matches),
                                                   "refs_with_match": len({x['ref_id'] for x in matches})},
                                                  ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Готово: {dst_path}")
