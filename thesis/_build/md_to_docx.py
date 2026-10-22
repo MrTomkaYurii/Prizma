@@ -26,7 +26,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Mm, Pt, RGBColor
 
 FONT = "Times New Roman"
-EQ_NO = re.compile(r"^\((\d+)\)$")
+EQ_NO = re.compile(r"^\((\d+[а-яa-z]?)\)$")
 
 
 def set_font(style, size, bold=None):
@@ -94,7 +94,8 @@ def main(src: str):
     src = Path(src)
     out = src.with_suffix(".docx")
     pypandoc.convert_file(str(src), "docx", outputfile=str(out),
-                          extra_args=["--from=markdown+tex_math_dollars+pipe_tables", "--wrap=none"])
+                          extra_args=["--from=markdown+tex_math_dollars+pipe_tables+implicit_figures+link_attributes",
+                                      "--wrap=none", f"--resource-path={src.parent}"])
     doc = Document(str(out))
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Mm(210), Mm(297)
@@ -124,7 +125,7 @@ def main(src: str):
 
     for t in doc.tables:
         if t._tbl.tblPr.find(qn("w:tblBorders")) is not None and len(t.columns) == 2 and \
-                re.fullmatch(r"\(\d+\)", t.rows[0].cells[-1].text.strip() or "x"):
+                re.fullmatch(r"\(\d+[а-яa-z]?\)", t.rows[0].cells[-1].text.strip() or "x"):
             continue  # таблиці формул
         borders(t, True)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER

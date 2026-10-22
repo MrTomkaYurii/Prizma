@@ -1,0 +1,45 @@
+{
+ "run": "paragraph_group_share_v1",
+ "old_with_article_thresholds": {
+  "imi_white": {
+   "paragraphs": 571807,
+   "share_with_technique": 0.048,
+   "mean_k1": 0.2086
+  },
+  "sanctioned": {
+   "paragraphs": 54334,
+   "share_with_technique": 0.1257,
+   "mean_k1": 0.3129
+  },
+  "unlabeled": {
+   "paragraphs": 166822,
+   "share_with_technique": 0.0473,
+   "mean_k1": 0.2481
+  },
+  "ratio_sanctioned_to_imi": {
+   "share": 2.619,
+   "mean_k1": 1.5
+  }
+ },
+ "new_article_model": {
+  "imi_white": {
+   "paragraphs": 571807,
+   "share_with_technique": 0.0534,
+   "mean_k1": 0.071
+  },
+  "sanctioned": {
+   "paragraphs": 54334,
+   "share_with_technique": 0.1517,
+   "mean_k1": 0.1481
+  },
+  "unlabeled": {
+   "paragraphs": 166822,
+   "share_with_technique": 0.0289,
+   "mean_k1": 0.0583
+  },
+  "ratio_sanctioned_to_imi": {
+   "share": 2.841,
+   "mean_k1": 2.086
+  }
+ }
+}

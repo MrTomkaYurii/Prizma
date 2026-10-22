@@ -31,3 +31,14 @@ python research/_automation/monitor_training.py --run gemma2_2b_lora_aug_v1
 | `core_finish.py` | M2M-100 як незалежний перекладач (H3/H4), H5 у межах двомовних каналів, стійкість SQI-E до детектора (TF-IDF, XLM-R) |
 
 Правило: одночасно на GPU — одна черга (12 ГБ). Комп'ютер не повинен засинати (на ніч — утримання від сну).
+
+## Бекап (`backup.py`, 21.10.2026)
+Знімок того, що не можна (або довго) відновити: бази постів / аналізу / статей / спростувань (копія через sqlite backup —
+коректна під час запису), розмітка, власні моделі (LoRA як є; підсвітка й політичний шар — у fp16, відносна похибка
+ваг ≤ 0,05 %). Без `secrets`, базових моделей, баз застосунку й кешів. Ціль — тека, яку синхронізує Google Drive для
+комп'ютера (не синхронізувати саму `C:\prizma`!). ≈ 8 ГБ без фото; фото — `--with-photos`, інкрементально.
+```
+python research/_automation/backup.py --dest "G:\Мій диск\prizma_backup" --dry-run
+python research/_automation/backup.py --dest "G:\Мій диск\prizma_backup"
+python research/_automation/backup.py --restore "G:\Мій диск\prizma_backup\<YYYYMMDD>"
+```
