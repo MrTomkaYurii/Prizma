@@ -31,23 +31,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from prizma.collect.web_news import DB_PATH  # noqa: E402
 from prizma.config import REPORTS_DIR  # noqa: E402
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS paragraph_scores (
-    channel TEXT, msg_id INTEGER, idx INTEGER, run TEXT,
-    lang TEXT, k1 REAL, techniques TEXT, detected TEXT, spans TEXT,
-    relevant_p REAL, narr_p REAL, narratives TEXT, targets TEXT,
-    PRIMARY KEY (channel, msg_id, idx, run)
-);
-CREATE TABLE IF NOT EXISTS article_scores (
-    channel TEXT, msg_id INTEGER, run TEXT,
-    n_par INTEGER, k1_max REAL, k1_mean REAL, share_tech REAL, k1_title REAL,
-    tech_max TEXT,            -- {техніка: max ймовірність по абзацах}
-    detected TEXT,            -- техніки, виявлені хоча б в одному абзаці
-    relevant_p REAL,          -- max політичність по абзацах
-    PRIMARY KEY (channel, msg_id, run)
-);
-"""
+from prizma.service.articles import SCHEMA, score_chunk, unscored  # noqa: E402  (спільне з живим циклом сайтів)
 
 
 def main():
@@ -62,10 +46,7 @@ def main():
 
     con = sqlite3.connect(DB_PATH, timeout=120)
     con.executescript(SCHEMA)
-    todo = con.execute(
-        "SELECT p.channel, p.msg_id, p.title FROM posts p WHERE NOT EXISTS (SELECT 1 FROM article_scores s "
-        "WHERE s.channel = p.channel AND s.msg_id = p.msg_id AND s.run = ?) ORDER BY p.date" + (" DESC" if a.newest else "") +
-        (f" LIMIT {a.limit}" if a.limit else ""), (a.run,)).fetchall()
+    todo = unscored(con, a.run, a.newest, a.limit)
     print(f"Статей до оцінювання: {len(todo)}", flush=True)
     if not todo:
         return
@@ -77,38 +58,7 @@ def main():
     t0, done = time.time(), 0
     for b in range(0, len(todo), 16):                      # 16 статей → кілька десятків абзаців за раз
         chunk = todo[b:b + 16]
-        items = []                                          # (channel, msg_id, idx, text)
-        for ch, mid, title in chunk:
-            if title:
-                items.append((ch, mid, -1, title))
-            for idx, txt in con.execute("SELECT idx, text FROM article_paragraphs WHERE channel=? AND msg_id=? "
-                                        "ORDER BY idx LIMIT ?", (ch, mid, a.max_par)):
-                items.append((ch, mid, idx, txt))
-        res = []
-        for i in range(0, len(items), a.batch):
-            res += m.analyze([x[3] for x in items[i:i + a.batch]])
-        con.executemany(
-            "INSERT OR REPLACE INTO paragraph_scores VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(ch, mid, idx, a.run, r["lang"], r["k1"], json.dumps(r["techniques"]), json.dumps(r["detected"], ensure_ascii=False),
-              json.dumps(r["spans"], ensure_ascii=False), r["relevant_p"], r["narr_p"],
-              json.dumps(r["narratives"]), json.dumps(r["targets"], ensure_ascii=False))
-             for (ch, mid, idx, _), r in zip(items, res)])
-        agg = []
-        for ch, mid, _ in chunk:
-            rs = [(idx, r) for (c2, m2, idx, _), r in zip(items, res) if (c2, m2) == (ch, mid)]
-            body = [r for idx, r in rs if idx >= 0]
-            title = [r for idx, r in rs if idx < 0]
-            if not body:
-                continue
-            k1 = np.array([r["k1"] for r in body])
-            tech_max = {t: max(r["techniques"][t] for r in body) for t in body[0]["techniques"]}
-            det = sorted({x for r in body for x in r["detected"]})
-            agg.append((ch, mid, a.run, len(body), float(k1.max()), float(k1.mean()),
-                        float(np.mean([bool(r["detected"]) for r in body])), title[0]["k1"] if title else None,
-                        json.dumps(tech_max), json.dumps(det, ensure_ascii=False),
-                        float(max(r["relevant_p"] for r in body))))
-        con.executemany("INSERT OR REPLACE INTO article_scores VALUES (?,?,?,?,?,?,?,?,?,?,?)", agg)
-        con.commit()
+        score_chunk(con, chunk, m.analyze, a.run, a.max_par, a.batch)
         done += len(chunk)
         if done % 320 < 16:
             el = time.time() - t0

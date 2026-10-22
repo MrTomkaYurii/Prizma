@@ -85,13 +85,20 @@ internal static class RealData
         var now = all.Count > 0 ? all.Max(n => n.Date) : DateTime.Now;  // «зараз» — найсвіжіший пост чи стаття
         target.SetReal(sources, topics, news, now, model, meta, stats, rows.Count == 0 ? 0 : rows.Max(r => r.RowId));
 
+        target.SetWebAndFactcheck(articles, [], []);
+        LoadFactcheck(target, db);
+        target.SetDiffusion(DiffusionCorpus.Load(db, meta));
+    }
+
+    /// <summary>Спростування й збіги (перечитуються й тоді, коли живий цикл сайтів дописав нові).</summary>
+    public static void LoadFactcheck(DraftData target, AppDbReader db)
+    {
         var refs = db.Refutations().Select(r => new DraftRefutation(r.Id.Replace('/', '.'), r.Factchecker, r.Date, r.Title, r.Claim, r.Verdict, r.Url))
             .OrderByDescending(r => r.Date).ToList();
         var byId = refs.ToDictionary(r => r.Id);
         var matches = db.ClaimMatches().Where(m => byId.ContainsKey(m.RefId.Replace('/', '.')))
             .Select(m => new DraftClaimMatch(byId[m.RefId.Replace('/', '.')], m.NewsId.Replace('/', '.'), m.Score, m.Overlap, m.After, m.Stance)).ToList();
-        target.SetWebAndFactcheck(articles, refs, matches);
-        target.SetDiffusion(DiffusionCorpus.Load(db, meta));
+        target.SetFactcheck(refs, matches);
     }
 
     public static List<DraftTopic> Topics(AppDbReader db) => db.Topics().Select(t => new DraftTopic(t.Id, t.Title,

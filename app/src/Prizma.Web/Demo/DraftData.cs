@@ -121,6 +121,15 @@ public sealed class DraftData
                 return n with { TopicId = tid, Photo = photo, PhotoUrl = url };
             }).ToList();
             if (changed) News = list;
+            // статті сайтів: тему призначає живий цикл сайтів (центроїд постів теми), фото не перевіряються
+            var artChanged = false;
+            var arts = Articles.Select(n =>
+            {
+                if (!updates.TryGetValue(n.Id, out var u) || (u.TopicId ?? "") == n.TopicId) return n;
+                artChanged = true;
+                return n with { TopicId = u.TopicId ?? "" };
+            }).ToList();
+            if (artChanged) Articles = arts;
         }
     }
 
@@ -138,7 +147,16 @@ public sealed class DraftData
     /// <summary>Додає нові пости (атомарна заміна списку: сторінки, що вже читають старий список, не ламаються).</summary>
     public void Append(IReadOnlyList<DraftNews> fresh, long lastRowId)
     {
-        fresh = fresh.Where(n => !n.IsArticle).ToList();  // статті надходять пакетним експортом, не живим конвеєром
+        var articles = fresh.Where(n => n.IsArticle).ToList();  // статті живого циклу сайтів — окремим списком
+        fresh = fresh.Where(n => !n.IsArticle).ToList();
+        if (articles.Count > 0)
+            lock (_appendLock)
+            {
+                var have = Articles.Select(n => n.Id).ToHashSet();
+                var addArt = articles.Where(n => !have.Contains(n.Id)).ToList();
+                Articles = addArt.Concat(Articles).OrderByDescending(n => n.Date).ToList();
+                if (addArt.Count > 0 && addArt.Max(n => n.Date) > Now) Now = addArt.Max(n => n.Date);
+            }
         if (fresh.Count == 0) { LastRowId = Math.Max(LastRowId, lastRowId); return; }
         lock (_appendLock)
         {
@@ -237,9 +255,15 @@ public sealed class DraftData
     internal void SetWebAndFactcheck(IReadOnlyList<DraftNews> articles, IReadOnlyList<DraftRefutation> refutations,
                                      IReadOnlyList<DraftClaimMatch> matches)
     {
-        (Articles, Refutations, ClaimMatches) = (articles, refutations, matches);
-        _matchesByNews = matches.ToLookup(m => m.NewsId);
-        _matchesByRef = matches.ToLookup(m => m.Refutation.Id);
+        Articles = articles;
+        SetFactcheck(refutations, matches);
+    }
+
+    internal void SetFactcheck(IReadOnlyList<DraftRefutation> refutations, IReadOnlyList<DraftClaimMatch> matches)
+    {
+        // спершу індекси, потім списки: сторінка, що читає під час заміни, бачить узгоджені дані
+        (_matchesByNews, _matchesByRef) = (matches.ToLookup(m => m.NewsId), matches.ToLookup(m => m.Refutation.Id));
+        (Refutations, ClaimMatches) = (refutations, matches);
     }
 
     internal void SetDiffusion(DiffusionCorpus? corpus) => Diffusion = corpus;
