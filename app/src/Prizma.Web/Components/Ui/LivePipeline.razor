@@ -26,16 +26,16 @@ else
     <div class="pz-rt-band">
         @* 01 — надійшло *@
         <section class="pz-rt-card @StepClass("arrive")">
-            <header><span class="pz-mono">01</span>@L["Надійшло з Telegram"]</header>
+            <header><span class="pz-mono">01</span>@L["Надійшло з Telegram"]<b class="pz-rt-day pz-mono">@L.F("{0} за 24 год", _feed.Arrived24h.ToString("N0"))</b></header>
             <ul class="pz-rt-list">
-                @foreach (var x in _feed.Arrived.Take(4))
+                @foreach (var x in _feed.Arrived.Take(20))
                 {
                     <li @key="@("a" + x.Id)" class="@(Fresh(x.At) ? "pz-rt-new" : "")">
                         <span class="pz-rt-meta"><span class="pz-mono">@Local(x.At)</span> · @(L[Data.Source(x.Channel).Source.Title])</span>
                         <span class="pz-rt-t"><TrTitle Key="@x.Id" Text="@x.Title" Max="90" /></span>
                     </li>
                 }
-                @if (_feed.Arrived.Count == 0) { <li class="pz-dim">@L["Ще нічого не надійшло."]</li> }
+                @if (_feed.Arrived.Count == 0) { <li class="pz-dim">@L["За добу нічого не надійшло."]</li> }
             </ul>
             <footer class="pz-mono">@L["збір з Telegram:"] @Ago(_feed.LastCollect)</footer>
         </section>
@@ -45,7 +45,7 @@ else
             <header><span class="pz-mono">02</span>@L["Черга"]</header>
             <div class="pz-rt-big pz-mono">@_feed.QueueTotal.ToString("N0")</div>
             <ul class="pz-rt-list">
-                @foreach (var x in _feed.Queue.Take(3))
+                @foreach (var x in _feed.Queue.Take(12))
                 {
                     <li @key="@("q" + x.Id)">
                         <span class="pz-rt-meta">@(L[Data.Source(x.Channel).Source.Title])</span>
@@ -54,7 +54,7 @@ else
                 }
                 @if (_feed.Queue.Count == 0) { <li class="pz-dim">@L["Черга порожня."]</li> }
             </ul>
-            <footer class="pz-mono">@L["найновіші — першими, пачками по 32"]</footer>
+            <footer class="pz-mono">@L["найновіші першими; потік — по одному, хвіст — пачками по 32"]</footer>
         </section>
 
         @* 03 — відеокарта *@
@@ -72,8 +72,8 @@ else
             </div>
             <footer class="pz-mono">
                 @if (b is null) { @L["відеокарта вільна"] }
-                else if (b.Stage == "wait_gpu") { @L.F("пачка з {0} · чекає на відеокарту ({1} с)", b.Items.Count, Secs(b.StageAt)) }
-                else { @L.F("пачка з {0} · етап {1} с · цикл {2}/{3}", b.Items.Count, Secs(b.StageAt), b.Done, b.Of) }
+                else if (b.Stage == "wait_gpu") { @L.F("{0} · чекає на відеокарту ({1} с)", Batch(b), Secs(b.StageAt)) }
+                else { @L.F("{0} · етап {1} с · цикл {2}/{3}", Batch(b), Secs(b.StageAt), b.Done, b.Of) }
             </footer>
         </section>
 
@@ -97,9 +97,9 @@ else
 
         @* 05 — збережено в БД *@
         <section class="pz-rt-card @StepClass("saving")">
-            <header><span class="pz-mono">05</span>@L["Збережено в БД"]</header>
+            <header><span class="pz-mono">05</span>@L["Збережено в БД"]<b class="pz-rt-day pz-mono">@L.F("{0} за 24 год", _feed.Saved24h.ToString("N0"))</b></header>
             <ul class="pz-rt-list">
-                @foreach (var x in _feed.Saved.Take(3))
+                @foreach (var x in _feed.Saved.Take(20))
                 {
                     <li @key="@("s" + x.Id)" class="@(Fresh(x.At) ? "pz-rt-new" : "")">
                         <span class="pz-rt-meta">
@@ -109,7 +109,7 @@ else
                         <span class="pz-rt-t"><TrTitle Key="@x.Id" Text="@x.Title" Max="90" /></span>
                     </li>
                 }
-                @if (_feed.Saved.Count == 0) { <li class="pz-dim">@L["Після запуску сервісу ще нічого не записано."]</li> }
+                @if (_feed.Saved.Count == 0) { <li class="pz-dim">@L["За добу нічого не записано."]</li> }
             </ul>
             <footer class="pz-mono">@L["далі — у стрічці нижче й на сайті"]</footer>
         </section>
@@ -187,6 +187,8 @@ else
     /// <summary>Промені призми — техніки, які моделі щойно знайшли в пачці (етапи спектра й запису).</summary>
     private static IReadOnlySet<string> Hits(LiveFeedBatch? b) =>
         b?.Results is { } r && b.Stage is "spectrum" or "saving" ? r.SelectMany(x => x.Detected).ToHashSet() : new HashSet<string>();
+
+    private string Batch(LiveFeedBatch b) => b.Items.Count == 1 ? L["один пост"] : L.F("пачка з {0}", b.Items.Count);
 
     private static int Secs(string? iso) =>
         DateTimeOffset.TryParse(iso, out var t) ? Math.Max(0, (int)(DateTimeOffset.UtcNow - t).TotalSeconds) : 0;

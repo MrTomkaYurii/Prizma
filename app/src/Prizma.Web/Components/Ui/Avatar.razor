@@ -1,13 +1,8 @@
-@* Аватарка: завантажене фото або ініціали на жовтому тлі. *@
+@* Аватарка: завантажене фото, фото акаунта Google або стандартне фото нового користувача (img/avatar-default.svg). *@
 <span class="pz-avatar" style="width:@(Size)px; height:@(Size)px; font-size:@(Size * 0.38)px">
-    @if (!string.IsNullOrEmpty(ImageUrl))
-    {
-        <img src="@ImageUrl" alt="" />
-    }
-    else
-    {
-        @Initials
-    }
+    @* фото Google інколи не вантажиться (мережа, обмеження) — тоді стандартне *@
+    <img src="@(string.IsNullOrEmpty(ImageUrl) ? "img/avatar-default.svg" : ImageUrl)" alt="@Initials" referrerpolicy="no-referrer"
+         onerror="this.onerror=null;this.src='img/avatar-default.svg'" />
 </span>
 
 @code {

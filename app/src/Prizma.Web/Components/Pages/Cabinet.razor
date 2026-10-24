@@ -2,6 +2,7 @@
 @page "/me/{Tab}"
 @using Prizma.Web.Demo
 @inject DraftUser User
+@inject NavigationManager Nav
 @inject DraftData Data
 @inject DraftComments Comments
 @inject DraftCollections Sets
@@ -172,7 +173,7 @@
                                   HelperText="@L["Наприклад: журналіст-розслідувач, медіааналітик"]" />
                     <div class="pz-profile-actions">
                         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Save">@L["Зберегти"]</MudButton>
-                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Logout" OnClick="User.SignOut">@L["Вийти"]</MudButton>
+                        <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Outlined.Logout" OnClick="SignOutAsync">@L["Вийти"]</MudButton>
                     </div>
                 </div>
             </section>
@@ -245,4 +246,10 @@
 
     private void Refresh() => InvokeAsync(StateHasChanged);
     public void Dispose() => User.Changed -= Refresh;
+
+    private void SignOutAsync()
+    {
+        if (AuthInfo.GoogleEnabled) { Nav.NavigateTo("/auth/logout", forceLoad: true); return; }
+        User.SignOut();
+    }
 }

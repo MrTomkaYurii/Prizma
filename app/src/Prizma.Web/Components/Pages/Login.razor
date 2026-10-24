@@ -12,9 +12,15 @@
         <p class="pz-dim">@L["Акаунт потрібен для добірок, підписок на джерела, сповіщень і коментарів. Читати новини й аналізи можна без нього."]</p>
 
         <MudButton Variant="Variant.Outlined" FullWidth="true" Size="Size.Large" Class="pz-google" OnClick="Google">
-            <span class="pz-g">G</span> @L["Продовжити з Google"]
+            <span class="pz-g">G</span> @(_register ? L["Зареєструватися через Google"] : L["Продовжити з Google"])
         </MudButton>
 
+        @if (AuthInfo.GoogleEnabled)
+        {
+            <p class="pz-note">@L["Вхід і реєстрація — через акаунт Google: ПРИЗМА отримує лише ім'я, пошту й фото профілю, пароль не бачить і не зберігає."]</p>
+        }
+        else
+        {
         <div class="pz-or"><span>@L["або поштою"]</span></div>
 
         @if (_register)
@@ -41,8 +47,12 @@
                 <button class="pz-link-btn">@L["Забули пароль?"]</button>
             }
         </div>
+        }
         <p class="pz-note">@L["Реєструючись, ви погоджуєтеся з"] <a class="pz-link" href="terms">@L["умовами"]</a> @L["і"] <a class="pz-link" href="privacy">@L["політикою конфіденційності"]</a>.</p>
-        <p class="pz-note">@L["Чернетка: вхід імітується, пароль нікуди не надсилається й не зберігається. Спосіб входу для робочої версії ще не обрано."]</p>
+        @if (!AuthInfo.GoogleEnabled)
+        {
+            <p class="pz-note">@L["Чернетка: вхід імітується, пароль нікуди не надсилається й не зберігається. Спосіб входу для робочої версії ще не обрано."]</p>
+        }
     </div>
 </div>
 
@@ -50,7 +60,12 @@
     private bool _register;
     private string? _name, _email, _password, _error;
 
-    private void Google() { User.SignIn(L["Аналітик"], "analyst@gmail.com"); Nav.NavigateTo("me"); }
+    private void Google()
+    {
+        if (AuthInfo.GoogleEnabled) { Nav.NavigateTo("/auth/google?returnUrl=%2Fme", forceLoad: true); return; }
+        User.SignIn(L["Аналітик"], "analyst@gmail.com");   // чернетка без ключів OAuth
+        Nav.NavigateTo("me");
+    }
 
     private void Submit()
     {

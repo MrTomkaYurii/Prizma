@@ -11,22 +11,30 @@
 
 <PageTitle>@L["Модерація — ПРИЗМА"]</PageTitle>
 
-@if (!User.SignedIn || User.Role != UserRole.Moderator)
+@if (!User.SignedIn || !User.IsModerator)
 {
     <div class="pz-page"><p class="pz-dim">@L["Розділ доступний лише модераторам."] <a class="pz-link" href="login">@L["Увійти"]</a></p></div>
     return;
 }
 
 <div class="pz-page">
-    <header class="pz-page-head"><div><div class="pz-label">@L["Лише для модераторів"]</div><h1 class="pz-h1">@L["Модерація"]</h1></div></header>
+    <header class="pz-page-head"><div><div class="pz-label">@(User.Role == UserRole.SuperAdmin ? L["Суперадмін"] : L["Лише для модераторів"])</div><h1 class="pz-h1">@L["Модерація"]</h1></div></header>
 
     <nav class="pz-tabs">
         <a href="admin/sources" class="@(Current == "sources" ? "on" : "")">@L["Заявки на джерела"] <span class="pz-mono pz-hl">@Queue.All.Count(s => s.Status == CustomSourceStatus.Queued)</span></a>
         <a href="admin/feedback" class="@(Current == "feedback" ? "on" : "")">@L["Помилки моделі"] <span class="pz-mono pz-hl">@Feedback.All.Count</span></a>
+        @if (User.Role == UserRole.SuperAdmin)
+        {
+            <a href="admin/control" class="@(Current == "control" ? "on" : "")">@L["Керування сервісом"]</a>
+        }
         <a href="admin/comments" class="@(Current == "comments" ? "on" : "")">@L["Коментарі й скарги"] <span class="pz-mono pz-hl">@Comments.ForModeration().Count(c => c.Reports.Count > 0 && c.State == CommentState.Visible)</span></a>
     </nav>
 
-    @if (Current == "sources")
+    @if (Current == "control" && User.Role == UserRole.SuperAdmin)
+    {
+        <AdminControl />
+    }
+    else if (Current == "sources")
     {
         <section class="pz-block pz-flat">
             @foreach (var s in Queue.All)
@@ -128,7 +136,9 @@
 @code {
     [Parameter] public string? Tab { get; set; }
 
-    private string Current => Tab is "comments" or "feedback" ? Tab : "sources";
+    // суперадміну за замовчуванням відкривається пульт
+    private string Current => Tab is "comments" or "feedback" || (Tab == "control" && User.Role == UserRole.SuperAdmin) ? Tab!
+        : Tab is null && User.Role == UserRole.SuperAdmin ? "control" : "sources";
 
     private string FeedbackCsv()
     {

@@ -91,14 +91,28 @@ class WebLivePipeline:
 
     # ---------- цикл ----------
 
+    paused = False  # пульт суперадміна: пауза циклу сайтів
+
+    def wake(self) -> None:
+        self._wake.set()
+
     async def run(self):
+        self._wake = asyncio.Event()
         while True:
             t0 = asyncio.get_event_loop().time()
-            await self.cycle()
+            if self.paused:
+                self.status["paused"] = True
+            else:
+                self.status["paused"] = False
+                await self.cycle()
             # після перерви (сотні неоцінених статей) — наступний цикл за хвилину, доки не наздоженемо
             wait = 60.0 if self._backlog else max(60.0, self.every - (asyncio.get_event_loop().time() - t0))
             self.status["next_run"] = (datetime.now(timezone.utc) + timedelta(seconds=wait)).isoformat(timespec="seconds")
-            await asyncio.sleep(wait)
+            try:
+                await asyncio.wait_for(self._wake.wait(), wait if not self.paused else 15)
+            except asyncio.TimeoutError:
+                pass
+            self._wake.clear()
 
     async def cycle(self):
         """Один прохід; помилка етапу не зупиняє наступні — потрапляє в status['errors']."""

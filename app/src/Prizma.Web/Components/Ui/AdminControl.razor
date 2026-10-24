@@ -1,0 +1,227 @@
+@using System.Text.Json
+@using Prizma.Infrastructure.ModelService
+@implements IAsyncDisposable
+@inject ModelServiceClient Service
+@inject ISnackbar Snackbar
+@* Пульт суперадміна: монітори сервісу моделей (GPU, CPU, ОЗП, база, кеші), перемикачі конвеєра й моделей, дії,
+   журнал. Дані — GET /admin/state щодві секунди; перемикачі застосовуються на льоту й зберігаються між перезапусками. *@
+
+@if (_s is not { } s)
+{
+    <div class="pz-nb-empty">@(_checked ? L["Сервіс моделей не відповідає — запустіть run_service.py."] : L["Підключаюсь до сервісу моделей…"])</div>
+}
+else
+{
+    var c = s.GetProperty("control");
+    <div class="pz-ac-grid">
+        @* ---------- Монітори ---------- *@
+        <section class="pz-ac-card">
+            <header>@L["Сервіс"]</header>
+            <dl class="pz-ac-kv">
+                <dt>@L["Працює"]</dt><dd class="pz-mono">@Uptime(s.GetProperty("uptime_s").GetInt32())</dd>
+                <dt>@L["Пристрій"]</dt><dd class="pz-mono">@Str(s, "device")</dd>
+                <dt>@L["Процес"]</dt><dd class="pz-mono">@L.F("{0} МБ ОЗП · {1} потоків", Num(s, "process", "rss_mb"), Num(s, "process", "threads"))</dd>
+                <dt>@L["Система"]</dt><dd class="pz-mono">@L.F("CPU {0}% · ОЗП {1} з {2} ГБ", Num(s, "system", "cpu_pct"), Num(s, "system", "ram_used_gb"), Num(s, "system", "ram_total_gb"))</dd>
+            </dl>
+            @if (s.TryGetProperty("models", out var mv) && mv.ValueKind == JsonValueKind.Object)
+            {
+                <div class="pz-label" style="margin-top:8px">@L["Версії моделей"]</div>
+                <ul class="pz-ac-list pz-mono">
+                    @foreach (var p in mv.EnumerateObject()) { <li><span class="pz-dim">@p.Name</span> @p.Value.ToString()</li> }
+                </ul>
+            }
+        </section>
+
+        <section class="pz-ac-card">
+            <header>@L["Відеокарта"]</header>
+            @if (s.TryGetProperty("gpu", out var g) && g.ValueKind == JsonValueKind.Object)
+            {
+                var used = g.GetProperty("mem_used_mb").GetDouble(); var tot = g.GetProperty("mem_total_mb").GetDouble();
+                <div class="pz-ac-name">@g.GetProperty("name").GetString()</div>
+                <div class="pz-ac-meter"><span>@L["Завантаження"]</span><i><b style="width:@Pct(g.GetProperty("util").GetDouble() / 100)"></b></i><em class="pz-mono">@g.GetProperty("util").GetInt32()%</em></div>
+                <div class="pz-ac-meter @(used / tot > 0.95 ? "warn" : "")"><span>@L["Пам'ять"]</span><i><b style="width:@Pct(used / tot)"></b></i><em class="pz-mono">@((used / 1024).ToString("0.0"))/@((tot / 1024).ToString("0"))&nbsp;ГБ</em></div>
+                <dl class="pz-ac-kv">
+                    <dt>@L["Температура"]</dt><dd class="pz-mono">@g.GetProperty("temp_c").GetInt32() °C</dd>
+                    @if (s.TryGetProperty("torch", out var t) && t.ValueKind == JsonValueKind.Object)
+                    {
+                        <dt>@L["Моделі (PyTorch)"]</dt><dd class="pz-mono">@L.F("{0} МБ виділено · {1} МБ зарезервовано", t.GetProperty("allocated_mb").GetInt32(), t.GetProperty("reserved_mb").GetInt32())</dd>
+                    }
+                </dl>
+                var spill = s.TryGetProperty("spill_mb", out var sp) && sp.ValueKind == JsonValueKind.Number ? sp.GetInt32() : (int?)null;
+                <dl class="pz-ac-kv">
+                    <dt>@L["Перелито в ОЗП"]</dt>
+                    <dd class="pz-mono @(spill > 500 ? "pz-ac-err" : "")">@(spill is null ? "—" : L.F("{0} МБ", spill))</dd>
+                </dl>
+                @if (spill > 500)
+                {
+                    <p class="pz-note pz-ac-warn">@L["Відеопам'ять сервісу переливається в ОЗП: обробка сповільнюється в десятки разів. Вимкніть зайве (шари нижче) або закрийте важкі програми."]</p>
+                }
+            }
+            else { <p class="pz-dim">@L["nvidia-smi недоступна."]</p> }
+        </section>
+
+        <section class="pz-ac-card">
+            <header>@L["База застосунку й кеші"]</header>
+            @if (s.TryGetProperty("db", out var db) && db.ValueKind == JsonValueKind.Object && !db.TryGetProperty("error", out _))
+            {
+                <dl class="pz-ac-kv">
+                    <dt>@L["Файл"]</dt><dd class="pz-mono">@db.GetProperty("file").GetString() · @db.GetProperty("size_mb").GetDouble() МБ</dd>
+                    <dt>@L["Пости"]</dt><dd class="pz-mono">@db.GetProperty("posts").GetInt32().ToString("N0")</dd>
+                    <dt>@L["Статті"]</dt><dd class="pz-mono">@db.GetProperty("articles").GetInt32().ToString("N0")</dd>
+                    <dt>@L["Спростування"]</dt><dd class="pz-mono">@db.GetProperty("refutations").GetInt32().ToString("N0")</dd>
+                    <dt>@L["Збіги"]</dt><dd class="pz-mono">@db.GetProperty("claim_matches").GetInt32().ToString("N0")</dd>
+                    <dt>@L["Останній пост"]</dt><dd class="pz-mono">@Local(Str(db, "last_post"))</dd>
+                </dl>
+            }
+            @{ var ca = s.GetProperty("caches"); }
+            <dl class="pz-ac-kv">
+                <dt>@L["Кеш перекладу"]</dt><dd class="pz-mono">@L.F("{0} речень · {1} МБ", Num(ca, "translations", "rows"), Num(ca, "translations", "size_mb"))</dd>
+                <dt>@L["Кеш підсвітки"]</dt><dd class="pz-mono">@L.F("{0} текстів · {1} МБ", Num(ca, "localize", "rows"), Num(ca, "localize", "size_mb"))</dd>
+            </dl>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => Act("clear_localize", L["Кеш підсвітки очищено"]))">@L["Очистити кеш підсвітки"]</MudButton>
+        </section>
+
+        @* ---------- Конвеєр Telegram ---------- *@
+        <section class="pz-ac-card">
+            <header>@L["Конвеєр Telegram"]
+                <span class="pz-ac-state @(Bool(c, "live_paused") ? "off" : "on")">@(Bool(c, "live_paused") ? L["пауза"] : L["працює"])</span></header>
+            @{ var lv = s.GetProperty("live"); }
+            <dl class="pz-ac-kv">
+                <dt>@L["Черга"]</dt><dd class="pz-mono">@Num(lv, "queue_total")</dd>
+                <dt>@L["Розбирається"]</dt><dd class="pz-mono">@(Str(lv, "analyzing") ?? "—")</dd>
+                <dt>@L["Циклів / нових постів"]</dt><dd class="pz-mono">@Num(lv, "cycles") / @Num(lv, "total_new")</dd>
+                <dt>@L["Останній збір"]</dt><dd class="pz-mono">@Local(Str(lv, "last_collect"))</dd>
+                @if (Str(lv, "error") is { } err) { <dt>@L["Помилка"]</dt><dd class="pz-ac-err">@err</dd> }
+            </dl>
+            <div class="pz-ac-switches">
+                <Switch Label="@L["Обробка постів"]" On="@(!Bool(c, "live_paused"))" Changed="@(v => Set("live_paused", !v))" />
+                <Switch Label="@L["Збір нових постів з Telegram"]" On="@(Bool(c, "collect"))" Changed="@(v => Set("collect", v))" />
+            </div>
+            <div class="pz-label" style="margin-top:6px">@L["Розмір пачки на GPU"]</div>
+            <div class="pz-seg pz-seg-sm pz-ac-seg">
+                <button class="@(Chunk(c) is null ? "on" : "")" @onclick="@(() => Set("chunk", null))">@L["авто"]</button>
+                @foreach (var n in new[] { 1, 2, 4, 8, 16, 32, 64 })
+                {
+                    <button class="@(Chunk(c) == n ? "on" : "")" @onclick="@(() => Set("chunk", n))">@n</button>
+                }
+            </div>
+            <p class="pz-note">@L["Авто: мало нових — по одному (видно кожен пост), багато — по 32. Більші пачки швидші, але займають більше відеопам'яті."]</p>
+            <div class="pz-ac-actions">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => Act("live_now", L["Перевіряю канали зараз"]))">@L["Перевірити канали зараз"]</MudButton>
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => Act("slow_now", L["Запущено повільний цикл"]))">@L["Фото й теми зараз"]</MudButton>
+            </div>
+        </section>
+
+        @* ---------- Сайти й фактчекери ---------- *@
+        <section class="pz-ac-card">
+            <header>@L["Сайти й фактчекери"]
+                <span class="pz-ac-state @(Bool(c, "web_paused") ? "off" : "on")">@(Bool(c, "web_paused") ? L["пауза"] : L["працює"])</span></header>
+            @if (s.TryGetProperty("web", out var wb) && wb.ValueKind == JsonValueKind.Object)
+            {
+                <dl class="pz-ac-kv">
+                    <dt>@L["Зараз"]</dt><dd class="pz-mono">@(Bool(wb, "running") ? (Str(wb, "scoring") is { } sc ? L.F("оцінювання статей {0}", sc) : L["збір (RSS)"]) : L["очікує"])</dd>
+                    <dt>@L["Циклів"]</dt><dd class="pz-mono">@Num(wb, "runs")</dd>
+                    <dt>@L["Останній"]</dt><dd class="pz-mono">@Local(Str(wb, "last_run"))</dd>
+                    <dt>@L["Наступний"]</dt><dd class="pz-mono">@Local(Str(wb, "next_run"))</dd>
+                </dl>
+                <div class="pz-ac-switches">
+                    <Switch Label="@L["Цикл сайтів і спростувань"]" On="@(!Bool(c, "web_paused"))" Changed="@(v => Set("web_paused", !v))" />
+                </div>
+                <div class="pz-ac-actions">
+                    <MudButton Variant="Variant.Outlined" Size="Size.Small" OnClick="@(() => Act("web_now", L["Цикл сайтів запущено"]))">@L["Запустити цикл зараз"]</MudButton>
+                </div>
+            }
+            else { <p class="pz-dim">@L["Цикл сайтів не запущено (--web-every 0)."]</p> }
+        </section>
+
+        @* ---------- Моделі й шари ---------- *@
+        <section class="pz-ac-card">
+            <header>@L["Моделі й шари"]</header>
+            <div class="pz-ac-switches">
+                <Switch Label="@L["Техніки — Gemma 2-2B (основа, не вимикається)"]" On="true" Disabled="true" />
+                <Switch Label="@L["Підсвітка фраз — XLM-R"]" On="@(Bool(c, "spans"))" Changed="@(v => Set("spans", v))" />
+                <Switch Label="@L["Політичний шар — XLM-R ×5"]" On="@(Bool(c, "political"))" Changed="@(v => Set("political", v))" />
+                <Switch Label="@L["Підсвітка за техніками при відкритті новини"]" On="@(Bool(c, "localize"))" Changed="@(v => Set("localize", v))" />
+            </div>
+            <div class="pz-label" style="margin-top:6px">@L["Переклад англійською в потоці"]</div>
+            @{ var mode = s.GetProperty("translate").TryGetProperty("stream", out var st) && st.ValueKind == JsonValueKind.Object ? Str(st, "mode") : null; }
+            <div class="pz-seg pz-seg-sm pz-ac-seg">
+                @foreach (var (k, t) in new[] { ("off", "вимкнено"), ("titles", "заголовки"), ("full", "заголовки й тексти") })
+                {
+                    <button class="@(mode == k ? "on" : "")" @onclick="@(() => Set("mt_stream", k))">@L[t]</button>
+                }
+            </div>
+            <p class="pz-note">@L["Вимкнені шари не рахуються для нових постів (їх не буде в базі). Переклад на вимогу при відкритті новини працює завжди."]</p>
+        </section>
+
+        @* ---------- Журнал ---------- *@
+        <section class="pz-ac-card pz-ac-log">
+            <header>@L["Журнал сервісу"] <span class="pz-dim pz-small pz-mono">@L["останні рядки · оновлення 2 с"]</span></header>
+            <pre class="pz-ac-pre">@string.Join("\n", s.GetProperty("log").EnumerateArray().Select(x => x.GetString()).Reverse().Take(80))</pre>
+        </section>
+    </div>
+}
+
+@code {
+    private JsonElement? _s;
+    private bool _checked;
+    private readonly CancellationTokenSource _cts = new();
+
+    protected override void OnAfterRender(bool first)
+    {
+        if (first) _ = PollAsync(_cts.Token);
+    }
+
+    private async Task PollAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            _s = await Service.AdminStateAsync(ct);
+            _checked = true;
+            await InvokeAsync(StateHasChanged);
+            try { await Task.Delay(2000, ct); } catch (OperationCanceledException) { break; }
+        }
+    }
+
+    private async Task Set(string key, object? value)
+    {
+        var err = await Service.AdminControlAsync(key, value);
+        if (err is null) Snackbar.Add(L["Застосовано"], Severity.Success);
+        else Snackbar.Add(err, Severity.Error);
+        _s = await Service.AdminStateAsync();
+        StateHasChanged();
+    }
+
+    private async Task Act(string action, string done)
+    {
+        Snackbar.Add(await Service.AdminActionAsync(action) ? done : L["Не вдалося — сервіс недоступний"], Severity.Info);
+    }
+
+    private static JsonElement? Get(JsonElement e, params string[] path)
+    {
+        foreach (var p in path)
+            if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(p, out e)) return null;
+        return e;
+    }
+
+    private static string? Str(JsonElement e, params string[] path) =>
+        Get(e, path) is { } v && v.ValueKind is not JsonValueKind.Null and not JsonValueKind.Undefined ? v.ToString() : null;
+
+    private static string Num(JsonElement e, params string[] path) => Str(e, path) ?? "—";
+
+    private static bool Bool(JsonElement e, params string[] path) => Get(e, path) is { ValueKind: JsonValueKind.True };
+
+    private static int? Chunk(JsonElement c) => Get(c, "chunk") is { ValueKind: JsonValueKind.Number } v ? v.GetInt32() : null;
+
+    private static string Pct(double f) => (Math.Clamp(f, 0, 1) * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private static string Local(string? iso) => DateTimeOffset.TryParse(iso, out var t) ? t.ToLocalTime().ToString("dd.MM HH:mm:ss") : "—";
+
+    private string Uptime(int sec) => sec < 3600 ? L.F("{0} хв", sec / 60) : L.F("{0} год {1} хв", sec / 3600, sec % 3600 / 60);
+
+    public async ValueTask DisposeAsync()
+    {
+        await _cts.CancelAsync();
+        _cts.Dispose();
+    }
+}

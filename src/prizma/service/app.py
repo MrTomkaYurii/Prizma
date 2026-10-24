@@ -14,6 +14,10 @@ r"""Сервіс моделей ПРИЗМИ (FastAPI): аналіз довіл�
 from __future__ import annotations
 
 import argparse
+import os
+
+# менше фрагментації відеопам'яті між пачками різної довжини (до імпорту torch)
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import asyncio
 import sys
 from contextlib import asynccontextmanager
@@ -34,6 +38,19 @@ class AnalyzeIn(BaseModel):
 
 class AnalyzeUrlIn(BaseModel):
     url: str
+
+
+class LiveConfigIn(BaseModel):
+    chunk: int | None = None  # 1, 2, 4, 8, 16, 32, 64 або null — авто
+
+
+class AdminControlIn(BaseModel):
+    key: str
+    value: bool | int | str | None = None
+
+
+class AdminActionIn(BaseModel):
+    action: str
 
 
 class LocalizeIn(BaseModel):
@@ -61,23 +78,36 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # другий LoRA-адаптер (техніки в статтях) — лише коли увімкнено цикл сайтів
-        models = await asyncio.to_thread(lambda: Models(article_model=ART_MODEL if web_every else None))
+        from prizma.service.control import Control, LogBuffer
+        log = LogBuffer()
+        control = Control(log)
+        STATE["log"], STATE["control"] = log, control
+        models = await asyncio.to_thread(lambda: Models(log=log, article_model=ART_MODEL if web_every else None))
         STATE["models"] = models
         from prizma.service.topics import LiveTopics
-        topics = await asyncio.to_thread(LiveTopics, models.device)
+        # e5 (теми, ембедінги статей і спростувань) — типово на процесорі: на GPU вона займає ≈ 2 ГБ, і тоді моделям
+        # технік не вистачає відеопам'яті (Windows переливає її в ОЗП, пост — 4–5 с замість часток секунди); на CPU
+        # e5 ≈ 0,1 с на текст, а теми рахуються в повільному циклі. PRIZMA_TOPICS_DEVICE=cuda — повернути на GPU.
+        import os as _os
+        import torch as _torch
+        topics_dev = _torch.device(_os.environ.get("PRIZMA_TOPICS_DEVICE", "cpu"))
+        topics = await asyncio.to_thread(LiveTopics, topics_dev)
         app_db = newest_app_db()
         web = None
         from prizma.service.translate import StreamQueue
-        mt = StreamQueue(get_translator, mt_stream)
+        mt = StreamQueue(get_translator, control.values["mt_stream"] or mt_stream, log=log)
         STATE["mt"] = mt
         if web_every:
             from prizma.service.web_live import WebLivePipeline
-            web = WebLivePipeline(models, app_db, topics, every=web_every, mt=mt if mt.mode != "off" else None)
+            web = WebLivePipeline(models, app_db, topics, every=web_every, mt=mt, log=log)  # режим потоку — mt.mode (пульт)
             STATE["web"] = web
-        live = LivePipeline(models, app_db, interval=interval, collect=collect, topics=topics, poll=poll, web=web,
-                            mt=mt if mt.mode != "off" else None)
+        live = LivePipeline(models, app_db, interval=interval, collect=collect, topics=topics, poll=poll, web=web, mt=mt, log=log)
         STATE["live"] = live
-        tasks = [asyncio.create_task(live.run())] + ([asyncio.create_task(mt.run())] if mt.mode != "off" else [])
+        if not collect:
+            control.values["collect"] = False
+        control.apply(STATE)
+        log(f"[сервіс] готовий: база {app_db.name}, пульт {control.values}")
+        tasks = [asyncio.create_task(live.run()), asyncio.create_task(mt.run())]
         tasks += [asyncio.create_task(web.run())] if web else []
         yield
         for t in tasks:
@@ -126,6 +156,8 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
         виражена, або [] («у тексті загалом»). Кеш — PRIZMA_HOME/data/app/localize.sqlite (ключ: модель + вид + текст + техніки)."""
         if "models" not in STATE:
             raise HTTPException(503, "Моделі ще завантажуються.")
+        if "control" in STATE and not STATE["control"].values["localize"]:
+            raise HTTPException(409, "Підсвітку за техніками вимкнено на пульті.")
         if body.kind not in ("post", "article") or not 1 <= len(body.text) <= 60000:
             raise HTTPException(422, "kind — post / article, текст до 60 000 символів.")
         import hashlib, json as _json, sqlite3
@@ -145,6 +177,54 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
         con.execute("INSERT OR REPLACE INTO loc VALUES (?, ?, ?)", (key, ver, _json.dumps(res)))
         con.commit(); con.close()
         return {"techniques": res, "cached": False, "model": ver}
+
+    @app.get("/live/config")
+    def live_config():
+        from prizma.service.control import CHUNKS
+        return {"chunk": STATE["control"].values["chunk"] if "control" in STATE else None, "options": list(CHUNKS)}
+
+    @app.post("/live/config")
+    def set_live_config(body: LiveConfigIn):
+        return admin_control(AdminControlIn(key="chunk", value=body.chunk))
+
+    # ---------- пульт суперадміна (у застосунку — /admin/control, лише суперадмін) ----------
+    @app.get("/admin/state")
+    def admin_state():
+        from prizma.service.control import snapshot
+        if "control" not in STATE:
+            raise HTTPException(503, "Сервіс ще запускається.")
+        return snapshot(STATE, STATE["control"])
+
+    @app.post("/admin/control")
+    def admin_control(body: AdminControlIn):
+        if "control" not in STATE:
+            raise HTTPException(503, "Сервіс ще запускається.")
+        try:
+            STATE["control"].set(STATE, body.key, body.value)
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        return {"control": STATE["control"].values}
+
+    @app.post("/admin/action")
+    def admin_action(body: AdminActionIn):
+        """Дії: live_now / slow_now (цикли Telegram), web_now (цикл сайтів), clear_localize (кеш підсвітки за техніками)."""
+        log = STATE.get("log", print)
+        if body.action == "live_now" and "live" in STATE:
+            STATE["live"].wake("fast")
+        elif body.action == "slow_now" and "live" in STATE:
+            STATE["live"].wake("slow")
+        elif body.action == "web_now" and "web" in STATE:
+            STATE["web"].wake()
+        elif body.action == "clear_localize":
+            import sqlite3
+            from prizma.config import PRIZMA_HOME
+            db = PRIZMA_HOME / "data" / "app" / "localize.sqlite"
+            if db.exists():
+                con = sqlite3.connect(db); con.execute("DELETE FROM loc"); con.commit(); con.execute("VACUUM"); con.close()
+        else:
+            raise HTTPException(422, "Невідома дія або цю частину сервісу не запущено.")
+        log(f"[пульт] дія: {body.action}")
+        return {"ok": True}
 
     @app.get("/live/feed")
     def live_feed():

@@ -23,6 +23,8 @@ from pathlib import Path
 
 from prizma.config import PRIZMA_HOME
 
+LIVE_CONFIG = PRIZMA_HOME / "data" / "app" / "live_config.json"  # налаштування суперадміна (розмір пачки)
+CHUNKS = (1, 2, 4, 8, 16, 32, 64)
 POSTS_DB = PRIZMA_HOME / "data" / "telegram" / "posts.sqlite"
 APP_DIR = PRIZMA_HOME / "data" / "app"
 
@@ -56,6 +58,9 @@ class LivePipeline:
         # реальний процес для сторінки «Наживо» (GET /live/feed): що надійшло, черга, пачка на GPU з етапом, що збережено
         self.feed = {"queue_total": 0, "queue": [], "batch": None, "arrived": deque(maxlen=40), "saved": deque(maxlen=40)}
         self._seen: set[str] = set()
+        self.chunk = self._load_chunk()  # None — авто (мало нових — по одному, багато — по 32)
+        self.paused = False              # пульт: пауза обробки (збір теж не йде)
+        self._wake = {"fast": asyncio.Event(), "slow": asyncio.Event()}  # пульт: «запустити зараз»
         con = sqlite3.connect(app_db)
         con.execute("PRAGMA journal_mode=WAL")  # застосунок читає, поки ми пишемо
         cols = {r[1] for r in con.execute("PRAGMA table_info(news)")}
@@ -63,6 +68,7 @@ class LivePipeline:
             con.execute("ALTER TABLE news ADD COLUMN ingested_at TEXT")
         if "changed_at" not in cols:  # коли рядок змінено після запису (фрагменти, фото) — застосунок перечитує
             con.execute("ALTER TABLE news ADD COLUMN changed_at TEXT")
+        con.execute("CREATE INDEX IF NOT EXISTS ix_news_ingested ON news(ingested_at)")  # «Наживо»: збережене за добу
         con.commit(); con.close()
 
     async def run(self):
@@ -81,9 +87,20 @@ class LivePipeline:
                 self.log(f"[live] помилка: {self.status['error']}")
             wait = max(5.0, every - (asyncio.get_event_loop().time() - t0))
             self.status[f"next_{name}"] = (datetime.now(timezone.utc) + timedelta(seconds=wait)).isoformat(timespec="seconds")
-            await asyncio.sleep(wait)
+            try:  # чекаємо до наступного циклу або до «запустити зараз» з пульта
+                await asyncio.wait_for(self._wake[name].wait(), wait)
+            except asyncio.TimeoutError:
+                pass
+            self._wake[name].clear()
+
+    def wake(self, name: str = "fast") -> None:
+        self._wake[name].set()
 
     async def fast(self):
+        if self.paused:
+            self.status["paused"] = True
+            return
+        self.status["paused"] = False
         if self.collect:
             self.status["collect_ok"] = await self._collect()
             self.status["last_collect"] = _now()
@@ -97,7 +114,9 @@ class LivePipeline:
         self.feed["queue"] = [_brief(r) for r in new]
         # пачками по CHUNK: кожна пачка одразу йде в базу (пости з'являються в застосунку поступово, а не після
         # всіх 600), а в status — хід циклу «розібрано X з N» для монітора; між пачками GPU-замок вільний
-        CHUNK = 32
+        # мало нових (звичайний живий потік) — по одному: на «Наживо» кожен пост проходить етапи окремо;
+        # багато (після простою, сплеск) — пачками по 32: GPU ефективна на пачках
+        CHUNK = self.chunk or (1 if len(new) <= 8 else 32)
         for b in range(0, len(new), CHUNK):
             part = new[b:b + CHUNK]
             self.status["analyzing"] = f"{b}/{len(new)}"
@@ -222,12 +241,64 @@ class LivePipeline:
         con.commit()
         self.status["photos_backfilled"] = self.status.get("photos_backfilled", 0) + n
 
+    @staticmethod
+    def _load_chunk():
+        try:
+            v = json.loads(LIVE_CONFIG.read_text(encoding="utf-8")).get("chunk")
+            return v if v in CHUNKS else None
+        except (OSError, ValueError):
+            return None
+
+    def set_chunk(self, value):
+        """Розмір пачки живого конвеєра (суперадмін): 1…64 або None — авто; зберігається між перезапусками."""
+        if value is not None and value not in CHUNKS:
+            raise ValueError(f"розмір пачки — {CHUNKS} або null (авто)")
+        self.chunk = value
+        LIVE_CONFIG.write_text(json.dumps({"chunk": value}), encoding="utf-8")
+
+    def _day(self) -> dict:
+        """Останні 24 год з баз (а не лише з пам'яті з моменту запуску): що надійшло з Telegram і що збережено.
+        Кеш на 5 с — сторінка «Наживо» питає щосекунди."""
+        now = datetime.now(timezone.utc)
+        if (c := getattr(self, "_day_cache", None)) and (now - c[0]).total_seconds() < 5:
+            return c[1]
+        since = (now - timedelta(hours=24)).isoformat(timespec="seconds")
+        res = {"arrived": [], "saved": [], "arrived_24h": 0, "saved_24h": 0}
+        try:
+            pc = sqlite3.connect(f"file:{POSTS_DB.as_posix()}?mode=ro", uri=True, timeout=2)
+            res["arrived_24h"] = pc.execute("SELECT count(*) FROM posts WHERE date >= ?", (since,)).fetchone()[0]
+            rows = pc.execute("SELECT channel, msg_id, date, text, collected_at FROM posts WHERE date >= ? AND length(text) >= 20 "
+                              "ORDER BY COALESCE(collected_at, date) DESC LIMIT 20", (since,)).fetchall()
+            pc.close()
+            res["arrived"] = [{**_brief(r), "at": r[4] or r[2]} for r in rows]
+            ac = sqlite3.connect(f"file:{Path(self.app_db).as_posix()}?mode=ro", uri=True, timeout=2)
+            res["saved_24h"] = ac.execute("SELECT count(*) FROM news WHERE ingested_at >= ?", (since,)).fetchone()[0]
+            rows = ac.execute("SELECT channel, msg_id, date, COALESCE(title, text), ingested_at, detected, k1 FROM news "
+                              "WHERE ingested_at >= ? ORDER BY ingested_at DESC LIMIT 20", (since,)).fetchall()
+            ac.close()
+            res["saved"] = [{**_brief(r), "at": r[4], "detected": [x for x in (r[5] or "").split(",") if x], "k1": r[6]} for r in rows]
+        except sqlite3.Error:
+            pass
+        self._day_cache = (now, res)
+        return res
+
     def feed_snapshot(self) -> dict:
         f = self.feed
         b = f["batch"]
+        day = self._day()
+
+        def merge(mem, db):  # спершу свіже з пам'яті (щойно), далі — з бази за добу, без повторів
+            seen, out = set(), []
+            for x in list(mem) + db:
+                if x["id"] not in seen:
+                    seen.add(x["id"]); out.append(x)
+            return out[:20]
+
         return {"now": _now(), "queue_total": f["queue_total"], "queue_n": len(f["queue"]), "queue": f["queue"][:12],
-                "batch": dict(b) if b else None, "arrived": list(f["arrived"])[:20], "saved": list(f["saved"])[:20],
-                "last_collect": self.status.get("last_collect"), "next_fast": self.status.get("next_fast")}
+                "batch": dict(b) if b else None, "arrived": merge(f["arrived"], day["arrived"]), "saved": merge(f["saved"], day["saved"]),
+                "arrived_24h": day["arrived_24h"], "saved_24h": day["saved_24h"],
+                "last_collect": self.status.get("last_collect"), "next_fast": self.status.get("next_fast"),
+                "chunk": self.chunk}
 
     def _pending(self) -> list[tuple]:
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")

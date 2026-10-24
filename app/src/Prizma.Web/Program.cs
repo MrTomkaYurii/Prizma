@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
 using Prizma.Application;
 using Prizma.Infrastructure;
@@ -8,6 +10,29 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddMudServices();
+
+// Вхід через Google (OAuth). Ключі — у user-secrets (Authentication:Google:ClientId / ClientSecret), не в репозиторії.
+// Без ключів — чернетковий вхід, як раніше. Реєстрація = перший вхід через Google; суперадмін — за поштою акаунта.
+var googleId = builder.Configuration["Authentication:Google:ClientId"];
+var googleSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+Prizma.Web.Demo.AuthInfo.GoogleEnabled = !string.IsNullOrWhiteSpace(googleId) && !string.IsNullOrWhiteSpace(googleSecret);
+var auth = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.LoginPath = "/login";
+        o.ExpireTimeSpan = TimeSpan.FromDays(30);
+        o.SlidingExpiration = true;
+        o.Cookie.Name = "pz_auth";
+    });
+if (Prizma.Web.Demo.AuthInfo.GoogleEnabled)
+    auth.AddGoogle(o =>
+    {
+        o.ClientId = googleId!;
+        o.ClientSecret = googleSecret!;
+        o.ClaimActions.MapJsonKey("picture", "picture");
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
 Prizma.Web.Demo.I18n.Load(builder.Environment.ContentRootPath);  // переклади інтерфейсу: i18n/en.json
 
 var prizmaHome = Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma";
@@ -59,7 +84,19 @@ localization.RequestCultureProviders.Insert(0, new Microsoft.AspNetCore.Localiza
         new(ctx.Request.Cookies[Prizma.Web.Demo.UiLang.Cookie] == Prizma.Web.Demo.UiLang.EnCode ? "en-US" : "uk-UA"))));
 app.UseRequestLocalization(localization);
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
+
+// Вхід / вихід (звичайні HTTP-адреси: OAuth-перенаправлення не працює всередині з'єднання Blazor)
+app.MapGet("/auth/google", (string? returnUrl) => Prizma.Web.Demo.AuthInfo.GoogleEnabled
+    ? Results.Challenge(new AuthenticationProperties { RedirectUri = Prizma.Web.Demo.AuthInfo.SafeReturn(returnUrl) }, ["Google"])
+    : Results.Redirect("/login"));
+app.MapGet("/auth/logout", async (HttpContext ctx) =>
+{
+    await ctx.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Redirect("/");
+});
 
 app.MapStaticAssets();
 if (Directory.Exists(mediaDir))  // фото постів Telegram (лише читання)

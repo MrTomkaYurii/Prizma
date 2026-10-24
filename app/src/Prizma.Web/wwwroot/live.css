@@ -1,8 +1,9 @@
 /* ===================== Живий монітор ===================== */
 .pz-live { padding: 18px 22px 32px; display: grid; gap: 14px; }
 .pz-live-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-.pz-live-title { display: flex; align-items: center; gap: 12px; }
-.pz-live-title h1 { font-family: var(--pz-display); font-size: 24px; margin: 0; }
+/* шапка сторінки (окремий клас: .pz-live-title — заголовок картки поста з обрізанням до 2 рядків) */
+.pz-live-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
+.pz-live-head h1 { font-family: var(--pz-display); font-size: 24px; line-height: 1.25; margin: 0; }
 .pz-live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pz-dim); }
 .pz-live-dot.on { background: var(--pz-red); box-shadow: 0 0 0 0 rgba(255,90,54,.6); animation: pz-ping 1.6s infinite; }
 @keyframes pz-ping { 70% { box-shadow: 0 0 0 10px rgba(255,90,54,0); } 100% { box-shadow: 0 0 0 0 rgba(255,90,54,0); } }
@@ -57,7 +58,7 @@
 /* Скляна призма */
 .pz-stage-prism { display: block; overflow: visible; }
 .pz-stage-beam { stroke: var(--pz-line-2); stroke-width: 2.4; stroke-linecap: round; transition: stroke .3s; }
-.pz-stage-beam.on { stroke: #F2F2EC; }
+.pz-stage-beam.on { stroke: var(--pz-text); }
 .pz-stage-beam-glow { stroke: #FFFFFF; stroke-width: 6; opacity: .45; }
 .pz-stage-glass.busy { animation: pz-glass-glow 1.1s ease-in-out infinite alternate; }
 @keyframes pz-glass-glow { from { filter: drop-shadow(0 0 3px rgba(255,212,0,.25)); } to { filter: drop-shadow(0 0 18px rgba(255,212,0,.75)); } }
@@ -92,7 +93,10 @@
 .pz-ntrend-bars { display: flex; align-items: flex-end; gap: 2px; }
 .pz-ntrend-bars span { flex: 1; min-height: 1px; background: rgba(255,212,0,.55); border-radius: 1px 1px 0 0; transition: height .4s; }
 .pz-ntrend-bars span:hover { background: var(--pz-yellow); }
-.pz-ntrend-meta { display: flex; justify-content: space-between; font-size: 10.5px; }
+/* дати — по краях першого рядка, напрям — окремим рядком (у вузьких картках не накладається на дати) */
+.pz-ntrend-meta { display: grid; grid-template-columns: auto auto; justify-content: space-between; row-gap: 2px; font-size: 10.5px; }
+.pz-ntrend-meta > span:last-child { text-align: right; }
+.pz-ntrend-meta .pz-ntrend-dir { grid-column: 1 / -1; grid-row: 2; text-align: center; white-space: nowrap; }
 .pz-ntrend-dir { font-family: var(--pz-mono); color: var(--pz-dim); }
 .pz-ntrend-dir.up { color: var(--pz-red-text); }
 .pz-ntrend-dir.down { color: var(--pz-green); }
@@ -214,3 +218,22 @@
 @media (max-width: 1400px) { .pz-rt-band { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pz-rt-card::after { display: none; } }
 @media (max-width: 1100px) { .pz-rt-lower { grid-template-columns: 1fr; } .pz-rt-kpis { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 700px)  { .pz-rt-band { grid-template-columns: 1fr; } .pz-rt-card { height: auto; max-height: 360px; } .pz-rt-kpis { grid-template-columns: repeat(2, 1fr); } }
+
+/* Конвеєр вищий (≈ 2,3×): списки прокручуються всередині картки, призма більша й по центру */
+.pz-rt-card { height: 760px; }
+.pz-rt-list { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--pz-line-2) transparent; padding-right: 2px; }
+.pz-rt-list::-webkit-scrollbar { width: 6px; }
+.pz-rt-list::-webkit-scrollbar-thumb { background: var(--pz-line-2); border-radius: 3px; }
+.pz-rt-t { -webkit-line-clamp: 3; }
+.pz-rt-gpu { grid-template-rows: auto 1fr auto auto; align-items: center; }
+.pz-rt-prism { align-self: center; }
+.pz-rt-prism svg { width: 100%; height: auto; max-height: 460px; }
+.pz-rt-stages { flex-direction: column; align-items: stretch; width: 100%; gap: 6px; }
+.pz-rt-stages .pz-rp-chip { text-align: center; padding: 6px 10px; font-size: 12px; }
+.pz-rt-bins { align-content: center; gap: 10px; }
+.pz-rt-bins li { font-size: 13px; grid-template-columns: minmax(0, 1fr) 70px 26px; }
+.pz-rt-bin-bar { height: 8px; }
+.pz-rt-big { font-size: 48px; text-align: center; padding: 6px 0 4px; }
+@media (max-width: 700px) { .pz-rt-card { height: auto; max-height: 560px; } .pz-rt-prism svg { max-height: 260px; } }
+
+.pz-rt-card > header .pz-rt-day { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--pz-dim); }

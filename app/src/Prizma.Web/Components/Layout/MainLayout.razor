@@ -49,12 +49,18 @@
 
         @if (User.SignedIn)
         {
+            @if (User.Role == Prizma.Web.Demo.UserRole.SuperAdmin)
+            {
+                <NavLink href="admin/control" class="pz-bell" title="@L["Пульт керування сервісом"]">
+                    <MudIcon Icon="@Icons.Material.Outlined.Tune" />
+                </NavLink>
+            }
             <NavLink href="notifications" class="pz-bell" title="@L["Сповіщення"]">
                 <MudIcon Icon="@Icons.Material.Outlined.Notifications" />
                 @if (Alerts.Unread(User.AlertKinds) is var u && u > 0) { <span class="pz-bell-count pz-mono">@u</span> }
             </NavLink>
             <NavLink href="me" class="pz-me" title="@L["Персональний кабінет"]">
-                <Avatar ImageUrl="@User.AvatarDataUrl" Initials="@User.Initials" Size="34" />
+                <Avatar ImageUrl="@(User.AvatarDataUrl ?? User.Picture)" Initials="@User.Initials" Size="34" />
             </NavLink>
         }
         else
@@ -118,7 +124,7 @@
                 <a href="compare">@L["Порівняння джерел"]</a>
                 <a href="privacy">@L["Конфіденційність"]</a>
                 <a href="terms">@L["Умови"]</a>
-                @if (User.SignedIn && User.Role == Prizma.Web.Demo.UserRole.Moderator) { <a href="admin">@L["Модерація"]</a> }
+                @if (User.SignedIn && User.IsModerator) { <a href="admin">@L["Модерація"]</a> }
             </nav>
             <span>@L["Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026"]</span>
             <span class="pz-mono pz-dim pz-small">@(Data.IsReal
@@ -153,7 +159,13 @@
         _q = null;
     }
 
-    protected override void OnInitialized() { User.Changed += Refresh; Alerts.Changed += Refresh; UiTheme.Changed += Refresh; }
+    [CascadingParameter] private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? AuthState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        User.Changed += Refresh; Alerts.Changed += Refresh; UiTheme.Changed += Refresh;
+        if (AuthState is not null) User.ApplyAuth((await AuthState).User);   // вхід через Google (cookie)
+    }
     private void Refresh() => InvokeAsync(StateHasChanged);
     public void Dispose() { User.Changed -= Refresh; Alerts.Changed -= Refresh; UiTheme.Changed -= Refresh; }
 }

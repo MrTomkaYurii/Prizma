@@ -42,7 +42,9 @@ public sealed record LiveFeedBatch(List<LiveFeedItem> Items, string Stage, strin
     List<LiveFeedResult>? Results);
 
 public sealed record LiveFeed(string Now, int QueueTotal, int QueueN, List<LiveFeedItem> Queue, LiveFeedBatch? Batch,
-    List<LiveFeedItem> Arrived, List<LiveFeedItem> Saved, string? LastCollect, string? NextFast);
+    List<LiveFeedItem> Arrived, List<LiveFeedItem> Saved, string? LastCollect, string? NextFast,
+    [property: System.Text.Json.Serialization.JsonPropertyName("arrived_24h")] int Arrived24h = 0,
+    [property: System.Text.Json.Serialization.JsonPropertyName("saved_24h")] int Saved24h = 0);
 
 public sealed record LiveStatus(DateTime? LastCollect, DateTime? NextPoll, DateTime? LastNewAt, bool CollectOk);
 
@@ -135,6 +137,63 @@ public sealed class ModelServiceClient(HttpClient http)
                                    or TaskCanceledException && !ct.IsCancellationRequested)
         {
             return null;
+        }
+    }
+
+    /// <summary>Пульт суперадміна: стан сервісу одним запитом (GET /admin/state) — монітори, перемикачі, кеші, база, журнал.</summary>
+    public async Task<JsonElement?> AdminStateAsync(CancellationToken ct = default)
+    {
+        try { return await http.GetFromJsonAsync<JsonElement>("admin/state", ct); }
+        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException && !ct.IsCancellationRequested) { return null; }
+    }
+
+    /// <summary>Перемикач пульта (POST /admin/control): key — live_paused, collect, chunk, web_paused, spans, political, localize, mt_stream.</summary>
+    public async Task<string?> AdminControlAsync(string key, object? value, CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await http.PostAsJsonAsync("admin/control", new { key, value }, ct);
+            return resp.IsSuccessStatusCode ? null : (await resp.Content.ReadAsStringAsync(ct));
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested) { return "Сервіс моделей недоступний."; }
+    }
+
+    /// <summary>Дія пульта (POST /admin/action): live_now, slow_now, web_now, clear_localize.</summary>
+    public async Task<bool> AdminActionAsync(string action, CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await http.PostAsJsonAsync("admin/action", new { action }, ct);
+            return resp.IsSuccessStatusCode;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested) { return false; }
+    }
+
+    /// <summary>Розмір пачки живого конвеєра (null — авто); false в Ok — сервіс недоступний.</summary>
+    public async Task<(bool Ok, int? Chunk)> LiveChunkAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var j = await http.GetFromJsonAsync<JsonElement>("live/config", ct);
+            return (true, j.TryGetProperty("chunk", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : null);
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            return (false, null);
+        }
+    }
+
+    /// <summary>Встановити розмір пачки (1, 2, 4, 8, 16, 32, 64 або null — авто). true — сервіс прийняв.</summary>
+    public async Task<bool> SetLiveChunkAsync(int? chunk, CancellationToken ct = default)
+    {
+        try
+        {
+            using var resp = await http.PostAsJsonAsync("live/config", new { chunk }, ct);
+            return resp.IsSuccessStatusCode;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            return false;
         }
     }
 

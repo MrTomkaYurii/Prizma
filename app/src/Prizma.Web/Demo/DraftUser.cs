@@ -1,6 +1,7 @@
 namespace Prizma.Web.Demo;
 
-public enum UserRole { Reader, Moderator }
+/// <summary>Роль: читач; модератор (заявки, скарги, помилки моделі); суперадмін — ще й налаштування конвеєра.</summary>
+public enum UserRole { Reader, Moderator, SuperAdmin }
 
 /// <summary>
 /// ЧЕРНЕТКА персонального кабінету: вхід, профіль, підписки, власні джерела, налаштування. Живе в пам'яті сеансу.
@@ -39,7 +40,25 @@ public sealed class DraftUser
     /// <summary>Ідентифікатор сеансу — у робочій версії ідентифікатор акаунта.</summary>
     public string Id { get; private set; } = Guid.NewGuid().ToString("N");
     public bool SignedIn { get; private set; } = true;
-    public UserRole Role { get; private set; } = UserRole.Moderator; // чернетка: щоб було видно адмінку
+    /// <summary>
+    /// Роль за поштою входу: пошти суперадмінів — у PRIZMA_HOME/data/app/superadmins.txt (поза git, по одній у рядку);
+    /// решта в чернетці — модератори, щоб було видно адмінку. У робочій версії — ролі в БД акаунтів.
+    /// </summary>
+    public UserRole Role => !SignedIn ? UserRole.Reader
+        : SuperAdmins.Contains(Email.Trim()) ? UserRole.SuperAdmin : UserRole.Moderator;
+
+    public bool IsModerator => Role is UserRole.Moderator or UserRole.SuperAdmin;
+
+    private static readonly HashSet<string> SuperAdmins = LoadSuperAdmins();
+
+    private static HashSet<string> LoadSuperAdmins()
+    {
+        var home = Environment.GetEnvironmentVariable("PRIZMA_HOME") ?? @"C:\prizma";
+        var path = Path.Combine(home, "data", "app", "superadmins.txt");
+        return File.Exists(path)
+            ? File.ReadAllLines(path).Select(l => l.Trim()).Where(l => l.Contains('@')).ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
     public string Name { get; private set; } = "Аналітик";
     public string Email { get; private set; } = "analyst@example.com";
     public string Bio { get; private set; } = "";
@@ -92,6 +111,30 @@ public sealed class DraftUser
     }
 
     public void SignOut() { SignedIn = false; Changed?.Invoke(); }
+
+    /// <summary>Фото акаунта Google (якщо користувач не завантажив власне).</summary>
+    public string? Picture { get; private set; }
+
+    /// <summary>
+    /// Вхід через Google: чи увійшов користувач, визначає cookie входу (а не збережений профіль). Перший вхід —
+    /// це й реєстрація: ім'я та пошта беруться з акаунта Google; роль (суперадмін) — за поштою.
+    /// </summary>
+    public void ApplyAuth(System.Security.Claims.ClaimsPrincipal p)
+    {
+        if (!AuthInfo.GoogleEnabled) return;
+        var signed = p.Identity?.IsAuthenticated == true;
+        var email = p.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+        if (signed == SignedIn && (!signed || email.Equals(Email, StringComparison.OrdinalIgnoreCase))) { Picture = p.FindFirst("picture")?.Value; return; }
+        SignedIn = signed;
+        if (signed)
+        {
+            if (!email.Equals(Email, StringComparison.OrdinalIgnoreCase))
+                Name = p.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? Name;
+            Email = email;
+            Picture = p.FindFirst("picture")?.Value;
+        }
+        Changed?.Invoke();
+    }
 
     public void UpdateProfile(string name, string bio)
     {

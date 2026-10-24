@@ -64,6 +64,9 @@ class Models:
         path = MODELS_DIR / "m1_spans" / SPAN_MODEL / "model_fold0"
         self.s_tok = AutoTokenizer.from_pretrained(path)
         self.s_model = AutoModelForTokenClassification.from_pretrained(path).to(self.device).eval()
+        # XLM-R на GPU — у bf16: рахується й так в autocast bf16, а ваги вдвічі менші (≈ −1 ГБ відеопам'яті)
+        if self.device.type == "cuda":
+            self.s_model = self.s_model.to(torch.bfloat16)
         self.s_cfg = S.SpanConfig()
 
         log("Завантаження політичного шару (5 фолдів)…")
@@ -74,6 +77,8 @@ class Models:
         self.t_tok = AutoTokenizer.from_pretrained(cfg["model_name"])
         self.t_max = cfg["max_len"]
         self.t_model = TargetModel(cfg["model_name"], grad_ckpt=False).to(self.device).eval()
+        if self.device.type == "cuda":  # те саме для політичного шару (ваги фолдів при завантаженні приводяться до bf16)
+            self.t_model = self.t_model.to(torch.bfloat16)
         self.t_states = [torch.load(w, map_location="cpu") for w in sorted(mdir.glob("fold*.pt"))]
         log(f"Моделі готові за {time.time() - t0:.0f} с ({self.device}, фолдів політичного шару: {len(self.t_states)})")
 
@@ -91,6 +96,8 @@ class Models:
             self.g_model.set_adapter(name)
         return calib, th
 
+    enable_spans = True      # пульт суперадміна: вимкнено — пости без фрагментів підсвітки
+    enable_political = True  # пульт: вимкнено — без політичного шару (мішені, тон, наративи)
     ATTR_MIN = 0.3  # фрагменту приписуємо техніку, лише якщо модель оцінює її на його реченні ≥ 0,3
 
     @staticmethod
@@ -188,21 +195,28 @@ class Models:
             calib, th = self._use(kind)
             stage("techniques")
             P = infer.score(texts, self.g_tok, self.g_model, calib, self.device, batch=8)
-            stage("spans")
-            probs = S.predict_char_probs(self.s_model, self.s_tok, texts, self.s_cfg, self.device, self.device.type == "cuda")
-            spans = S.probs_to_spans(texts, probs, self.span_th)
             det_all = [[x for k, x in enumerate(self.techniques) if P[i, k] >= th[k]] for i in range(len(texts))]
-            spans = self.attribute(texts, [[list(sp) for sp in x] for x in spans], det_all, kind)
-            # у постах з техніками непоприсвоєні фрагменти позначаємо "" (уже оброблено)
-            spans = [[x if len(x) == 3 or not det_all[i] else x + [""] for x in sp] for i, sp in enumerate(spans)]
-            stage("political")
-            enc = self.t_tok(texts, truncation=True, max_length=self.t_max)
-            outs = []
-            for st in self.t_states:
-                self.t_model.load_state_dict(st)
-                outs.append(self._predict(self.t_model, enc, list(range(len(texts))), 16, self.t_tok.pad_token_id,
-                                          self.device, self.device.type == "cuda"))
-            pr, pn, pa = (sum(o[j] for o in outs) / len(outs) for j in range(3))
+            if self.enable_spans:
+                stage("spans")
+                probs = S.predict_char_probs(self.s_model, self.s_tok, texts, self.s_cfg, self.device, self.device.type == "cuda")
+                spans = S.probs_to_spans(texts, probs, self.span_th)
+                spans = self.attribute(texts, [[list(sp) for sp in x] for x in spans], det_all, kind)
+                # у постах з техніками непоприсвоєні фрагменти позначаємо "" (уже оброблено)
+                spans = [[x if len(x) == 3 or not det_all[i] else x + [""] for x in sp] for i, sp in enumerate(spans)]
+            else:
+                spans = [[] for _ in texts]
+            if self.enable_political:
+                stage("political")
+                enc = self.t_tok(texts, truncation=True, max_length=self.t_max)
+                outs = []
+                for st in self.t_states:
+                    self.t_model.load_state_dict(st)
+                    outs.append(self._predict(self.t_model, enc, list(range(len(texts))), 16, self.t_tok.pad_token_id,
+                                              self.device, self.device.type == "cuda"))
+                pr, pn, pa = (sum(o[j] for o in outs) / len(outs) for j in range(3))
+            else:  # «немає мішені» для всіх акторів, ймовірності політичності й наративів — нуль
+                pr, pn = np.zeros(len(texts)), np.zeros((len(texts), len(NARRATIVES)))
+                pa = np.zeros((len(texts), len(ACTORS), 4)); pa[..., 0] = 1.0
         res = []
         for i, t in enumerate(texts):
             det = det_all[i]

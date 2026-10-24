@@ -82,7 +82,7 @@ def render(k):
         out.append(f"   останній пост у застосунку: {D}{newest or '—'}{X}")
     if live.get("analyzing"):
         a_, b_ = map(int, live["analyzing"].split("/"))
-        out.append(f"   {C}{sp} моделі розбирають пости{X} {bar(a_ / max(b_, 1), 24)} {a_}/{b_} (пачками по 32, кожна — одразу в застосунок)")
+        out.append(f"   {C}{sp} моделі розбирають пости{X} {bar(a_ / max(b_, 1), 24)} {a_}/{b_} (малий потік — по одному, хвіст — пачками по 32)")
     elif busy:
         out.append(f"   {C}{sp} збір нових постів / підготовка циклу{X}")
     out.append(f"   циклів: {cyc} · нових постів усього: {live.get('total_new', 0)} · останній цикл: {ago(live.get('last_cycle'))}")

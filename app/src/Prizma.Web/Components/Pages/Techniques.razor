@@ -127,7 +127,7 @@
         <div>
             <span class="pz-label">@L["Найбільший перекіс СБУ/РНБО vs ІМІ"]</span>
             <b class="pz-mono" style="color:var(--pz-red-text)">@(L[mostSbuSkewed.Tech.Name])</b>
-            <span class="pz-dim pz-small">@L["у"] @mostSbuSkewed.SbuRatioVsImi.ToString("0.1")@L["× частіше у списках СБУ/РНБО"]</span>
+            <span class="pz-dim pz-small">@L["у"] @mostSbuSkewed.SbuRatioVsImi.ToString("0.0")@L["× частіше у списках СБУ/РНБО"]</span>
         </div>
         <div>
             <span class="pz-label">@L["Контраст груп (СБУ/РНБО vs ІМІ)"]</span>
@@ -169,19 +169,19 @@
                             <td style="min-width:135px">
                                 <div class="pz-tech-rate-cell">
                                     <span class="pz-tech-rate-bar"><i style="width:@F(st.ImiRate / maxRate * 100)%; background:var(--pz-blue)"></i></span>
-                                    <span class="pz-mono pz-small">@st.ImiRate.ToString("0.1")%</span>
+                                    <span class="pz-mono pz-small">@st.ImiRate.ToString("0.0")%</span>
                                 </div>
                             </td>
                             <td style="min-width:135px">
                                 <div class="pz-tech-rate-cell">
                                     <span class="pz-tech-rate-bar"><i style="width:@F(st.UnlRate / maxRate * 100)%; background:var(--pz-soft)"></i></span>
-                                    <span class="pz-mono pz-small">@st.UnlRate.ToString("0.1")%</span>
+                                    <span class="pz-mono pz-small">@st.UnlRate.ToString("0.0")%</span>
                                 </div>
                             </td>
                             <td style="min-width:135px">
                                 <div class="pz-tech-rate-cell">
                                     <span class="pz-tech-rate-bar"><i style="width:@F(st.SbuRate / maxRate * 100)%; background:#FF5A36"></i></span>
-                                    <span class="pz-mono pz-small" style="color:var(--pz-red-text); font-weight:600">@st.SbuRate.ToString("0.1")%</span>
+                                    <span class="pz-mono pz-small" style="color:var(--pz-red-text); font-weight:600">@st.SbuRate.ToString("0.0")%</span>
                                 </div>
                             </td>
                             <td class="pz-small">

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Стандартне фото нового користувача ПРИЗМИ: силует на темному тлі зі смужкою спектра -->
+  <defs>
+    <linearGradient id="s" x1="0" x2="1">
+      <stop offset="0" stop-color="#FF3B30"/><stop offset=".2" stop-color="#FF9F1C"/><stop offset=".4" stop-color="#FFD400"/>
+      <stop offset=".6" stop-color="#3DDC84"/><stop offset=".8" stop-color="#3A9BFF"/><stop offset="1" stop-color="#A76BFF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="#1E1E1C"/>
+  <circle cx="32" cy="25" r="11" fill="#C9C9C2"/>
+  <path d="M12 58c2-12 10-18 20-18s18 6 20 18z" fill="#C9C9C2"/>
+  <rect y="60" width="64" height="4" fill="url(#s)"/>
+</svg>
