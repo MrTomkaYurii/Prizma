@@ -173,7 +173,7 @@ class LivePipeline:
         уже перекладені речення беруться з кешу й моделі не чіпають."""
         from prizma.service.translate import title_of
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
-        con = sqlite3.connect(self.app_db)
+        con = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
         cols = {r[1] for r in con.execute("PRAGMA table_info(news)")}
         art = "kind, title" if {"kind", "title"} <= cols else "NULL, NULL"
         rows = con.execute(f"SELECT text, {art} FROM news WHERE date >= ? ORDER BY date DESC LIMIT ?", (since, limit)).fetchall()
@@ -302,7 +302,7 @@ class LivePipeline:
 
     def _pending(self) -> list[tuple]:
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
-        app = sqlite3.connect(self.app_db)
+        app = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
         have = {r[0] for r in app.execute("SELECT id FROM news WHERE date >= ?", (since,))}
         known = {r[0] for r in app.execute("SELECT channel FROM sources")}
         app.close()
@@ -367,7 +367,7 @@ class LivePipeline:
 
     def _attribute_old(self, limit: int = 1500) -> int:
         """Старі пости (пакетний експорт) мають фрагменти без техніки — доопрацьовуємо поступово, найновіші першими."""
-        app = sqlite3.connect(self.app_db)
+        app = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
         # лише пости Telegram: фрагменти статей уже мають техніку від моделі для статей
         rows = app.execute("SELECT id, text, spans, detected FROM news WHERE detected != '' AND spans != '[]' "
                            "AND spans NOT LIKE '%\"%' AND (kind IS NULL OR kind = 'telegram') ORDER BY date DESC LIMIT ?",
@@ -388,7 +388,7 @@ class LivePipeline:
     def _recheck_photos(self):
         """Пости, які вже в базі застосунку, але їхнє фото дозавантажилось пізніше: шукаємо повтори й дописуємо."""
         since = (datetime.now(timezone.utc) - timedelta(hours=self.max_age_h)).isoformat(timespec="seconds")
-        app = sqlite3.connect(self.app_db)
+        app = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
         cand = app.execute("SELECT channel, msg_id, date FROM news WHERE date >= ? AND photo_first_date IS NULL", (since,)).fetchall()
         app.close()
         pc = sqlite3.connect(POSTS_DB)
@@ -400,7 +400,7 @@ class LivePipeline:
         found = self._photos(todo)
         self._photo_checked |= {(c, m) for c, m, *_ in todo}
         if found:
-            app = sqlite3.connect(self.app_db)
+            app = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
             now = _now()
             app.executemany("UPDATE news SET photo_first_date = ?, photo_first_channel = ?, photo_first_msg = ?, changed_at = ? "
                             "WHERE id = ?", [(d, c2, m2, now, f"{c}/{m}") for (c, m), (d, c2, m2) in found.items()])
@@ -410,7 +410,7 @@ class LivePipeline:
     def _write(self, rows, res, photos=None):
         photos = photos or {}
         now = _now()
-        con = sqlite3.connect(self.app_db)
+        con = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
         recs = [(f"{c}/{m}", c, m, d, t, int(v or 0), r["lang"], json.dumps(r["techniques"]), ",".join(r["detected"]),
                  json.dumps(r["spans"]), r["k1"], r["relevant_p"], r["narr_p"],
                  json.dumps(r["narratives"], ensure_ascii=False), json.dumps(r["targets"], ensure_ascii=False), now,

@@ -2,6 +2,7 @@
 
     python research/_automation/backup.py --dest "G:\\Мій диск\\prizma_backup"            # знімок без фото
     python research/_automation/backup.py --dest "..." --with-photos                       # + фото Telegram (6+ ГБ)
+    python research/_automation/backup.py --dest C:\\prizma_backup --all                    # усе: фото, база застосунку, базові моделі
     python research/_automation/backup.py --dest "..." --dry-run                           # лише показати, що й скільки
     python research/_automation/backup.py --restore "G:\\...\\prizma_backup\\20261021"     # відновити моделі в fp32
 
@@ -33,8 +34,17 @@ HOME = Path(r"C:\prizma")
 DBS = ["data/telegram/posts.sqlite", "data/analysis.sqlite", "data/web/articles.sqlite", "data/factcheck/refutations.sqlite"]
 DIRS = ["data/annotation", "data/processed", "data/raw"]
 LORA = ["models/m1_text/gemma2_2b_lora_aug_v1/model_fold0", "models/m1_text/gemma2_2b_lora_art_v1/model_fold0"]
-HF_FULL = ["models/m1_spans/spans_xlmr_aug_v1/model_fold0"]          # safetensors → fp16
+HF_FULL = ["models/m1_spans/spans_xlmr_aug_v1/model_fold0", "models/m11_factcheck/claim_xenc_v1"]  # safetensors → fp16
 PT_FULL = ["models/m7_political/targets_xlmr_claude_aug_v2"]          # fold*.pt → fp16
+AS_IS = ["models/nllb200_600m_ct2_int8"]                               # уже стиснене (CTranslate2 int8) — як є
+# --with-app: остання база застосунку, кеші перекладу й підсвітки, налаштування пульта, профіль користувача
+APP_DBS = ["data/app/translations.sqlite", "data/app/localize.sqlite"]
+APP_FILES = ["data/app/superadmins.txt", "data/app/live_config.json"]
+APP_DIRS = ["data/app/user"]
+# --with-base: базові моделі з Hugging Face (інакше ≈ 20 ГБ завантаження; Gemma — лише з HF_TOKEN і згодою з ліцензією)
+HF_HUB = HOME / "cache" / "huggingface" / "hub"
+BASE = ["models--google--gemma-2-2b", "models--xlm-roberta-large", "models--intfloat--multilingual-e5-base",
+        "models--facebook--nllb-200-distilled-600M"]
 KEEP = 2
 
 
@@ -126,9 +136,11 @@ RESTORE_MD = """# Як відновити ПРИЗМУ з цього знімк�
 1. Дані: розпакувати `data/*.sqlite.zip` у відповідні теки `C:\\prizma\\data\\...` (шляхи — у MANIFEST.json, поле src);
    `data/annotation.zip`, `processed.zip`, `raw.zip` — у `C:\\prizma\\data\\`.
 2. Моделі (fp16 → fp32): `python research/_automation/backup.py --restore "<шлях до цієї теки>"`.
-3. Базові моделі (Gemma 2-2B, XLM-R-large, multilingual-e5-base) завантажуються з Hugging Face автоматично при першому
-   запуску (потрібен HF_TOKEN у .env для Gemma).
-4. Бази застосунку: `research/08_app/export_app_db.py`, потім `export_web_factcheck.py`.
+3. Базові моделі: скопіювати `..\\base_models\\hub\\*` у `C:\\prizma\\cache\\huggingface\\hub\\` (якщо бекап зроблено з
+   --with-base); інакше завантажаться з Hugging Face при першому запуску (для Gemma — HF_TOKEN у .env).
+4. База застосунку: розпакувати `app/app_vN.sqlite.zip` (і `translations.sqlite.zip`, `localize.sqlite.zip`) у
+   `C:\\prizma\\data\\app\\`, `superadmins.txt`, `live_config.json` — туди ж, `user.zip` — у `C:\\prizma\\data\\app\\`;
+   без них — зібрати заново: `research/08_app/export_app_db.py`, потім `export_web_factcheck.py`.
 5. Сесію Telegram відновити входом `--login-qr` (у бекап вона свідомо не потрапляє).
 """
 
@@ -138,11 +150,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dest", help="тека бекапу (наприклад, у Google Drive)")
     ap.add_argument("--with-photos", action="store_true")
+    ap.add_argument("--with-app", action="store_true", help="остання база застосунку, кеші, налаштування")
+    ap.add_argument("--with-base", action="store_true", help="базові моделі з кешу Hugging Face (≈ 20 ГБ, інкрементально)")
+    ap.add_argument("--all", action="store_true", help="= --with-photos --with-app --with-base")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--restore", help="знімок для відновлення моделей")
     a = ap.parse_args()
     if a.restore:
         return restore(Path(a.restore))
+    if a.all:
+        a.with_photos = a.with_app = a.with_base = True
     if not a.dest:
         ap.error("вкажіть --dest")
 
@@ -159,7 +176,7 @@ def main():
     dest = Path(a.dest)
     snap = dest / datetime.now().strftime("%Y%m%d")
     tmp = dest / "_tmp"
-    for p in (snap / "data", snap / "models", tmp):
+    for p in (snap / "data", snap / "models", snap / "app", tmp):
         p.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     for r in DBS:
@@ -175,11 +192,29 @@ def main():
         print("fp16", r, flush=True); half_safetensors(HOME / r, snap / r)
     for r in PT_FULL:
         print("fp16", r, flush=True); half_pt(HOME / r, snap / r)
+    for r in AS_IS:
+        if (HOME / r).exists():
+            print("як є", r, flush=True); shutil.copytree(HOME / r, snap / r, dirs_exist_ok=True)
+    if a.with_app:
+        apps = sorted(HOME.glob("data/app/app_v*.sqlite"), key=lambda f: int(f.stem[5:]) if f.stem[5:].isdigit() else 0)
+        for src in ([apps[-1]] if apps else []) + [HOME / r for r in APP_DBS if (HOME / r).exists()]:
+            print("база застосунку", src.name, flush=True); backup_db(src, snap / "app" / (src.name + ".zip"), tmp)
+        for r in APP_FILES:
+            if (HOME / r).exists():
+                (snap / "app").mkdir(parents=True, exist_ok=True); shutil.copy2(HOME / r, snap / "app" / Path(r).name)
+        for r in APP_DIRS:
+            if (HOME / r).exists():
+                zip_dir(HOME / r, snap / "app" / (Path(r).name + ".zip"))
     shutil.rmtree(tmp, ignore_errors=True)
     (snap / "RESTORE.md").write_text(RESTORE_MD, encoding="utf-8")
+    shutil.copy2(Path(__file__).with_name("BACKUP_README.md"), dest / "README.md")   # опис усього бекапу — в корінь
+    import subprocess  # точні версії пакетів Python — для відновлення середовища на сервері
+    (snap / "pip-freeze.txt").write_text(subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True,
+                                                          text=True).stdout, encoding="utf-8")
     files = [f for f in snap.rglob("*") if f.is_file() and f.name != "MANIFEST.json"]
     man = {"created": datetime.now().isoformat(timespec="seconds"), "home": str(HOME),
-           "sources": {"dbs": DBS, "dirs": DIRS, "lora": LORA, "fp16": HF_FULL + PT_FULL},
+           "sources": {"dbs": DBS, "dirs": DIRS, "lora": LORA, "fp16": HF_FULL + PT_FULL, "as_is": AS_IS,
+                       "app": a.with_app, "base_models": BASE if a.with_base else [], "photos": a.with_photos},
            "files": {str(f.relative_to(snap)): {"bytes": f.stat().st_size, "sha256": sha256(f)} for f in files}}
     (snap / "MANIFEST.json").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.with_photos:
@@ -191,6 +226,19 @@ def main():
                 if not t.exists() or t.stat().st_size != f.stat().st_size:
                     t.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(f, t); n_new += 1
         print(f"  нових фото: {n_new}")
+    if a.with_base:
+        print("базові моделі (інкрементально)…", flush=True)
+        for name in BASE:
+            src = HF_HUB / name
+            if not src.exists():
+                print("  немає в кеші:", name); continue
+            n_new = 0
+            for f in src.rglob("*"):
+                if f.is_file():
+                    t = dest / "base_models" / "hub" / name / f.relative_to(src)
+                    if not t.exists() or t.stat().st_size != f.stat().st_size:
+                        t.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(f, t); n_new += 1
+            print(f"  {name}: нових файлів {n_new}")
     snaps = sorted(p for p in dest.iterdir() if p.is_dir() and p.name.isdigit())
     for old in snaps[:-KEEP]:
         shutil.rmtree(old, ignore_errors=True); print("видалено старий знімок", old.name)
