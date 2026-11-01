@@ -1,0 +1,115 @@
+{
+  "thresholds": {
+    "straw_man": 0.11,
+    "appeal_to_fear": 0.22,
+    "fud": 0.26,
+    "bandwagon": 0.15,
+    "whataboutism": 0.1,
+    "loaded_language": 0.37,
+    "glittering_generalities": 0.26,
+    "euphoria": 0.28,
+    "cherry_picking": 0.27,
+    "cliche": 0.16
+  },
+  "by_lang_private": {
+    "uk": {
+      "n": 2158,
+      "macro_f1": 0.4495,
+      "binary_precision": 0.8655,
+      "binary_recall": 0.9213,
+      "binary_f1": 0.89252
+    },
+    "ru": {
+      "n": 1666,
+      "macro_f1": 0.444,
+      "binary_precision": 0.9035,
+      "binary_recall": 0.8843,
+      "binary_f1": 0.893837
+    }
+  },
+  "n_scored": 76008,
+  "calib_check_k1_equals_max_p": 0.0,
+  "groups": {
+    "imi_white": {
+      "channels": 14,
+      "posts": 44113,
+      "worst_channel_any": "textyorgua",
+      "share_any_mean": 0.158,
+      "share_any_range": [
+        0.031,
+        0.94
+      ],
+      "k1_mean": 0.161,
+      "n_tech_mean": 0.29,
+      "sqi_e_median": 86.3,
+      "sqi_e_min": 31.7,
+      "sqi_e_max": 89.2,
+      "tech_share": {
+        "straw_man": 0.008,
+        "appeal_to_fear": 0.012,
+        "fud": 0.041,
+        "bandwagon": 0.006,
+        "whataboutism": 0.002,
+        "loaded_language": 0.127,
+        "glittering_generalities": 0.031,
+        "euphoria": 0.01,
+        "cherry_picking": 0.016,
+        "cliche": 0.039
+      }
+    },
+    "official_list": {
+      "channels": 6,
+      "posts": 7244,
+      "worst_channel_any": "legitimniy",
+      "share_any_mean": 0.721,
+      "share_any_range": [
+        0.242,
+        0.983
+      ],
+      "k1_mean": 0.569,
+      "n_tech_mean": 2.131,
+      "sqi_e_median": 37.4,
+      "sqi_e_min": 22.9,
+      "sqi_e_max": 79.8,
+      "tech_share": {
+        "straw_man": 0.06,
+        "appeal_to_fear": 0.272,
+        "fud": 0.429,
+        "bandwagon": 0.053,
+        "whataboutism": 0.049,
+        "loaded_language": 0.654,
+        "glittering_generalities": 0.029,
+        "euphoria": 0.027,
+        "cherry_picking": 0.371,
+        "cliche": 0.187
+      }
+    },
+    "unlabeled": {
+      "channels": 7,
+      "posts": 24651,
+      "worst_channel_any": "vanek_nikolaev",
+      "share_any_mean": 0.288,
+      "share_any_range": [
+        0.163,
+        0.577
+      ],
+      "k1_mean": 0.251,
+      "n_tech_mean": 0.393,
+      "sqi_e_median": 75.6,
+      "sqi_e_min": 57.6,
+      "sqi_e_max": 81.9,
+      "tech_share": {
+        "straw_man": 0.001,
+        "appeal_to_fear": 0.025,
+        "fud": 0.03,
+        "bandwagon": 0.004,
+        "whataboutism": 0.007,
+        "loaded_language": 0.244,
+        "glittering_generalities": 0.015,
+        "euphoria": 0.033,
+        "cherry_picking": 0.016,
+        "cliche": 0.02
+      }
+    }
+  }
+}

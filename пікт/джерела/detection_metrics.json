@@ -1,0 +1,131 @@
+{
+  "n_private": 3824,
+  "share_manipulative_private": 0.6812,
+  "always_yes_f1": 0.8104,
+  "models": {
+    "TF-IDF + LR": {
+      "macro_f1": 0.4016,
+      "macro_f1_ci90": [
+        0.3905,
+        0.4117
+      ],
+      "micro_f1": 0.5033,
+      "ece_raw": 0.0533,
+      "ece_calibrated": 0.0058,
+      "binary_precision": 0.8098,
+      "binary_recall": 0.8987,
+      "binary_f1": 0.8519,
+      "binary_f1_ci90": [
+        0.8433,
+        0.8606
+      ],
+      "binary_fpr": 0.4512,
+      "binary_auc": 0.8317,
+      "per_technique_f1": {
+        "straw_man": 0.238,
+        "appeal_to_fear": 0.38,
+        "fud": 0.455,
+        "bandwagon": 0.186,
+        "whataboutism": 0.216,
+        "loaded_language": 0.731,
+        "glittering_generalities": 0.607,
+        "euphoria": 0.463,
+        "cherry_picking": 0.448,
+        "cliche": 0.292
+      }
+    },
+    "XLM-R-large": {
+      "macro_f1": 0.4394,
+      "macro_f1_ci90": [
+        0.4268,
+        0.4505
+      ],
+      "micro_f1": 0.5566,
+      "ece_raw": 0.1668,
+      "ece_calibrated": 0.0039,
+      "binary_precision": 0.8915,
+      "binary_recall": 0.8583,
+      "binary_f1": 0.8746,
+      "binary_f1_ci90": [
+        0.867,
+        0.883
+      ],
+      "binary_fpr": 0.2231,
+      "binary_auc": 0.9039,
+      "per_technique_f1": {
+        "straw_man": 0.261,
+        "appeal_to_fear": 0.36,
+        "fud": 0.486,
+        "bandwagon": 0.219,
+        "whataboutism": 0.299,
+        "loaded_language": 0.782,
+        "glittering_generalities": 0.662,
+        "euphoria": 0.535,
+        "cherry_picking": 0.448,
+        "cliche": 0.343
+      }
+    },
+    "Gemma 2-2B + LoRA": {
+      "macro_f1": 0.4682,
+      "macro_f1_ci90": [
+        0.4549,
+        0.4807
+      ],
+      "micro_f1": 0.5825,
+      "ece_raw": 0.1052,
+      "ece_calibrated": 0.0117,
+      "binary_precision": 0.871,
+      "binary_recall": 0.9071,
+      "binary_f1": 0.8887,
+      "binary_f1_ci90": [
+        0.8813,
+        0.8966
+      ],
+      "binary_fpr": 0.2871,
+      "binary_auc": 0.9095,
+      "per_technique_f1": {
+        "straw_man": 0.269,
+        "appeal_to_fear": 0.499,
+        "fud": 0.534,
+        "bandwagon": 0.233,
+        "whataboutism": 0.33,
+        "loaded_language": 0.792,
+        "glittering_generalities": 0.657,
+        "euphoria": 0.553,
+        "cherry_picking": 0.486,
+        "cliche": 0.327
+      }
+    },
+    "Gemma 2-2B + LoRA + переклади": {
+      "macro_f1": 0.464,
+      "macro_f1_ci90": [
+        0.4495,
+        0.4773
+      ],
+      "micro_f1": 0.6038,
+      "ece_raw": 0.0638,
+      "ece_calibrated": 0.0129,
+      "binary_precision": 0.8833,
+      "binary_recall": 0.9033,
+      "binary_f1": 0.8931,
+      "binary_f1_ci90": [
+        0.8857,
+        0.9008
+      ],
+      "binary_fpr": 0.2551,
+      "binary_auc": 0.9117,
+      "per_technique_f1": {
+        "straw_man": 0.199,
+        "appeal_to_fear": 0.482,
+        "fud": 0.573,
+        "bandwagon": 0.219,
+        "whataboutism": 0.337,
+        "loaded_language": 0.794,
+        "glittering_generalities": 0.669,
+        "euphoria": 0.577,
+        "cherry_picking": 0.452,
+        "cliche": 0.338
+      }
+    }
+  }
+}
