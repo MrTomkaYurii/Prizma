@@ -34,3 +34,5 @@ thesis/literature/pdf/
 .DS_Store
 Thumbs.db
 desktop.ini
+monograph/docx/
+monograph/build/_tmp/

@@ -1,0 +1,24 @@
+' Спільний стиль UML-діаграм монографії «ПРИЗМА»: кольоровий, Times New Roman, чорний текст
+skinparam shadowing false
+skinparam dpi 300
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam defaultFontColor #111111
+skinparam roundCorner 8
+skinparam ArrowColor #111111
+skinparam ArrowThickness 1.2
+skinparam backgroundColor white
+skinparam BorderColor #111111
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam ActivityBackgroundColor #FFF7CC
+skinparam ActivityBorderColor #111111
+skinparam ActivityDiamondBackgroundColor #FFD400
+skinparam ComponentBackgroundColor #F2F2F0
+skinparam DatabaseBackgroundColor #E8F3FF
+skinparam NoteBackgroundColor #FFFBE6
+skinparam NoteBorderColor #8A8A85
+skinparam PackageBackgroundColor #FAFAF8
+skinparam ClassBackgroundColor #FAFAF8
+skinparam SequenceLifeLineBorderColor #8A8A85
