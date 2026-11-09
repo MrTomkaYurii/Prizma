@@ -1,0 +1,25 @@
+// Рисунок розділу 1 — Ланцюг вимірювання маніпулятивності джерела і джерела похибки
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.35, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=15, color="#111111", penwidth=1.2,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.1, arrowsize=0.8, fontname="Times New Roman,", fontsize=13];
+
+  graph [rankdir=TB, ranksep=0.3, nodesep=0.6];
+  K [label="Конструкт:\nманіпулятивність", fillcolor="#FFD400"];
+  O [label="Операціоналізація:\nтаксономія технік"];
+  A [label="Розмітка\n(еталон / мовна модель)"];
+  M [label="Модель-детектор"];
+  P [label="Оцінка публікації"];
+  S [label="Рейтинг джерела", fillcolor="#FFD400"];
+  K -> O -> A -> M -> P -> S;
+  e1 [shape=note, fillcolor="#FFE5E3", fontsize=13, label="В1: неповнота\nтаксономії"];
+  e2 [shape=note, fillcolor="#FFE5E3", fontsize=13, label="В2: незгода\nрозмітників"];
+  e3 [shape=note, fillcolor="#FFE5E3", fontsize=13, label="В3: ярлики\n(мова, джерело)"];
+  e4 [shape=note, fillcolor="#FFE5E3", fontsize=13, label="В8: непояснені\nрішення"];
+  e5 [shape=note, fillcolor="#FFE5E3", fontsize=13, label="В4–В6: склад подій,\nобсяг, еталони"];
+  e1 -> O [style=dashed, arrowhead=none]; e2 -> A [style=dashed, arrowhead=none];
+  e3 -> M [style=dashed, arrowhead=none]; e4 -> P [style=dashed, arrowhead=none];
+  e5 -> S [style=dashed, arrowhead=none];
+  {rank=same; O; e1} {rank=same; A; e2} {rank=same; M; e3} {rank=same; P; e4} {rank=same; S; e5}
+}

@@ -1,0 +1,26 @@
+- {v: "76 008", rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, key: posts, nd: 0}
+- {v: "37 560", rep: reports/m3_events/events_v2/stats.json, key: events, nd: 0}
+- {v: "7 542", rep: reports/m3_events/events_v2/stats.json, key: events_multi_source, nd: 0}
+- {v: "57,6 %", rep: reports/m3_events/events_v2/stats.json, key: posts_in_multi_source_events_share, nd: 1, mul: 100, suffix: " %"}
+- {v: "76 020", rep: reports/m3_events/events_v2/stats.json, key: posts, nd: 0}
+- {v: "13 251", rep: reports/m11_factcheck/factcheck_archive_v1/collect_stats.json, key: total_saved, nd: 0}
+- {v: "8 887", rep: reports/m11_factcheck/factcheck_archive_v1/collect_stats.json, key: total_alt, nd: 0}
+- {v: "0,843", rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, key: oof.roc_auc, nd: 3}
+- {v: "0,369", rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, key: oof.pr_auc, nd: 3}
+- {v: "0,042", rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, key: oof.pr_auc_e5, nd: 3}
+- {v: "0,821", rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, key: model_at_threshold.precision, nd: 3}
+- {v: "0,611", rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, key: rule.precision, nd: 3}
+- {v: "1 661", rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, key: n_pairs, nd: 0}
+- {v: "0,943", rep: reports/m7_political/relevance_calib_v1/metrics.json, key: auc, nd: 3}
+- {v: "0,355", rep: reports/m8_app/quant/quant_eval_v1/metrics.json, key: techniques.int8_cpu.macro_f1, nd: 3}
+- {v: "0,449", rep: reports/m8_app/quant/quant_eval_v1/metrics.json, key: techniques.reference.macro_f1, nd: 3}
+- {v: "99,3 %", rep: reports/m8_app/quant/quant_eval_v1/metrics.json, key: techniques.bf16_cpu_fallback.agreement_detected, nd: 1, mul: 100, suffix: " %"}
+- {v: "36,5 %", rep: reports/m8_app/quant/quant_eval_v1/metrics.json, key: techniques.agreement_detected, nd: 1, mul: 100, suffix: " %"}
+- {v: "1,81", rep: reports/m8_app/quant/quant_eval_v1/metrics.json, key: techniques.bf16_cpu_fallback.sec_per_text_cpu, nd: 2}
+- {v: "0,094", rep: reports/m8_app/quant/quant_eval_v1/metrics.json, key: techniques.drop_macro_f1, nd: 3}
+- {v: "0,622", src: "research/02_spans/README.md (OOF char-F1)"}
+- {v: "0,812", src: "research/07_political_layer/README.md, табл. v2 (ансамбль)"}
+- {v: "0,91", rep: reports/m7_political/agreement_v3/metrics.json, key: pairs.author~claude.relevant.alpha, nd: 2}
+- {v: "51 897", src: "research/03_collection/README.md, research/05_images/README.md"}
+- {v: "84 456", rep: reports/m10_online_media/articles_scores_art_v1/summary.json, key: articles, nd: 0}
+- {v: "0,35 с", src: "research/08_app/README.md: ≈ 0,35 с/пост на RTX 5070"}

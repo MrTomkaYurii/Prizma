@@ -36,14 +36,10 @@ GitHub Desktop покаже повідомлення про конфлікт. Н
 
 ## Збирання текстів диплома (.docx)
 
-Тексти розділів генеруються з файлів у `thesis/_build/` (потрібен Node.js, [01](01_install_programs.md), крок 6):
+Текст записки пишеться в Markdown (`thesis/text/`), документ збирає Pandoc (див. [`thesis/README.md`](../../thesis/README.md)):
 
 ```powershell
-cd thesis/_build
-npm install
-node build.js spec_ch1.js
-node build.js spec_ch2.js
-node build.js spec_concept.js
+C:\prizma\.venv\Scripts\python.exe thesis/build/check_text.py
+C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all
 ```
-
-`npm install` потрібен лише першого разу. Перед збиранням **закрийте відповідний .docx у Word**, бо інакше файл заблоковано.
+Результат — `thesis/docx/Записка.docx`. Правки вносити в Markdown: ручні правки в .docx зникнуть при перезбиранні.

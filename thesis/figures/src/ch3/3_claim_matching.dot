@@ -1,0 +1,17 @@
+// Рисунок розділу 3 — Конвеєр пошуку збігів публікацій зі спростуваннями
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.35, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=15, color="#111111", penwidth=1.2,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.1, arrowsize=0.8, fontname="Times New Roman,", fontsize=13];
+
+  graph [rankdir=TB, ranksep=0.3];
+  P [label="Публікація", fillcolor="#E8F3FF"];
+  C [label="База тверджень\nфактчекерів", fillcolor="#E8F3FF"];
+  R [label="Пошук кандидатів:\ne5, top-10,\nвікно ± 60 днів"];
+  F [label="Ознаки пари:\nлексичний збіг, e5"];
+  X [label="Перехресний енкодер\nXLM-R-large", fillcolor="#FFF7CC"];
+  D [label="Рішення: модель\nабо правило", fillcolor="#FFD400"];
+  S [label="Позиція: повторює /\nспростовує (маркери)"];
+  P -> R; C -> R; R -> F -> X -> D -> S;
+}

@@ -1,0 +1,17 @@
+// Рисунок 2.4 записки v2 — Послідовність обчислення SQI-E (з v1 рис. 2.7; номери формул — за v2).
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.12, dpi=300, nodesep=0.3, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=26, color="#111111", penwidth=1.5,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.4, arrowsize=0.9, fontname="Times New Roman,", fontsize=24];
+  graph [rankdir=TB, ranksep=0.28];
+  A [label=<Оцінки публікацій детектором <I>f</I><SUP>+</SUP> (M1), <I>k</I><SUB>1</SUB>>, fillcolor="#E8F3FF"];
+  B [label=<Кластеризація подій <I>e</I> (M3): e5, поріг 0,92, вікно 48 год (2.9)>];
+  C [label=<Очікуваний рівень події без власного джерела:<BR/>окремо для uk і ru, рівні ваги мов (2.13)>, fillcolor="#FFF7CC"];
+  D [label=<Згладжування до середнього корпусу, <I>k</I> = 3 (2.10)>, fillcolor="#FFF7CC"];
+  E [label=<Надлишкова маніпулятивність <I>r</I>, сигнал <I>x</I><SUP>adj</SUP> (2.11)>, fillcolor="#FFF7CC"];
+  F [label=<Ваги давності <I>ω</I>, <I>τ</I> = 30 діб (2.4)>];
+  G [label=<Бета-згладжування, <I>n</I><SUB>0</SUB> = <I>σ</I><SUP>2</SUP><SUB><I>w</I></SUB> / <I>τ</I><SUP>2</SUP><SUB><I>b</I></SUB> (2.7)>];
+  H [label=<SQI-E (2.20) і 90 % інтервал (2.8)>, fillcolor="#FFD400"];
+  A -> B -> C -> D -> E -> F -> G -> H;
+}

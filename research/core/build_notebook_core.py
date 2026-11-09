@@ -57,7 +57,7 @@ def load(*p):
 
 def fig(name, width=900):
     f = FIG / name
-    display(Image(filename=str(f), width=width) if f.exists() else Markdown(f"*Рисунка `{name}` ще немає — `python thesis/figures/make_figs_ch3.py`.*"))
+    display(Image(filename=str(f), width=width) if f.exists() else Markdown(f"*Рисунка `{name}` ще немає — `python thesis/figures/_old/make_figs_ch3.py`.*"))
 
 def missing(what):
     display(Markdown(f"> ⏳ **Ще не пораховано:** {what}"))

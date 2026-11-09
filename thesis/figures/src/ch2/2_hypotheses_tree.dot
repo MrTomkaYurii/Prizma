@@ -1,0 +1,24 @@
+// Рисунок розділу 2 — Від моделі через твердження до гіпотез і властивостей
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.35, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=15, color="#111111", penwidth=1.2,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.1, arrowsize=0.8, fontname="Times New Roman,", fontsize=13];
+
+  graph [rankdir=LR, ranksep=0.5];
+  M [label="Модель спостереження\nx = θ + η + λ + ε (2.5)", fillcolor="#FFD400"];
+  T1 [label="Тв. 2.1: сирий рейтинг\nвключає склад подій і мов"];
+  T3 [label="Тв. 2.3–2.4: поправка на подію\nусуває η, але не власну λ"];
+  T5 [label="Тв. 2.5–2.6: знак зсуву\nпід перекладом, «тінь»"];
+  T7 [label="Тв. 2.7: D⁺ прибирає\nстимул до ярлика"];
+  H1 [label="H1: тематика штрафує\nсирий рейтинг", fillcolor="#E8F3FF"];
+  H2 [label="H2: поправка на подію\nпідвищує AUC", fillcolor="#E8F3FF"];
+  H3 [label="H3: мовний ярлик\nдетектора", fillcolor="#E8F3FF"];
+  H4 [label="H4: донавчання на перекладах\nзменшує ярлик", fillcolor="#E8F3FF"];
+  H5 [label="H5: після поправок ефект мови\n≈ 0, ефект групи > 0", fillcolor="#E8F3FF"];
+  H6 [label="H6: вибірковість —\nдодатковий сигнал", fillcolor="#E8F3FF"];
+  M -> T1; M -> T3; M -> T5; M -> T7;
+  T1 -> H1; T3 -> H2; T5 -> H3; T7 -> H4; T3 -> H5; T7 -> H5; T1 -> H6 [style=dashed];
+  P1 [label="Р1: склад подій", fillcolor="#FFF7CC"]; P2 [label="Р2: мова", fillcolor="#FFF7CC"]; P4 [label="Р4: еталони", fillcolor="#FFF7CC"];
+  H1 -> P1; H2 -> P1; H3 -> P2; H4 -> P2; H5 -> P2; H5 -> P4; H2 -> P4; H6 -> P4;
+}

@@ -35,4 +35,6 @@ thesis/literature/pdf/
 Thumbs.db
 desktop.ini
 monograph/docx/
-monograph/build/_tmp/
+thesis/build/_tmp/
+thesis/literature/txt/
+thesis/build/tools/*.jar

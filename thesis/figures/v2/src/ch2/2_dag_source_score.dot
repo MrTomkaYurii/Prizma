@@ -1,0 +1,22 @@
+// Рисунок 2.1 записки v2 — Причинна схема спостережуваної оцінки джерела (з v1 рис. 2.3; вертикально, кегль ≈ 14 пт).
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.12, dpi=300, nodesep=0.3, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=26, color="#111111", penwidth=1.5,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.4, arrowsize=0.9, fontname="Times New Roman,", fontsize=24];
+  graph [rankdir=TB, splines=true];
+  S [label=<Джерело <I>s</I><BR/>(поведінка <I>θ</I><SUB><I>s</I></SUB>)>, fillcolor="#FFD400"];
+  E [label=<Вибір подій<BR/>(тематика <I>η</I><SUB><I>e</I></SUB>)>, fillcolor="#E8F3FF"];
+  L [label=<Мова публікації<BR/><I>ℓ</I> = uk або ru>, fillcolor="#E8F3FF"];
+  D [label=<Навчальні дані<BR/>(мова ~ мітка)>, fillcolor="#FFE5E3"];
+  M [label=<Реальна маніпулятивність<BR/>тексту>, fillcolor="#FFF7CC"];
+  F [label=<Детектор <I>f</I><BR/>(ярлик <I>λ</I><SUB><I>ℓ</I></SUB>)>];
+  X [label=<Оцінка публікації <I>x</I><SUB><I>i</I></SUB>>];
+  Q [label=<Рейтинг джерела SQI<SUB><I>s</I></SUB>>];
+  {rank=same; E; L; D}
+  {rank=same; M; F}
+  S -> E; S -> L; S -> M; E -> M; M -> X;
+  L -> X [label=< <I>λ</I><SUB><I>ℓ</I></SUB>>, color="#C62828", fontcolor="#C62828", penwidth=2];
+  E -> X [label=< <I>η</I><SUB><I>e</I></SUB>>, style=dashed, color="#1F5FAD", fontcolor="#1F5FAD", penwidth=1.8];
+  D -> F [color="#C62828"]; F -> X; X -> Q;
+}

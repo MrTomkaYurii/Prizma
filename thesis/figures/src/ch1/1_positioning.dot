@@ -1,0 +1,14 @@
+// Рисунок розділу 1 — Позиціонування робіт: рівень аналізу і контроль конфаундерів (якісна схема за табл. 1.12)
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300];
+  node [shape=plaintext, fontname="Times New Roman,", fontsize=14, fontcolor="#111111"];
+  T [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#111111">
+  <TR><TD BORDER="0"></TD><TD BORDER="0"><B>Рівень публікації</B></TD><TD BORDER="0"><B>Рівень джерела</B></TD></TR>
+  <TR><TD BORDER="0"><B>Контроль події</B><BR/><B>і / або мови</B></TD>
+      <TD BGCOLOR="#E8F3FF">Контрфактична аугментація (Kaushik, 2020);<BR/>парування статей на одну подію<BR/>(Mor-Lan, 2025)</TD>
+      <TD BGCOLOR="#FFD400"><B>ПРИЗМА:</B> поправка на подію й мову,<BR/>тест перекладу, інтервали</TD></TR>
+  <TR><TD BORDER="0"><B>Без контролю</B><BR/><B>конфаундерів</B></TD>
+      <TD BGCOLOR="#F2F2F0">SemEval-2020 T11, SemEval-2023 T3,<BR/>UNLP 2025; LLM-детектори технік</TD>
+      <TD BGCOLOR="#F2F2F0">Профілювання медіа (Baly, 2018, 2020);<BR/>LLM-рейтинги доменів (Yang, 2025)</TD></TR>
+  </TABLE>>];
+}

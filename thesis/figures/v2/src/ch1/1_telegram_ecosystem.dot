@@ -1,0 +1,26 @@
+// Рисунок 1.1 записки v2 — Екосистема новин у Telegram: типи джерел і потоки.
+// Перемальовано з v1 (рис. 1.2): вертикальне розміщення, короткі підписи й більший кегль,
+// щоб написи у друці (ширина 16,5 см) були близько 14 пт (МВ ТНТУ, 2.2.4).
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.3, ranksep=0.6, rankdir=TB];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=30, color="#111111", penwidth=1.6,
+         fontcolor="#111111", margin="0.16,0.08", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.5, arrowsize=1.0, fontname="Times New Roman,", fontsize=28];
+  subgraph cluster_src { label="Першоджерела"; fontname="Times New Roman,"; fontsize=30; color="#8A8A85"; style=rounded;
+    OF [label="Офіційні\nканали", fillcolor="#E8F3FF"];
+    MD [label="Канали\nредакцій\n(білий список\nІМІ)", fillcolor="#E8F3FF"];
+    WS [label="Сайти\nонлайн-\nвидань", fillcolor="#E8F3FF"]; }
+  RU [label="Канали з\nпереліків\nСБУ/РНБО", fillcolor="#FFE5E3"];
+  AN [label="Анонімні\nканали", fillcolor="#FFE5E3"];
+  AG [label="Агрегатори\nновин"];
+  AU [label="Аудиторія:\nчитання,\nпересилання", fillcolor="#FFD400"];
+  FC [label="Фактчекери", fillcolor="#FFF7CC"];
+  { rank=same; RU; AN; AG; }
+  { rank=same; AU; FC; }
+  WS -> MD [style=dashed, label=" анонс"];
+  OF -> AG; MD -> AG; MD -> AU;
+  RU -> AN [label="передрук,\nпереклад", color="#C62828", fontcolor="#C62828"];
+  AN -> AG [label="пере-\nсилання"];
+  RU -> AU; AN -> AU; AG -> AU;
+  AU -> FC [label="сигнали"]; FC -> AU [label="спросту-\nвання", style=dashed];
+}

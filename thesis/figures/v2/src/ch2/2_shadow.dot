@@ -1,0 +1,14 @@
+// Рисунок 2.2 записки v2 — Механізм «тіні» мови (з v1 рис. 2.5; вертикально, кегль ≈ 14 пт).
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.12, dpi=300, nodesep=0.3, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=26, color="#111111", penwidth=1.5,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.4, arrowsize=0.9, fontname="Times New Roman,", fontsize=24];
+  graph [rankdir=TB, ranksep=0.35];
+  A [label=<Частки маніпулятивних у даних UNLP 2025:<BR/>uk 61,9 %, ru 75,5 %>, fillcolor="#FFE5E3"];
+  B [label=<Апріорні шанси: uk 1,62, ru 3,09>, fillcolor="#FFE5E3"];
+  C [label=<Зсув логіта для однакового змісту (2.18):<BR/>ln(3,09 / 1,62) ≈ 0,64>, fillcolor="#FFF7CC"];
+  D [label=<Нейтральний російськомовний текст<BR/>частіше перетинає поріг>];
+  E [label=<FPR нейтральних: ru вищий за uk>, fillcolor="#FFD400"];
+  A -> B -> C -> D -> E;
+}

@@ -1,0 +1,15 @@
+// Рисунок 1.5 записки v2 — Позиціонування робіт: рівень аналізу і контроль конфаундерів (якісна схема за табл. 1.6).
+// Перемальовано з v1 (рис. 1.8): коротші рядки, щоб у друці (16,5 см) кегль був ≈ 13–14 пт.
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.1, dpi=300];
+  node [shape=plaintext, fontname="Times New Roman,", fontsize=15, fontcolor="#111111"];
+  T [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7" COLOR="#111111">
+  <TR><TD BORDER="0"></TD><TD BORDER="0"><B>Рівень публікації</B></TD><TD BORDER="0"><B>Рівень джерела</B></TD></TR>
+  <TR><TD BORDER="0"><B>Контроль</B><BR/><B>події і / або</B><BR/><B>мови</B></TD>
+      <TD BGCOLOR="#E8F3FF">контрфактична аугментація<BR/>(Kaushik, 2020);<BR/>парування статей на одну<BR/>подію (Mor-Lan, 2025)</TD>
+      <TD BGCOLOR="#FFD400"><B>Ця робота:</B><BR/>поправка на подію й мову,<BR/>тест перекладу, інтервали</TD></TR>
+  <TR><TD BORDER="0"><B>Без контролю</B><BR/><B>конфаундерів</B></TD>
+      <TD BGCOLOR="#F2F2F0">SemEval-2020 T11,<BR/>SemEval-2023 T3, UNLP 2025;<BR/>LLM-детектори технік</TD>
+      <TD BGCOLOR="#F2F2F0">профілювання медіа<BR/>(Baly, 2018, 2020);<BR/>LLM-рейтинги доменів<BR/>(Yang, 2025)</TD></TR>
+  </TABLE>>];
+}

@@ -1,0 +1,20 @@
+// Рисунок 2.3 записки v2 — Корекція мовного ярлика і її незалежна перевірка (з v1 рис. 2.6; вертикально).
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.12, dpi=300, nodesep=0.3, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=26, color="#111111", penwidth=1.5,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.4, arrowsize=0.9, fontname="Times New Roman,", fontsize=24];
+  graph [rankdir=TB, ranksep=0.4, newrank=true];
+  subgraph cluster_train { label="Навчання (лише навчальна частина фолду)"; fontname="Times New Roman,"; fontsize=24; color="#8A8A85"; style=rounded;
+    D [label="Навчальні тексти D\n(uk і ru, мітки)", fillcolor="#E8F3FF"];
+    G [label="Переклад NLLB-200\nuk→ru, ru→uk"];
+    DP [label=<<I>D</I><SUP>+</SUP> = <I>D</I> ∪ {(<I>g</I>(<I>x</I>), <I>y</I>)} (2.19)>, fillcolor="#FFF7CC"];
+    M [label=<Донавчання детектора → <I>f</I><SUP>+</SUP>>, fillcolor="#FFD400"];
+    {rank=same; D; G}
+    D -> G; G -> DP; D -> DP; DP -> M; }
+  subgraph cluster_test { label="Перевірка"; fontname="Times New Roman,"; fontsize=24; color="#8A8A85"; style=rounded;
+    T1 [label="Закритий тест\nUNLP: якість"];
+    T2 [label="Переклад M2M-100\n(модель його\nне бачила)"];
+    T3 [label="Природні пари\nuk/ru (переклав\nредактор)"]; }
+  M -> T1; M -> T2; M -> T3;
+}

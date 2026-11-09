@@ -1,0 +1,33 @@
+@startuml
+' Рисунок розділу 2 — Діаграма варіантів використання системи «ПРИЗМА»
+!include ../_style.iuml
+left to right direction
+skinparam usecase {
+  BackgroundColor #FFF7CC
+  BorderColor #111111
+}
+actor "Читач" as R
+actor "Аналітик" as A
+actor "Суперадміністратор" as S
+actor "Сервіс моделей" as M
+rectangle "ПРИЗМА" {
+  usecase "Переглянути теми\nй новини" as U1
+  usecase "Переглянути новину:\nпідсвітка технік, фото,\nзбіги зі спростуваннями" as U2
+  usecase "Порівняти джерела\nза SQI-E з інтервалом" as U3
+  usecase "Аналізувати власний\nтекст або посилання" as U4
+  usecase "Політична аналітика:\nмішені, тон, наративи" as U5
+  usecase "Граф поширення\nсюжетів" as U6
+  usecase "Керувати збором\nі режимом обчислень" as U7
+  usecase "Обробити нові\nпублікації" as U8
+}
+R --> U1
+R --> U2
+R --> U3
+R --> U4
+A --> U5
+A --> U6
+A --> U3
+S --> U7
+M --> U8
+U4 ..> U8 : <<include>>
+@enduml

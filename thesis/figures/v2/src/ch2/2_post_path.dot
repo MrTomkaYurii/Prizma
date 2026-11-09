@@ -1,0 +1,26 @@
+// Рисунок 2.5 записки v2 — Шлях публікації через моделі конвеєра M1–M5 до оцінки джерела (нова схема для v2).
+// Ліва колонка — моделі, що входять в оцінку джерела SQI-E (2.20); права — пояснення на рівні публікації.
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.12, dpi=300, nodesep=0.35, ranksep=0.4, rankdir=TB, newrank=true, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=26, color="#111111", penwidth=1.5,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.4, arrowsize=0.9, fontname="Times New Roman,", fontsize=24];
+  P [label="Публікація: текст (uk / ru), фото, джерело, час", fillcolor="#E8F3FF"];
+  subgraph cluster_a { label="В оцінку джерела"; labelloc=b; fontname="Times New Roman,"; fontsize=26; color="#8A8A85"; style=rounded;
+    M1 [label=<<B>M1</B> Gemma 2-2B + LoRA<BR/>класифікатор<BR/>→ 10 ймовірностей технік, <I>k</I><SUB>1</SUB>>, fillcolor="#FFD400"];
+    M3 [label=<<B>M3</B> multilingual-e5-base<BR/>бі-енкодер + кластеризація<BR/>→ подія <I>e</I>(<I>i</I>)>, fillcolor="#FFD400"];
+    ADJ [label=<Поправка на подію<BR/>з мовним балансуванням<BR/><I>x</I><SUP>adj</SUP> (2.11), (2.13)>, fillcolor="#FFF7CC"];
+    SQ [label=<Агрегація SQI-E (2.20),<BR/>інтервал (2.8)<BR/>→ оцінка джерела 0–100>, fillcolor="#FFD400"];
+  }
+  subgraph cluster_b { label="Пояснення для користувача"; labelloc=b; fontname="Times New Roman,"; fontsize=26; color="#8A8A85"; style=rounded;
+    M2 [label=<<B>M2</B> XLM-R-large<BR/>токенний класифікатор<BR/>→ фрагменти з технікою>];
+    M4 [label=<<B>M4</B> XLM-R-large<BR/>багатозадачний класифікатор<BR/>→ мішень і тон, наратив>];
+    M5 [label=<<B>M5</B> e5 → крос-енкодер<BR/>XLM-R-large<BR/>→ збіг зі спростуванням>];
+    IMG [label=<PDQ + EasyOCR (без навчання)<BR/>→ повтор фото, текст на фото>];
+  }
+  P -> M1 [lhead=cluster_a]; P -> M2 [lhead=cluster_b];
+  M1 -> M3 [style=invis]; M1 -> ADJ [label=< <I>f</I><SUP>+</SUP> >]; M3 -> ADJ [label=< <I>μ</I><SUP>bal</SUP> >]; ADJ -> SQ;
+
+  M2 -> M4 [style=invis]; M4 -> M5 [style=invis]; M5 -> IMG [style=invis];
+  { rank=same; M1; M2; }
+}

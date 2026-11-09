@@ -7,7 +7,7 @@
 > що його можна вбудувати в робочу систему з власними моделями.
 > **Обсяг:** 20 с. · **рис.** ≥ 8 · **табл.** ≥ 6 · **джерел** ≈ 25 (L1 регулювання, L9 аудит, етика досліджень).
 > **Матеріал:** `research/08_app/README.md`, `app/README.md`, `docs/guides/13*`, `src/prizma/service/`,
-> `reports/m8_app/*` (int8, CTranslate2), рисунки `thesis/figures/fig4_*`, `figC_*`, `make_figs_app.py`.
+> `reports/m8_app/*` (int8, CTranslate2), рисунки `thesis/figures/_old/fig4_*`, `figC_*`, `make_figs_app.py`.
 
 ## 6.1 Система «ПРИЗМА»: від дослідницького конвеєра до живого (5 с.)
 - **П:** база застосунку (`app_vN.sqlite`, застосунок лише читає готове); живий конвеєр (FastAPI :8077: Telegram

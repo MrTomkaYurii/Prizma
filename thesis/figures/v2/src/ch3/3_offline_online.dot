@@ -1,0 +1,25 @@
+// Рисунок 3.x записки v2 — Дві частини системи: офлайн (дослідження й навчання) і онлайн (живий конвеєр). Нова схема для v2.
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.12, dpi=300, nodesep=0.3, ranksep=0.38, rankdir=TB, newrank=true];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=26, color="#111111", penwidth=1.5,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.4, arrowsize=0.9, fontname="Times New Roman,", fontsize=24];
+  subgraph cluster_off { label="Офлайн: дослідження й навчання"; labelloc=t; fontname="Times New Roman,"; fontsize=26; color="#8A8A85"; style=rounded;
+    A1 [label="Архів: пости, статті,\nспростування, фото", fillcolor="#E8F3FF"];
+    A2 [label="Розмітка мовною моделлю\n+ сліпа перевірка автора"];
+    A3 [label="Навчання M1–M5\n(5 фолдів, OOF, Платт)", fillcolor="#FFD400"];
+    A4 [label="Звіти метрик, перевірка\nгіпотез, ваги моделей", fillcolor="#FFF7CC"];
+    A1 -> A2 -> A3 -> A4;
+  }
+  subgraph cluster_on { label="Онлайн: живий конвеєр"; labelloc=t; fontname="Times New Roman,"; fontsize=26; color="#8A8A85"; style=rounded;
+    B1 [label="Збирачі: Telegram – 5 хв,\nсайти й спростування – 30 хв", fillcolor="#E8F3FF"];
+    B2 [label="Сервіс моделей\n(FastAPI): M1–M5, SQI-E", fillcolor="#FFD400"];
+    B3 [label="База застосунку\n(SQLite)", fillcolor="#FFF7CC"];
+    B4 [label="Застосунок (.NET 10,\nBlazor Server)", fillcolor="#FFD400"];
+    B1 -> B2 -> B3 -> B4;
+  }
+  A3 -> B2 [label="ваги", style=dashed];
+  { rank=same; A3; B2; }
+  U [label="Користувач: власний текст\n(POST /analyze)", fillcolor="#FFFFFF"];
+  B4 -> U [dir=both];
+}

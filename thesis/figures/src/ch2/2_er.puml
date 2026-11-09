@@ -1,0 +1,65 @@
+@startuml
+' Рисунок розділу 2 — Концептуальна модель даних конвеєра
+!include ../_style.iuml
+hide circle
+hide methods
+skinparam class {
+  BackgroundColor #F2F2F0
+  BorderColor #111111
+}
+class "Джерело" as Source #E8F3FF {
+  id
+  тип (канал / сайт)
+  еталонна група
+}
+class "Публікація" as Post #E8F3FF {
+  id
+  текст, мова
+  дата
+}
+class "Оцінки технік" as Tech {
+  10 імовірностей p̃_j
+  k1
+  модель (запуск)
+}
+class "Фрагменти" as Span {
+  початок, кінець
+  ймовірність
+}
+class "Подія" as Event #FFF7CC {
+  id
+  центроїд, час
+}
+class "Зображення" as Image {
+  PDQ-хеш
+  текст OCR
+  перша поява
+}
+class "Мішень і тон" as Target {
+  політичність
+  актор × тон
+  наратив
+}
+class "Спростування" as Claim {
+  твердження
+  фактчекер, вердикт
+}
+class "Збіг" as Match {
+  ймовірність збігу
+  позиція
+}
+class "Оцінка джерела" as Score #FFD400 {
+  SQI, SQI-E
+  90 % інтервал
+  W_s, n_eff
+}
+Source "1" -- "*" Post
+Post "1" -- "1" Tech
+Post "1" -- "*" Span
+Post "*" -- "0..1" Event
+Post "1" -- "*" Image
+Post "1" -- "0..1" Target
+Post "1" -- "*" Match
+Claim "1" -- "*" Match
+Source "1" -- "*" Score
+@enduml

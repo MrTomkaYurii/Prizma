@@ -1,0 +1,15 @@
+// Рисунок розділу 2 — Механізм «тіні» мови: від базових частот до хибних спрацювань
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.35, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=15, color="#111111", penwidth=1.2,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.1, arrowsize=0.8, fontname="Times New Roman,", fontsize=13];
+
+  graph [rankdir=LR];
+  A [label=<Частки маніпулятивних<BR/>у даних UNLP 2025:<BR/>uk 61,9 %, ru 75,5 %>, fillcolor="#FFE5E3"];
+  B [label=<Апріорні шанси:<BR/>uk 1,62, ru 3,09>, fillcolor="#FFE5E3"];
+  C [label=<Зсув логіта для<BR/>однакового змісту:<BR/>ln(3,09/1,62) ≈ 0,64>, fillcolor="#FFF7CC"];
+  D [label=<Нейтральний текст ru<BR/>частіше перетинає поріг>];
+  E [label=<FPR нейтральних:<BR/>ru вищий за uk>, fillcolor="#FFD400"];
+  A -> B -> C -> D -> E;
+}

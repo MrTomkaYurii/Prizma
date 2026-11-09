@@ -10,7 +10,7 @@
 > **Матеріал (✅):** `research/core/C1…C5/README.md`, `research/01_techniques`, `02_spans`, `07_political_layer`,
 > `09_diffusion_graph`, `10_online_media`, `11_factcheck`, `08_app` (int8); звіти `reports/m1_text`, `m1_spans`,
 > `m1_translation`, `m3_events`, `m3_sqi_e`, `m7_political`, `m9_graph`, `m10_online_media`, `m11_factcheck`;
-> рисунки диплома `thesis/figures/fig3_*` і `make_figs_ch3.py`, `make_figs_transfer.py`, `make_figs_factcheck.py`
+> рисунки диплома `thesis/figures/_old/fig3_*` і `make_figs_ch3.py`, `make_figs_transfer.py`, `make_figs_factcheck.py`
 > (переробити в стилі монографії).
 > **Структура кожного експериментального підрозділу (обов'язкова):** питання й гіпотеза → дизайн (дані, n, одиниця
 > аналізу, міра, інтервал і спосіб бутстрепу, критерій із датою фіксації) → результат (таблиця + рисунок, числа зі
@@ -92,7 +92,7 @@
   [−0,085; −0,053], 19,7 %; UNLP uk→ru +0,009 [−0,010; 0,028]; ru→uk −0,131 [−0,152; −0,111]; M2M-100: +0,090
   [0,078; 0,103] / −0,046 [−0,059; −0,033] / +0,033 [0,018; 0,048] / −0,092 [−0,109; −0,077]; macro-F1 UNLP
   оригінал 0,449 → переклад 0,365 (NLLB) / 0,403 (M2M).
-- **Рис. 5.9** «Тест перекладу: Δk1 за напрямом, корпусом і перекладачем» (`figures/src/ch05/figs_ch05_h3.py` ✅).
+- **Рис. 5.9** «Тест перекладу: Δk1 за напрямом, корпусом і перекладачем» (`thesis/figures/src/ch3/3_h3_translation_test.py` ✅).
 - **П:** знак визначає мова, а не група (Telegram за групами: ІМІ +0,145 / −0,083; переліки +0,036 / −0,060; без
   мітки +0,108 / −0,067 — `translation_v1/metrics.json` → `telegram_by_group`); за Тв. 4.5 протилежні знаки
   виключають пояснення шумом перекладу; асиметрія UNLP uk→ru ≈ 0 з NLLB — відкрите питання (з M2M +0,033).

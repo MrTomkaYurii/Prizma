@@ -1,0 +1,20 @@
+// Рисунок розділу 1 — Структура аналізу: від проблеми до гіпотез
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.35, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=15, color="#111111", penwidth=1.2,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.1, arrowsize=0.8, fontname="Times New Roman,", fontsize=13];
+
+  graph [rankdir=TB];
+  A [label="1.1 Проблема: масштаб, середовище, межі ручного моніторингу", fillcolor="#FFE5E3"];
+  B [label="1.2 Поняття й таксономії: що саме вимірюємо"];
+  C [label="1.3 Вимірювання: валідність, рівні аналізу, вимоги В1–В8", fillcolor="#FFF7CC"];
+  D [label="1.4 Детектори технік і фрагментів", fillcolor="#E8F3FF"];
+  E [label="1.5 Україно- й російськомовний сегмент, Telegram", fillcolor="#E8F3FF"];
+  F [label="1.6 Суміжні сигнали: зображення, спростування, поширення", fillcolor="#E8F3FF"];
+  G [label="1.7 Оцінювання надійності джерел і агрегація", fillcolor="#E8F3FF"];
+  H [label="1.8 Зміщення класифікаторів: ярлики, мова, калібрування", fillcolor="#E8F3FF"];
+  I [label="1.9 Порівняльний аналіз і прогалина П1–П3", fillcolor="#FFF7CC"];
+  J [label="1.10 Мета, задачі, гіпотези H1–H6", fillcolor="#FFD400"];
+  A -> B -> C -> D -> E -> F -> G -> H -> I -> J;
+}

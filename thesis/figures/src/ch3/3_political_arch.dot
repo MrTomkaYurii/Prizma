@@ -1,0 +1,17 @@
+// Рисунок розділу 3 — Багатозадачна модель політичного шару
+digraph G {
+  graph [fontname="Times New Roman,", pad=0.15, dpi=300, nodesep=0.35, ranksep=0.45];
+  node  [shape=box, style="rounded,filled", fontname="Times New Roman,", fontsize=15, color="#111111", penwidth=1.2,
+         fontcolor="#111111", margin="0.14,0.07", fillcolor="#F2F2F0"];
+  edge  [color="#111111", penwidth=1.1, arrowsize=0.8, fontname="Times New Roman,", fontsize=13];
+
+  graph [rankdir=TB, ranksep=0.4];
+  X [label="Текст поста", fillcolor="#E8F3FF"];
+  E [label="XLM-R-large\n(спільний енкодер)"];
+  H1 [label="Політичність\n(бінарна)", fillcolor="#FFF7CC"];
+  H2 [label="Наративи N1–N10\n(багатоміткова)", fillcolor="#FFF7CC"];
+  H3 [label="10 акторів × {немає, T−, T0, T+}\n(10 голів по 4 класи)", fillcolor="#FFF7CC"];
+  M [label="Маска: поля, де мітки\nненадійні, не входять у втрату"];
+  A [label="Ансамбль 5 фолдів", fillcolor="#FFD400"];
+  X -> E; E -> H1; E -> H2; E -> H3; M -> E [style=dashed]; H1 -> A; H2 -> A; H3 -> A;
+}
