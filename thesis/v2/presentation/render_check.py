@@ -36,7 +36,7 @@ CHECK = r"""() => {
       if (q.right > p.right + 2) bad.push(`блок виходить праворуч за робочу зону на ${Math.round(q.right - p.right)} px`);
     }
   }
-  const pre = [...sec.children].find(e => e.tagName === 'P' && /^(Питання|Актуальність):/.test(e.textContent.trim()));
+  const pre = [...sec.children].find(e => e.tagName === "P" && /^(Питання|Актуальність|Маємо):/.test(e.textContent.trim()));
   if (pre && bodies.length && r(pre).bottom > r(bodies[0]).top - 4) bad.push(`преамбула довша за 2 рядки на ${Math.round(r(pre).bottom - r(bodies[0]).top + 4)} px`);
   const foot = [...sec.children].find(e => e.tagName === 'DIV' && r(e).top > keyTop + 10);
   if (foot && r(foot).bottom > 1074) bad.push(`джерела не вміщуються в підвал на ${Math.round(r(foot).bottom - 1074)} px`);

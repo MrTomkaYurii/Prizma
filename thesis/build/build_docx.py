@@ -51,7 +51,12 @@ PROFILES = {
     "v2": dict(text=THESIS / "v2" / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx" / "v2",
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
-               bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v2"),
+               bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v2", krm=True),
+    # v3 (14.11.2026) — ті самі правила МВ ТНТУ, текст перебудовано за логікою презентації (thesis/v3/plan/00_PLAN_v3.md)
+    "v3": dict(text=THESIS / "v3" / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx" / "v3",
+               margins=(30, 10, 10, 10),
+               parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
+               bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v3", krm=True),
 }
 P = PROFILES[os.environ.get("PRIZMA_THESIS", "v1")]
 REF, PARTS = P["ref"], P["parts"]
@@ -226,7 +231,7 @@ def set_widths(tbl, total_mm=165):
         col = [r[j] for r in rows if j < len(r)]
         longest_word = max((len(w) for t in col for w in t.split()), default=1)
         mean_len = sum(len(t) for t in col) / max(len(col), 1)
-        need.append(max(longest_word * 1.15, mean_len ** 0.75, 5 if P is PROFILES["v2"] else 4))
+        need.append(max(longest_word * 1.15, mean_len ** 0.75, 5 if bool(P.get("krm")) else 4))
     s = sum(need)
     widths = [Mm(total_mm * n / s) for n in need]
     tblPr = tbl._tbl.tblPr
@@ -286,7 +291,7 @@ def fix_lists(doc):
             rpr.append(rf)
         elif fmt.get(qn("w:val")) == "decimal" and ilvl == 0:
             # v1: «1)»; v2 (МВ ТНТУ): «1.» — пункт з великої літери й крапкою
-            txt.set(qn("w:val"), "%1." if P is PROFILES["v2"] else "%1)")
+            txt.set(qn("w:val"), "%1." if bool(P.get("krm")) else "%1)")
         # відступи: маркер на абзацному відступі 1,25 см
         ppr = lvl.find(qn("w:pPr"))
         if ppr is not None:
@@ -299,7 +304,7 @@ def fix_lists(doc):
 def page_numbers(doc):
     for sec in doc.sections:
         sec.left_margin, sec.right_margin, sec.top_margin, sec.bottom_margin = (Mm(x) for x in P["margins"])
-        if P is PROFILES["v2"]:
+        if bool(P.get("krm")):
             continue  # у v2 колонтитули ставить krm_sections
         hdr = sec.header
         p = hdr.paragraphs[0] if hdr.paragraphs else hdr.add_paragraph()
@@ -506,10 +511,13 @@ def main():
     ap.add_argument("part", help="частина з thesis/text/ (" + ", ".join(PARTS) + ") або all — уся записка")
     ap.add_argument("--out", help="шлях до .docx")
     ap.add_argument("--v2", action="store_true", help="записка v2 за МВ ТНТУ до КРМ (thesis/v2/text)")
+    ap.add_argument("--v3", action="store_true", help="записка v3 (thesis/v3/text), ті самі правила МВ ТНТУ")
     a = ap.parse_args()
     if a.v2:
         use_profile("v2")
-    v2 = P is PROFILES["v2"]
+    if a.v3:
+        use_profile("v3")
+    v2 = bool(P.get("krm"))
 
     sources = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))
     texts = {p: read_part(p) for p in PARTS}
@@ -532,7 +540,7 @@ def main():
     md = typography(md)
     md = md.replace("{{BIBLIOGRAPHY}}", bibliography_md(order, sources, used))
 
-    name = P["name"] if a.part == "all" else (a.part + ("_v2" if v2 else ""))
+    name = P["name"] if a.part == "all" else (a.part + (("_" + P["name"].split("_")[-1]) if v2 else ""))
     tmp_md = HERE / "_tmp" / f"{name}.md"
     tmp_md.parent.mkdir(exist_ok=True)
     tmp_md.write_text(md, encoding="utf-8")

@@ -111,7 +111,7 @@ def check_part(part, sources, errors, warns):
             nchecked += 1
     elif part.startswith("ch"):
         warns.append(f"{part}: немає _numbers.yaml — числа зі звітами не звірено")
-    if bd.P is bd.PROFILES["v2"]:
+    if bool(bd.P.get("krm")):
         krm_rules(part, md, errors, warns)
     body = re.sub(r"<!--.*?-->|\$\$.*?\$\$", "", md, flags=re.S)
     body = re.sub(r"^:::.*$|^\|[-| ]+\|$|!\[[^\]]*\]\([^)]*\)\S*", "", body, flags=re.M)
@@ -156,6 +156,9 @@ def main():
     if "--v2" in sys.argv:
         sys.argv.remove("--v2")
         bd.use_profile("v2")
+    if "--v3" in sys.argv:
+        sys.argv.remove("--v3")
+        bd.use_profile("v3")
     sources = yaml.safe_load(bd.SOURCES.read_text(encoding="utf-8"))
     parts = sys.argv[1:] or bd.PARTS
     errors, warns, stats = [], [], {}
@@ -165,7 +168,7 @@ def main():
             stats[p] = r
     print("Частина      ≈с.  рис.  табл.  форм.  джерел  чисел звірено")
     for p, r in stats.items():
-        lim = KRM_PAGES.get(p) if bd.P is bd.PROFILES["v2"] else None
+        lim = KRM_PAGES.get(p) if bool(bd.P.get("krm")) else None
         if lim and not lim[0] * 0.85 <= r["pages"] <= lim[1] * 1.1:
             warns.append(f"{p}: ≈{r['pages']} с., за МВ {lim[0]}–{lim[1]} с.")
         print(f"{p:<12}{r['pages']:>4}{r['fig']:>6}{r['tab']:>7}{r['eq']:>7}{r['src']:>8}{r['nums']:>15}")
@@ -175,7 +178,7 @@ def main():
     if years:
         recent = sum(2022 <= y <= 2026 for y in years) / len(years)
         print(f"\nДжерел у записці: {len(order)}; частка 2022–2026 рр.: {recent:.0%}")
-        if bd.P is bd.PROFILES["v2"] and not 50 <= len(order) <= 75:
+        if bool(bd.P.get("krm")) and not 50 <= len(order) <= 75:
             warns.append(f"джерел {len(order)}, за МВ 50–75")
     for w in warns:
         print("⚠", w)
