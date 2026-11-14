@@ -492,6 +492,13 @@ def index_effects():
 
 
 ALL.update({f.__name__: f for f in (v2_schemes, v2_post_path, index_effects)})
+def v2_charts():
+    """Графіки v2 з позначеннями v3: зсув оцінки під перекладом (без k1), хибні спрацювання (без FPR)."""
+    _exec_v2("charts.py", [(r'ax.set_ylabel(r"$\Delta k_1$ (переклад − оригінал)")', 'ax.set_ylabel("зсув оцінки поста (переклад − оригінал)")'),
+                           ('ax.set_ylabel("FPR нейтральних текстів, %")', 'ax.set_ylabel("хибні спрацювання на нейтральних текстах, %")')])
+
+
+ALL["v2_charts"] = v2_charts
 if __name__ == "__main__":
     for k in (sys.argv[1:] or ALL):
         ALL[k]()

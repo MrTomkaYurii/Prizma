@@ -2,7 +2,6 @@
 - {src: 'kyslyi2025, розд. 4.2', v: 3 822}
 - {src: 'kyslyi2025, розд. 4.2', v: 3 824}
 - {src: 'kyslyi2025, розд. 4.2', v: 1 911}
-- {src: 'kyslyi2025, табл. 4 (0.49439)', v: '0,494'}
 - {src: 'jose2025, анотація', v: '0,67'}
 - {src: 'src/prizma/events.py: EventParams.threshold', v: '0,92'}
 - {src: 'src/prizma/events.py: коментар до threshold', v: '72,8'}
@@ -25,7 +24,6 @@
 - {key: pairs.author~qwen3.any_narrative.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '−0,62'}
 - {src: 'research/07_political_layer/README.md (v2, дорозмітка Claude)', v: 1 136}
 - {src: 'thesis/text/ch3/01_3_4_3_5.md, табл. 3.8 (записка v1): 1 661 пара, 92 збіги', v: 92 збіги}
-- {src: 'thesis/text/ch3/00_vstup_3_1_3_3.md, табл. 3.5 (записка v1): κ 0,52 (v1) → 1,0 (v2)', v: '0,52 → 1,0'}
 - {src: 'gemma2 (Gemma 2 report, 2B: 2,6 млрд параметрів) — модель google/gemma-2-2b у research/01_techniques', v: '2,6 млрд'}
 - {src: conneau2020 (XLM-R Large 550M) — xlm-roberta-large, v: 550 млн}
 - {src: wang2024e5 (multilingual-e5-base 278M) — intfloat/multilingual-e5-base у src/prizma, v: 278 млн}
@@ -42,4 +40,3 @@
 - {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: те саме, unlabeled = 0,348', v: '34,8 %'}
 - {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: те саме, усі канали = 0,263', v: '26,3 %'}
 - {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: max posts (nvua_official)', v: 6 627}
-- {src: 'thesis/text/ch3/00_vstup_3_1_3_3.md, табл. 3.5 (записка v1): Qwen3-14B, 1 647 постів', v: 1 647}

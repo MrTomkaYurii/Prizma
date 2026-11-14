@@ -1,0 +1,819 @@
+{
+ "posts": 76008,
+ "channels": 27,
+ "events_run": "events_v2",
+ "excluded_channel": "frontliner_ua (API не віддає постів; 12 постів у events)",
+ "A6_prior": {
+  "1_raw": {
+   "alpha": 0.2102,
+   "beta": 0.4761,
+   "m": 0.3062,
+   "n0": 0.6863,
+   "within_var": 0.0369
+  },
+  "2_event": {
+   "alpha": 0.2335,
+   "beta": 0.5046,
+   "m": 0.3163,
+   "n0": 0.738,
+   "within_var": 0.0342
+  },
+  "3_lang": {
+   "alpha": 0.2292,
+   "beta": 0.6094,
+   "m": 0.2733,
+   "n0": 0.8385,
+   "within_var": 0.0435
+  },
+  "4_both": {
+   "alpha": 0.2484,
+   "beta": 0.6238,
+   "m": 0.2848,
+   "n0": 0.8722,
+   "within_var": 0.039
+  }
+ },
+ "A6_W": {
+  "min": 27.6,
+  "median": 1275.6,
+  "textyorgua": 27.6,
+  "channels_W_below_20": [],
+  "shrink_weight_textyorgua": 0.0307
+ },
+ "A6_clip": {
+  "m": 0.1942,
+  "share_clipped_low": 0.0277,
+  "share_clipped_high": 0.0002,
+  "mean_x_adj_minus_unclipped": 0.0015
+ },
+ "A1_auc": {
+  "1_raw": 0.9286,
+  "2_event": 0.9167,
+  "3_lang": 0.9524,
+  "4_both": 0.9524
+ },
+ "A1_pairs_correct": {
+  "1_raw": "78 з 84",
+  "2_event": "77 з 84",
+  "3_lang": "80 з 84",
+  "4_both": "80 з 84"
+ },
+ "A1_auc_ci90": {
+  "1_raw": [
+   0.8125,
+   1.0
+  ],
+  "2_event": [
+   0.7916,
+   1.0
+  ],
+  "3_lang": [
+   0.8599,
+   1.0
+  ],
+  "4_both": [
+   0.8599,
+   1.0
+  ]
+ },
+ "A1_auc_ci95": {
+  "1_raw": [
+   0.7812,
+   1.0
+  ],
+  "2_event": [
+   0.7604,
+   1.0
+  ],
+  "3_lang": [
+   0.84,
+   1.0
+  ],
+  "4_both": [
+   0.84,
+   1.0
+  ]
+ },
+ "A1_auc_diff": {
+  "4_both-1_raw": {
+   "diff": 0.0238,
+   "ci90": [
+    -0.0267,
+    0.0952
+   ],
+   "ci95": [
+    -0.0404,
+    0.1176
+   ],
+   "share_boot_positive": 0.6234
+  },
+  "3_lang-1_raw": {
+   "diff": 0.0238,
+   "ci90": [
+    -0.0267,
+    0.0952
+   ],
+   "ci95": [
+    -0.0404,
+    0.1176
+   ],
+   "share_boot_positive": 0.6234
+  },
+  "2_event-1_raw": {
+   "diff": -0.0119,
+   "ci90": [
+    -0.0476,
+    0.0
+   ],
+   "ci95": [
+    -0.0659,
+    0.0
+   ],
+   "share_boot_positive": 0.0
+  },
+  "4_both-3_lang": {
+   "diff": 0.0,
+   "ci90": [
+    0.0,
+    0.0
+   ],
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "share_boot_positive": 0.0
+  }
+ },
+ "A2_auc_share_ru": 0.9405,
+ "A2_ru_channels": {
+  "lists": [
+   "legitimniy",
+   "nabludatels",
+   "openukraine",
+   "rezident_ua",
+   "spletnicca",
+   "zerada1"
+  ],
+  "others": [
+   "insiderUKR",
+   "radiosvoboda",
+   "uniannet",
+   "vanek_nikolaev"
+  ],
+  "auc_lists_vs_other_ru": {
+   "1_raw": 0.8333,
+   "2_event": 0.8333,
+   "3_lang": 0.875,
+   "4_both": 0.875
+  },
+  "sqi_e_other_ru": {
+   "insiderUKR": 80.6,
+   "radiosvoboda": 83.7,
+   "uniannet": 71.4,
+   "vanek_nikolaev": 57.6
+  }
+ },
+ "A2_index_on_ru_posts_only": {
+  "channels": {
+   "insiderUKR": {
+    "grp": "unlabeled",
+    "ru_posts": 2214,
+    "SQI": 73.5,
+    "SQI_E": 80.0
+   },
+   "legitimniy": {
+    "grp": "official_list",
+    "ru_posts": 475,
+    "SQI": 17.3,
+    "SQI_E": 22.7
+   },
+   "nabludatels": {
+    "grp": "official_list",
+    "ru_posts": 1850,
+    "SQI": 71.3,
+    "SQI_E": 79.8
+   },
+   "openukraine": {
+    "grp": "official_list",
+    "ru_posts": 2517,
+    "SQI": 57.5,
+    "SQI_E": 61.2
+   },
+   "radiosvoboda": {
+    "grp": "imi_white",
+    "ru_posts": 4021,
+    "SQI": 70.3,
+    "SQI_E": 83.7
+   },
+   "rezident_ua": {
+    "grp": "official_list",
+    "ru_posts": 633,
+    "SQI": 27.5,
+    "SQI_E": 31.0
+   },
+   "spletnicca": {
+    "grp": "official_list",
+    "ru_posts": 672,
+    "SQI": 26.4,
+    "SQI_E": 30.0
+   },
+   "uniannet": {
+    "grp": "unlabeled",
+    "ru_posts": 5357,
+    "SQI": 66.1,
+    "SQI_E": 71.1
+   },
+   "vanek_nikolaev": {
+    "grp": "unlabeled",
+    "ru_posts": 1000,
+    "SQI": 49.2,
+    "SQI_E": 57.8
+   },
+   "zerada1": {
+    "grp": "official_list",
+    "ru_posts": 884,
+    "SQI": 41.0,
+    "SQI_E": 43.8
+   },
+   "znua_live": {
+    "grp": "imi_white",
+    "ru_posts": 330,
+    "SQI": 51.6,
+    "SQI_E": 58.6
+   }
+  },
+  "auc_lists_vs_rest": {
+   "1_raw": 0.8,
+   "2_event": 0.8,
+   "3_lang": 0.8333,
+   "4_both": 0.8333
+  }
+ },
+ "A3_cells": [
+  {
+   "grp": "imi_white",
+   "lang": "ru",
+   "posts": 4351,
+   "channels": 2,
+   "mean_raw": 0.3092,
+   "mean_both": 0.1802,
+   "channels_ge50_posts": 2
+  },
+  {
+   "grp": "imi_white",
+   "lang": "uk",
+   "posts": 39762,
+   "channels": 14,
+   "mean_raw": 0.143,
+   "mean_both": 0.1545,
+   "channels_ge50_posts": 13
+  },
+  {
+   "grp": "official_list",
+   "lang": "ru",
+   "posts": 7031,
+   "channels": 6,
+   "mean_raw": 0.4917,
+   "mean_both": 0.4396,
+   "channels_ge50_posts": 6
+  },
+  {
+   "grp": "official_list",
+   "lang": "uk",
+   "posts": 213,
+   "channels": 6,
+   "mean_raw": 0.3816,
+   "mean_both": 0.3452,
+   "channels_ge50_posts": 1
+  },
+  {
+   "grp": "unlabeled",
+   "lang": "ru",
+   "posts": 8589,
+   "channels": 5,
+   "mean_raw": 0.3452,
+   "mean_both": 0.2881,
+   "channels_ge50_posts": 3
+  },
+  {
+   "grp": "unlabeled",
+   "lang": "uk",
+   "posts": 16062,
+   "channels": 7,
+   "mean_raw": 0.2381,
+   "mean_both": 0.2264,
+   "channels_ge50_posts": 7
+  }
+ ],
+ "A3_effects": {
+  "1_raw": {
+   "group": 0.2149,
+   "unlabeled": 0.0833,
+   "language": 0.131
+  },
+  "2_event": {
+   "group": 0.1964,
+   "unlabeled": 0.0744,
+   "language": 0.1067
+  },
+  "3_lang": {
+   "group": 0.2564,
+   "unlabeled": 0.0849,
+   "language": 0.0706
+  },
+  "4_both": {
+   "group": 0.2381,
+   "unlabeled": 0.0789,
+   "language": 0.0478
+  }
+ },
+ "A3_boot": {
+  "n_ok": 4994,
+  "skipped_degenerate": 6,
+  "note": "у регресію входять і 7 каналів без мітки (окремий доданок), тому ефект мови оцінюється не лише з radiosvoboda"
+ },
+ "A3_effects_ci90": {
+  "1_raw": {
+   "group": [
+    0.0986,
+    0.4471
+   ],
+   "language": [
+    0.086,
+    0.1949
+   ]
+  },
+  "2_event": {
+   "group": [
+    0.0841,
+    0.4194
+   ],
+   "language": [
+    0.0597,
+    0.1679
+   ]
+  },
+  "3_lang": {
+   "group": [
+    0.1223,
+    0.511
+   ],
+   "language": [
+    0.0319,
+    0.1398
+   ]
+  },
+  "4_both": {
+   "group": [
+    0.1088,
+    0.4818
+   ],
+   "language": [
+    0.0078,
+    0.1168
+   ]
+  }
+ },
+ "A4_language_effect_diff": {
+  "4_both-1_raw": {
+   "diff": -0.0832,
+   "ci90": [
+    -0.1299,
+    -0.0283
+   ],
+   "ci95": [
+    -0.1361,
+    -0.0208
+   ],
+   "share_boot_negative": 0.998
+  },
+  "3_lang-1_raw": {
+   "diff": -0.0605,
+   "ci90": [
+    -0.1061,
+    -0.005
+   ],
+   "ci95": [
+    -0.1129,
+    0.0008
+   ],
+   "share_boot_negative": 0.9716
+  },
+  "4_both-3_lang": {
+   "diff": -0.0228,
+   "ci90": [
+    -0.0288,
+    -0.0194
+   ],
+   "ci95": [
+    -0.0298,
+    -0.0185
+   ],
+   "share_boot_negative": 0.9996
+  },
+  "2_event-1_raw": {
+   "diff": -0.0243,
+   "ci90": [
+    -0.0324,
+    -0.0196
+   ],
+   "ci95": [
+    -0.0337,
+    -0.0183
+   ],
+   "share_boot_negative": 0.9992
+  }
+ },
+ "A4_group_effect_diff": {
+  "4_both-1_raw": {
+   "diff": 0.0233,
+   "ci90": [
+    -0.0381,
+    0.0677
+   ]
+  },
+  "4_both-3_lang": {
+   "diff": -0.0182,
+   "ci90": [
+    -0.0291,
+    -0.0116
+   ]
+  },
+  "2_event-1_raw": {
+   "diff": -0.0185,
+   "ci90": [
+    -0.0288,
+    -0.0107
+   ]
+  }
+ },
+ "A3_leave_one_out": {
+  "Tsaplienko": {
+   "lang_1_raw": 0.1295,
+   "lang_4_both": 0.0491,
+   "group_4_both": 0.237
+  },
+  "babel": {
+   "lang_1_raw": 0.1313,
+   "lang_4_both": 0.0478,
+   "group_4_both": 0.2381,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "espresotb": {
+   "lang_1_raw": 0.1323,
+   "lang_4_both": 0.0478,
+   "group_4_both": 0.2381,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "hromadske_ua": {
+   "lang_1_raw": 0.1298,
+   "lang_4_both": 0.0472,
+   "group_4_both": 0.2373,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "insiderUKR": {
+   "lang_1_raw": 0.1486,
+   "lang_4_both": 0.0619,
+   "group_4_both": 0.2258
+  },
+  "lachentyt": {
+   "lang_1_raw": 0.1296,
+   "lang_4_both": 0.0506,
+   "group_4_both": 0.2357
+  },
+  "legitimniy": {
+   "lang_1_raw": 0.1306,
+   "lang_4_both": 0.0474,
+   "group_4_both": 0.2153,
+   "auc_1_raw": 0.9143,
+   "auc_4_both": 0.9429
+  },
+  "nabludatels": {
+   "lang_1_raw": 0.132,
+   "lang_4_both": 0.0488,
+   "group_4_both": 0.3139,
+   "auc_1_raw": 0.9429,
+   "auc_4_both": 0.9714
+  },
+  "novynarnia": {
+   "lang_1_raw": 0.1317,
+   "lang_4_both": 0.0488,
+   "group_4_both": 0.2394,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "nvua_official": {
+   "lang_1_raw": 0.1291,
+   "lang_4_both": 0.047,
+   "group_4_both": 0.237,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "openukraine": {
+   "lang_1_raw": 0.1317,
+   "lang_4_both": 0.0473,
+   "group_4_both": 0.2838,
+   "auc_1_raw": 0.9286,
+   "auc_4_both": 0.9571
+  },
+  "operativnoZSU": {
+   "lang_1_raw": 0.133,
+   "lang_4_both": 0.0339,
+   "group_4_both": 0.2503
+  },
+  "radiosvoboda": {
+   "lang_1_raw": 0.1195,
+   "lang_4_both": 0.0728,
+   "group_4_both": 0.2103,
+   "auc_1_raw": 0.9359,
+   "auc_4_both": 0.9487
+  },
+  "rezident_ua": {
+   "lang_1_raw": 0.1306,
+   "lang_4_both": 0.0474,
+   "group_4_both": 0.2141,
+   "auc_1_raw": 0.9286,
+   "auc_4_both": 0.9429
+  },
+  "rubryka": {
+   "lang_1_raw": 0.131,
+   "lang_4_both": 0.0477,
+   "group_4_both": 0.238,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "slovo_i_dilo": {
+   "lang_1_raw": 0.1301,
+   "lang_4_both": 0.047,
+   "group_4_both": 0.237,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "spletnicca": {
+   "lang_1_raw": 0.1305,
+   "lang_4_both": 0.0473,
+   "group_4_both": 0.2115,
+   "auc_1_raw": 0.9286,
+   "auc_4_both": 0.9429
+  },
+  "suspilnenews": {
+   "lang_1_raw": 0.1278,
+   "lang_4_both": 0.0465,
+   "group_4_both": 0.2363,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "textyorgua": {
+   "lang_1_raw": 0.1315,
+   "lang_4_both": 0.0482,
+   "group_4_both": 0.2386,
+   "auc_1_raw": 0.9872,
+   "auc_4_both": 0.9872
+  },
+  "truexanewsua": {
+   "lang_1_raw": 0.1336,
+   "lang_4_both": 0.0503,
+   "group_4_both": 0.236
+  },
+  "tyzhdenua": {
+   "lang_1_raw": 0.1311,
+   "lang_4_both": 0.0478,
+   "group_4_both": 0.2381,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "ukrinform_news": {
+   "lang_1_raw": 0.1284,
+   "lang_4_both": 0.0463,
+   "group_4_both": 0.2361,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "ukrpravda_news": {
+   "lang_1_raw": 0.1294,
+   "lang_4_both": 0.0471,
+   "group_4_both": 0.2371,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9487
+  },
+  "uniannet": {
+   "lang_1_raw": 0.141,
+   "lang_4_both": 0.0355,
+   "group_4_both": 0.2489
+  },
+  "vanek_nikolaev": {
+   "lang_1_raw": 0.1224,
+   "lang_4_both": 0.0385,
+   "group_4_both": 0.2462
+  },
+  "zerada1": {
+   "lang_1_raw": 0.1309,
+   "lang_4_both": 0.0476,
+   "group_4_both": 0.2193,
+   "auc_1_raw": 0.9286,
+   "auc_4_both": 0.9571
+  },
+  "znua_live": {
+   "lang_1_raw": 0.1323,
+   "lang_4_both": 0.0472,
+   "group_4_both": 0.2538,
+   "auc_1_raw": 0.9231,
+   "auc_4_both": 0.9615
+  }
+ },
+ "A3_loo_range": {
+  "lang_1_raw": [
+   0.1195,
+   0.1486
+  ],
+  "lang_4_both": [
+   0.0339,
+   0.0728
+  ],
+  "group_4_both": [
+   0.2103,
+   0.3139
+  ],
+  "auc_1_raw": [
+   0.9143,
+   0.9872
+  ],
+  "auc_4_both": [
+   0.9429,
+   0.9872
+  ]
+ },
+ "A5_share_posts_with_event_base": {
+  "imi_white": 0.6313,
+  "official_list": 0.3396,
+  "unlabeled": 0.5479
+ },
+ "A5_share_posts_with_bilingual_base": {
+  "imi_white": 0.2299,
+  "official_list": 0.1374,
+  "unlabeled": 0.2492
+ },
+ "A7_monotone_base": {
+  "auc": 0.9524,
+  "kendall_vs_main": 0.9715,
+  "max_abs_diff_SQI_E": 1.65,
+  "language_effect": {
+   "coef": 0.0542,
+   "lo": 0.0159,
+   "hi": 0.1202
+  },
+  "group_effect": {
+   "coef": 0.247,
+   "lo": 0.1079,
+   "hi": 0.4988
+  }
+ },
+ "A8_share_posts_argmax_loaded_language": 0.6519,
+ "A8_k1_equals_max_p": 0.0,
+ "A8_aggregators": {
+  "max": {
+   "auc": 0.9524,
+   "kendall_vs_max": 1.0,
+   "spearman_vs_max": 1.0
+  },
+  "noisy_or": {
+   "auc": 0.9524,
+   "kendall_vs_max": 0.9373,
+   "spearman_vs_max": 0.9896
+  },
+  "mean": {
+   "auc": 0.9643,
+   "kendall_vs_max": 0.9316,
+   "spearman_vs_max": 0.9872
+  },
+  "max_without_loaded_language": {
+   "auc": 0.9643,
+   "kendall_vs_max": 0.8006,
+   "spearman_vs_max": 0.9359
+  }
+ },
+ "A9_interval": {
+  "median_ratio_block_to_beta": 0.71,
+  "min_ratio": 0.34,
+  "max_ratio": 1.59,
+  "zerada1": {
+   "beta": [
+    42.3,
+    45.5
+   ],
+   "block": [
+    42.1,
+    45.7
+   ]
+  }
+ },
+ "A10_tau": {
+  "15": {
+   "auc": 0.9405,
+   "kendall_vs_30": 0.9658,
+   "channels_W_below_20": [
+    "textyorgua"
+   ]
+  },
+  "30": {
+   "auc": 0.9524,
+   "kendall_vs_30": 1.0,
+   "channels_W_below_20": []
+  },
+  "60": {
+   "auc": 0.9524,
+   "kendall_vs_30": 0.9943,
+   "channels_W_below_20": []
+  },
+  "no_decay": {
+   "auc": 0.9524,
+   "kendall_vs_30": 0.9658,
+   "channels_W_below_20": []
+  }
+ },
+ "A10_auc_only_W_ge_20": {
+  "channels": 20,
+  "auc_4_both": 0.9524
+ },
+ "A12_pairs_flipped_by_language_correction": [
+  {
+   "high": "radiosvoboda",
+   "low": "nabludatels",
+   "before_ok": false,
+   "after_ok": true,
+   "high_SQI": [
+    70.3,
+    84.4
+   ],
+   "low_SQI": [
+    71.4,
+    79.4
+   ]
+  },
+  {
+   "high": "znua_live",
+   "low": "nabludatels",
+   "before_ok": true,
+   "after_ok": false,
+   "high_SQI": [
+    72.7,
+    76.8
+   ],
+   "low_SQI": [
+    71.4,
+    79.4
+   ]
+  },
+  {
+   "high": "textyorgua",
+   "low": "rezident_ua",
+   "before_ok": false,
+   "after_ok": true,
+   "high_SQI": [
+    24.3,
+    31.6
+   ],
+   "low_SQI": [
+    27.5,
+    28.2
+   ]
+  },
+  {
+   "high": "textyorgua",
+   "low": "spletnicca",
+   "before_ok": false,
+   "after_ok": true,
+   "high_SQI": [
+    24.3,
+    31.6
+   ],
+   "low_SQI": [
+    26.4,
+    27.4
+   ]
+  }
+ ],
+ "A12_mean_SQI_change_3_minus_1": {
+  "imi_white": 3.1,
+  "official_list": 2.89,
+  "unlabeled": 4.04
+ },
+ "A12_wrong_pairs_sqi_e": [
+  "textyorgua < nabludatels",
+  "textyorgua < openukraine",
+  "textyorgua < zerada1",
+  "znua_live < nabludatels"
+ ],
+ "A13_variance_share": {
+  "posts": 43816,
+  "events": 7542,
+  "channel": 0.2046,
+  "event_after_channel": 0.3622,
+  "event_alone": 0.5059,
+  "note": "частки дисперсії оцінки поста (детектор з корекцією мови); подія після каналу — приріст поясненої дисперсії від середніх подій на залишках після середніх каналів (без поправки на число параметрів)"
+ },
+ "A13_icc_event_on_channel_residuals": 0.3422
+}
