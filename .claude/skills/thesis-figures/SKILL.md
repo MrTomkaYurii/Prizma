@@ -5,10 +5,10 @@ description: Побудувати рисунок для записки / мон�
 
 # Рисунки записки «ПРИЗМА»
 
-Інфраструктура: `thesis/figures/src/_palette.md` (палітра й правила — прочитати), `_style.py` (matplotlib: `INK`,
+Інфраструктура: `thesis/figures/src/base/_palette.md` (палітра й правила — прочитати), `_style.py` (там само; matplotlib: `INK`,
 `ACCENT`, `MUTED`, `GROUP`, `LANG`, `TECH`, `TECH_UK`, `J(rel)` — читання звіту з `reports/`, `comma(v, nd)`,
 `save(fig, name)`), `_style.iuml` (PlantUML). Рендер: `C:\prizma\.venv\Scripts\python.exe thesis/build/render_figures.py chN [назва]`.
-Зразки: `src/ch2/2_dag_source_score.dot` (DAG), `src/ch3/3_h3_translation_test.py` (графік з інтервалами).
+Зразки: `src/base/ch2/2_dag_source_score.dot` (DAG), `src/base/ch3/4_h3_translation_test.py` (графік з інтервалами).
 
 ## Вибір типу
 | Що показати | Тип | Формат |
@@ -21,11 +21,12 @@ description: Побудувати рисунок для записки / мон�
 Рисунок потрібен, якщо він показує **механізм** або **порівняння**, яке таблиця не передає. Інакше — таблиця.
 Не скупитися: орієнтир — рисунок або таблиця на кожні 1–2 сторінки. За потреби — інші інструменти з кодом:
 Mermaid CLI (`npx -y @mermaid-js/mermaid-cli@11.4.2 -i x.mmd -o x.svg`, Node.js є), TikZ, draw.io (експорт SVG/PNG);
-вихідний файл — так само в `src/chN/`.
+вихідний файл — так само в `src/base/chN/`. Основні рисунки записки будує
+`thesis/figures/src/figs.py` → `thesis/figures/acad/`.
 
 ## Порядок
 1. **Задум (до коду):** яке одне твердження доводить рисунок; які числа (звіт + ключ); що читач має побачити за 5 секунд.
-2. **Файл:** `thesis/figures/src/chN/N_<зміст>.(dot|puml|py)` — назва за змістом, не за номером рисунка.
+2. **Файл:** `thesis/figures/src/base/chN/N_<зміст>.(dot|puml|py)` — назва за змістом, не за номером рисунка.
 3. **Код:**
    - `.py`: `sys.path.insert(0, str(Path(__file__).resolve().parents[1])); from _style import *`; кожне число —
      `J("…/metrics.json")[…]` з коментарем `# src: reports/…`; **жодних чисел вручну** (крім осей і порогів правил,
@@ -54,5 +55,5 @@ Mermaid CLI (`npx -y @mermaid-js/mermaid-cli@11.4.2 -i x.mmd -o x.svg`, Node.js 
 - Мови — нейтральні кольори (`LANG`), не прапори; групи джерел — `GROUP` і назви `GROUP_UK`
   («Переліки СБУ/РНБО», не «пропагандистські»).
 - На рисунках немає «експертів» щодо розмітки (лише «мовна модель + перевірка автора»).
-- Старі рисунки `thesis/figures/_old/` — лише як основа: переносити логіку в `src/chN/` у новому стилі.
+- Старі рисунки `_archive/thesis_figures_old/` — лише як основа: переносити логіку в `src/base/chN/` у новому стилі.
 - Після зміни рисунка — перезібрати документ (скіл `thesis-build`).

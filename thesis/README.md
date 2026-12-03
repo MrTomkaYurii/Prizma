@@ -1,38 +1,34 @@
-# Пояснювальна записка магістерської роботи «ПРИЗМА»
+# Дипломна робота, презентація, доповідь та публікації «ПРИЗМА»
 
-**Тема (робоча):** «Розроблення гібридного нейромережевого конвеєра для оцінювання надійності новинних джерел за
-ознаками політичних маніпуляцій». Структура й оформлення — за `plan/00_INDEX.md` (вимоги закладу не враховуємо). Оформлення: ДСТУ 8302:2015, TNR 14, інтервал 1,5,
-поля 30/15/20/20 мм.
+Усі наукові й текстові матеріали зібрані в цій теці **в єдиній фінальній версії** (без дублювання старих версій). Готові вихідні файли автоматично оновлюються в `thesis/docx/` і копіюються в кореневу папку `ДИПЛОМ/`.
 
-**Порядок (рішення автора 02.11.2026):** спершу пишемо записку, потім на її основі розгортаємо монографію (`monograph/`).
-Старі тексти записки (жовтень 2026) видалено, вони лишилися в історії git (до коміту `60e9723`).
-
-## Що де лежить
+## Де що лежить
 | Тека / файл | Що всередині |
 |---|---|
-| [`plan/00_INDEX.md`](plan/00_INDEX.md) | ⭐ **почати звідси**: наскрізна логіка, карта розділів 1–4, стандарт подачі, правила доказовості, рубрика самоперевірки; детальні плани-ТЗ розділів — `plan/01…04_*.md` (складаються перед написанням розділу) |
-| [`STATUS.md`](STATUS.md) | черга робіт і журнал |
-| `text/` | текст записки в Markdown: `intro/`, `ch1/` … `ch4/`, `conclusions/`, `appendices/` (один підрозділ — один файл; порядок — за назвою; поруч — `_numbers.yaml` для звірки чисел) |
-| [`build/`](build/) | збирання .docx (pandoc + python-docx), список джерел `sources.yaml` (ДСТУ 8302:2015), стилі Word, PlantUML, перевірка тексту |
-| [`figures/`](figures/README.md) | рисунки: код у `src/chN/` (Graphviz / PlantUML / matplotlib), PNG+SVG у `chN/`; стиль і палітра — `src/_palette.md`; старі рисунки — `_old/` |
-| [`literature/`](literature/) | протокол пошуку (`PROTOCOL.md`), реєстр перевірених джерел (`registry.md`), журнал пошуку; `pdf/` — статті (не в git) |
-| [`glossary.md`](glossary.md) | терміни й скорочення (основа «Переліку умовних позначень») |
-| `docx/` | зібрані документи (результат) |
-| [`notes/`](notes/00_README.md) | робочі нотатки: ⭐ **ядро роботи** `05_core_contribution.md`, журнал досліджень, прогалини |
-| [`reviews/`](reviews/README.md) | внутрішні рецензії та відповіді на них |
-| `concept/` | концепція системи (.docx) |
+| `text/` | **Текст пояснювальної записки** в Markdown (`front/`, `intro/`, `ch1/`…`ch4/`, `conclusions/`, `appendices/` + звірка чисел `_numbers.yaml`) |
+| `meta.yaml`, `tools/` | Реквізити роботи (`meta.yaml`), генератор титульного аркуша й бланка завдання (`tools/title_task.py`, шаблон `tools/zrazok_kafedry.docx`) |
+| [`presentation/`](presentation/README.md) | **Презентація та доповідь до захисту**: генератор слайдів `build_deck.py`, вихідний текст доповіді `DOPOVID.md`, збирач Word-доповіді `build_dopovid_docx.py`, експорт у PowerPoint `export_pptx.py` |
+| [`publications/`](publications/) | **Публікації конференцій**: [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці) та [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
+| `docx/` | **Готові зібрані файли**: `Записка.docx`, `Доповідь.docx`, `Презентація.pptx`, `Презентація.html` |
+| [`build/`](build/) | Збирач `.docx` (`build_docx.py`), автоперевірка тексту й чисел зі звітами (`check_text.py`), бібліографія ДСТУ 8302:2015 (`sources.yaml`), стилі Word (`styles/`) |
+| `figures/` | Рисунки записки (`acad/`), слайдів (`slides/`), скани публікацій (`publications/`) та код генерації (`src/figs.py`) |
+| [`literature/`](literature/) | Протокол огляду та реєстр джерел (`registry.md`) |
+| [`notes/`](notes/00_README.md) | Робочі нотатки дослідження (зокрема [`05_core_contribution.md`](notes/05_core_contribution.md)) та [`glossary.md`](glossary.md) |
 
-## Команди (Python — `C:\prizma\.venv\Scripts\python.exe`, з кореня репозиторію)
-```
-python thesis/build/check_text.py            # перевірка: джерела, нумерація, рисунки, «експерти», числа зі звітами
-python thesis/build/render_figures.py ch2    # перемалювати рисунки розділу 2
-python thesis/build/build_docx.py ch2        # один розділ → thesis/docx/ch2.docx (номери джерел — наскрізні)
-python thesis/build/build_docx.py all        # уся записка → thesis/docx/Записка.docx
-python thesis/build/render_preview.py thesis/docx/ch2.docx   # PDF і сітки сторінок для перегляду
-```
-Потрібні: Pandoc, Graphviz, Java 21 (PlantUML), LibreOffice (перегляд). Стилі Word — `build/styles/prizma_reference.docx`
-(змінили стиль у Word → зберегли → перезібрали; `make_reference.py` повертає початкові стилі).
+*(Історичні чернетки та заготовки під майбутню монографію винесені в кореневий архів `../_archive/`).*
 
-## Скіли Claude Code для тексту (`.claude/skills/`)
-`thesis-section` — написати підрозділ · `thesis-sources` — знайти й перевірити джерела · `thesis-figures` — рисунки ·
-`thesis-build` — перевірити й зібрати документ.
+## Команди збирання (з кореня репозиторію)
+
+### Пояснювальна записка
+```powershell
+C:\prizma\.venv\Scripts\python.exe thesis/tools/title_task.py           # оновити титул і бланк завдання з meta.yaml
+C:\prizma\.venv\Scripts\python.exe thesis/build/check_text.py           # перевірити текст, джерела, нумерацію й числа зі звітами
+C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all       # зібрати thesis/docx/Записка.docx (+ копія в ДИПЛОМ/1_Записка.docx)
+```
+
+### Доповідь та презентація
+```powershell
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_dopovid_docx.py  # зібрати Доповідь.docx (+ копія в ДИПЛОМ/2_Доповідь.docx)
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_deck.py          # перегенерувати слайди
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/export_pptx.py         # експорт у Презентація.pptx (+ копія в ДИПЛОМ/2_Презентація.pptx)
+```

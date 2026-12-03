@@ -49,7 +49,7 @@ import numpy as np, pandas as pd
 from IPython.display import display, Markdown, Image
 warnings.filterwarnings("ignore")
 ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "pyproject.toml").exists())
-REP, FIG = ROOT / "reports", ROOT / "thesis" / "figures"
+REP, FIG = ROOT / "reports", ROOT / "_archive" / "thesis_figures_old" / "_old"
 
 def load(*p):
     f = REP.joinpath(*p)
@@ -57,7 +57,7 @@ def load(*p):
 
 def fig(name, width=900):
     f = FIG / name
-    display(Image(filename=str(f), width=width) if f.exists() else Markdown(f"*Рисунка `{name}` ще немає — `python thesis/figures/_old/make_figs_ch3.py`.*"))
+    display(Image(filename=str(f), width=width) if f.exists() else Markdown(f"*Рисунка `{name}` ще немає — `python _archive/thesis_figures_old/_old/make_figs_ch3.py`.*"))
 
 def missing(what):
     display(Markdown(f"> ⏳ **Ще не пораховано:** {what}"))

@@ -1,4 +1,4 @@
-"""Додаткові перевірки індексу SQI-E за зауваженнями рецензентів (thesis/v3/review/PLAN.md, етап A).
+"""Додаткові перевірки індексу SQI-E за зауваженнями рецензентів (_archive/thesis_v3_review/PLAN.md, етап A).
 
     python research/core/C2_sqi_e/review_checks.py --run review_checks_v1
 

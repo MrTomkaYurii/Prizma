@@ -142,7 +142,7 @@ def krm_rules(part, md, errors, warns):
     for m in re.finditer(r"^(#{2,4}) (\S+)", md, flags=re.M):
         if part.startswith("ch") and not re.fullmatch(rf"{part[2:]}(\.\d+){{{len(m.group(1)) - 1}}}", m.group(2)):
             errors.append(f"{part}: заголовок «{m.group(0)[:50]}» — очікувався номер {part[2:]}.N…")
-    if part.startswith("ch") and not re.search(r"^## \d\.\d+ Висновки до", md, flags=re.M):
+    if part.startswith("ch") and not re.search(r"^## \d\.\d+ Виснов(ки|ок) до", md, flags=re.M):
         errors.append(f"{part}: немає нумерованого підрозділу «N.M Висновки до … розділу» (МВ 2.2.2)")
     for m in re.finditer(r"^# (.+)$", md, flags=re.M):
         h = m.group(1)
@@ -153,6 +153,9 @@ def krm_rules(part, md, errors, warns):
 
 
 def main():
+    if "--v1" in sys.argv:
+        sys.argv.remove("--v1")
+        bd.use_profile("v1")
     if "--v2" in sys.argv:
         sys.argv.remove("--v2")
         bd.use_profile("v2")

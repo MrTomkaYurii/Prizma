@@ -1,7 +1,7 @@
 """Перемальовує рисунки розділу: Graphviz (.dot), PlantUML (.puml), matplotlib (.py) → PNG (300 dpi) і SVG.
 
-Запуск:  python render_figures.py ch2 [назва …]   (вихідні коди — thesis/figures/src/ch2, результат — thesis/figures/ch2)
-Спільний стиль: figures/src/_style.iuml (PlantUML), _style.py (matplotlib: палітра «ПРИЗМИ»), _palette.md.
+Запуск:  python render_figures.py ch2 [назва …]   (вихідні коди — thesis/figures/src/base/ch2, результат — thesis/figures/ch2)
+Спільний стиль: figures/src/base/_style.iuml (PlantUML), _style.py (matplotlib: палітра «ПРИЗМИ»), _palette.md.
 """
 import glob, os, subprocess, sys
 from pathlib import Path
@@ -13,7 +13,7 @@ JAVA = glob.glob(r"C:\Program Files\Eclipse Adoptium\jre-21*\bin\java.exe")[0]
 PUML = sorted((HERE / "tools").glob("plantuml-*.jar"))[-1]
 
 ch = sys.argv[1]
-src, out = FIG / "src" / ch, FIG / ch
+src, out = FIG / "src" / "base" / ch, FIG / ch
 out.mkdir(parents=True, exist_ok=True)
 only = set(sys.argv[2:])
 env = dict(os.environ, GRAPHVIZ_DOT=DOT)

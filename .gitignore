@@ -28,13 +28,19 @@ node_modules/
 # --- Статті у PDF (авторське право: у репозиторії лише перелік) ---
 thesis/literature/pdf/
 
-# --- Тимчасові файли Office / ОС ---
+# --- Тимчасові файли Office / ОС / збирання ---
 ~$*
+.~lock.*
 *.tmp
 .DS_Store
 Thumbs.db
 desktop.ini
-monograph/docx/
+[Bb]in/
+[Oo]bj/
+.claude/worktrees/
+/ДИПЛОМ/
+/_archive/
 thesis/build/_tmp/
+thesis/**/_pptx_check/
 thesis/literature/txt/
 thesis/build/tools/*.jar

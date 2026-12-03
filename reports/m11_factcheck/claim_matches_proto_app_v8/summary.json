@@ -1,9 +1,0 @@
-{
- "app_db": "app_v8.sqlite",
- "articles": 84456,
- "refutations": 9068,
- "pool": 133185,
- "threshold": 0.88,
- "matches": 301,
- "refs_with_match": 171
-}

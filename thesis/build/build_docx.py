@@ -1,4 +1,4 @@
-"""Збирає пояснювальну записку «ПРИЗМА» (або один її розділ) з Markdown у .docx (стилі — styles/prizma_reference.docx).
+"""Збирає пояснювальну записку «ПРИЗМА» (або один її розділ) з Markdown у .docx (стилі — styles/krm_reference.docx).
 
 Конвеєр: Markdown → (посилання на джерела, нерозривні пробіли) → pandoc → доопрацювання python-docx
 (формули з нумерацією праворуч, таблиці з рамками, рисунки, списки з тире, нумерація сторінок).
@@ -12,8 +12,8 @@
   ![](figures/ch1/x.png){width=16cm} — рисунок (шлях від теки thesis/);
   # РОЗДІЛ 1 | НАЗВА — «|» стає розривом рядка в заголовку розділу.
 
-Записка v2 (МВ ТНТУ до КРМ, текст у thesis/v2/text/, частини front, intro, ch1–ch4, conclusions, appendices):
-  python build_docx.py all --v2  → thesis/docx/v2/Записка_v2.docx; стилі — styles/krm_reference.docx
+Актуальна записка (МВ ТНТУ до КРМ, текст у thesis/text/, частини front, intro, ch1–ch4, conclusions, appendices):
+  python build_docx.py all  → thesis/docx/Записка.docx; стилі — styles/krm_reference.docx
   (make_reference.py --krm). У front: ::: {custom-style="Заголовок структурний"} для АНОТАЦІЯ / ANNOTATION /
   ПЕРЕЛІК … / ЗМІСТ (поза змістом) і рядок {{TOC}}; розділи — «# 1 НАЗВА», підрозділи — «## 1.1 Назва»;
   додатки — «# ДОДАТКИ», потім custom-style «Позначення додатка» (Додаток А) і «Назва додатка».
@@ -25,6 +25,7 @@
 Частини (теки thesis/text/): intro, ch1, ch2, ch3, ch4, conclusions, appendices. Порожні теки пропускаються.
 Перевірка тексту перед збиранням — check_text.py.
 """
+import copy
 import argparse
 import os
 import re
@@ -33,6 +34,8 @@ import sys
 from pathlib import Path
 
 import yaml
+from docx.text.run import Run
+from docx.text.paragraph import Paragraph
 from docx import Document
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -43,22 +46,29 @@ THESIS = HERE.parent
 SOURCES = HERE / "sources.yaml"
 PANDOC = os.environ.get("PANDOC", str(Path(os.environ["LOCALAPPDATA"]) / "Pandoc" / "pandoc.exe"))
 M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
-# Профілі: v1 — записка 02.11.2026 (власний стандарт); v2 — за МВ ТНТУ до КРМ (thesis/v2/plan/00_PLAN_v2.md).
+# Профілі: v3 (за замовчуванням) — актуальна записка МВ ТНТУ; v1 — повна 4-роздільна база монографії; v2 — архівна.
 PROFILES = {
-    "v1": dict(text=THESIS / "text", ref=HERE / "styles" / "prizma_reference.docx", out=THESIS / "docx",
+    "main": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
+                 margins=(30, 10, 10, 10),
+                 parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
+                 bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка", krm=True, sample=True),
+    "v1": dict(text=THESIS.parent / "_archive" / "monograph" / "v1_base" / "text",
+               ref=HERE / "styles" / "prizma_reference.docx",
+               out=THESIS.parent / "_archive" / "monograph" / "v1_base" / "docx",
                margins=(30, 15, 20, 20), parts=["intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
-               bib_title="СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=False, name="Записка"),
-    "v2": dict(text=THESIS / "v2" / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx" / "v2",
+               bib_title="СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=False, name="Записка_монографія"),
+    "v2": dict(text=THESIS.parent / "_archive" / "thesis_v2" / "text",
+               ref=HERE / "styles" / "krm_reference.docx",
+               out=THESIS.parent / "_archive" / "thesis_v2" / "docx",
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v2", krm=True),
-    # v3 (14.11.2026) — ті самі правила МВ ТНТУ, текст перебудовано за логікою презентації (thesis/v3/plan/00_PLAN_v3.md)
-    "v3": dict(text=THESIS / "v3" / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx" / "v3",
+    "v3": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
-               bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v3", krm=True),
+               bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка", krm=True, sample=True),
 }
-P = PROFILES[os.environ.get("PRIZMA_THESIS", "v1")]
+P = PROFILES[os.environ.get("PRIZMA_THESIS", "main")]
 REF, PARTS = P["ref"], P["parts"]
 
 
@@ -111,7 +121,8 @@ def bibliography_md(order, sources, only=None):
     for i, k in enumerate(order, 1):
         if only is not None and k not in only:
             continue
-        out.append(f'::: {{custom-style="Джерело"}}\n{i}.{NBSP}{sources[k].strip()}\n:::\n')
+        dot = "" if P.get("sample") else "."
+        out.append(f'::: {{custom-style="Джерело"}}\n{i}{dot}{NBSP}{sources[k].strip()}\n:::\n')
     return "\n".join(out)
 
 
@@ -299,6 +310,14 @@ def fix_lists(doc):
             if ind is not None:
                 ind.set(qn("w:left"), str(709 + 360 * (ilvl + 1)))
                 ind.set(qn("w:hanging"), "360")
+                if P.get("sample") and ilvl == 0:  # зразок: маркер з абзацу 1,25 см, далі — від поля
+                    ind.attrib.pop(qn("w:hanging"), None)
+                    ind.set(qn("w:left"), "0")
+                    ind.set(qn("w:firstLine"), "709")
+                    suff = lvl.find(qn("w:suff"))
+                    if suff is None:
+                        suff = OxmlElement("w:suff"); txt.addprevious(suff)
+                    suff.set(qn("w:val"), "space")
 
 
 def page_numbers(doc):
@@ -451,6 +470,9 @@ def krm_sections(doc):
         hp.style = doc.styles["Normal"]
         hp.paragraph_format.first_line_indent = 0
         hp.alignment = 2
+        if P.get("sample"):
+            from docx.shared import Mm
+            sec.header_distance = Mm(10)
         if sec is numbered:
             _page_field(hp)
     if has_intro:  # титул і завдання — сторінки 1–2, тож анотація — сторінка 3
@@ -459,12 +481,12 @@ def krm_sections(doc):
 
 
 def krm_prepend_title(out):
-    """Склеює титул і завдання (thesis/docx/v2/_title_task.docx з thesis/v2/tools/title_task.py) з запискою.
+    """Склеює титул і завдання (thesis/build/_tmp/_title_task.docx з thesis/tools/title_task.py) з запискою.
     Розділи бланка зберігають власні поля; розрив розділу — в останньому абзаці бланка (без порожньої сторінки)."""
     import copy
-    tt_path = P["out"] / "_title_task.docx"
+    tt_path = HERE / "_tmp" / "_title_task.docx"
     if not tt_path.exists():
-        print("  (титул і завдання не склеєно: немає", tt_path.name, "— запустіть thesis/v2/tools/title_task.py)")
+        print("  (титул і завдання не склеєно: немає", tt_path.name, "— запустіть thesis/tools/title_task.py)")
         return
     from docxcompose.composer import Composer
     th, tt = Document(out), Document(tt_path)
@@ -495,6 +517,9 @@ def krm_prepend_title(out):
     for k, sec in enumerate(secs):
         for hf in (sec.header, sec.first_page_header, sec.footer, sec.first_page_footer):
             hf.is_linked_to_previous = False
+        if P.get("sample") and main is not None and k >= main - 1:
+            from docx.shared import Mm
+            sec.header_distance = Mm(10)
         hp = sec.header.paragraphs[0]
         hp.style = d.styles["Normal"]
         hp.paragraph_format.first_line_indent = 0
@@ -505,14 +530,159 @@ def krm_prepend_title(out):
     print("  + титул і завдання")
 
 
+def bold_rubrics(doc):
+    """Зразок кафедри: жирні рубрики вступу; «Ключові слова:» — жирним курсивом."""
+    rubrics = {"Актуальність теми.": False, "Мета і задачі дослідження.": False, "Об'єкт дослідження": False,
+               "Предмет дослідження": False, "Методи дослідження.": False, "Наукова новизна одержаних результатів": False,
+               "Практичне значення одержаних результатів.": False, "Апробація результатів магістерської роботи.": False, "Публікації.": False,
+               "Структура й обсяг кваліфікаційної роботи.": False, "Ключові слова:": True, "Key words:": True}
+    inside = ""  # вступ — усі рубрики, анотації — лише ключові слова
+    for p in doc.paragraphs:
+        if p.style.name.startswith(("Heading 1", "Заголовок структурний")):
+            inside = p.text.strip().upper()
+            continue
+        if inside not in ("ВСТУП", "АНОТАЦІЯ", "ANNOTATION"):
+            continue
+        txt = p.text.replace("’", "'")
+        key = next((k for k in rubrics if txt.startswith(k)), None)
+        if not key or (inside != "ВСТУП" and not rubrics[key]):
+            continue
+        left = len(key)
+        if rubrics[key]:  # зразок: порожній рядок перед ключовими словами й після них
+            p.paragraph_format.space_before = 266700
+            nxt = p._p.getnext()
+            if nxt is not None and nxt.tag == qn("w:p"):
+                Paragraph(nxt, p._parent).paragraph_format.space_before = 266700
+        for r in list(p.runs):
+            if left <= 0:
+                break
+            if len(r.text) > left:  # розрізати фрагмент на межі рубрики
+                rest = copy.deepcopy(r._r)
+                r._r.addnext(rest)
+                Run(rest, p).text = r.text[left:]
+                r.text = r.text[:left]
+            left -= len(r.text)
+            r.bold = True
+            if rubrics[key]:
+                r.italic = True
+
+
+def sample_appendices(doc):
+    """Зразок кафедри: аркуш «ДОДАТКИ» — 36 пт посередині сторінки; «Додаток А» — жирним."""
+    from docx.shared import Pt
+    for p in doc.paragraphs:
+        if p.text.strip() == "ДОДАТКИ" and p.style.name.startswith("Heading 1"):
+            p.paragraph_format.space_before = Pt(250)
+            for r in p.runs:
+                r.font.size = Pt(36)
+        elif p.style.name == "Позначення додатка":
+            for r in p.runs:
+                r.bold = True
+
+
+def fill_toc(out):
+    """Заповнює зміст одразу (як у зразку). Номери сторінок — з PDF LibreOffice; у Word поле варто оновити."""
+    import re as _re, tempfile, pymupdf
+    soffice = Path(r"C:\Program Files\LibreOffice\program\soffice.exe")
+    if not soffice.exists():
+        return
+    doc = Document(out)
+    fld = next((p for p in doc.paragraphs
+                if any("TOC \\o" in (e.text or "") for e in p._p.iter(qn("w:instrText")))), None)
+    if fld is None:
+        return
+    heads, started = [], False
+    for p in doc.paragraphs:
+        name, t = p.style.name, " ".join(p.text.split())
+        if name == "Heading 1" and t.upper() == "ВСТУП":
+            started = True
+        if started and name in ("Heading 1", "Heading 2") and t:
+            level = 1 if name == "Heading 1" else 2
+            heads.append((level, t.upper() if level == 1 else t))
+            if t.upper() == "ДОДАТКИ":
+                break
+    entries = [(lv, t, "") for lv, t in heads]
+
+    def write(items):
+        d = Document(out)
+        first = next(p for p in d.paragraphs
+                     if any("TOC \\o" in (e.text or "") for e in p._p.iter(qn("w:instrText"))))
+        anchor = first._p
+        made = []
+        for i, (lv, text, page) in enumerate(items):
+            p = OxmlElement("w:p")
+            anchor.addprevious(p)
+            par = Paragraph(p, first._parent)
+            par.style = d.styles["Normal"]
+            f = par.paragraph_format
+            f.first_line_indent = Mm(-7 if lv == 1 else -10)
+            f.left_indent = Mm(7 if lv == 1 else 22)
+            f.line_spacing, f.space_before, f.space_after = 1.5, 0, 0
+            f.alignment = 0
+            f.tab_stops.add_tab_stop(Mm(169), 2, 1)
+            if i == 0:
+                for kind in ("begin", "instr", "separate"):
+                    r = par.add_run()._r
+                    if kind == "instr":
+                        e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve")
+                        e.text = ' TOC \\o "1-2" \\h \\z \\u '
+                    else:
+                        e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), kind)
+                    r.append(e)
+            par.add_run(text + ("\t" + page if text != "ДОДАТКИ" else ""))
+            made.append(par)
+        e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), "end")
+        made[-1].add_run()._r.append(e)
+        # прибрати старе порожнє поле, зберігши можливий розрив розділу
+        ppr = anchor.find(qn("w:pPr"))
+        if ppr is not None and ppr.find(qn("w:sectPr")) is not None:
+            for ch in list(anchor):
+                if ch is not ppr:
+                    anchor.remove(ch)
+        else:
+            anchor.getparent().remove(anchor)
+        d.save(target)
+
+    def pages(path):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "t.docx"
+            src.write_bytes(Path(path).read_bytes())
+            subprocess.run([str(soffice), "--headless", "--convert-to", "pdf", "--outdir", tmp, str(src)],
+                           check=True, capture_output=True)
+            with pymupdf.open(Path(tmp) / "t.pdf") as pdf:
+                return [pg.get_text() for pg in pdf]
+
+    original = Path(out).read_bytes()
+    target = out
+    write([(lv, t, "00") for lv, t, _ in entries])  # перший прохід: зміст займає своє місце
+    texts = pages(out)
+    norm = lambda s: _re.sub(r"[\W_]+", "", s).upper()
+    start = next(i for i, t in enumerate(texts) if norm(t).lstrip("0123456789").startswith("ВСТУП"))
+    found, i = [], start
+    for lv, t, _ in entries:
+        key = norm(t)[:30]
+        while i < len(texts) and key not in norm(texts[i]):
+            i += 1
+        if i == len(texts):
+            found.append((lv, t, "")); i = start; continue
+        num = _re.match(r"\s*(\d+)\s*\n", texts[i])
+        found.append((lv, t, num.group(1) if num else str(i + 1)))
+    Path(out).write_bytes(original)
+    write(found)
+    print("  + зміст заповнено:", len(found), "рядків")
+
+
 # ---------------------------------------------------------------- головна функція
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", help="частина з thesis/text/ (" + ", ".join(PARTS) + ") або all — уся записка")
+    ap.add_argument("part", help="частина (" + ", ".join(PARTS) + ") або all — уся записка")
     ap.add_argument("--out", help="шлях до .docx")
-    ap.add_argument("--v2", action="store_true", help="записка v2 за МВ ТНТУ до КРМ (thesis/v2/text)")
-    ap.add_argument("--v3", action="store_true", help="записка v3 (thesis/v3/text), ті самі правила МВ ТНТУ")
+    ap.add_argument("--v1", action="store_true", help="4-роздільна база монографії (_archive/monograph/v1_base/text)")
+    ap.add_argument("--v2", action="store_true", help="архівна записка v2 (_archive/thesis_v2/text)")
+    ap.add_argument("--v3", action="store_true", help="актуальна записка v3 за МВ ТНТУ (thesis/text, за замовчуванням)")
     a = ap.parse_args()
+    if a.v1:
+        use_profile("v1")
     if a.v2:
         use_profile("v2")
     if a.v3:
@@ -563,11 +733,24 @@ def main():
         krm_formula_where(doc)
         krm_toc(doc)
         krm_sections(doc)
+    if P.get("sample"):
+        bold_rubrics(doc)
+        sample_appendices(doc)
     page_numbers(doc)
     highlight_todo(doc)
     doc.save(out)
     if v2 and a.part == "all":
         krm_prepend_title(out)
+        if P.get("sample"):
+            fill_toc(out)
+    if P.get("sample") and a.part == "all" and not a.out:
+        top = THESIS.parent / "ДИПЛОМ"
+        if top.is_dir():
+            try:
+                (top / "1_Записка.docx").write_bytes(out.read_bytes())
+                print("  + копія: ДИПЛОМ/1_Записка.docx")
+            except PermissionError:
+                print("  ! ДИПЛОМ/1_Записка.docx відкрито у Word — копію не оновлено")
     n = len(order) if used is None else len(used)
     print(f"OK: {out}  (джерел: {n})")
 

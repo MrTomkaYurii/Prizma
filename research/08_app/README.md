@@ -67,7 +67,7 @@ Telegram. Застосунок: `AppDbWatcher` додає нові статті 
   процесорі — 0,9997 при 0,11 с/текст → e5 на VPS лишаємо без стиснення (1,1 ГБ). Швидкість int8: Gemma ≈ 1,1 с/текст,
   підсвітка 0,22, політичний шар (5 фолдів) 1,5; Gemma bf16 на процесорі ≈ 2,2 с/текст.
 - **Повний прогін `quant_eval_v1`** (UNLP Private — 1 500 постів, корпус — 1 000 постів Telegram; еталон — GPU bf16;
-  звіт `reports/m8_app/quant/quant_eval_v1/metrics.json`, рисунок `thesis/figures/_old/fig3_12_int8_cpu.png`):
+  звіт `reports/m8_app/quant/quant_eval_v1/metrics.json`, рисунок `_archive/thesis_figures_old/_old/fig3_12_int8_cpu.png`):
 
   | Модель | Еталон → CPU | Висновок | с/текст (12 потоків) | ОЗП процесу |
   |---|---|---|---|---|
