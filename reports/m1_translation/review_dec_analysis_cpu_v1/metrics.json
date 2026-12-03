@@ -1,0 +1,300 @@
+{
+ "run": "review_dec_analysis_cpu_v1",
+ "gpu_run": null,
+ "class_prevalence_train": {
+  "straw_man": {
+   "uk": 0.013,
+   "ru": 0.0657,
+   "all": 0.0361
+  },
+  "appeal_to_fear": {
+   "uk": 0.0456,
+   "ru": 0.1206,
+   "all": 0.0785
+  },
+  "fud": {
+   "uk": 0.0517,
+   "ru": 0.1636,
+   "all": 0.1007
+  },
+  "bandwagon": {
+   "uk": 0.0461,
+   "ru": 0.0346,
+   "all": 0.0411
+  },
+  "whataboutism": {
+   "uk": 0.0247,
+   "ru": 0.0627,
+   "all": 0.0413
+  },
+  "loaded_language": {
+   "uk": 0.4592,
+   "ru": 0.5893,
+   "all": 0.5162
+  },
+  "glittering_generalities": {
+   "uk": 0.1789,
+   "ru": 0.0591,
+   "all": 0.1264
+  },
+  "euphoria": {
+   "uk": 0.1341,
+   "ru": 0.1039,
+   "all": 0.1209
+  },
+  "cherry_picking": {
+   "uk": 0.061,
+   "ru": 0.2275,
+   "all": 0.134
+  },
+  "cliche": {
+   "uk": 0.1118,
+   "ru": 0.1331,
+   "all": 0.1211
+  }
+ },
+ "share_manipulative_train": {
+  "uk": 0.6218,
+  "ru": 0.7487
+ },
+ "R5_unlp_table": {
+  "base": {
+   "private_macro_f1": 0.4682,
+   "fpr_uk": 0.206,
+   "fpr_ru": 0.4504,
+   "gap": 0.2444,
+   "gap_ci90": [
+    0.2037,
+    0.2857
+   ],
+   "uk_macro_f1": 0.4169,
+   "ru_macro_f1": 0.445
+  },
+  "aug": {
+   "private_macro_f1": 0.464,
+   "fpr_uk": 0.232,
+   "fpr_ru": 0.3059,
+   "gap": 0.0739,
+   "gap_ci90": [
+    0.0379,
+    0.1107
+   ],
+   "uk_macro_f1": 0.4351,
+   "ru_macro_f1": 0.4411
+  },
+  "A": {
+   "private_macro_f1": 0.4629,
+   "fpr_uk": 0.2498,
+   "fpr_ru": 0.3815,
+   "gap": 0.1317,
+   "gap_ci90": [
+    0.0952,
+    0.1697
+   ],
+   "uk_macro_f1": 0.4274,
+   "ru_macro_f1": 0.4471
+  },
+  "B": {
+   "private_macro_f1": 0.4694,
+   "fpr_uk": 0.2758,
+   "fpr_ru": 0.4504,
+   "gap": 0.1747,
+   "gap_ci90": [
+    0.1351,
+    0.213
+   ],
+   "uk_macro_f1": 0.4023,
+   "ru_macro_f1": 0.4525
+  }
+ },
+ "R6_calibration_by_language": {
+  "base": {
+   "raw": {
+    "uk": 0.0802,
+    "ru": 0.1372,
+    "abs_diff": 0.057
+   },
+   "platt": {
+    "uk": 0.0118,
+    "ru": 0.0136,
+    "abs_diff": 0.0018
+   },
+   "platt_per_lang": {
+    "uk": 0.0091,
+    "ru": 0.0115,
+    "abs_diff": 0.0024
+   },
+   "k1_vs_any_technique": {
+    "uk": 0.1375,
+    "ru": 0.1581
+   },
+   "diverge_after_platt": false,
+   "diverge_raw": true
+  },
+  "aug": {
+   "raw": {
+    "uk": 0.0542,
+    "ru": 0.0761,
+    "abs_diff": 0.0219
+   },
+   "platt": {
+    "uk": 0.0112,
+    "ru": 0.0279,
+    "abs_diff": 0.0167
+   },
+   "platt_per_lang": {
+    "uk": 0.0094,
+    "ru": 0.0148,
+    "abs_diff": 0.0054
+   },
+   "k1_vs_any_technique": {
+    "uk": 0.1262,
+    "ru": 0.1819
+   },
+   "diverge_after_platt": false,
+   "diverge_raw": true
+  }
+ },
+ "H4_extra": {
+  "oof_aug_minus_base": {
+   "diff": 0.0009,
+   "ci90": [
+    -0.0096,
+    0.0107
+   ],
+   "half_width90": 0.0102
+  },
+  "public": {
+   "diff": -0.0105,
+   "ci90": [
+    -0.0261,
+    0.0043
+   ],
+   "half_width90": 0.0152
+  },
+  "private": {
+   "diff": -0.0041,
+   "ci90": [
+    -0.0149,
+    0.0065
+   ],
+   "half_width90": 0.0107
+  },
+  "private_plus_public": {
+   "diff": -0.0062,
+   "ci90": [
+    -0.015,
+    0.0025
+   ],
+   "half_width90": 0.0088
+  },
+  "oof_plus_public": {
+   "diff": -0.0019,
+   "ci90": [
+    -0.0104,
+    0.0062
+   ],
+   "half_width90": 0.0083
+  },
+  "mean_auc_private": {
+   "base": 0.8618,
+   "aug": 0.8661
+  },
+  "mean_auc_private_diff": {
+   "diff": 0.0042,
+   "ci90": [
+    0.0017,
+    0.0065
+   ],
+   "half_width90": 0.0024
+  },
+  "private_by_fold_model": {
+   "base": [
+    0.4468,
+    0.4399,
+    0.4445,
+    0.423,
+    0.4386
+   ],
+   "aug": [
+    0.44,
+    0.4333,
+    0.4132,
+    0.45,
+    0.4553
+   ]
+  },
+  "fold_model_sd": {
+   "base": 0.0093,
+   "aug": 0.0165
+  },
+  "fold_model_diff_aug_minus_base": [
+   -0.0068,
+   -0.0067,
+   -0.0313,
+   0.027,
+   0.0167
+  ],
+  "fold_model_diff_sd": 0.0228,
+  "note": "розкид між 5 моделями фолдів (різні 80 % навчальних даних і зерно), не між зернами за тих самих даних"
+ },
+ "decision_ensemble_vs_gemma": {
+  "weights_tfidf_xlmr_gemma": [
+   0.2,
+   0.3,
+   0.5
+  ],
+  "oof": {
+   "diff": 0.0203,
+   "ci90": [
+    0.0128,
+    0.0277
+   ],
+   "half_width90": 0.0074
+  },
+  "public": {
+   "diff": 0.007,
+   "ci90": [
+    -0.0038,
+    0.018
+   ],
+   "half_width90": 0.0109
+  },
+  "private": {
+   "diff": 0.0066,
+   "ci90": [
+    -0.0015,
+    0.0147
+   ],
+   "half_width90": 0.0081
+  },
+  "note": "OOF: пороги й ваги підібрано на тих самих OOF — оцінка оптимістична для обох"
+ },
+ "decision_art_vs_aug": {
+  "oof": {
+   "diff": 0.0033,
+   "ci90": [
+    -0.0071,
+    0.0134
+   ],
+   "half_width90": 0.0102
+  },
+  "public": {
+   "diff": 0.0128,
+   "ci90": [
+    0.0003,
+    0.0245
+   ],
+   "half_width90": 0.0121
+  },
+  "private": {
+   "diff": 0.0196,
+   "ci90": [
+    0.0106,
+    0.0293
+   ],
+   "half_width90": 0.0094
+  },
+  "note": "art донавчено на розмітці абзаців статей; OOF порівнюється на постах UNLP"
+ }
+}

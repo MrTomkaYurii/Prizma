@@ -1,0 +1,734 @@
+{
+ "run": "review_dec_corpus_v1",
+ "posts": 76008,
+ "channels": 27,
+ "events_run": "events_v2",
+ "check_reimplementation_max_abs_diff": 0.0,
+ "base_type_share": {
+  "imi_white": {
+   "same": 0.3884,
+   "none": 0.3687,
+   "both": 0.2299,
+   "other": 0.013
+  },
+  "official_list": {
+   "none": 0.6604,
+   "same": 0.1757,
+   "both": 0.1374,
+   "other": 0.0265
+  },
+  "unlabeled": {
+   "none": 0.4521,
+   "same": 0.2547,
+   "both": 0.2492,
+   "other": 0.044
+  }
+ },
+ "base_type_share_all": {
+  "none": 0.4235,
+  "same": 0.3248,
+  "both": 0.2274,
+  "other": 0.0243
+ },
+ "effects": {
+  "1_raw": {
+   "group": {
+    "coef": 0.2149,
+    "ci90": [
+     0.102,
+     0.4506
+    ]
+   },
+   "language": {
+    "coef": 0.131,
+    "ci90": [
+     0.0841,
+     0.2003
+    ]
+   }
+  },
+  "3_lang": {
+   "group": {
+    "coef": 0.2564,
+    "ci90": [
+     0.1203,
+     0.5201
+    ]
+   },
+   "language": {
+    "coef": 0.0706,
+    "ci90": [
+     0.0302,
+     0.1443
+    ]
+   }
+  },
+  "4_both": {
+   "group": {
+    "coef": 0.2381,
+    "ci90": [
+     0.1067,
+     0.4919
+    ]
+   },
+   "language": {
+    "coef": 0.0478,
+    "ci90": [
+     0.0061,
+     0.1221
+    ]
+   }
+  },
+  "5_valid": {
+   "group": {
+    "coef": 0.2559,
+    "ci90": [
+     0.12,
+     0.5183
+    ]
+   },
+   "language": {
+    "coef": 0.0629,
+    "ci90": [
+     0.0218,
+     0.1372
+    ]
+   }
+  },
+  "5_logit": {
+   "group": {
+    "coef": 0.2612,
+    "ci90": [
+     0.1259,
+     0.5228
+    ]
+   },
+   "language": {
+    "coef": 0.0619,
+    "ci90": [
+     0.022,
+     0.1367
+    ]
+   }
+  },
+  "4_logit": {
+   "group": {
+    "coef": 0.2489,
+    "ci90": [
+     0.1166,
+     0.5029
+    ]
+   },
+   "language": {
+    "coef": 0.0436,
+    "ci90": [
+     0.0025,
+     0.1202
+    ]
+   }
+  }
+ },
+ "effects_diff": {
+  "4_both-3_lang": {
+   "language": {
+    "diff": -0.0228,
+    "ci90": [
+     -0.0287,
+     -0.0192
+    ]
+   },
+   "group": {
+    "diff": -0.0182,
+    "ci90": [
+     -0.0295,
+     -0.0115
+    ]
+   }
+  },
+  "5_valid-3_lang": {
+   "language": {
+    "diff": -0.0077,
+    "ci90": [
+     -0.0106,
+     -0.0059
+    ]
+   },
+   "group": {
+    "diff": -0.0005,
+    "ci90": [
+     -0.0024,
+     0.0024
+    ]
+   }
+  },
+  "5_valid-1_raw": {
+   "language": {
+    "diff": -0.0682,
+    "ci90": [
+     -0.1138,
+     -0.0136
+    ]
+   },
+   "group": {
+    "diff": 0.041,
+    "ci90": [
+     -0.0218,
+     0.0886
+    ]
+   }
+  },
+  "4_both-1_raw": {
+   "language": {
+    "diff": -0.0832,
+    "ci90": [
+     -0.1304,
+     -0.0279
+    ]
+   },
+   "group": {
+    "diff": 0.0233,
+    "ci90": [
+     -0.0407,
+     0.0678
+    ]
+   }
+  },
+  "3_lang-1_raw": {
+   "language": {
+    "diff": -0.0605,
+    "ci90": [
+     -0.1067,
+     -0.0063
+    ]
+   },
+   "group": {
+    "diff": 0.0415,
+    "ci90": [
+     -0.0211,
+     0.0895
+    ]
+   }
+  }
+ },
+ "R1_decomposition": {
+  "both": {
+   "share_posts": 0.2274,
+   "language": {
+    "diff": -0.0077,
+    "ci90": [
+     -0.0106,
+     -0.0059
+    ]
+   },
+   "group": {
+    "diff": -0.0005,
+    "ci90": [
+     -0.0024,
+     0.0024
+    ]
+   }
+  },
+  "same": {
+   "share_posts": 0.3248,
+   "language": {
+    "diff": -0.0193,
+    "ci90": [
+     -0.0221,
+     -0.0164
+    ]
+   },
+   "group": {
+    "diff": -0.0141,
+    "ci90": [
+     -0.0244,
+     -0.0099
+    ]
+   }
+  },
+  "other": {
+   "share_posts": 0.0243,
+   "language": {
+    "diff": 0.0042,
+    "ci90": [
+     0.001,
+     0.0053
+    ]
+   },
+   "group": {
+    "diff": -0.0037,
+    "ci90": [
+     -0.0049,
+     -0.0003
+    ]
+   }
+  },
+  "rule": {
+   "sum_abs_language_same_other": 0.0235,
+   "abs_language_both": 0.0077,
+   "scenario": "S1 (падіння ефектів дають одномовні події)"
+  }
+ },
+ "R2_only_posts_with_base": {
+  "share_posts": 0.5765,
+  "language_4_minus_3": {
+   "diff": -0.0329,
+   "ci90": [
+    -0.051,
+    -0.0231
+   ]
+  },
+  "language_4_minus_3_all_posts": {
+   "diff": -0.0228,
+   "ci90": [
+    -0.0287,
+    -0.0192
+   ]
+  },
+  "rule_abs_lt_0.005": false
+ },
+ "auc": {
+  "1_raw": 0.9286,
+  "3_lang": 0.9524,
+  "4_both": 0.9524,
+  "5_valid": 0.9524,
+  "5_logit": 0.9524,
+  "4_logit": 0.9524
+ },
+ "auc_share_ru": 0.9405,
+ "auc_ci90": {
+  "1_raw": [
+   0.8125,
+   1.0
+  ],
+  "3_lang": [
+   0.8644,
+   1.0
+  ],
+  "4_both": [
+   0.8644,
+   1.0
+  ],
+  "5_valid": [
+   0.8644,
+   1.0
+  ],
+  "share_ru": [
+   0.8214,
+   1.0
+  ]
+ },
+ "auc_diff": {
+  "5_valid-3_lang": {
+   "diff": 0.0,
+   "ci90": [
+    0.0,
+    0.0
+   ]
+  },
+  "5_valid-1_raw": {
+   "diff": 0.0238,
+   "ci90": [
+    -0.0238,
+    0.0989
+   ]
+  },
+  "4_both-5_valid": {
+   "diff": 0.0,
+   "ci90": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "R7_within_language": {
+  "k1_a": {
+   "all": {
+    "n_lists": 6,
+    "n_imi": 13,
+    "diff": 0.4472,
+    "ci90": [
+     0.2948,
+     0.5846
+    ],
+    "imi_channels": [
+     "babel",
+     "espresotb",
+     "hromadske_ua",
+     "novynarnia",
+     "nvua_official",
+     "radiosvoboda",
+     "rubryka",
+     "slovo_i_dilo",
+     "suspilnenews",
+     "tyzhdenua",
+     "ukrinform_news",
+     "ukrpravda_news",
+     "znua_live"
+    ]
+   },
+   "ru": {
+    "n_lists": 6,
+    "n_imi": 2,
+    "diff": 0.2877,
+    "ci90": [
+     0.0774,
+     0.4974
+    ],
+    "imi_channels": [
+     "radiosvoboda",
+     "znua_live"
+    ]
+   },
+   "uk": {
+    "n_lists": 1,
+    "n_imi": 12,
+    "note": "менше 2 каналів у групі"
+   },
+   "rule": {
+    "ratio_ru_to_all": 0.6433,
+    "passes": true
+   }
+  },
+  "x5": {
+   "all": {
+    "n_lists": 6,
+    "n_imi": 13,
+    "diff": 0.4407,
+    "ci90": [
+     0.2932,
+     0.5775
+    ],
+    "imi_channels": [
+     "babel",
+     "espresotb",
+     "hromadske_ua",
+     "novynarnia",
+     "nvua_official",
+     "radiosvoboda",
+     "rubryka",
+     "slovo_i_dilo",
+     "suspilnenews",
+     "tyzhdenua",
+     "ukrinform_news",
+     "ukrpravda_news",
+     "znua_live"
+    ]
+   },
+   "ru": {
+    "n_lists": 6,
+    "n_imi": 2,
+    "diff": 0.2869,
+    "ci90": [
+     0.0783,
+     0.4851
+    ],
+    "imi_channels": [
+     "radiosvoboda",
+     "znua_live"
+    ]
+   },
+   "uk": {
+    "n_lists": 1,
+    "n_imi": 12,
+    "note": "менше 2 каналів у групі"
+   },
+   "rule": {
+    "ratio_ru_to_all": 0.651,
+    "passes": true
+   }
+  },
+  "k1_b": {
+   "all": {
+    "n_lists": 6,
+    "n_imi": 13,
+    "diff": 0.4517,
+    "ci90": [
+     0.3221,
+     0.5786
+    ],
+    "imi_channels": [
+     "babel",
+     "espresotb",
+     "hromadske_ua",
+     "novynarnia",
+     "nvua_official",
+     "radiosvoboda",
+     "rubryka",
+     "slovo_i_dilo",
+     "suspilnenews",
+     "tyzhdenua",
+     "ukrinform_news",
+     "ukrpravda_news",
+     "znua_live"
+    ]
+   },
+   "ru": {
+    "n_lists": 6,
+    "n_imi": 2,
+    "diff": 0.2148,
+    "ci90": [
+     0.0488,
+     0.3803
+    ],
+    "imi_channels": [
+     "radiosvoboda",
+     "znua_live"
+    ]
+   },
+   "uk": {
+    "n_lists": 1,
+    "n_imi": 12,
+    "note": "менше 2 каналів у групі"
+   },
+   "rule": {
+    "ratio_ru_to_all": 0.4755,
+    "passes": false
+   }
+  }
+ },
+ "R8_firth": {
+  "coef_share_ru": 1.7525,
+  "coef_sqi_e": -1.1958,
+  "lr_stat": 2.1057,
+  "p": 0.1468,
+  "coef_share_ru_alone": 2.2527,
+  "n": 20,
+  "note": "y = 1 для каналів з переліків; від'ємний коефіцієнт SQI-E — нижчий індекс у переліків"
+ },
+ "R9_identical_texts": {
+  "texts": 3,
+  "posts": 6,
+  "k1_diff": {
+   "mean": -0.0471,
+   "ci90": [
+    -0.0583,
+    -0.0358
+   ],
+   "mean_abs": 0.0471
+  },
+  "x4_diff": {
+   "mean": -0.0564,
+   "ci90": [
+    -0.0719,
+    -0.0409
+   ],
+   "mean_abs": 0.0564,
+   "passes": false
+  },
+  "x5_diff": {
+   "mean": -0.0513,
+   "ci90": [
+    -0.0623,
+    -0.0403
+   ],
+   "mean_abs": 0.0513,
+   "passes": false
+  },
+  "langs": {
+   "ru": 3
+  }
+ },
+ "R14_H1prime": {
+  "partial_spearman_exposure_vs_SQI": {
+   "1_raw": {
+    "rho": -0.7227,
+    "ci90": [
+     -0.8894,
+     -0.342
+    ]
+   },
+   "3_lang": {
+    "rho": -0.5857,
+    "ci90": [
+     -0.8526,
+     -0.0995
+    ]
+   },
+   "4_both": {
+    "rho": -0.4328,
+    "ci90": [
+     -0.7963,
+     0.1966
+    ]
+   },
+   "5_valid": {
+    "rho": -0.5637,
+    "ci90": [
+     -0.8441,
+     -0.0501
+    ]
+   }
+  },
+  "passes_raw": true,
+  "channels": 27
+ },
+ "R15_H2prime": {
+  "|3_lang|-|1_raw|": {
+   "diff": -0.137,
+   "ci90": [
+    -0.312,
+    0.0131
+   ]
+  },
+  "|4_both|-|1_raw|": {
+   "diff": -0.2899,
+   "ci90": [
+    -0.5386,
+    -0.0193
+   ]
+  },
+  "|5_valid|-|1_raw|": {
+   "diff": -0.159,
+   "ci90": [
+    -0.3555,
+    0.0054
+   ]
+  }
+ },
+ "R16_pool_robustness": {
+  "kendall_median": 0.9886,
+  "kendall_min": 0.9715,
+  "median_abs_shift": 0.14,
+  "max_abs_shift": 1.43,
+  "passes": true
+ },
+ "R18_logit_scale": {
+  "language_5_logit_minus_3": {
+   "diff": -0.0087,
+   "ci90": [
+    -0.0129,
+    -0.006
+   ]
+  },
+  "group_5_logit_minus_3": {
+   "diff": 0.0048,
+   "ci90": [
+    0.0006,
+    0.0098
+   ]
+  },
+  "kendall_5_logit_vs_5": 0.9772
+ },
+ "R17_event_grouping": {
+  "0.93": {
+   "pairs": 10318,
+   "cross_lang_pairs": 472,
+   "event": {
+    "same_event_cross_lang": 0.7839,
+    "same_event_same_lang": 0.8427,
+    "diff": -0.0588,
+    "ci90": [
+     -0.0874,
+     -0.0279
+    ]
+   },
+   "event3": {
+    "same_event_cross_lang": 0.8814,
+    "same_event_same_lang": 0.8573,
+    "diff": 0.0241,
+    "ci90": [
+     -0.0014,
+     0.0493
+    ]
+   }
+  },
+  "0.95": {
+   "pairs": 6329,
+   "cross_lang_pairs": 158,
+   "event": {
+    "same_event_cross_lang": 0.7911,
+    "same_event_same_lang": 0.8882,
+    "diff": -0.097,
+    "ci90": [
+     -0.1522,
+     -0.0427
+    ]
+   },
+   "event3": {
+    "same_event_cross_lang": 0.9241,
+    "same_event_same_lang": 0.9083,
+    "diff": 0.0158,
+    "ci90": [
+     -0.0203,
+     0.0489
+    ]
+   }
+  },
+  "passes_no_bias": true
+ },
+ "events_v3": {
+  "auc": {
+   "1_raw": 0.9286,
+   "3_lang": 0.9524,
+   "4_both": 0.9524,
+   "5_valid": 0.9524,
+   "2_event": 0.9167
+  },
+  "effects": {
+   "1_raw": {
+    "group": {
+     "coef": 0.2149,
+     "ci90": [
+      0.0978,
+      0.4498
+     ]
+    },
+    "language": {
+     "coef": 0.131,
+     "ci90": [
+      0.0888,
+      0.1993
+     ]
+    }
+   },
+   "3_lang": {
+    "group": {
+     "coef": 0.2564,
+     "ci90": [
+      0.1166,
+      0.5129
+     ]
+    },
+    "language": {
+     "coef": 0.0706,
+     "ci90": [
+      0.0311,
+      0.1509
+     ]
+    }
+   },
+   "4_both": {
+    "group": {
+     "coef": 0.2386,
+     "ci90": [
+      0.1018,
+      0.4899
+     ]
+    },
+    "language": {
+     "coef": 0.0597,
+     "ci90": [
+      0.02,
+      0.1395
+     ]
+    }
+   },
+   "5_valid": {
+    "group": {
+     "coef": 0.2522,
+     "ci90": [
+      0.1127,
+      0.5055
+     ]
+    },
+    "language": {
+     "coef": 0.0655,
+     "ci90": [
+      0.0256,
+      0.1477
+     ]
+    }
+   }
+  }
+ }
+}

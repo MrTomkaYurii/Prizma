@@ -41,7 +41,6 @@
 - {key: aug.test_uk_macro_f1, nd: 3, rep: reports/m1_translation/h4_full_eval.json, v: '0,435'}
 - {key: base.test_fpr_neutral.uk, mul: 100, nd: 1, rep: reports/m1_translation/h4_full_eval.json, suffix: ' %', v: '20,6 %'}
 - {key: base.test_fpr_neutral.ru, mul: 100, nd: 1, rep: reports/m1_translation/h4_full_eval.json, suffix: ' %', v: '45,0 %'}
-- {key: aug.test_fpr_neutral.ru, mul: 100, nd: 1, rep: reports/m1_translation/h4_full_eval.json, suffix: ' %', v: '30,6 %'}
 - {key: private_diff_aug_minus_base.mean, nd: 3, rep: reports/m1_translation/h4_full_eval.json, v: '−0,004'}
 - {key: telegram_uk_to_ru.mean_delta_k1, nd: 3, rep: reports/m1_translation/translation_v1/metrics.json, sign: true, v: '+0,096'}
 - {key: telegram_ru_to_uk.mean_delta_k1, nd: 3, rep: reports/m1_translation/translation_v1/metrics.json, v: '−0,070'}
@@ -58,7 +57,7 @@
 - {key: H5_language_effect_adjusted.coef, nd: 3, rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, v: '0,048'}
 - {key: H5_language_effect_raw.coef, nd: 3, rep: reports/m3_sqi_e/sqi_e_v2_lang_balanced/metrics.json, v: '0,131'}
 - {key: H5_language_effect_adjusted.coef, nd: 3, rep: reports/m3_sqi_e/sqi_e_v2_lang_balanced/metrics.json, v: '0,107'}
-- {key: kendall_rank_raw_vs_adjusted, nd: 3, rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, v: '0,926'}
+- {src: 'reports/m3_sqi_e/review_dec_corpus_v2/channels.csv: τ Кендалла 1_raw і 5_valid 0,829; 4_both і 5_valid 0,954', v: '0,829; 0,954'}
 - {src: 'h5_within_channel_gemma2_2b_lora_aug_v1_nllb.json: gap_language 0,0045 [−0,002; 0,0119]', v: '0,005 [−0,002; 0,012]'}
 - {src: 'h1_topic_v1/metrics.json: gemma2_2b_lora_v1_fold0.post_level_war_effect_on_k1', v: '−0,014 [−0,029; 0,000]'}
 - {key: cohen_kappa, nd: 2, rep: reports/m3_sqi_e/h1_topic_v1/metrics.json, v: '0,58'}
@@ -75,7 +74,6 @@
 - {key: base.ece_raw, nd: 3, rep: reports/m1_translation/h4_full_eval.json, v: '0,125'}
 - {key: base.test_ece_raw, nd: 3, rep: reports/m1_translation/h4_full_eval.json, v: '0,105'}
 - {key: base.test_ece_calibrated, nd: 3, rep: reports/m1_translation/h4_full_eval.json, v: '0,012'}
-- {key: aug.test_fpr_neutral.uk, mul: 100, nd: 1, rep: reports/m1_translation/h4_full_eval.json, suffix: ' %', v: '23,2 %'}
 - {key: minutes, nd: 1, rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, v: '162,9'}
 - {src: 'reports/m7_political/targets_xlmr_claude_aug_v2/metrics.json: minutes 40.0', v: 40 хв}
 - {key: model_at_threshold.recall, nd: 2, rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, v: '0,25'}
@@ -106,10 +104,10 @@
 - {key: H5_group_effect_raw.coef, nd: 3, rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, v: '0,256'}
 - {key: H5_language_effect_raw.coef, nd: 3, rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, v: '0,071'}
 - {key: H5_group_effect_raw.coef, nd: 3, rep: reports/m3_sqi_e/sqi_e_v2_lang_balanced/metrics.json, v: '0,215'}
-- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: медіани SQI_E за grp (imi_white / unlabeled / official_list)', v: '86,3 / 75,6 / 37,4'}
+- {src: 'reports/m3_sqi_e/review_dec_corpus_v2/channels.csv: медіани 5_valid за grp (imi_white / unlabeled / official_list)', v: '88,1 / 76,9 / 35,6'}
 - {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: пари imi_white × official_list із SQI_E(ІМІ) > SQI_E(переліки): 80 з 14·6 = 84', v: 80 з 84}
-- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: nabludatels, SQI_E 79,840', v: '79,8'}
-- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: textyorgua, SQI_E 31,700', v: '31,7'}
+- {src: 'reports/m3_sqi_e/review_dec_corpus_v2/channels.csv: nabludatels 79,25; openukraine 60,59 (5_valid)', v: '79,2'}
+- {src: 'reports/m3_sqi_e/review_dec_corpus_v2/channels.csv: textyorgua 5_valid 31,57', v: '31,6'}
 - {key: new.articles.neutral_fpr, mul: 100, nd: 1, rep: reports/m10_online_media/art_model_eval_v1/metrics.json, suffix: ' %', v: '3,3 %'}
 - {key: base.articles.micro_f1, nd: 3, rep: reports/m10_online_media/art_model_eval_v1/metrics.json, v: '0,164'}
 - {key: new.articles.pred_any_share, mul: 100, nd: 1, rep: reports/m10_online_media/art_model_eval_v1/metrics.json, suffix: ' %', v: '6,6 %'}
@@ -122,16 +120,16 @@
 - {key: by_actor_neg.A1.mean, nd: 3, rep: reports/m7_political/targets_lang_aug_v2/metrics.json, sign: true, v: '+0,002'}
 - {src: 'research/11_factcheck/README.md: «модель або правило» — 234 збіги (правило — 30), app_v12', v: '234'}
 - {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A2_auc_share_ru = 79/84 = 0,9405', v: '0,940'}
-- {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A4_language_effect_diff.4_both-1_raw', v: '−0,083 [−0,130; −0,028]'}
+- {src: 'reports/m3_sqi_e/review_dec_corpus_v2/metrics.json: effects_diff.5_valid-1_raw.language', v: '−0,068 [−0,114; −0,014]'}
 - {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A4_language_effect_diff.3_lang-1_raw', v: '−0,061 [−0,106; −0,005]'}
 - {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A4_language_effect_diff.4_both-3_lang', v: '−0,023 [−0,029; −0,019]'}
 - {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A4_group_effect_diff.4_both-3_lang', v: '−0,018 [−0,029; −0,012]'}
 - {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A1_auc_diff.4_both-1_raw', v: '+0,024 [−0,027; 0,095]'}
 - {key: A6_clip.m, nd: 3, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,194'}
-- {key: A6_prior.4_both.n0, nd: 2, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,87'}
+- {key: prior/n0, nd: 2, rep: reports/m3_sqi_e/review_dec_corpus_v2/prior_5_valid.json, v: '0,83'}
 - {key: A6_W.textyorgua, nd: 1, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '27,6'}
 - {key: A6_clip.share_clipped_low, mul: 100, nd: 1, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, suffix: ' %', v: '2,8 %'}
-- {key: A9_interval.median_ratio_block_to_beta, nd: 2, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,71'}
+- {key: ratio_block_to_beta_median, nd: 2, rep: reports/m3_sqi_e/review_dec_channels_v1/metrics.json, v: '0,74'}
 - {key: A8_share_posts_argmax_loaded_language, mul: 100, nd: 1, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, suffix: ' %', v: '65,2 %'}
 - {key: A8_aggregators.max_without_loaded_language.kendall_vs_max, nd: 3, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,801'}
 - {key: A7_monotone_base.kendall_vs_main, nd: 3, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,972'}
@@ -147,6 +145,45 @@
 - {src: 'reports/m7_political/relevance_calib_v1: 92 % з 400 випадкових постів політичні (research/07_political_layer/README.md)', v: 92 %}
 - {key: A3_leave_one_out.radiosvoboda.auc_1_raw, nd: 3, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,936'}
 - {key: A3_leave_one_out.radiosvoboda.auc_4_both, nd: 3, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: '0,949'}
-- {src: 'reports/m3_sqi_e/review_checks_v1/metrics.json: A6_prior.4_both: alpha / (alpha + beta) = 0,2484 / 0,8722', v: '0,285'}
+- {key: prior/m, nd: 3, rep: reports/m3_sqi_e/review_dec_corpus_v2/prior_5_valid.json, v: '0,278'}
 - {key: A13_variance_share.posts, nd: 0, rep: reports/m3_sqi_e/review_checks_v1/metrics.json, v: 43 816}
 - {src: 'research/02_spans/README.md: spans_language_test, природні пари, частка підсвічених символів ru / uk', v: '6,3 % / 3,0 %'}
+# --- C6: перевірки за рецензією (грудень 2026), reports/m1_translation/review_dec_analysis_v1 і reports/m3_sqi_e/review_dec_corpus_v2
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R6_calibration_by_language/base/platt/ru, nd: 3, v: '0,014'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R6_calibration_by_language/base/raw/ru, nd: 3, v: '0,137'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R6_calibration_by_language/aug/platt/ru, nd: 3, v: '0,028'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: decision_ensemble_vs_gemma/oof/diff, nd: 3, v: '0,020'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R3_shift_constancy/base/slope, nd: 3, v: '−0,108'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R4_class_prior/base/spearman, nd: 2, v: '0,88'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R11_fpr_same_texts/base/same_text_gap, nd: 1, mul: 100, v: '18,4'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R11_fpr_same_texts/aug/same_text_gap, nd: 1, mul: 100, v: '0,8'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R11_fpr_same_texts/A/same_text_gap, nd: 1, mul: 100, v: '8,4'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R11_fpr_same_texts/B/same_text_gap, nd: 1, mul: 100, v: '10,8'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R10_back_translation/base/ru_to_uk/language_k1, nd: 3, v: '−0,045'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R10_back_translation/base/uk_to_ru/language_k1, nd: 3, sign: true, v: '+0,094'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R5_baselines/A/fpr_gap_unlp, nd: 1, mul: 100, v: '13,2'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R5_baselines/B/fpr_gap_unlp, nd: 1, mul: 100, v: '17,5'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R5_baselines/A/natural_pairs_ru_minus_uk, nd: 3, sign: true, v: '+0,036'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R5_baselines/B/natural_pairs_ru_minus_uk, nd: 3, sign: true, v: '+0,076'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R5_baselines/B/fpr_uk, nd: 1, mul: 100, v: '27,6'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: H4_extra/fold_model_diff_sd, nd: 3, v: '0,023'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: H4_extra/fold_model_sd/aug, nd: 3, v: '0,017'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R12_symmetric_translation_sample/aug/auc_orig, nd: 3, v: '0,964'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R12_symmetric_translation_sample/base/auc_translated, nd: 3, v: '0,869'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R12_symmetric_translation_sample/aug/drop, nd: 3, v: '0,036'}
+- {rep: reports/m1_translation/review_dec_analysis_v1/metrics.json, key: R13_H5prime/aug/gap_language, nd: 3, v: '0,008'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: effects/5_valid/language/coef, nd: 3, v: '0,063'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: effects/5_valid/group/coef, nd: 3, v: '0,256'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: effects_diff/5_valid-1_raw/language/diff, nd: 3, v: '−0,068'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R1_decomposition/same/language/diff, nd: 3, v: '−0,019'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R1_decomposition/same/group/diff, nd: 3, v: '−0,014'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R2_only_posts_with_base/language_4_minus_3/diff, nd: 3, v: '−0,033'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R7_within_language/k1_a/ru/diff, nd: 3, v: '0,288'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R8_firth/coef_sqi_e, nd: 2, v: '−1,20'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R9_near_duplicates/x5_added_by_correction/mean, nd: 3, sign: true, v: '+0,004'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R16_pool_robustness/kendall_median, nd: 3, v: '0,989'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R14_H1prime/partial_spearman_exposure_vs_SQI/1_raw/rho, nd: 2, v: '−0,72'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R14b_exposure_bilingual_events/1_raw/rho, nd: 2, v: '−0,31'}
+- {rep: reports/m3_sqi_e/review_dec_corpus_v2/metrics.json, key: R17_event_grouping/0.93/event/same_event_cross_lang, nd: 1, mul: 100, suffix: ' %', v: '78,4 %'}
+- {rep: reports/m3_sqi_e/h6_selectivity_v3_events_v3/metrics.json, key: auc_omission, nd: 3, v: '0,905'}
+- {rep: reports/m3_sqi_e/h6_selectivity_v3_events_v3/metrics.json, key: auc_omission_lang, nd: 3, v: '0,607'}

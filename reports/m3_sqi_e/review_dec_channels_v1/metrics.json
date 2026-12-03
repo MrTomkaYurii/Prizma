@@ -1,0 +1,17 @@
+{
+ "run": "review_dec_channels_v1",
+ "signal": "5_valid (SQI-E, поправка лише на двомовних подіях)",
+ "prior": {
+  "alpha": 0.2307,
+  "beta": 0.6003,
+  "m": 0.2776,
+  "n0": 0.8309,
+  "within_var": 0.042
+ },
+ "median_by_group": {
+  "imi_white": 88.1,
+  "official_list": 35.6,
+  "unlabeled": 76.9
+ },
+ "ratio_block_to_beta_median": 0.74
+}

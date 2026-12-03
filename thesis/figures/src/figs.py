@@ -465,22 +465,25 @@ def v2_post_path():
 
 
 def index_effects():
-    """3.6 Ефекти групи й мови в чотирьох варіантах індексу
-    (src: reports/m3_sqi_e/sqi_e_v2_lang_balanced, sqi_e_v3_aug)."""
+    """3.6 Ефекти групи й мови у варіантах індексу (src: reports/m3_sqi_e/sqi_e_v2_lang_balanced, sqi_e_v3_aug;
+    варіант 5 — reports/m3_sqi_e/review_dec_corpus_v2, effects.5_valid з 90 % інтервалом)."""
     base = J("m3_sqi_e/sqi_e_v2_lang_balanced/metrics.json")
     aug = J("m3_sqi_e/sqi_e_v3_aug/metrics.json")
+    v5 = J("m3_sqi_e/review_dec_corpus_v2/metrics.json")["effects"]["5_valid"]
+    new = {f"H5_{e}_effect_v5": {"coef": v5[e]["coef"], "lo": v5[e]["ci90"][0], "hi": v5[e]["ci90"][1]} for e in ("group", "language")}
     conf = [("1. без поправок (SQI)", base, "raw"), ("2. лише поправка на подію", base, "adjusted"),
-            ("3. лише корекція мови", aug, "raw"), ("4. обидві поправки (SQI-E)", aug, "adjusted")]
-    fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 5.6 * CM), sharey=True)
+            ("3. лише корекція мови", aug, "raw"), ("4. обидві, база на всіх подіях", aug, "adjusted"),
+            ("5. SQI-E (2.13)", new, "v5")]
+    fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 6.6 * CM), sharey=True)
     for ax, eff, title in [(axes[0], "group", "а) ефект групи (переліки − ІМІ)"),
                            (axes[1], "language", "б) ефект мови (ru − uk)")]:
         for y, (lab, d, k) in enumerate(conf):
             e = d[f"H5_{eff}_effect_{k}"]
             ax.errorbar(e["coef"], y, xerr=[[e["coef"] - e["lo"]], [e["hi"] - e["coef"]]], fmt="o", ms=4.5,
-                        mfc=ACC if y == 3 else "white", mec=INK, ecolor=INK, elinewidth=0.7, capsize=2.5, capthick=0.7)
+                        mfc=ACC if y == 4 else "white", mec=INK, ecolor=INK, elinewidth=0.7, capsize=2.5, capthick=0.7)
             ax.text(e["hi"] + 0.008, y, comma(e["coef"]), va="center", fontsize=10)
         ax.axvline(0, color=INK, lw=0.6)
-        ax.text(0.5, -0.27, title, transform=ax.transAxes, ha="center", fontsize=11, style="italic")
+        ax.text(0.5, -0.23, title, transform=ax.transAxes, ha="center", fontsize=11, style="italic")
         fmt_comma(ax, "x")
         axes_style(ax)
     axes[0].set_yticks(range(len(conf)), [c[0] for c in conf])
@@ -501,13 +504,13 @@ def v2_charts():
 ALL["v2_charts"] = v2_charts
 def channels_wide():
     """3.6 SQI-E каналів: ширший з двох 90 % інтервалів — узгоджений бета-інтервал і блоковий бутстреп за днями
-    (src: reports/m3_sqi_e/review_checks_v1/channels.csv)."""
-    d = pd.read_csv(REP / "m3_sqi_e/review_checks_v1/channels.csv", encoding="utf-8-sig").rename(columns={"Unnamed: 0": "channel"})
-    d = d.sort_values("4_both")
+    (src: reports/m3_sqi_e/review_dec_channels_v1/channels.csv — форма (2.13), поправка лише на двомовних подіях)."""
+    d = pd.read_csv(REP / "m3_sqi_e/review_dec_channels_v1/channels.csv", encoding="utf-8-sig")
+    d = d.sort_values("5_valid")
     lo, hi = d[["ci_lo", "block_lo"]].min(axis=1), d[["ci_hi", "block_hi"]].max(axis=1)
     fig, ax = plt.subplots(figsize=(16.5 * CM, 12.5 * CM))
     MK = {"imi_white": "o", "official_list": "s", "unlabeled": "D"}
-    for y, (v, a_, b_, g) in enumerate(zip(d["4_both"], lo, hi, d["grp"])):
+    for y, (v, a_, b_, g) in enumerate(zip(d["5_valid"], lo, hi, d["grp"])):
         ax.errorbar(v, y, xerr=[[v - a_], [b_ - v]], fmt=MK[g], ms=4.2, mfc=GROUP[g], mec=INK, mew=0.5, ecolor=INK,
                     elinewidth=0.6, capsize=1.8, capthick=0.6)
     ax.set_yticks(range(len(d)), d["channel"], fontsize=9.5)

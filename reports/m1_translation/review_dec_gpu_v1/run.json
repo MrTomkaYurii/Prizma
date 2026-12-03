@@ -1,0 +1,31 @@
+{
+ "run": "review_dec_gpu_v1",
+ "mt": "nllb-200-distilled-600M",
+ "models": {
+  "base": "gemma2_2b_lora_v1",
+  "aug": "gemma2_2b_lora_aug_v1"
+ },
+ "fold": 0,
+ "sizes": {
+  "tv1_orig": 1200,
+  "tv1_tr": 1200,
+  "tv1_back": 1200,
+  "m2m_orig": 1200,
+  "m2m_tr": 1200,
+  "nat_ru": 1038,
+  "nat_uk": 1038,
+  "neutral_orig": 1726,
+  "neutral_tr": 1726,
+  "sample_orig": 3856,
+  "sample_uk": 3856,
+  "h5_orig": 1965,
+  "h5_tr": 1965
+ },
+ "h5_channels": [
+  "insiderUKR",
+  "openukraine",
+  "uniannet",
+  "vanek_nikolaev",
+  "znua_live"
+ ]
+}
