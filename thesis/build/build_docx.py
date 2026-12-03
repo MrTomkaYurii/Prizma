@@ -63,6 +63,12 @@ PROFILES = {
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v2", krm=True),
+    # скорочена версія до норми МВ (план thesis/notes/08_plan_skorochennya.md): текст у thesis/text_short/
+    "short": dict(text=THESIS / "text_short", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
+                  margins=(30, 10, 10, 10),
+                  parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
+                  bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка_скорочена", krm=True, sample=True,
+                  dyplom="1_Записка_скорочена.docx"),
     "v3": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
@@ -498,10 +504,10 @@ def krm_prepend_title(out):
     ppr = last.find(qn("w:pPr"))
     if ppr is None:
         ppr = OxmlElement("w:pPr"); last.insert(0, ppr)
-    old = ppr.find(qn("w:sectPr"))
-    if old is not None:
-        ppr.remove(old)
-    ppr.append(s)
+    # якщо останній абзац бланка вже закриває розділ (зворот завдання з дзеркальними полями 10/30), його
+    # властивості зберігаються; інакше розділ закривається властивостями тіла бланка
+    if ppr.find(qn("w:sectPr")) is None:
+        ppr.append(s)
     n_th = len(th.sections)
     c = Composer(th)
     c.insert(0, tt)
@@ -679,6 +685,7 @@ def main():
     ap.add_argument("--out", help="шлях до .docx")
     ap.add_argument("--v1", action="store_true", help="4-роздільна база монографії (_archive/monograph/v1_base/text)")
     ap.add_argument("--v2", action="store_true", help="архівна записка v2 (_archive/thesis_v2/text)")
+    ap.add_argument("--short", action="store_true", help="скорочена версія (thesis/text_short)")
     ap.add_argument("--v3", action="store_true", help="актуальна записка v3 за МВ ТНТУ (thesis/text, за замовчуванням)")
     a = ap.parse_args()
     if a.v1:
@@ -687,6 +694,8 @@ def main():
         use_profile("v2")
     if a.v3:
         use_profile("v3")
+    if a.short:
+        use_profile("short")
     v2 = bool(P.get("krm"))
 
     sources = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))
@@ -747,8 +756,8 @@ def main():
         top = THESIS.parent / "ДИПЛОМ"
         if top.is_dir():
             try:
-                (top / "1_Записка.docx").write_bytes(out.read_bytes())
-                print("  + копія: ДИПЛОМ/1_Записка.docx")
+                (top / P.get("dyplom", "1_Записка.docx")).write_bytes(out.read_bytes())
+                print("  + копія: ДИПЛОМ/" + P.get("dyplom", "1_Записка.docx"))
             except PermissionError:
                 print("  ! ДИПЛОМ/1_Записка.docx відкрито у Word — копію не оновлено")
     n = len(order) if used is None else len(used)

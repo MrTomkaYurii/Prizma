@@ -2,7 +2,7 @@
 Анотація
 :::
 
-Гібридний нейромережевий метод оцінювання надійності новинних джерел за ознаками маніпулятивного впливу з корекцією подієвого та мовного зміщення // Кваліфікаційна робота освітнього ступеня «Магістр» // Томка Юрій Ярославович // Тернопільський національний технічний університет імені Івана Пулюя, факультет комп'ютерно-інформаційних систем і програмної інженерії, кафедра комп'ютерних наук, група СНмд-61 // Тернопіль, 2026 // С. 91, рис. – 34, табл. – 38, кресл. – 31, додат. – 5, бібліогр. – 74.
+Гібридний нейромережевий метод оцінювання надійності новинних джерел за ознаками маніпулятивного впливу з корекцією подієвого та мовного зміщення // Кваліфікаційна робота освітнього ступеня «Магістр» // Томка Юрій Ярославович // Тернопільський національний технічний університет імені Івана Пулюя, факультет комп'ютерно-інформаційних систем і програмної інженерії, кафедра комп'ютерних наук, група СНмд-61 // Тернопіль, 2026 // С. 91, рис. – 34, табл. – 40, кресл. – 31, додат. – 5, бібліогр. – 74.
 
 Ключові слова: маніпулятивні техніки, надійність джерел, мовне зміщення, нейромережевий конвеєр, Telegram, донавчання на перекладах, емпірико-баєсова агрегація, SQI-E.
 
@@ -14,7 +14,7 @@
 Annotation
 :::
 
-Hybrid Neural Network Method for Assessing the Reliability of News Sources by Signs of Manipulative Influence with Correction of Event and Language Bias // Qualification thesis for the Master's degree // Yurii Tomka // Ternopil Ivan Puluj National Technical University, Faculty of Computer Information Systems and Software Engineering, Department of Computer Science, group SNmd-61 // Ternopil, 2026 // P. 91, fig. – 34, tables – 38, posters – 31, annexes – 5, ref. – 74.
+Hybrid Neural Network Method for Assessing the Reliability of News Sources by Signs of Manipulative Influence with Correction of Event and Language Bias // Qualification thesis for the Master's degree // Yurii Tomka // Ternopil Ivan Puluj National Technical University, Faculty of Computer Information Systems and Software Engineering, Department of Computer Science, group SNmd-61 // Ternopil, 2026 // P. 91, fig. – 34, tables – 40, posters – 31, annexes – 5, ref. – 74.
 
 Key words: manipulation techniques, source reliability, language bias, neural network pipeline, Telegram, translation augmentation, empirical Bayes aggregation, SQI-E.
 

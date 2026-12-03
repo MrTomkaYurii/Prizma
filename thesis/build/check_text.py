@@ -159,6 +159,9 @@ def main():
     if "--v2" in sys.argv:
         sys.argv.remove("--v2")
         bd.use_profile("v2")
+    if "--short" in sys.argv:
+        sys.argv.remove("--short")
+        bd.use_profile("short")
     if "--v3" in sys.argv:
         sys.argv.remove("--v3")
         bd.use_profile("v3")

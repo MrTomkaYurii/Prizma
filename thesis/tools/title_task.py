@@ -15,6 +15,8 @@ a = ap.parse_args()
 meta = yaml.safe_load((ROOT / "thesis/meta.yaml").read_text(encoding="utf-8"))
 slides_md = (ROOT / "thesis/presentation/slides_list.md").read_text(encoding="utf-8").splitlines()
 SLIDES_TEXT = next((l.strip().replace("—", "–") for l in slides_md if l.strip().startswith("1 Титульний")), "")
+# стислий перелік (групами слайдів), щоб завдання вмістилося на одному аркуші з двох боків
+SLIDES_TEXT = meta.get("slides_task") or SLIDES_TEXT
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 d = docx.Document(a.template)
@@ -49,11 +51,21 @@ def put(p, text, yellow=False):
 topic = meta.get("topic") or ""
 TOPIC = topic or "[[тема за наказом: meta.yaml]]"
 st, sv = meta["student"], meta["supervisor"]
-short_names = [st["short"], sv["short"], meta["normcontrol"], meta.get("reviewer") or "________________", st["short"], sv["short"]]
-short_yellow = [False, False, "/" in meta["normcontrol"], not meta.get("reviewer"), False, False]
+short_names = [st["short"], sv["short"], meta.get("normcontrol") or "________________", meta.get("reviewer") or "________________", st["short"], sv["short"]]
+short_yellow = [False, False, not meta.get("normcontrol"), not meta.get("reviewer"), False, False]  # невідоме — жовтим пропуском
 k_short = 0
 done_topic_title = done_topic_task = False
 mode = None
+
+def drop(p):
+    """Прибирає зайвий рядок-заготовку бланка (якщо в комірці є інші абзаци), інакше лише очищає."""
+    par = p._p.getparent()
+    if par is not None and len(par.findall(W + "p")) > 1:
+        par.remove(p._p)
+    else:
+        put(p, "", yellow=False)
+
+
 for p in paras:
     t = p.text.strip()
     if t.startswith("1. Тема роботи"):
@@ -88,17 +100,18 @@ for p in paras:
                "програмна система. 4 Охорона праці та безпека в надзвичайних ситуаціях. Висновки. Додатки.", yellow=False)
         mode = "content"
     elif mode == "content" and (t in ("....", "...", "3 ...") or t.startswith("4 Охорона")):
-        put(p, "", yellow=False)
+        drop(p)
     elif t.startswith("1 Титульна сторінка"):
         put(p, SLIDES_TEXT, yellow=False); mode = "slides"
     elif mode == "slides" and (t.startswith("4 Актуальність") or t.startswith("7 ...") or t == "..." or t.startswith("... 16")):
-        put(p, "", yellow=False)
+        drop(p)
     elif t.startswith("Сенчишин"):
         put(p, "Гурик О.Я., доцент каф. МТ", yellow=False)
-    elif t.startswith("Теслюк"):
-        put(p, t, yellow=False)
+    elif t.startswith("Теслюк"):  # у наказі двоє консультантів з БНС — до уточнення пропуск
+        bns = ((meta.get("consultants") or {}).get("bns") or {}).get("name")
+        put(p, bns or "________________", yellow=not bns)
     elif t == "25.05.2026":
-        put(p, "__.12.2026", yellow=True)
+        put(p, meta.get("defense") or "__.12.2026", yellow=not meta.get("defense"))
 
 # Fill item 2 deadline in Table 4
 for tbl in d.tables:
@@ -114,7 +127,7 @@ for p in paras:
         if old in t:
             put(p, t.split(old)[0] + new, yellow=False)
     if p.text.strip() in ("...", "...»", "....", "... ...", "…"):
-        put(p, "", yellow=False)
+        drop(p)
 
 for p in paras:
     if p.text.strip() == "Виконано":

@@ -1,0 +1,42 @@
+# Числа розділу 2 v3 — звірка зі звітами (записи v2, що лишилися в тексті, і нові)
+- {src: 'kyslyi2025, розд. 4.2', v: 3 822}
+- {src: 'kyslyi2025, розд. 4.2', v: 3 824}
+- {src: 'kyslyi2025, розд. 4.2', v: 1 911}
+- {src: 'jose2025, анотація', v: '0,67'}
+- {src: 'src/prizma/events.py: EventParams.threshold', v: '0,92'}
+- {src: 'src/prizma/events.py: коментар до threshold', v: '72,8'}
+- {src: research/core/C2_sqi_e/README.md (двомовні багатоджерельні події events_v2), v: 25 %}
+- {src: 'kyslyi2025, табл. 1: 3274/5292', v: '0,619'}
+- {src: 'kyslyi2025, табл. 1: 3222/4265', v: '0,755'}
+- {src: 'ln((3222/1043)/(3274/2018)) = 0,644', v: '0,64'}
+- {src: '(3222/1043)/(3274/2018) = 1,904', v: '1,9'}
+- {src: 'research/03_collection/README.md, research/05_images/README.md', v: 51 897}
+- {key: posts, nd: 0, rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, v: 76 008}
+- {key: articles, nd: 0, rep: reports/m10_online_media/articles_scores_art_v1/summary.json, v: 84 456}
+- {key: total_saved, nd: 0, rep: reports/m11_factcheck/factcheck_archive_v1/collect_stats.json, v: 13 251}
+- {key: total_alt, nd: 0, rep: reports/m11_factcheck/factcheck_archive_v1/collect_stats.json, v: 8 887}
+- {key: n_pairs, nd: 0, rep: reports/m11_factcheck/claim_xenc_v1/metrics.json, v: 1 661}
+- {key: pairs.author~claude.relevant.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '0,91'}
+- {key: pairs.author~claude.target_tone_all_actors.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '0,72'}
+- {key: pairs.author~claude.any_narrative.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '0,78'}
+- {key: pairs.author~qwen3.relevant.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '0,38'}
+- {key: pairs.author~qwen3.target_tone_all_actors.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '0,55'}
+- {key: pairs.author~qwen3.any_narrative.alpha, nd: 2, rep: reports/m7_political/agreement_v3/metrics.json, v: '−0,62'}
+- {src: 'research/07_political_layer/README.md (v2, дорозмітка Claude)', v: 1 136}
+- {src: 'thesis/text/ch3/01_3_4_3_5.md, табл. 3.8 (записка v1): 1 661 пара, 92 збіги', v: 92 збіги}
+- {src: 'gemma2 (Gemma 2 report, 2B: 2,6 млрд параметрів) — модель google/gemma-2-2b у research/01_techniques', v: '2,6 млрд'}
+- {src: conneau2020 (XLM-R Large 550M) — xlm-roberta-large, v: 550 млн}
+- {src: wang2024e5 (multilingual-e5-base 278M) — intfloat/multilingual-e5-base у src/prizma, v: 278 млн}
+- {key: m1.k1, nd: 3, rep: reports/example_post/example_post_v1/metrics.json, v: '0,848'}
+- {key: m3.others_by_lang.ru.mean_k1, nd: 3, rep: reports/example_post/example_post_v1/metrics.json, v: '0,261'}
+- {key: m3.others_by_lang.uk.mean_k1, nd: 3, rep: reports/example_post/example_post_v1/metrics.json, v: '0,085'}
+- {key: m3.mu_bal, nd: 3, rep: reports/example_post/example_post_v1/metrics.json, v: '0,173'}
+- {key: m3.r, nd: 3, rep: reports/example_post/example_post_v1/metrics.json, sign: true, v: '+0,673'}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: сума posts, grp = imi_white (14 каналів)', v: 44 113}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: сума posts, grp = official_list (6 каналів)', v: 7 244}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: сума posts, grp = unlabeled (7 каналів)', v: 24 651}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: Σ posts·share_ru / Σ posts, official_list = 0,970', v: '97,0 %'}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: те саме, imi_white = 0,099', v: '9,9 %'}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: те саме, unlabeled = 0,348', v: '34,8 %'}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: те саме, усі канали = 0,263', v: '26,3 %'}
+- {src: 'reports/m3_sqi_e/sqi_e_v3_aug/sources.csv: max posts (nvua_official)', v: 6 627}

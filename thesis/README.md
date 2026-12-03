@@ -32,3 +32,11 @@ C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_dopovid_docx.py  # 
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_deck.py          # перегенерувати слайди
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/export_pptx.py         # експорт у Презентація.pptx (+ копія в ДИПЛОМ/2_Презентація.pptx)
 ```
+
+### Скорочена версія записки (до норми МВ)
+Текст – `text_short/` (копія `text/` з перенесенням другорядного в додатки Ж–К, план – `notes/08_plan_skorochennya.md`).
+```powershell
+C:\prizma\.venv\Scripts\python.exe thesis/build/check_text.py --short
+C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all --short     # thesis/docx/Записка_скорочена.docx (+ ДИПЛОМ/1_Записка_скорочена.docx)
+C:\prizma\.venv\Scripts\python.exe thesis/build/content_snapshot.py           # звірка повної й скороченої: нічого не загублено
+```
