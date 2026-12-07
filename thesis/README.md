@@ -28,9 +28,9 @@ C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all       # зіб
 
 ### Доповідь та презентація
 ```powershell
-C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_dopovid_docx.py  # зібрати Доповідь.docx (+ копія в ДИПЛОМ/2_Доповідь.docx)
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_dopovid_docx.py  # зібрати Доповідь.docx (+ копія в ДИПЛОМ/4_Доповідь.docx)
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_deck.py          # перегенерувати слайди
-C:\prizma\.venv\Scripts\python.exe thesis/presentation/export_pptx.py         # експорт у Презентація.pptx (+ копія в ДИПЛОМ/2_Презентація.pptx)
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/export_pptx.py         # експорт у Презентація.pptx (+ копія в ДИПЛОМ/3_Презентація.pptx)
 ```
 
 ### Скорочена версія записки (до норми МВ)

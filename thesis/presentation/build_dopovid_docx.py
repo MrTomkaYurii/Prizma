@@ -1,5 +1,5 @@
 """Збирає текст доповіді до захисту з DOPOVID.md у зручний Word-документ (.docx):
-thesis/docx/Доповідь.docx та ДИПЛОМ/2_Доповідь.docx.
+thesis/docx/Доповідь.docx та ДИПЛОМ/4_Доповідь.docx.
 """
 import re
 from pathlib import Path
@@ -94,15 +94,15 @@ def build():
     doc.save(OUT)
     print("OK:", OUT)
     if DYPLOM.is_dir():
-        dst = DYPLOM / "2_Доповідь.docx"
+        dst = DYPLOM / "4_Доповідь.docx"
         try:
             dst.write_bytes(OUT.read_bytes())
-            old_md = DYPLOM / "2_Доповідь.md"
+            old_md = DYPLOM / "4_Доповідь.md"
             if old_md.exists():
                 old_md.unlink()
-            print("  + копія: ДИПЛОМ/2_Доповідь.docx")
+            print("  + копія: ДИПЛОМ/4_Доповідь.docx")
         except PermissionError:
-            print("  ! ДИПЛОМ/2_Доповідь.docx відкрито у Word — копію не оновлено")
+            print("  ! ДИПЛОМ/4_Доповідь.docx відкрито у Word — копію не оновлено")
 
 
 if __name__ == "__main__":

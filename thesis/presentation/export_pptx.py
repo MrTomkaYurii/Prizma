@@ -239,12 +239,12 @@ def build():
     top = HERE.parents[1] / "ДИПЛОМ"
     if top.is_dir() and len(sys.argv) == 1:
         try:
-            (top / "2_Презентація.pptx").write_bytes(PPTX.read_bytes())
+            (top / "3_Презентація.pptx").write_bytes(PPTX.read_bytes())
             if (HERE.parent / "docx" / "Доповідь.docx").exists():
-                (top / "2_Доповідь.docx").write_bytes((HERE.parent / "docx" / "Доповідь.docx").read_bytes())
-            print("  + копія: ДИПЛОМ/2_Презентація.pptx та 2_Доповідь.docx")
+                (top / "4_Доповідь.docx").write_bytes((HERE.parent / "docx" / "Доповідь.docx").read_bytes())
+            print("  + копія: ДИПЛОМ/3_Презентація.pptx та 4_Доповідь.docx")
         except PermissionError:
-            print("  ! ДИПЛОМ/2_Презентація.pptx відкрито — копію не оновлено")
+            print("  ! ДИПЛОМ/3_Презентація.pptx відкрито — копію не оновлено")
 
 
 def rect_arrow(slide, it):
