@@ -81,7 +81,10 @@ def compute_hashes(con) -> int:
 
     rows = con.execute("SELECT channel, msg_id, path FROM images WHERE path IS NOT NULL AND pdq IS NULL").fetchall()
     for ch, mid, rel in rows:
-        im = Image.open(store.TG_DIR / rel).convert("RGB")
+        try:
+            im = Image.open(store.TG_DIR / rel).convert("RGB")
+        except OSError:  # порожній або обірваний файл (перерваний збір) не повинен зупиняти конвеєр
+            continue
         vec, q = pdqhash.compute(np.asarray(im))
         bits = "".join(str(int(b)) for b in vec)
         pdq = f"{int(bits, 2):064x}"

@@ -74,7 +74,7 @@ def get_translator():
     return STATE["translator"]
 
 
-def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 1800, mt_stream: str | None = None) -> FastAPI:
+def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 1800, mt_stream: str | None = None, max_age_h: int = 48) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # другий LoRA-адаптер (техніки в статтях) — лише коли увімкнено цикл сайтів
@@ -101,7 +101,7 @@ def create_app(collect: bool, interval: int, poll: int = 60, web_every: int = 18
             from prizma.service.web_live import WebLivePipeline
             web = WebLivePipeline(models, app_db, topics, every=web_every, mt=mt, log=log)  # режим потоку — mt.mode (пульт)
             STATE["web"] = web
-        live = LivePipeline(models, app_db, interval=interval, collect=collect, topics=topics, poll=poll, web=web, mt=mt, log=log)
+        live = LivePipeline(models, app_db, interval=interval, collect=collect, max_age_h=max_age_h, topics=topics, poll=poll, web=web, mt=mt, log=log)
         STATE["live"] = live
         if not collect:
             control.values["collect"] = False
@@ -292,9 +292,10 @@ def main():
     ap.add_argument("--web-every", type=int, default=1800, help="цикл сайтів і фактчекерів, с (30–60 хв); 0 — вимкнено")
     ap.add_argument("--mt-stream", choices=["full", "titles", "off"], default=None,
                     help="переклад англійською в потоці (типово PRIZMA_MT_STREAM або full)")
+    ap.add_argument("--max-age-h", type=int, default=48, help="оцінювати пости не старші за N год (дооцінювання після простою)")
     a = ap.parse_args()
     import uvicorn
-    uvicorn.run(create_app(not a.no_collect, a.interval, a.poll, a.web_every, a.mt_stream), host="127.0.0.1", port=a.port)
+    uvicorn.run(create_app(not a.no_collect, a.interval, a.poll, a.web_every, a.mt_stream, a.max_age_h), host="127.0.0.1", port=a.port)
 
 
 if __name__ == "__main__":

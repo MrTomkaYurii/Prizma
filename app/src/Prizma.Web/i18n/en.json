@@ -1513,5 +1513,16 @@
  "● канал · ■ сайт": "● channel · ■ website",
  "● канал · ■ сайт · обвідка — частіше першим, ніж випадково (lift ≥ 1,2)": "● channel · ■ website · outline — first more often than by chance (lift ≥ 1.2)",
  "⚠ Можливо, поширювало": "⚠ May have spread",
- "✓ позначено · скасувати": "✓ flagged · undo"
+ "✓ позначено · скасувати": "✓ flagged · undo",
+  "Індекс SQI-L з корекцією мови та асиметрія k₃": "Language-adjusted index SQI-L and asymmetry k₃",
+  "рахується за оцінками моделі технік, донавченої на перекладах, щоб мова постів менше впливала на рейтинг. Поправку на подію перевірено й не включено. Коефіцієнт": "is computed from the scores of the technique model fine-tuned on translations, so that post language affects the rating less. The event adjustment was tested and not included. The coefficient",
+  "Індекс якості джерела SQI-L": "Source quality index SQI-L",
+  "— частка маніпулятивних ознак у постах за моделлю з корекцією мови, зі згладжуванням і довірчим інтервалом. Канали з білого списку ІМІ та з переліків СБУ / РНБО він розрізняє з AUC 0,95.": "— the share of manipulative signs in posts according to the language-corrected model, with smoothing and a confidence interval. It separates IMI white-list channels from SBU / NSDC list channels with AUC 0.95.",
+  "SQI-L (з корекцією мови), асиметрія k3, частка рос. мови, роль у каскадах.": "SQI-L (language-adjusted), asymmetry k3, share of Russian-language posts, role in cascades.",
+  "Надійність з корекцією мови (SQI-L)": "Language-adjusted reliability (SQI-L)",
+  "Та сама надійність за моделлю, яка менше залежить від мови: без корекції вона трохи суворіша до російськомовних текстів.": "The same reliability from a model that depends less on language: without the correction it is somewhat stricter with Russian-language texts.",
+  "що корекція «вибілює» джерело — вона лише послаблює вплив мови.": "that the correction whitewashes a source — it only weakens the effect of language.",
+  "Модель технік донавчена на парах перекладів; поправку на подію перевірено й не включено.": "The technique model is fine-tuned on translation pairs; the event adjustment was tested and not included.",
+  "Модель технік для статей (Gemma 2-2B + LoRA, донавчена на 1 000 абзаців); агрегація та сама, що й для каналів.": "Technique model for articles (Gemma 2-2B + LoRA, fine-tuned on 1,000 paragraphs); the aggregation is the same as for channels.",
+  "ніж у білому списку ІМІ (AUC 0,89), але до індексу надійності SQI-L k3 нічого не додає — тому показується як профіль, а не як оцінка.": "than in the IMI white list (AUC 0.89), but adds nothing to the SQI-L reliability index — so it is shown as a profile, not as a score."
 }

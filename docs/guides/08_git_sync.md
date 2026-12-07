@@ -36,10 +36,7 @@ GitHub Desktop покаже повідомлення про конфлікт. Н
 
 ## Збирання текстів диплома (.docx)
 
-Текст записки пишеться в Markdown (`thesis/text/`), документ збирає Pandoc (див. [`thesis/README.md`](../../thesis/README.md)):
-
-```powershell
-C:\prizma\.venv\Scripts\python.exe thesis/build/check_text.py
-C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all
-```
-Результат — `thesis/docx/Записка.docx`. Правки вносити в Markdown: ручні правки в .docx зникнуть при перезбиранні.
+З 04.12.2026 записку веде автор у Word (`ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`); усі Word-файли лежать лише в `ДИПЛОМ/`
+(поза git). Версії для друку, репозиторію й антиплагіату збирає `thesis/build/word_versions/make_versions.py`, команди —
+у [`thesis/README.md`](../../thesis/README.md). Markdown-джерела v3 — в `_archive/thesis_v3_md_2026-12/` і в git (мітка
+`thesis-v3-2026-12-03`).

@@ -9,7 +9,8 @@
   2. fix_text.py     — перелік джерел («N.», власні публікації, порядок за першою згадкою), «де …» одним абзацом,
                        дрібні правки за зразком кафедри (ідемпотентно);
   3. figswap.py gray — рисунки для чорно-білого друку;
-  4. tables_split.py — таблиці без порожніх місць, «Продовження таблиці …» (за макетом PDF);
+  4. floats.py       — текст заповнює порожнє місце над рисунком чи таблицею, що переїхали на нову сторінку;
+     tables_split.py —таблиці без порожніх місць, «Продовження таблиці …» (за макетом PDF);
   5. figswap.py color — електронна версія з тим самим макетом;
   6. PDF (LibreOffice) → counts.py (обсяг в анотаціях і вступі) → tocfix.py (сторінки змісту) → PDF;
   7. робочий файл автора: кроки 1–2 і обсяг з кроку 6 (без розрізання таблиць — його далі правлять у Word).
@@ -17,7 +18,7 @@
     python make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-07.docx ДИПЛОМ [--pptx ДИПЛОМ/3_Презентація….pptx]
 
 Виходи в теці (друга змінна): `<назва>_друк_сірі.docx/.pdf`, `<назва>_електронна_кольорові.docx/.pdf` і
-оновлений робочий `<назва>.docx` (копію «до» скрипт кладе в `_versions/`).
+оновлений робочий `<назва>.docx` (копію «до» скрипт кладе в `_history/`).
 """
 import shutil
 import subprocess
@@ -55,7 +56,8 @@ def main(src, outdir, pptx=None):
         run("accept_all.py", src, t / "acc.docx")
         run("fix_text.py", t / "acc.docx", t / "fixed.docx", "--repo")
         run("figswap.py", t / "fixed.docx", t / "gray0.docx", "gray")
-        run("tables_split.py", t / "gray0.docx", t / "gray.docx")
+        run("floats.py", t / "gray0.docx", t / "gray1.docx")
+        run("tables_split.py", t / "gray1.docx", t / "gray.docx")
         run("fix_text.py", t / "gray.docx", t / "gray.docx", "--repo")           # контроль: має нічого не змінити
         run("figswap.py", t / "gray.docx", t / "color.docx", "color")
         p = pdf(t / "gray.docx", t)
@@ -68,7 +70,7 @@ def main(src, outdir, pptx=None):
             run("tocfix.py", t / f"{name}.docx", p, "write")
             pdf(t / f"{name}.docx", t)
         # копія «до» і виходи
-        vers = outdir / "_versions"
+        vers = outdir / "_history"
         vers.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
         if (outdir / src.name).exists():

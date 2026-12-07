@@ -1,0 +1,154 @@
+{
+ "run": "sqil_channels_v2",
+ "signal": "3_lang (SQI-L)",
+ "prior": {
+  "alpha": 0.2292,
+  "beta": 0.6094,
+  "m": 0.2733,
+  "n0": 0.8385,
+  "within_var": 0.0435
+ },
+ "post_mean": 0.1942,
+ "median_by_group": {
+  "imi_white": 88.5,
+  "official_list": 35.5,
+  "unlabeled": 78.2
+ },
+ "lowest": [
+  [
+   "legitimniy",
+   20.7,
+   "official_list"
+  ],
+  [
+   "spletnicca",
+   27.4,
+   "official_list"
+  ],
+  [
+   "rezident_ua",
+   28.2,
+   "official_list"
+  ],
+  [
+   "textyorgua",
+   31.6,
+   "imi_white"
+  ],
+  [
+   "zerada1",
+   42.8,
+   "official_list"
+  ]
+ ],
+ "highest": [
+  [
+   "ukrinform_news",
+   92.3,
+   "imi_white"
+  ],
+  [
+   "slovo_i_dilo",
+   92.0,
+   "imi_white"
+  ],
+  [
+   "suspilnenews",
+   91.7,
+   "imi_white"
+  ],
+  [
+   "ukrpravda_news",
+   90.6,
+   "imi_white"
+  ],
+  [
+   "rubryka",
+   89.7,
+   "imi_white"
+  ],
+  [
+   "hromadske_ua",
+   89.6,
+   "imi_white"
+  ],
+  [
+   "nvua_official",
+   88.7,
+   "imi_white"
+  ],
+  [
+   "tyzhdenua",
+   88.3,
+   "imi_white"
+  ],
+  [
+   "babel",
+   87.8,
+   "imi_white"
+  ],
+  [
+   "espresotb",
+   87.8,
+   "imi_white"
+  ],
+  [
+   "novynarnia",
+   85.7,
+   "imi_white"
+  ],
+  [
+   "operativnoZSU",
+   84.5,
+   "unlabeled"
+  ],
+  [
+   "radiosvoboda",
+   84.4,
+   "imi_white"
+  ],
+  [
+   "insiderUKR",
+   79.9,
+   "unlabeled"
+  ]
+ ],
+ "named": {
+  "textyorgua": 31.6,
+  "radiosvoboda": 84.4,
+  "nabludatels": 79.4,
+  "openukraine": 60.5
+ },
+ "pairs_correct": "80 з 84",
+ "auc": 0.9524,
+ "auc_without": {
+  "textyorgua": {
+   "raw": 0.9872,
+   "3_lang": 0.9872
+  },
+  "radiosvoboda": {
+   "raw": 0.9359,
+   "3_lang": 0.9487
+  }
+ },
+ "kendall_vs_raw": 0.858,
+ "ratio_block_to_beta": {
+  "median": 0.77,
+  "min": 0.4,
+  "max": 1.66
+ },
+ "firth": {
+  "coef_sqi_l": -1.201,
+  "p": 0.148
+ },
+ "tau_days": {
+  "15": {
+   "auc": 0.9524,
+   "kendall_vs_30": 0.977
+  },
+  "60": {
+   "auc": 0.9524,
+   "kendall_vs_30": 0.972
+  }
+ }
+}

@@ -44,3 +44,6 @@ thesis/build/_tmp/
 thesis/**/_pptx_check/
 thesis/literature/txt/
 thesis/build/tools/*.jar
+# тимчасові теки синхронізації Google Drive
+.tmp.drivedownload/
+.tmp.driveupload/

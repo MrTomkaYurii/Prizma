@@ -1,42 +1,31 @@
-# Дипломна робота, презентація, доповідь та публікації «ПРИЗМА»
+# Дипломна робота «ПРИЗМА»: записка, презентація, доповідь, публікації
 
-Усі наукові й текстові матеріали зібрані в цій теці **в єдиній фінальній версії** (без дублювання старих версій). Готові вихідні файли автоматично оновлюються в `thesis/docx/` і копіюються в кореневу папку `ДИПЛОМ/`.
+**Стан на 07.12.2026.** Записку веде автор у Word: `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`. Усе, що йде на захист,
+лежить у кореневій теці `ДИПЛОМ/` (опис у `ДИПЛОМ/ПРОЧИТАЙ.md`); **усі Word- і PowerPoint-файли — лише там**, скрипти пишуть одразу в `ДИПЛОМ/`, старі копії — у `ДИПЛОМ/_history/`. Ця тека містить скрипти, що збирають ці файли, а
+також рисунки, джерела, публікації й нотатки. Старі тексти в Markdown (v3, SQI-L) перенесено в
+`../_archive/thesis_v3_md_2026-12/`; джерела v3 є і в git (мітка `thesis-v3-2026-12-03`).
 
 ## Де що лежить
 | Тека / файл | Що всередині |
 |---|---|
-| `text/` | **Текст пояснювальної записки** в Markdown (`front/`, `intro/`, `ch1/`…`ch4/`, `conclusions/`, `appendices/` + звірка чисел `_numbers.yaml`) |
-| `meta.yaml`, `tools/` | Реквізити роботи (`meta.yaml`), генератор титульного аркуша й бланка завдання (`tools/title_task.py`, шаблон `tools/zrazok_kafedry.docx`) |
-| [`presentation/`](presentation/README.md) | **Презентація та доповідь до захисту**: генератор слайдів `build_deck.py`, вихідний текст доповіді `DOPOVID.md`, збирач Word-доповіді `build_dopovid_docx.py`, експорт у PowerPoint `export_pptx.py` |
-| [`publications/`](publications/) | **Публікації конференцій**: [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці) та [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
-| `docx/` | **Готові зібрані файли**: `Записка.docx`, `Доповідь.docx`, `Презентація.pptx`, `Презентація.html` |
-| [`build/`](build/) | Збирач `.docx` (`build_docx.py`), автоперевірка тексту й чисел зі звітами (`check_text.py`), бібліографія ДСТУ 8302:2015 (`sources.yaml`), стилі Word (`styles/`) |
-| `figures/` | Рисунки записки (`acad/`), слайдів (`slides/`), скани публікацій (`publications/`) та код генерації (`src/figs.py`) |
-| [`literature/`](literature/) | Протокол огляду та реєстр джерел (`registry.md`) |
-| [`notes/`](notes/00_README.md) | Робочі нотатки дослідження (зокрема [`05_core_contribution.md`](notes/05_core_contribution.md)) та [`glossary.md`](glossary.md) |
+| [`build/word_versions/`](build/word_versions/README.md) | ⭐ **збирання записки з Word автора**: версії для друку (сірі рисунки) й електронна (кольорові), зміст за PDF, обсяг, таблиці й рисунки без порожніх місць, версія для антиплагіату |
+| [`presentation/v2/`](presentation/v2/README.md) | ⭐ **презентація SQI-L** (28 слайдів) і доповідь до неї (коротка й розширена) |
+| `presentation/explainer/` + `presentation/build_explainer.py` | **пояснення проєкту з нуля** (36 с.): дані, моделі M1–M5, мовне зміщення, індекс, гіпотези, запитання на захисті |
+| [`presentation/`](presentation/README.md) | перша презентація (v1): її компоненти (`build_deck.py`) і перелік слайдів (`slides_list.md`) використовують v2 і бланк завдання |
+| `meta.yaml`, `tools/` | реквізити роботи; титул і завдання (`title_task.py`), картка для репозиторію (`repo_card.py`), шаблон кафедри |
+| [`figures/`](figures/README.md) | рисунки записки: код `src/`, вихід `acad/`, для друку `acad_gray/`, для електронної версії `acad_color/` |
+| [`publications/`](publications/) | публікації: [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці), [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
+| `build/` | перелік джерел за ДСТУ 8302:2015 (`sources.yaml`), стилі Word (`styles/`); `build_docx.py` і `check_text.py` збирали записку v3 з Markdown (тепер в архіві) |
+| [`literature/`](literature/) | протокол огляду й реєстр джерел |
+| [`notes/`](notes/00_README.md) | нотатки дослідження, зокрема [`05_core_contribution.md`](notes/05_core_contribution.md) (ядро роботи), і [`glossary.md`](glossary.md) |
 
-*(Історичні чернетки та заготовки під майбутню монографію винесені в кореневий архів `../_archive/`).*
-
-## Команди збирання (з кореня репозиторію)
-
-### Пояснювальна записка
+## Команди (з кореня репозиторію)
 ```powershell
-C:\prizma\.venv\Scripts\python.exe thesis/tools/title_task.py           # оновити титул і бланк завдання з meta.yaml
-C:\prizma\.venv\Scripts\python.exe thesis/build/check_text.py           # перевірити текст, джерела, нумерацію й числа зі звітами
-C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all       # зібрати thesis/docx/Записка.docx (+ копія в ДИПЛОМ/1_Записка.docx)
-```
-
-### Доповідь та презентація
-```powershell
-C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_dopovid_docx.py  # зібрати Доповідь.docx (+ копія в ДИПЛОМ/4_Доповідь.docx)
-C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_deck.py          # перегенерувати слайди
-C:\prizma\.venv\Scripts\python.exe thesis/presentation/export_pptx.py         # експорт у Презентація.pptx (+ копія в ДИПЛОМ/3_Презентація.pptx)
-```
-
-### Скорочена версія записки (до норми МВ)
-Текст – `text_short/` (копія `text/` з перенесенням другорядного в додатки Ж–К, план – `notes/08_plan_skorochennya.md`).
-```powershell
-C:\prizma\.venv\Scripts\python.exe thesis/build/check_text.py --short
-C:\prizma\.venv\Scripts\python.exe thesis/build/build_docx.py all --short     # thesis/docx/Записка_скорочена.docx (+ ДИПЛОМ/1_Записка_скорочена.docx)
-C:\prizma\.venv\Scripts\python.exe thesis/build/content_snapshot.py           # звірка повної й скороченої: нічого не загублено
+# записка: версії для друку й репозиторію з Word автора (копія «до» — у ДИПЛОМ/_history)
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-07.docx ДИПЛОМ --pptx ДИПЛОМ/3_Презентація_SQI-L_2026-12-07.pptx
+# версія для антиплагіату (з електронної)
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py ДИПЛОМ/1_Записка_SQI-L_2026-12-07_електронна_кольорові.docx ДИПЛОМ/2026_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
+# пояснення проєкту → ДИПЛОМ/4_Пояснення_ПРИЗМА_розширене_<дата>.docx
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_explainer.py
+# презентація й доповідь SQI-L — див. presentation/v2/README.md
 ```

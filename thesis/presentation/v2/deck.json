@@ -1,0 +1,33 @@
+{
+ "title": "ПРИЗМА — захист (SQI-L, спрощена)",
+ "order": [
+  "01_cover",
+  "02_problem",
+  "03_rating",
+  "04_bias",
+  "05_goal",
+  "06_gap",
+  "07_hyp",
+  "08_idx",
+  "09_stages",
+  "10_corpus",
+  "11_models",
+  "12_m1",
+  "13_h3",
+  "14_h4",
+  "15_m3",
+  "16_idea_a",
+  "17_h5",
+  "18_final",
+  "19_channels",
+  "20_slope",
+  "21_explain",
+  "22_system",
+  "23_screens",
+  "24_sites",
+  "25_novelty",
+  "26_concl",
+  "27_future",
+  "28_thanks"
+ ]
+}

@@ -7,7 +7,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _acad import *  # noqa: E402,F403
 
 OUT = "acad"
-DARK = "#3a3a3a"
 
 
 class D:
@@ -38,7 +37,7 @@ class D:
             self.checks.append((a, x - w / 2 + 0.08, x + w / 2 - 0.08, t))
         return (x, y, w, h)
 
-    def path(self, pts, label=None, lpos=None, color=INK, dash=None, head=True, size=10, ha="left"):
+    def path(self, pts, label=None, lpos=None, color=INK, dash=None, head=True, size=10, ha="left", lbox=False):
         """Ортогональна (або пряма) ламана з вістрям на кінці; label у точці lpos=(x, y)."""
         xs, ys = zip(*pts)
         if len(pts) > 2:
@@ -46,7 +45,8 @@ class D:
                          zorder=1)
         arrow(self.ax, pts[-2], pts[-1], color=color, dash=dash, style="-|>" if head else "-")
         if label:
-            self.ax.text(*lpos, label, fontsize=size, va="center", ha=ha, color=color, zorder=4)
+            kw = dict(bbox=dict(fc="white", ec="none", pad=1.2)) if lbox else {}
+            self.ax.text(*lpos, label, fontsize=size, va="center", ha=ha, color=color, zorder=4, **kw)
 
     def text(self, x, y, s, **kw):
         kw.setdefault("fontsize", 10.5)
@@ -102,7 +102,8 @@ def ecosystem():
     xl_r, xm_l, xm_r, xa_l = XL + cw / 2, XM - cw / 2, XM + cw / 2, XA - aw / 2
     d.path([(xl_r, R[0]), (xm_l, R[0])], "анонс", ((xl_r + xm_l) / 2, R[0] + 0.25), dash=(0, (4, 2)), ha="center")
     d.path([(xl_r, R[1]), (xm_l, R[1])])
-    d.path([(XM, R[3] + ch / 2), (XM, R[2] - ch / 2)], "передрук, переклад", (XM + 0.15, (R[2] + R[3]) / 2), color=RED)
+    d.path([(XM, R[3] + ch / 2), (XM, R[2] - ch / 2)], "передрук, переклад", (XM + 0.15, (R[2] + R[3]) / 2), color=RED,
+           dash=(0, (5, 1.8, 1.2, 1.8)) if GRAY_MODE else None)
     d.path([(XM, R[2] + ch / 2), (XM, R[1] - ch / 2)], "пересилання", (XM + 0.15, (R[1] + R[2]) / 2))
     for r in R:
         d.path([(xm_r, r), (xa_l, r)])
@@ -206,10 +207,11 @@ def dag():
     d.path([(xs[1] - W / 2, R[0] - 0.25), (0.3, R[0] - 0.25), (0.3, R[2]), (xs[0] - W / 2, R[2])])
     d.path([(xs[1], R[0] - h), (xs[1], R[1] + h)])
     d.path([(xs[0], R[1] - h), (xs[0], R[2] + h)])
-    d.path([(xs[2], R[1] - h), (xs[2], R[2] + h)], color=RED)
+    d.path([(xs[2], R[1] - h), (xs[2], R[2] + h)], color=RED, dash=(0, (5, 1.8, 1.2, 1.8)))
     d.path([(xs[0], R[2] - h), (xs[0], R[3]), (xs[1] - W / 2, R[3])])
     d.path([(xs[2], R[2] - h), (xs[2], R[3]), (xs[1] + W / 2, R[3])])
-    d.path([(xs[1], R[1] - h), (xs[1], R[3] + h)], r"$\lambda_\ell$", (xs[1] + 0.15, R[2] + 0.1), color=RED)
+    d.path([(xs[1], R[1] - h), (xs[1], R[3] + h)], r"$\lambda_\ell$", (xs[1] + 0.16, R[2] + 0.1), color=RED,
+           dash=(0, (5, 1.8, 1.2, 1.8)))
     xg = (xs[0] + W / 2 + xs[1] - W / 2) / 2
     d.path([(xs[0] + W / 2, R[1] - 0.25), (xg, R[1] - 0.25), (xg, R[3] + 0.25), (xs[1] - W / 2, R[3] + 0.25)],
            r"$\eta_e$", (xg + 0.1, R[2] + 0.1), color=ACC, dash=(0, (4, 2)))
@@ -332,8 +334,8 @@ def offline_online():
     for x in (4.2, 12.3):
         for a, b in zip(R[:-1], R[1:]):
             d.path([(x, a - H / 2), (x, b + H / 2)])
-    d.path([(4.2 + W / 2, R[2]), (8.25, R[2]), (8.25, R[1]), (12.3 - W / 2, R[1])], "ваги", (8.12, (R[1] + R[2]) / 2), ha="right",
-           dash=(0, (4, 2)))
+    d.path([(4.2 + W / 2, R[2]), (8.25, R[2]), (8.25, R[1]), (12.3 - W / 2, R[1])], "ваги", (8.25, (R[1] + R[2]) / 2), ha="center",
+           dash=(0, (4, 2)), lbox=True)
     d.save("3_offline_online")
 
 

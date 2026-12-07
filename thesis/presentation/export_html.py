@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "docx" / "Презентація.html"
+OUT = HERE.parents[1] / "ДИПЛОМ" / "_history" / "Презентація.html"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 deck = json.loads((HERE / "deck.json").read_text(encoding="utf-8"))
 

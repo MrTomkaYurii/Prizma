@@ -257,6 +257,46 @@ def main(src, dst, with_repo=False):
     if small:
         log.append(f"бланк завдання: {small} порожніх абзаців-відступів зменшено")
 
+    # поля основного тексту — як у зразку кафедри: верхній колонтитул 709, нижній 0. З нижнім колонтитулом
+    # 720 (12,7 мм) порожній колонтитул піднімав низ тексту до ≈ 20 мм замість поля 10 мм.
+    pm = 0
+    for sp in body.iter(W("sectPr")):
+        m = sp.find(W("pgMar"))
+        if m is None or (m.get(W("top")), m.get(W("left")), m.get(W("right"))) != ("567", "1701", "567"):
+            continue
+        if m.get(W("footer")) == "720":   # лише основний текст; завдання (footer 176) лишається як у бланку
+            m.set(W("header"), "709")
+            m.set(W("footer"), "0")
+            pm += 1
+    if pm:
+        log.append(f"поля основного тексту: колонтитули як у зразку (header 709, footer 0) у {pm} розділах")
+
+    # порожній абзац між таблицею і заголовком з нової сторінки: коли таблиця займає сторінку до низу, він
+    # переходить на наступну і дає порожню сторінку (було перед «Додаток З»)
+    def breaks_before(p):
+        if p is None or p.tag != W("p"):
+            return False
+        if p.find(f"{W('pPr')}/{W('pageBreakBefore')}") is not None:
+            return True
+        sid = pstyle(p)
+        st = next((s for s in d.styles if s.style_id == sid), None)
+        while st is not None:
+            if st.element.find(f"{W('pPr')}/{W('pageBreakBefore')}") is not None:
+                return True
+            st = st.base_style
+        return False
+
+    gaps = 0
+    for p in list(body.iterchildren(W("p"))):
+        prev = p.getprevious()
+        if prev is None or prev.tag != W("tbl") or ptext(p).strip() \
+                or any(p.iter(W("drawing"), W("sectPr"), W("br"))) or not breaks_before(p.getnext()):
+            continue
+        body.remove(p)
+        gaps += 1
+    if gaps:
+        log.append(f"прибрано порожніх абзаців між таблицею і заголовком з нової сторінки: {gaps}")
+
     d.save(dst)
     print("\n".join(log))
 

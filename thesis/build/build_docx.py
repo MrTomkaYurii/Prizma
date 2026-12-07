@@ -48,7 +48,7 @@ PANDOC = os.environ.get("PANDOC", str(Path(os.environ["LOCALAPPDATA"]) / "Pandoc
 M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 # Профілі: v3 (за замовчуванням) — актуальна записка МВ ТНТУ; v1 — повна 4-роздільна база монографії; v2 — архівна.
 PROFILES = {
-    "main": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
+    "main": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
                  margins=(30, 10, 10, 10),
                  parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                  bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка", krm=True, sample=True),
@@ -64,12 +64,18 @@ PROFILES = {
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v2", krm=True),
     # скорочена версія до норми МВ (план thesis/notes/08_plan_skorochennya.md): текст у thesis/text_short/
-    "short": dict(text=THESIS / "text_short", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
+    "short": dict(text=THESIS / "text_short", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
                   margins=(30, 10, 10, 10),
                   parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
-                  bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка_скорочена", krm=True, sample=True,
+                  bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=False, name="Записка_скорочена", krm=True, sample=True,
                   dyplom="1_Записка_скорочена.docx"),
-    "v3": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS / "docx",
+    # версія з підсумковим індексом SQI-L (без поправки на подію): текст у thesis/text_sqil/
+    "sqil": dict(text=THESIS / "text_sqil", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
+                 margins=(30, 10, 10, 10),
+                 parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
+                 bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=False, name="Записка_SQI-L", krm=True, sample=True,
+                 dyplom="1_Записка_SQI-L.docx"),
+    "v3": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка", krm=True, sample=True),
@@ -411,17 +417,29 @@ def highlight_todo(doc):
 
 
 def krm_formula_where(doc):
-    """МВ 2.2.6: пояснення після формули — «де» без абзацного відступу, кожен символ з нового рядка
-    (окремі абзаци, що закінчуються «;»); усі вони — стиль «Пояснення формули»."""
+    """Пояснення після формули — один абзац «де … – …, … – ….» без абзацного відступу (стиль «Пояснення формули»).
+    У джерелі кожен символ лишається окремим абзацом із «;» — тут вони об'єднуються через кому
+    (оформлення за вичитаною запискою 04.12.2026)."""
     sid, expl = style_id(doc, "Формула"), doc.styles["Пояснення формули"]
-    paras, chain = doc.paragraphs, False
-    for i, p in enumerate(paras):
-        if i and paras[i - 1].style.style_id == sid and p.text.lstrip().startswith("де "):
-            chain = True
-        elif not (chain and paras[i - 1].text.rstrip().endswith(";")):
-            chain = False
-        if chain:
+    paras, head, tail, prev = doc.paragraphs, None, "", None
+    for p in paras:
+        if prev is not None and prev.style.style_id == sid and p.text.lstrip().startswith("де "):
+            head, tail = p, p.text.rstrip()
             p.style = expl
+        elif head is not None and tail.endswith(";"):
+            last = [x for x in head._p.iter(qn("w:t")) if x.text and x.text.strip()][-1]
+            last.text = last.text.rstrip()[:-1] + ","
+            space = OxmlElement("w:r"); s = OxmlElement("w:t"); s.set(qn("xml:space"), "preserve"); s.text = " "
+            space.append(s); head._p.append(space)
+            tail = p.text.rstrip()
+            for child in list(p._p):
+                if child.tag != qn("w:pPr"):
+                    head._p.append(child)
+            p._p.getparent().remove(p._p)
+            continue
+        else:
+            head = None
+        prev = p
 
 
 def krm_toc(doc):
@@ -685,8 +703,11 @@ def main():
     ap.add_argument("--out", help="шлях до .docx")
     ap.add_argument("--v1", action="store_true", help="4-роздільна база монографії (_archive/monograph/v1_base/text)")
     ap.add_argument("--v2", action="store_true", help="архівна записка v2 (_archive/thesis_v2/text)")
+    ap.add_argument("--sqil", action="store_true", help="версія з індексом SQI-L (thesis/text_sqil)")
     ap.add_argument("--short", action="store_true", help="скорочена версія (thesis/text_short)")
     ap.add_argument("--v3", action="store_true", help="актуальна записка v3 за МВ ТНТУ (thesis/text, за замовчуванням)")
+    ap.add_argument("--figures", choices=("acad", "color", "gray"), default="acad",
+                    help="комплект рисунків: acad (типово), color (acad_color — для репозиторію), gray (acad_gray — для ч/б друку)")
     a = ap.parse_args()
     if a.v1:
         use_profile("v1")
@@ -694,7 +715,9 @@ def main():
         use_profile("v2")
     if a.v3:
         use_profile("v3")
-    if a.short:
+    if a.sqil:
+        use_profile("sqil")
+    elif a.short:
         use_profile("short")
     v2 = bool(P.get("krm"))
 
@@ -718,6 +741,8 @@ def main():
     md, order = cite_numbers(md, sources, order)
     md = typography(md)
     md = md.replace("{{BIBLIOGRAPHY}}", bibliography_md(order, sources, used))
+    if a.figures in ("color", "gray"):
+        md = md.replace("figures/acad/", f"figures/acad_{a.figures}/")
 
     name = P["name"] if a.part == "all" else (a.part + (("_" + P["name"].split("_")[-1]) if v2 else ""))
     tmp_md = HERE / "_tmp" / f"{name}.md"

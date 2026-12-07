@@ -211,6 +211,10 @@ def main() -> None:
                                                          start=("date", "min"), end=("date", "max"))
     ev = ev[ev.n_sources >= a.min_sources].sort_values(["n_sources", "n_posts"], ascending=False).head(a.topics)
     kw = topic_keywords(D, list(ev.index))
+    # підсумковий індекс SQI-L: корекція мови без поправки на подію; стовпці *_E бази лишено під тими самими назвами
+    for col in [c for c in sq.columns if c.endswith("_E")]:
+        if col[:-2] in sq.columns:
+            sq[col] = sq[col[:-2]]
     sqi_e = dict(zip(sq.channel, sq.SQI_E))
     topics = []
     for e, r in ev.iterrows():

@@ -1,5 +1,5 @@
 """Збирає текст доповіді до захисту з DOPOVID.md у зручний Word-документ (.docx):
-thesis/docx/Доповідь.docx та ДИПЛОМ/4_Доповідь.docx.
+ДИПЛОМ/_history/Доповідь.docx та ДИПЛОМ/4_Доповідь.docx.
 """
 import re
 from pathlib import Path
@@ -9,7 +9,7 @@ from docx.shared import Mm, Pt, RGBColor
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "DOPOVID.md"
-OUT = HERE.parent / "docx" / "Доповідь.docx"
+OUT = HERE.parents[1] / "ДИПЛОМ" / "_history" / "Доповідь.docx"
 DYPLOM = HERE.parents[1] / "ДИПЛОМ"
 
 

@@ -20,7 +20,7 @@ from pptx.util import Emu, Pt
 
 HERE = Path(__file__).resolve().parent
 DECK = HERE
-PPTX = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "docx" / "Презентація.pptx"
+PPTX = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "ДИПЛОМ" / "_history" / "Презентація.pptx"
 EMU = 6350  # 1 px слайда 1920×1080 = 6350 EMU (16:9, 13,333 дюйма)
 
 # адреси завантажених у презентацію зображень -> локальні файли
@@ -240,8 +240,8 @@ def build():
     if top.is_dir() and len(sys.argv) == 1:
         try:
             (top / "3_Презентація.pptx").write_bytes(PPTX.read_bytes())
-            if (HERE.parent / "docx" / "Доповідь.docx").exists():
-                (top / "4_Доповідь.docx").write_bytes((HERE.parent / "docx" / "Доповідь.docx").read_bytes())
+            if (HERE.parents[1] / "ДИПЛОМ" / "_history" / "Доповідь.docx").exists():
+                (top / "4_Доповідь.docx").write_bytes((HERE.parents[1] / "ДИПЛОМ" / "_history" / "Доповідь.docx").read_bytes())
             print("  + копія: ДИПЛОМ/3_Презентація.pptx та 4_Доповідь.docx")
         except PermissionError:
             print("  ! ДИПЛОМ/3_Презентація.pptx відкрито — копію не оновлено")

@@ -14,9 +14,8 @@ import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch, Polygon  # noqa: E402
 
-OUTDIR = Path(__file__).resolve().parents[1] / "acad"
+OUTDIR = Path(__file__).resolve().parents[1] / os.environ.get("PRIZMA_FIG_OUT", "acad_gray" if GRAY_MODE else "acad")
 OUTDIR.mkdir(parents=True, exist_ok=True)
-DARK = S2.DARK
 
 
 def fsave(fig, name):
@@ -273,21 +272,27 @@ def corpus_channels():
     """2.6 Канали корпусу індексу: обсяг і частка російської мови (src: reports/m3_sqi_e/sqi_e_v3_aug/sources.csv)."""
     df = pd.read_csv(REP / "m3_sqi_e/sqi_e_v3_aug/sources.csv", encoding="utf-8-sig")
     order = {"imi_white": 0, "unlabeled": 1, "official_list": 2}
-    df = df.assign(o=df.grp.map(order)).sort_values(["o", "posts"], ascending=[False, True])
-    fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 9.6 * CM), sharey=True, gridspec_kw={"wspace": 0.08})
+    df = df.assign(o=df.grp.map(order)).sort_values(["o", "posts"], ascending=[False, True]).reset_index(drop=True)
+    fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 9.8 * CM), sharey=True, gridspec_kw={"wspace": 0.08})
     y = np.arange(len(df))
-    axes[0].barh(y, df.posts / 1000, color=[GROUP[g] for g in df.grp], edgecolor=INK, lw=0.4, height=0.68)
-    axes[1].barh(y, df.share_ru * 100, color=[GROUP[g] for g in df.grp], edgecolor=INK, lw=0.4, height=0.68)
+    for i, r in df.iterrows():
+        c, h = GROUP[r.grp], GROUP_HATCH[r.grp]
+        axes[0].barh(i, r.posts / 1000, color=c, edgecolor=INK, lw=0.45, height=0.68, hatch=h, zorder=2)
+        axes[1].barh(i, r.share_ru * 100, color=c, edgecolor=INK, lw=0.45, height=0.68, hatch=h, zorder=2)
+    # Розділові лінії між трьома групами каналів
+    seps = [i - 0.5 for i in range(1, len(df)) if df.loc[i, "grp"] != df.loc[i - 1, "grp"]]
+    for ax in axes:
+        for s_y in seps:
+            ax.axhline(s_y, color=GRAY, lw=0.55, linestyle=(0, (3, 2)), zorder=1)
+        axes_style(ax)
+        ax.set_ylim(-0.65, len(df) - 0.35)
     axes[0].set_yticks(y, df.channel, fontsize=8.5)
     axes[0].tick_params(axis="y", length=0)
     axes[1].tick_params(axis="y", length=0)
     axes[0].set_xlabel("постів, тис.")
     axes[1].set_xlabel("частка російськомовних постів, %")
-    axes[1].set_xlim(0, 100)
-    for ax in axes:
-        axes_style(ax)
-        ax.set_ylim(-0.7, len(df) - 0.3)
-    fig.legend(handles=[Patch(fc=GROUP[g], ec=INK, lw=0.4, label=GROUP_UK[g])
+    axes[1].set_xlim(0, 102)
+    fig.legend(handles=[Patch(fc=GROUP[g], ec=INK, lw=0.45, hatch=GROUP_HATCH[g], label=GROUP_UK[g])
                         for g in ("imi_white", "unlabeled", "official_list")],
                loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.06))
     fsave(fig, "2_corpus_channels")
@@ -297,20 +302,27 @@ def agreement():
     """2.6 Згода розмітників з автором (src: reports/m7_political/agreement_v3/metrics.json)."""
     a = J("m7_political/agreement_v3/metrics.json")["pairs"]
     fields = [("relevant", "політичність"), ("target_tone_all_actors", "мішень і тон"), ("any_narrative", "наратив")]
-    fig, ax = plt.subplots(figsize=(13.0 * CM, 6.2 * CM))
-    for k, (pair, lab, col) in enumerate([("author~claude", "Claude", ACC), ("author~qwen3", "Qwen3-14B", MID)]):
+    fig, ax = plt.subplots(figsize=(13.5 * CM, 6.4 * CM))
+    for k, (pair, lab, col, h) in enumerate([("author~claude", "Claude", ACC_BAR, ""),
+                                             ("author~qwen3", "Qwen3-14B", MID, BAR_HATCH_BASE)]):
         v = [a[pair][f]["alpha"] for f, _ in fields]
         xs = np.arange(3) + (k - 0.5) * 0.36
-        ax.bar(xs, v, width=0.34, color=col, edgecolor=INK, lw=0.5, label=lab)
+        ax.bar(xs, v, width=0.34, color=col, edgecolor=INK, lw=0.55, hatch=h, label=lab, zorder=3)
         for x, val in zip(xs, v):
-            ax.text(x, val + 0.03 if val >= 0 else val - 0.09, comma(val, 2), ha="center", fontsize=10)
-    ax.axhline(0.667, color=RED, lw=0.9, linestyle=(0, (4, 2)))
-    ax.text(2.62, 0.69, "поріг 0,667", fontsize=10, color=RED, ha="right")
-    ax.axhline(0, color=INK, lw=0.6)
+            if val >= 0:
+                ax.text(x, val + 0.025, comma(val, 2), ha="center", va="bottom", fontsize=9.8, zorder=5,
+                        bbox=dict(fc="white", ec="none", pad=0.6))
+            else:
+                ax.text(x, val - 0.035, comma(val, 2), ha="center", va="top", fontsize=9.8, zorder=5)
+    ax.axhline(0.667, color=RED, lw=0.95, linestyle=(0, (5, 2.2)), zorder=2)
+    ax.text(2.58, 0.70, "поріг 0,667", fontsize=9.8, color=RED, ha="right", va="bottom", zorder=5,
+            bbox=dict(fc="white", ec="none", pad=0.5))
+    ax.axhline(0, color=INK, lw=0.65, zorder=4)
     ax.set_xticks(range(3), [n for _, n in fields])
     ax.tick_params(axis="x", length=0)
     ax.set_ylabel("α Кріппендорфа з автором")
-    ax.set_ylim(-0.8, 1.08)
+    ax.set_xlim(-0.55, 2.62)
+    ax.set_ylim(-0.82, 1.12)
     fmt_comma(ax, "y", 1)
     axes_style(ax, "y")
     ax.legend(loc="lower left", ncol=2)
@@ -351,17 +363,18 @@ def h1_effects():
     m = J("m3_sqi_e/h1_topic_v1/metrics.json")["models"]
     rows = [("воєнна тематика", "post_level_war_effect_on_k1"), ("мова (ru − uk)", "post_level_ru_effect"),
             ("група (переліки − ІМІ)", "post_level_group_effect")]
-    fig, ax = plt.subplots(figsize=(15.0 * CM, 5.4 * CM))
+    fig, ax = plt.subplots(figsize=(15.0 * CM, 5.6 * CM))
     for k, (tag, lab, fc) in enumerate([("gemma2_2b_lora_v1_fold0", "детектор без корекції мови", "white"),
                                          ("gemma2_2b_lora_aug_v1_fold0", "основний детектор (з корекцією мови)", ACC)]):
         for y, (_, key) in enumerate(rows):
             e = m[tag][key]
-            yy = y + (k - 0.5) * 0.3
-            ax.errorbar(e["coef"], yy, xerr=[[e["coef"] - e["lo"]], [e["hi"] - e["coef"]]], fmt="o", ms=5, mfc=fc,
-                        mec=INK, mew=0.6, ecolor=INK, elinewidth=0.7, capsize=2.5, capthick=0.7,
+            yy = y + (k - 0.5) * 0.30
+            ax.errorbar(e["coef"], yy, xerr=[[e["coef"] - e["lo"]], [e["hi"] - e["coef"]]], fmt="o", ms=5.2, mfc=fc,
+                        mec=INK, mew=0.65, ecolor=INK, elinewidth=0.75, capsize=2.6, capthick=0.75, zorder=3,
                         label=lab if y == 0 else None)
-            ax.text(e["hi"] + 0.012, yy, comma(e["coef"]), va="center", fontsize=10)
-    ax.axvline(0, color=INK, lw=0.6)
+            tx = max(e["hi"], 0.0) + 0.014 if e["hi"] <= 0.0 else e["hi"] + 0.012
+            ax.text(tx, yy, comma(e["coef"]), va="center", fontsize=10, zorder=4)
+    ax.axvline(0, color=INK, lw=0.65, zorder=2)
     ax.set_yticks(range(3), [r[0] for r in rows])
     ax.tick_params(axis="y", length=0)
     ax.invert_yaxis()
@@ -369,7 +382,7 @@ def h1_effects():
     ax.set_xlabel("зміна оцінки поста за інших рівних умов, 90 % інтервал")
     fmt_comma(ax, "x", 1)
     axes_style(ax)
-    ax.legend(loc="upper right")
+    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=GRID, framealpha=0.95)
     fsave(fig, "3_h1_effects")
 
 
@@ -377,17 +390,18 @@ def h6_selectivity():
     """3.5 H6: розрізнення груп із сигналом замовчування до і після контролю мови
     (src: reports/m3_sqi_e/h6_selectivity_v2/metrics.json)."""
     h = J("m3_sqi_e/h6_selectivity_v2/metrics.json")
-    rows = [("SQI-E", h["auc_sqi_e"], ACC), ("SQI-E + замовчування", h["auc_sqi_e_plus_omission"], MID),
-            ("SQI-E + замовчування,\nконтроль мови", h["auc_sqi_e_plus_omission_lang"], MID),
-            ("лише замовчування", h["auc_omission"], "white"),
-            ("лише замовчування,\nконтроль мови", h["auc_omission_lang"], "white")][::-1]
+    rows = [("SQI-E", h["auc_sqi_e"], ACC_BAR, ""),
+            ("SQI-E + замовчування", h["auc_sqi_e_plus_omission"], MID, BAR_HATCH_BASE),
+            ("SQI-E + замовчування,\nконтроль мови", h["auc_sqi_e_plus_omission_lang"], MID, BAR_HATCH_BASE),
+            ("лише замовчування", h["auc_omission"], "white", ""),
+            ("лише замовчування,\nконтроль мови", h["auc_omission_lang"], "white", "")][::-1]
     fig, ax = plt.subplots(figsize=(14.0 * CM, 6.2 * CM))
-    for y, (n, v, c) in enumerate(rows):
-        ax.barh(y, v - 0.5, left=0.5, height=0.6, color=c, edgecolor=INK, lw=0.5)
+    for y, (n, v, c, ht) in enumerate(rows):
+        ax.barh(y, v - 0.5, left=0.5, height=0.6, color=c, edgecolor=INK, lw=0.55, hatch=ht, zorder=2)
         ax.text(v + 0.008, y, comma(v), va="center", fontsize=10)
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.tick_params(axis="y", length=0)
-    ax.set_xlim(0.5, 1.04)
+    ax.set_xlim(0.5, 1.045)
     ax.set_xlabel("AUC розрізнення: білий список ІМІ проти переліків СБУ/РНБО")
     fmt_comma(ax, "x", 1)
     axes_style(ax)
@@ -398,31 +412,42 @@ def articles_model():
     """3.9 Детектор постів M1 і детектор статей M1′ (src: reports/m10_online_media/art_model_eval_v1/metrics.json)."""
     a = J("m10_online_media/art_model_eval_v1/metrics.json")
     b, n = a["base"], a["new"]
-    fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 6.4 * CM), gridspec_kw={"wspace": 0.28})
+    fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 6.6 * CM),
+                             gridspec_kw={"wspace": 0.28, "width_ratios": [1.0, 1.38]})
     g1 = [("хибні\nспрацювання", b["articles"]["neutral_fpr"] * 100, n["articles"]["neutral_fpr"] * 100),
           ("абзаци\nз технікою", b["articles"]["pred_any_share"] * 100, n["articles"]["pred_any_share"] * 100)]
     g2 = [("статті\nmicro-F1", b["articles"]["micro_f1"], n["articles"]["micro_f1"]),
           ("тест UNLP\nmacro-F1", b["unlp"]["test_private_macro_f1"], n["unlp"]["test_private_macro_f1"]),
           ("пости\nmicro-F1", b["telegram"]["micro_f1"], n["telegram"]["micro_f1"])]
-    for ax, g, nd, yl in ((axes[0], g1, 1, "%"), (axes[1], g2, 3, "F1")):
+    for idx, (ax, g, nd, yl) in enumerate(((axes[0], g1, 1, "%"), (axes[1], g2, 3, "F1"))):
+        bw, off = (0.35, 0.20) if idx == 0 else (0.34, 0.20)
         for k, (_, v0, v1) in enumerate(g):
-            ax.bar(k - 0.19, v0, width=0.36, color=MID, edgecolor=INK, lw=0.5, label="M1 (детектор постів)" if k == 0 else None)
-            ax.bar(k + 0.19, v1, width=0.36, color=ACC, edgecolor=INK, lw=0.5, label="M1′ (детектор статей)" if k == 0 else None)
-            for x, v in ((k - 0.19, v0), (k + 0.19, v1)):
-                ax.text(x, v + (0.6 if nd == 1 else 0.008), comma(v, nd), ha="center", fontsize=9.5)
+            ax.bar(k - off, v0, width=bw, color=MID, edgecolor=INK, lw=0.55, hatch=BAR_HATCH_BASE,
+                   label="M1 (детектор постів)" if k == 0 else None, zorder=2)
+            ax.bar(k + off, v1, width=bw, color=ACC_BAR, edgecolor=INK, lw=0.55,
+                   label="M1′ (детектор статей)" if k == 0 else None, zorder=2)
+            for j_bar, (x, v) in enumerate(((k - off, v0), (k + off, v1))):
+                if idx == 0 and k == 1 and j_bar == 1:
+                    # 6,6 % — всередині темного стовпця, щоб не перетинатися з лінією еталону 7,1 %
+                    ax.text(x, v / 2, comma(v, nd), ha="center", va="center", fontsize=9.2,
+                            color="white", fontweight="bold", zorder=4)
+                else:
+                    ax.text(x, v + (0.7 if nd == 1 else 0.011), comma(v, nd), ha="center", va="bottom",
+                            fontsize=9.2 if idx == 0 else 8.8, zorder=4)
         ax.set_xticks(range(len(g)), [r[0] for r in g], fontsize=9.5)
         ax.tick_params(axis="x", length=0)
         ax.set_ylabel(yl)
         axes_style(ax, "y")
     gold = b["articles"]["gold_any_share"] * 100
-    axes[0].plot([0.55, 1.45], [gold, gold], color=RED, lw=0.9, linestyle=(0, (4, 2)))
-    axes[0].text(1.5, gold, "еталон\n7,1 %", fontsize=9.5, color=RED, ha="left", va="center")
-    axes[0].set_xlim(-0.5, 2.05)
+    axes[0].plot([0.52, 1.48], [gold, gold], color=RED, lw=0.95, linestyle=(0, (5, 2.2)), zorder=3)
+    axes[0].text(1.52, gold, "еталон\n7,1 %", fontsize=9.5, color=RED, ha="left", va="center")
+    axes[0].set_xlim(-0.5, 2.15)
     axes[0].set_ylim(0, 34)
+    axes[1].set_xlim(-0.55, 2.55)
     axes[1].set_ylim(0, 0.56)
     fmt_comma(axes[1], "y", 1)
     hh, ll = axes[0].get_legend_handles_labels()
-    fig.legend(hh, ll, loc="upper center", ncol=2, fontsize=9.5, bbox_to_anchor=(0.5, 1.06))
+    fig.legend(hh, ll, loc="upper center", ncol=2, fontsize=9.5, bbox_to_anchor=(0.5, 1.05))
     fsave(fig, "3_articles_model")
 
 
@@ -464,7 +489,7 @@ def v2_post_path():
                                 (r'$\mu^{\mathrm{bal}}$', r'$\mu^{\star}$')])
 
 
-def index_effects():
+def index_effects(final_sqil=False):
     """3.6 Ефекти групи й мови у варіантах індексу (src: reports/m3_sqi_e/sqi_e_v2_lang_balanced, sqi_e_v3_aug;
     варіант 5 — reports/m3_sqi_e/review_dec_corpus_v2, effects.5_valid з 90 % інтервалом)."""
     base = J("m3_sqi_e/sqi_e_v2_lang_balanced/metrics.json")
@@ -472,58 +497,105 @@ def index_effects():
     v5 = J("m3_sqi_e/review_dec_corpus_v2/metrics.json")["effects"]["5_valid"]
     new = {f"H5_{e}_effect_v5": {"coef": v5[e]["coef"], "lo": v5[e]["ci90"][0], "hi": v5[e]["ci90"][1]} for e in ("group", "language")}
     conf = [("1. без поправок (SQI)", base, "raw"), ("2. лише поправка на подію", base, "adjusted"),
-            ("3. лише корекція мови", aug, "raw"), ("4. обидві, база на всіх подіях", aug, "adjusted"),
+            ("3. SQI-L: корекція мови" if final_sqil else "3. лише корекція мови", aug, "raw"), ("4. обидві, база на всіх подіях", aug, "adjusted"),
             ("5. SQI-E (2.13)", new, "v5")]
     fig, axes = plt.subplots(1, 2, figsize=(16.5 * CM, 6.6 * CM), sharey=True)
+    hi_row = 2 if final_sqil else 4
     for ax, eff, title in [(axes[0], "group", "а) ефект групи (переліки − ІМІ)"),
                            (axes[1], "language", "б) ефект мови (ru − uk)")]:
+        ax.axhspan(hi_row - 0.42, hi_row + 0.42, color=ACC_L, alpha=0.65, zorder=0)
         for y, (lab, d, k) in enumerate(conf):
             e = d[f"H5_{eff}_effect_{k}"]
-            ax.errorbar(e["coef"], y, xerr=[[e["coef"] - e["lo"]], [e["hi"] - e["coef"]]], fmt="o", ms=4.5,
-                        mfc=ACC if y == 4 else "white", mec=INK, ecolor=INK, elinewidth=0.7, capsize=2.5, capthick=0.7)
-            ax.text(e["hi"] + 0.008, y, comma(e["coef"]), va="center", fontsize=10)
-        ax.axvline(0, color=INK, lw=0.6)
+            ax.errorbar(e["coef"], y, xerr=[[e["coef"] - e["lo"]], [e["hi"] - e["coef"]]], fmt="o",
+                        ms=5.2 if y == hi_row else 4.5, mfc=ACC if y == hi_row else "white", mec=INK, mew=0.7,
+                        ecolor=INK, elinewidth=0.75, capsize=2.6, capthick=0.75, zorder=3)
+            ax.text(e["hi"] + 0.008, y, comma(e["coef"]), va="center", fontsize=10,
+                    fontweight="bold" if y == hi_row else "normal")
+        ax.axvline(0, color=INK, lw=0.65, zorder=2)
         ax.text(0.5, -0.23, title, transform=ax.transAxes, ha="center", fontsize=11, style="italic")
         fmt_comma(ax, "x")
         axes_style(ax)
     axes[0].set_yticks(range(len(conf)), [c[0] for c in conf])
+    axes[0].get_yticklabels()[hi_row].set_fontweight("bold")
     axes[0].tick_params(axis="y", length=0)
+    axes[1].tick_params(axis="y", length=0)
     axes[0].invert_yaxis()
     axes[0].set_xlim(-0.02, 0.62)
     axes[1].set_xlim(-0.02, 0.24)
-    fsave(fig, "3_index_effects")
+    fsave(fig, "3_index_effects_sqil" if final_sqil else "3_index_effects")
 
 
 ALL.update({f.__name__: f for f in (v2_schemes, v2_post_path, index_effects)})
 def v2_charts():
     """Графіки v2 з позначеннями v3: зсув оцінки під перекладом (без k1), хибні спрацювання (без FPR)."""
     _exec_v2("charts.py", [(r'ax.set_ylabel(r"$\Delta k_1$ (переклад − оригінал)")', 'ax.set_ylabel("зсув оцінки поста (переклад − оригінал)")'),
-                           ('ax.set_ylabel("FPR нейтральних текстів, %")', 'ax.set_ylabel("хибні спрацювання на нейтральних текстах, %")')])
+                           ('ax.set_ylabel("FPR нейтральних текстів, %")', 'ax.set_ylabel("хибні спрацювання на\\nнейтральних текстах, %")')])
 
 
 ALL["v2_charts"] = v2_charts
-def channels_wide():
+def channels_wide(final_sqil=False):
     """3.6 SQI-E каналів: ширший з двох 90 % інтервалів — узгоджений бета-інтервал і блоковий бутстреп за днями
     (src: reports/m3_sqi_e/review_dec_channels_v1/channels.csv — форма (2.13), поправка лише на двомовних подіях)."""
-    d = pd.read_csv(REP / "m3_sqi_e/review_dec_channels_v1/channels.csv", encoding="utf-8-sig")
-    d = d.sort_values("5_valid")
+    run, col = ("sqil_channels_v2", "3_lang") if final_sqil else ("review_dec_channels_v1", "5_valid")
+    d = pd.read_csv(REP / f"m3_sqi_e/{run}/channels.csv", encoding="utf-8-sig")
+    d = d.sort_values(col)
     lo, hi = d[["ci_lo", "block_lo"]].min(axis=1), d[["ci_hi", "block_hi"]].max(axis=1)
-    fig, ax = plt.subplots(figsize=(16.5 * CM, 12.5 * CM))
+    fig, ax = plt.subplots(figsize=(16.5 * CM, 12.6 * CM))
     MK = {"imi_white": "o", "official_list": "s", "unlabeled": "D"}
-    for y, (v, a_, b_, g) in enumerate(zip(d["5_valid"], lo, hi, d["grp"])):
-        ax.errorbar(v, y, xerr=[[v - a_], [b_ - v]], fmt=MK[g], ms=4.2, mfc=GROUP[g], mec=INK, mew=0.5, ecolor=INK,
-                    elinewidth=0.6, capsize=1.8, capthick=0.6)
+    for y in range(len(d)):
+        if y % 2 == 1:
+            ax.axhspan(y - 0.5, y + 0.5, color=ZEBRA, zorder=0)
+    for y, (v, a_, b_, g) in enumerate(zip(d[col], lo, hi, d["grp"])):
+        ax.errorbar(v, y, xerr=[[v - a_], [b_ - v]], fmt=MK[g], ms=5.0, mfc=GROUP_MK[g], mec=INK, mew=0.65, ecolor=INK,
+                    elinewidth=0.65, capsize=2.0, capthick=0.65, zorder=3)
     ax.set_yticks(range(len(d)), d["channel"], fontsize=9.5)
     ax.tick_params(axis="y", length=0)
-    ax.set_ylim(-0.7, len(d) - 0.3)
-    ax.set_xlabel("SQI-E (0–100), відрізки – 90 % інтервал")
+    ax.set_ylim(-0.6, len(d) - 0.4)
+    ax.set_xlabel(("SQI-L" if final_sqil else "SQI-E") + " (0–100), відрізки – 90 % інтервал")
     axes_style(ax)
-    ax.legend(handles=[Line2D([], [], ls="", marker=MK[g], mfc=GROUP[g], mec=INK, mew=0.5, ms=5, label=GROUP_UK[g])
-                       for g in ("imi_white", "official_list", "unlabeled")], loc="lower right")
-    fsave(fig, "3_channels_sqi_e")
+    ax.legend(handles=[Line2D([], [], ls="", marker=MK[g], mfc=GROUP_MK[g], mec=INK, mew=0.65, ms=5.5, label=GROUP_UK[g])
+                       for g in ("imi_white", "official_list", "unlabeled")], loc="lower right", frameon=True,
+              facecolor="white", edgecolor=GRID, framealpha=0.95)
+    fsave(fig, "3_channels_sqi_l" if final_sqil else "3_channels_sqi_e")
 
 
 ALL["channels_wide"] = channels_wide
+
+def post_path_sqil():
+    """3.8 Остаточний конвеєр з індексом SQI-L: поправка на подію не входить в оцінку джерела (база: 2_post_path.py)."""
+    path = Path(__file__).resolve().parent / "base/acad/2_post_path.py"
+    src = path.read_text(encoding="utf-8")
+    a, b = src.index('model(0, 1, "M3"'), src.index("model(1, 0,")
+    src = src[:a] + '''model(0, 1, "M3", "multilingual-e5-base", "теми новин; не в індексі", "→ подія та її джерела", fill=LIGHT)
+model(0, 3, "SQI-L", "Агрегація (2.4)", "емпірико-баєсова модель", "→ індекс 0–100, 90 % інтервал",
+      fill=ACC_L, edge=ACC, lw=1.0)
+''' + src[b:]
+    a, b = src.index("# стрілки лівої колонки"), src.index("# перевірка: жоден напис")
+    src = src[:a] + '''x0 = CX[0] - BW / 2
+xe = x0 - PAD / 2
+ax.plot([x0, xe, xe], [ROWS[0], ROWS[0], ROWS[3]], color=INK, lw=LW, solid_joinstyle="miter", zorder=1)
+arrow(ax, (xe, ROWS[3]), (x0, ROWS[3]))
+ax.text(CX[0], ROWS[2], r"оцінка поста $f^{+}$ з корекцією мови", fontsize=10.5, ha="center", va="center")
+
+''' + src[b:]
+    for x, y in (("в оцінку джерела SQI-E", "в оцінку джерела SQI-L"), (r"→ ймовірності 10 технік, $k_1$", r"→ ймовірності 10 технік, $x_i$")):
+        assert x in src, x
+        src = src.replace(x, y)
+    imp = "from _acad import *  # noqa: E402,F403"
+    src = src.replace(imp, imp + "\nsave = lambda fig, name, chapter=None: __fs(fig, '2_post_path_sqil')")
+    exec(compile(src, str(path), "exec"), {"__file__": str(path), "__name__": "sqil", "__fs": fsave})
+
+
+def index_effects_sqil():
+    index_effects(final_sqil=True)
+
+
+def channels_sqil():
+    channels_wide(final_sqil=True)
+
+
+ALL.update({f.__name__: f for f in (post_path_sqil, index_effects_sqil, channels_sqil)})
+
 if __name__ == "__main__":
     for k in (sys.argv[1:] or ALL):
         ALL[k]()

@@ -43,19 +43,20 @@ def main():
     ap.add_argument("--extra-train", default=None,
                     help="назва набору абзаців статей у C:/prizma/data/annotation (напр. art_train_v1): "
                          "<назва>_texts.jsonl + <назва>_labels_claude_v2.jsonl додаються до навчання кожного фолду")
+    ap.add_argument("--seed", type=int, default=2026, help="зерно навчання; поділ на фолди лишається тим самим (2026)")
     ap.add_argument("--smoke", action="store_true", help="швидка перевірка на CPU з крихітною моделлю")
     a = ap.parse_args()
     if not a.run and not a.smoke:
         ap.error("вкажіть --run (нова назва запуску, напр. xlmr_large_v2) — щоб не перезаписати існуючі результати")
 
-    ensure_dirs(); set_seed(2026)
+    ensure_dirs(); set_seed(a.seed)
     d = unlp.load()
     folds = baseline.make_folds(d.y_train)          # ті самі фолди, що й у базової моделі
     train_texts, test_texts, y = d.train["content"], d.test["content"], d.y_train
 
     cfg = xlmr.XLMRConfig(model_name=a.model, epochs=a.epochs, lr=a.lr, batch_size=a.batch_size,
                           grad_accum=a.grad_accum, max_len=a.max_len, lora_r=a.lora_r,
-                          weights_dtype=a.dtype, attn_implementation=a.attn)
+                          weights_dtype=a.dtype, attn_implementation=a.attn, seed=a.seed)
     folds_to_run = None if a.folds == "all" else [int(x) for x in a.folds.split(",")]
     if a.smoke:  # крихітна модель і мала підвибірка — лише перевірка, що код працює без помилок (з --lora-r — і LoRA)
         cfg = xlmr.XLMRConfig(model_name="hf-tiny-model-private/tiny-random-XLMRobertaXLForSequenceClassification",
