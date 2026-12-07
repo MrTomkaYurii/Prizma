@@ -5,8 +5,8 @@ from PIL import Image
 from docx.oxml.ns import qn
 from pathlib import Path
 SRC, OUT, MODE = sys.argv[1], sys.argv[2], sys.argv[3]   # MODE: color | gray
-FIG = Path("C:/Prizma-main/thesis/figures")
-CH4 = Path("C:/Prizma-main/.claude/worktrees/review-fix-notes-1f9a3d/thesis/figures/acad")
+FIG = Path("C:/Prizma-main/thesis/figures")              # acad_color / acad_gray — в основній копії (поза git)
+CH4 = Path(__file__).resolve().parents[2] / "figures" / "acad"   # рисунки розділу 4 — у репозиторії
 def thumb(im):
     a=np.asarray(im.convert("L").resize((64,64)),float); a-=a.mean(); n=np.linalg.norm(a); return a/(n or 1)
 files={f.name: f for f in (FIG/"acad_gray").glob("*.png")}
