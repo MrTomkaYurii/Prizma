@@ -14,9 +14,9 @@
 | [`presentation/`](presentation/README.md) | перша презентація (v1): її компоненти (`build_deck.py`) і перелік слайдів (`slides_list.md`) використовують v2 і бланк завдання |
 | `meta.yaml`, `tools/` | реквізити роботи; титул і завдання (`title_task.py`), картка для репозиторію (`repo_card.py`), шаблон кафедри |
 | [`figures/`](figures/README.md) | рисунки записки: код `src/`, вихід `acad/`, для друку `acad_gray/`, для електронної версії `acad_color/` |
-| [`publications/`](publications/) | публікації: [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці), [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
+| [`publications/`](publications/) | код збирання публікацій (документи — у `ДИПЛОМ/6_Публікації/`): [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці), [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
 | `build/` | перелік джерел за ДСТУ 8302:2015 (`sources.yaml`), стилі Word (`styles/`); `build_docx.py` і `check_text.py` збирали записку v3 з Markdown (тепер в архіві) |
-| [`literature/`](literature/) | протокол огляду й реєстр джерел |
+| [`literature/`](literature/) | протокол огляду, реєстр джерел і журнал пошуку; самі статті (PDF і текст) — у `ДИПЛОМ/12_Література/` |
 | [`notes/`](notes/00_README.md) | нотатки дослідження, зокрема [`05_core_contribution.md`](notes/05_core_contribution.md) (ядро роботи), і [`glossary.md`](glossary.md) |
 
 ## Команди (з кореня репозиторію)

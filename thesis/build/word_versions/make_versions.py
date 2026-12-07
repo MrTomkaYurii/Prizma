@@ -11,6 +11,7 @@
   3. figswap.py gray — рисунки для чорно-білого друку;
   4. floats.py       — текст заповнює порожнє місце над рисунком чи таблицею, що переїхали на нову сторінку;
      tables_split.py —таблиці без порожніх місць, «Продовження таблиці …» (за макетом PDF);
+     потім ще раз floats.py --keep-splits і tables_split.py (порожнечі, що з'являються після розбиття таблиць);
   5. figswap.py color — електронна версія з тим самим макетом;
   6. PDF (LibreOffice) → counts.py (обсяг в анотаціях і вступі) → tocfix.py (сторінки змісту) → PDF;
   7. робочий файл автора: кроки 1–2 і обсяг з кроку 6 (без розрізання таблиць — його далі правлять у Word).
@@ -57,7 +58,9 @@ def main(src, outdir, pptx=None):
         run("fix_text.py", t / "acc.docx", t / "fixed.docx", "--repo")
         run("figswap.py", t / "fixed.docx", t / "gray0.docx", "gray")
         run("floats.py", t / "gray0.docx", t / "gray1.docx")
-        run("tables_split.py", t / "gray1.docx", t / "gray.docx")
+        run("tables_split.py", t / "gray1.docx", t / "gray2.docx")
+        run("floats.py", t / "gray2.docx", t / "gray3.docx", "--keep-splits")   # порожнечі після розбиття таблиць
+        run("tables_split.py", t / "gray3.docx", t / "gray.docx")
         run("fix_text.py", t / "gray.docx", t / "gray.docx", "--repo")           # контроль: має нічого не змінити
         run("figswap.py", t / "gray.docx", t / "color.docx", "color")
         p = pdf(t / "gray.docx", t)

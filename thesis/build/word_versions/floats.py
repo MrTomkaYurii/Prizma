@@ -13,7 +13,9 @@
 таблиця); за один рендер — одна зміна (вона зсуває макет усього нижче); на один об'єкт — не більше двох абзаців.
 Запускати до `tables_split.py` (таблиці потім діляться за новим макетом).
 
-    python floats.py вхід.docx вихід.docx
+    python floats.py вхід.docx вихід.docx [--keep-splits]
+
+Другий прохід (`--keep-splits`) іде після `tables_split.py`: порожні місця, що з'являються лише після розбиття таблиць.
 """
 import copy
 import re
@@ -126,7 +128,7 @@ def float_once(doc, pdf, pos, moved, shrunk):
 
 
 MIN_SCALE = 0.75         # рисунок не зменшувати більше ніж на чверть
-GAP_PAD_MM = 6           # інтервали над рисунком і під підписом
+GAP_PAD_MM = 12          # інтервали абзацу з рисунком (1,5 рядка) і підпису
 
 
 def shrink_factor(pg, name, gap_mm):
@@ -150,9 +152,10 @@ def scale_drawing(p, s):
                 e.set("cy", str(int(int(e.get("cy")) * s)))
 
 
-def main(src, dst):
+def main(src, dst, keep_splits=False):
     doc = docx.Document(src)
-    merge_manual_splits(doc)
+    if not keep_splits:          # другий прохід — за макетом із уже розділеними таблицями
+        merge_manual_splits(doc)
     unkeep(doc)
     moved, shrunk = {}, set()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as wd:
@@ -168,4 +171,4 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], keep_splits="--keep-splits" in sys.argv)

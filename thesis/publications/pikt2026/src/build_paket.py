@@ -22,7 +22,7 @@ NB = X.NB
 TITLE, TITLE_SENT = X.TITLE, X.TITLE_SENT
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent
+OUT = HERE.parents[3] / "ДИПЛОМ" / "6_Публікації" / "pikt2026"   # документи — лише в ДИПЛОМ
 SOFFICE = r"C:\Program Files\LibreOffice\program\soffice.exe"
 PIB = "Томка"
 FS = 11
@@ -187,7 +187,7 @@ def build_tezy():
     para(d, "ПЕРЕЛІК ЛІТЕРАТУРИ", C)
     for i, r in enumerate(X.REFS, 1):
         para(d, f"{i}.{NB}{r}", indent=0.9)
-    p = HERE / f"{PIB}_Тези.docx"
+    p = OUT / f"{PIB}_Тези.docx"
     d.save(p)
     return p
 
@@ -212,7 +212,7 @@ def build_zayavka():
     ]
     table(d, rows, [6.4, 10.0], header=False, center=False)
     para(d)
-    p = HERE / f"{PIB}_Заявка.docx"
+    p = OUT / f"{PIB}_Заявка.docx"
     d.save(p)
     return p
 
@@ -227,7 +227,7 @@ def build_chek():
     para(d, "Призначення платежу: Томка Юрій Ярославович, оргвнесок", WD_ALIGN_PARAGRAPH.LEFT)
     para(d)
     para(d, "<mark>[Вставити сюди скан або знімок чека й видалити цей рядок]</mark>", C)
-    p = HERE / f"{PIB}_Чек.docx"
+    p = OUT / f"{PIB}_Чек.docx"
     d.save(p)
     return p
 

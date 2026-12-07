@@ -1,5 +1,7 @@
 # Пакет для конференції ПІКТ-2026
 
+> **Документи (.doc/.docx/.pdf, збірник, сертифікат) лежать у `ДИПЛОМ/6_Публікації/pikt2026/`**; тут — лише код збирання й рисунки.
+
 XV Міжнародна науково-практична конференція «Проблеми інформатики та комп'ютерної техніки», Чернівці, 12–15.11.2026.
 **Подання заявки, тез і оплати — до 03.11.2026.** Секція 7: «Самоорганізовані системи та інтелектуальний аналіз даних».
 
@@ -54,4 +56,4 @@ C:\prizma\.venv\Scripts\python.exe thesis/publications/pikt2026/src/make_fig_pip
 C:\prizma\.venv\Scripts\python.exe thesis/publications/pikt2026/src/build_paket.py
 C:\prizma\.venv\Scripts\python.exe thesis/publications/pikt2026/src/check_numbers.py
 ```
-Текст тез — `src/tezy_text.py`. Редаговані копії `.docx` лежать у `src/`; файли `.doc` у цій теці створюються з них.
+Текст тез — `src/tezy_text.py`. Редаговані копії `.docx` і файли `.doc` (створюються з них) — у `ДИПЛОМ/6_Публікації/pikt2026/`.

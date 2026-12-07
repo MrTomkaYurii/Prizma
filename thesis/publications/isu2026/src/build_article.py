@@ -25,7 +25,7 @@ from docx.shared import Cm, Pt, RGBColor  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 REP = ROOT / "reports"
-OUT = HERE.parent / "Томка_публікація.docx"
+OUT = HERE.parents[3] / "ДИПЛОМ" / "6_Публікації" / "isu2026" / "Томка_публікація.docx"   # документи — лише в ДИПЛОМ
 FIG = HERE / "fig1_language_bias.png"
 J = lambda rel: json.load(open(REP / rel, encoding="utf-8-sig"))
 
