@@ -14,4 +14,4 @@ C:\prizma\.venv\Scripts\python.exe thesis/figures/src/figs.py
 
 Окремі рисунки з `src/base/chN/` (`.dot`, `.puml`, `.py`) будує `thesis/build/render_figures.py chN [назва]` → `thesis/figures/chN/`.
 Числа беруться лише зі звітів `reports/` (коментар `# src:`). Старі рисунки — `_archive/thesis_figures_old/` (поза git).
-Після зміни рисунка перезібрати записку (`thesis/build/build_docx.py all`).
+Після зміни рисунка перезібрати версії записки з Word автора (`thesis/build/word_versions/make_versions.py`): рисунки `acad_gray` / `acad_color` підставляються за вмістом.

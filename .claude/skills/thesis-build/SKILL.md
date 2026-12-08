@@ -5,6 +5,11 @@ description: Перевірити й зібрати пояснювальну з�
 
 # Перевірка, збирання й рецензія записки
 
+> **Стан 08.12.2026.** Чинна записка — Word автора `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`; Markdown v3 (`thesis/text/`)
+> і `build_docx.py` заморожено. Версії для друку й антиплагіату — лише `thesis/build/word_versions/make_versions.py` і
+> `antiplagiat.py` (Word автора лише читається). Правки тексту — у Word автора режимом рецензування. Нижче — архівний порядок v3.
+
+
 Python — `C:\prizma\.venv\Scripts\python.exe`, запуск з кореня репозиторію. Інструменти: Pandoc
 (`%LOCALAPPDATA%\Pandoc\pandoc.exe`), Graphviz, Java 21 + PlantUML (`thesis/build/tools`), LibreOffice (перегляд).
 
