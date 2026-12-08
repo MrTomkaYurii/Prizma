@@ -1,6 +1,6 @@
 # Дипломна робота «ПРИЗМА»: записка, презентація, доповідь, публікації
 
-**Стан на 07.12.2026.** Записку веде автор у Word: `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`. Усе, що йде на захист,
+**Стан на 08.12.2026.** Записку веде автор у Word: `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`. Усе, що йде на захист,
 лежить у кореневій теці `ДИПЛОМ/` (опис у `ДИПЛОМ/ПРОЧИТАЙ.md`); **усі Word- і PowerPoint-файли — лише там**, скрипти пишуть одразу в `ДИПЛОМ/`, старі копії — у `ДИПЛОМ/_history/`. Ця тека містить скрипти, що збирають ці файли, а
 також рисунки, джерела, публікації й нотатки. Старі тексти в Markdown (v3, SQI-L) перенесено в
 `../_archive/thesis_v3_md_2026-12/`; джерела v3 є і в git (мітка `thesis-v3-2026-12-03`).
@@ -21,10 +21,10 @@
 
 ## Команди (з кореня репозиторію)
 ```powershell
-# записка: версії для друку й репозиторію з Word автора (копія «до» — у ДИПЛОМ/_history)
-C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-07.docx ДИПЛОМ --pptx ДИПЛОМ/3_Презентація_SQI-L_2026-12-07.pptx
+# записка: версії для друку й репозиторію з Word автора (сам Word автора не змінюється)
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08.docx ДИПЛОМ --pptx ДИПЛОМ/3_Презентація_SQI-L_2026-12-07.pptx
 # версія для антиплагіату (з електронної)
-C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py ДИПЛОМ/1_Записка_SQI-L_2026-12-07_електронна_кольорові.docx ДИПЛОМ/2026_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx ДИПЛОМ/2026_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
 # пояснення проєкту → ДИПЛОМ/4_Пояснення_ПРИЗМА_розширене_<дата>.docx
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_explainer.py
 # презентація й доповідь SQI-L — див. presentation/v2/README.md

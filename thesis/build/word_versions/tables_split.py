@@ -131,6 +131,53 @@ def merge_manual_splits(doc):
     return n
 
 
+def formalize_author_splits(doc):
+    """Таблиці, які автор розрізав у Word вручну (таблиця з підписом, порожні абзаци, таблиця з тією самою
+    кількістю колонок), НЕ зливаються, а оформлюються за зразком кафедри: рядок номерів колонок під
+    заголовком першої частини, «Продовження таблиці X.Y» праворуч з нової сторінки, рядок номерів на
+    початку другої частини. Порожні абзаци між частинами прибираються (інакше вони дають порожню сторінку)."""
+    n = 0
+    for tbl in list(doc.element.body.iter(W("tbl"))):
+        if tbl.getparent() is None or caption_of(tbl) is None:
+            continue
+        nxt, gap = tbl.getnext(), []
+        while nxt is not None and nxt.tag == W("p") and not ptext(nxt).strip()                 and nxt.find(".//" + W("drawing")) is None and nxt.find(".//" + W("sectPr")) is None:
+            gap.append(nxt)
+            nxt = nxt.getnext()
+        if not gap or nxt is None or nxt.tag != W("tbl"):
+            continue
+        r1, r2 = tbl.findall(W("tr")), nxt.findall(W("tr"))
+        if not r2 or ncols(r1[0]) != ncols(r2[0]):
+            continue
+        num = caption_of(tbl)
+        if not (len(r1) > 1 and is_number_row(r1[1])):
+            r1[0].addnext(make_number_row(r1[0]))
+        if not is_number_row(r2[0]):
+            r2[0].addprevious(make_number_row(r1[0]))
+        for p in gap:
+            p.getparent().remove(p)
+        tbl.addnext(continuation_caption(tbl, num))
+        n += 1
+    return n
+
+
+def continuation_caption(tbl, num):
+    cap = tbl.makeelement(W("p"), {})
+    ppr = cap.makeelement(W("pPr"), {})
+    ppr.append(ppr.makeelement(W("keepNext"), {}))
+    ppr.append(ppr.makeelement(W("pageBreakBefore"), {}))
+    ppr.append(ppr.makeelement(W("spacing"), {W("before"): "0", W("after"): "0"}))
+    ppr.append(ppr.makeelement(W("ind"), {W("firstLine"): "0"}))
+    ppr.append(ppr.makeelement(W("jc"), {W("val"): "right"}))
+    cap.append(ppr)
+    r = cap.makeelement(W("r"), {})
+    t = r.makeelement(W("t"), {})
+    t.text = f"{CONT} {num}"
+    r.append(t)
+    cap.append(r)
+    return cap
+
+
 def drop_unused_number_rows(doc):
     """Рядок номерів колонок потрібен лише в таблицях, що переходять на наступну сторінку."""
     n = 0
@@ -209,19 +256,7 @@ def split_once(doc, pages):
             trpr = tr.find(W("trPr"))
             if trpr is not None and trpr.find(W("tblHeader")) is not None:
                 trpr.remove(trpr.find(W("tblHeader")))
-        cap = tbl.makeelement(W("p"), {})
-        ppr = cap.makeelement(W("pPr"), {})
-        ppr.append(ppr.makeelement(W("keepNext"), {}))
-        ppr.append(ppr.makeelement(W("pageBreakBefore"), {}))
-        ppr.append(ppr.makeelement(W("spacing"), {W("before"): "0", W("after"): "0"}))
-        ppr.append(ppr.makeelement(W("ind"), {W("firstLine"): "0"}))
-        ppr.append(ppr.makeelement(W("jc"), {W("val"): "right"}))
-        cap.append(ppr)
-        r = cap.makeelement(W("r"), {})
-        t = r.makeelement(W("t"), {})
-        t.text = f"{CONT} {num}"
-        r.append(t)
-        cap.append(r)
+        cap = continuation_caption(tbl, num)
         tbl.addnext(cap)
         cap.addnext(new)
         done += 1
@@ -231,7 +266,8 @@ def split_once(doc, pages):
 def main(src, dst):
     doc = docx.Document(src)
     doc._tmp_path = src
-    print("злито вручну розділених таблиць:", merge_manual_splits(doc))
+    # ручні розрізи автора не зливаються (merge_manual_splits більше не викликається), а оформлюються
+    print("ручних розрізів автора оформлено:", formalize_author_splits(doc))
     print("keepNext прибрано в клітинках:", unkeep(doc))
     with tempfile.TemporaryDirectory() as wd:
         for it in range(80):
