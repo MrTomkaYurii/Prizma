@@ -1,7 +1,7 @@
 """Правки тексту записки поверх Word-файлу автора (ідемпотентно: повторний запуск нічого не ламає).
 
 Що робить:
-  1. Перелік джерел: нумерація «N.» (як у нумерованих списках зразка кафедри), власні публікації автора
+  1. Перелік джерел: нумерація «N» без крапки й дужок (як у переліку джерел зразка кафедри, с. 30), власні публікації автора
      (ПІКТ-2026, ISU 2026) у переліку й посилання на них у вступі («Апробація», «Публікації»),
      за --repo — і посилання на програмний код у репозиторії.
   2. Перенумерація джерел за першою згадкою в тексті (вступ → розділи → висновки → додатки)
@@ -94,7 +94,7 @@ def main(src, dst, with_repo=False):
         ppr = p.find(W("pPr"))
         if ppr is not None and ppr.find(W("sectPr")) is not None:
             ppr.remove(ppr.find(W("sectPr")))
-        set_paragraph_text(p, f"{n}.{NBSP}{text}")
+        set_paragraph_text(p, f"{n}{NBSP}{text}")
         entries[-1].addnext(p)
         entries.append(p)
         log.append(f"додано джерело {key} (тимчасово №{n})")
@@ -164,7 +164,7 @@ def main(src, dst, with_repo=False):
     changed = sum(1 for k, v in new_of.items() if k != v)
     for p in text_blocks:
         regex_sub_in_paragraph(p, CITE, lambda m: compress(new_of[n] for n in expand(m.group(1))))
-    # переставити абзаци переліку й записати номери «N.»
+    # переставити абзаци переліку й записати номери «N» (без крапки, за зразком)
     anchor = entries[0].getprevious()
     by_old = {i + 1: p for i, p in enumerate(entries)}
     sect = None                       # розрив розділу, якщо він сидить в останньому джерелі, лишається в кінці
@@ -178,12 +178,12 @@ def main(src, dst, with_repo=False):
     for new in range(total, 0, -1):
         old = next(k for k, v in new_of.items() if v == new)
         p = by_old[old]
-        regex_sub_in_paragraph(p, ENTRY, lambda m, new=new: f"{new}.{NBSP}")
+        regex_sub_in_paragraph(p, ENTRY, lambda m, new=new: f"{new}{NBSP}")
         anchor.addnext(p)
     if sect is not None:
         last = next(k for k, v in new_of.items() if v == total)
         by_old[last].find(W("pPr")).append(sect)
-    log.append(f"перелік: {total} джерел, нумерація «N.», перенумеровано {changed}")
+    log.append(f"перелік: {total} джерел, нумерація «N», перенумеровано {changed}")
 
     # --- 3. пояснення до формули одним абзацом -------------------------------------------------------
     merged = 0

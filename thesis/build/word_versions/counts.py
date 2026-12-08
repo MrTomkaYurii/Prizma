@@ -54,7 +54,7 @@ def collect(docpath, pdfpath, pptxpath):
     body = list(d.element.body.iterchildren())
     i_bib = next(i for i, p in enumerate(body) if p.tag == W("p") and pstyle(p) == "1" and ptext(p).strip() == "ПЕРЕЛІК ДЖЕРЕЛ")
     i_app = next(i for i, p in enumerate(body) if p.tag == W("p") and pstyle(p) == "1" and ptext(p).strip() == "ДОДАТКИ")
-    refs = [p for p in body[i_bib + 1:i_app] if p.tag == W("p") and re.match(r"\d+\.\s", ptext(p).replace("\xa0", " "))]
+    refs = [p for p in body[i_bib + 1:i_app] if p.tag == W("p") and re.match(r"\d+\.?\s", ptext(p).replace("\xa0", " "))]
     pdf = pymupdf.open(pdfpath)
     nums = page_numbers(pdf)
     i_intro = find_page(pdf, nums, "ВСТУП", 6)
