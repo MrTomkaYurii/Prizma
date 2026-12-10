@@ -24,7 +24,7 @@
 # записка: версії для друку й репозиторію з Word автора (сам Word автора не змінюється)
 C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08.docx ДИПЛОМ --pptx ДИПЛОМ/3_Презентація_SQI-L_2026-12-07.pptx
 # версія для антиплагіату (з електронної)
-C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx ДИПЛОМ/2026_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx ДИПЛОМ/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
 # пояснення проєкту → ДИПЛОМ/4_Пояснення_ПРИЗМА_розширене_<дата>.docx
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_explainer.py
 # презентація й доповідь SQI-L — див. presentation/v2/README.md

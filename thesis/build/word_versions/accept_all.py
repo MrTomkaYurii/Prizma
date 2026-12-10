@@ -24,4 +24,8 @@ for tag in ('ins',):
         for k in list(el): par.insert(i,k); i+=1
         par.remove(el)
 for el in list(body.iter(W('pPrChange'))): el.getparent().remove(el)
+# записку могли зберегти в LibreOffice — повернути Word-ідентифікатори стилів, на які спираються інші скрипти
+from wv_common import normalize_style_ids
+ren = normalize_style_ids(d)
+if ren: print("стилі (LibreOffice → Word):", ", ".join(ren))
 d.save(sys.argv[2])

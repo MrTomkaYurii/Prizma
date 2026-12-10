@@ -4,7 +4,11 @@
 `thesis/meta.yaml` і з готової записки: анотації й ключові слова, зміст (з номерами сторінок), перелік джерел.
 Бібліографічний опис — точно за шаблоном скрипта кафедри `generate author link.py`.
 
-    python thesis/tools/repo_card.py зразок.docx записка.docx сторінок вихід.docx
+    python thesis/tools/repo_card.py зразок.docx записка.docx auto вихід.docx
+
+Записка — **електронна версія** (`…_електронна_кольорові.docx` після make_versions.py), не Word автора: лише в ній
+зміст має сторінки за PDF (tocfix.py), а джерела — порядок за першою згадкою (fix_text.py). `auto` — обсяг
+береться з анотації («// С. 142»), разом із додатками; можна передати число явно.
 """
 import copy
 import re
@@ -59,8 +63,10 @@ def from_thesis(path):
     refs = [re.sub(r"^\d+\.?[\s\xa0]+", "", ptext(p)) for p in body_el[i_bib + 1:i_app]
             if p.tag == W("p") and re.match(r"\d+\.?[\s\xa0]", ptext(p))]
     title_en = next(t for t in txt[i_en:i_end] if " // " in t).split(" // ")[0].strip()
+    # обсяг — з бібліографічного рядка анотації («// С. 142, рис. …»), який counts.py рахує за PDF
+    m = re.search(r"// С\.\s*(\d+)", next(t for t in txt[i_ua:i_en] if " // " in t))
     return dict(kw=list(zip(split(kw_ua), split(kw_en))), ann_ua=body(i_ua, i_en), ann_en=body(i_en, i_end),
-                toc=toc, refs=refs, title_en=title_en)
+                toc=toc, refs=refs, title_en=title_en, pages=m.group(1) if m else None)
 
 
 def set_value(p, value):
@@ -116,6 +122,9 @@ def clone_lines(model, lines, after=None):
 def main(sample, thesis, pages, dst):
     meta = yaml.safe_load(open(ROOT / "meta.yaml", encoding="utf-8"))
     th = from_thesis(thesis)
+    if pages == "auto":
+        pages = th["pages"]
+        assert pages, "у анотації записки не знайдено «// С. N» — передайте число сторінок явно"
     d = docx.Document(sample)
     ps = d.paragraphs
     P = {i: p._p for i, p in enumerate(ps)}

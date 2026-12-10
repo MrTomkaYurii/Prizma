@@ -71,6 +71,88 @@ def find_heading(ps, text, style="1"):
     raise SystemExit(f"не знайдено заголовок {text}")
 
 
+def fix_task_details(root):
+    """Бланк завдання: (1) у переліку розділів п. 4 — «- Додатки.» з дефісом, як решта пунктів;
+    (2) календарний план — рядок-продовження назви етапу (без номера, лише текст у «Назва етапів роботи»)
+    зливається з рядком етапу, щоб назва не розривалась лінією таблиці. Ідемпотентно; повертає (дефісів, злито)."""
+    dash = 0
+    inside = False                      # лише в п. 4 завдання («4. Зміст роботи …» — «5. Перелік графічного …»)
+    for p in root.iter(W("p")):
+        t = ptext(p).strip()
+        if t.startswith("4. Зміст роботи"):
+            inside = True
+        elif t.startswith("5. Перелік графічного"):
+            inside = False
+        elif inside and t == "Додатки.":
+            ts = list(p.iter(W("t")))
+            ts[0].text = "- " + ts[0].text.lstrip()
+            dash += 1
+    merged = 0
+    for tbl in root.iter(W("tbl")):
+        rows = tbl.findall(W("tr"))
+        head = [ptext(tc).strip() for tc in rows[0].findall(W("tc"))] if rows else []
+        if not head or head[-1] != "Примітка" or "Назва етапів роботи" not in head:
+            continue
+        for prev, tr in zip(rows[1:], rows[2:]):
+            tcs, ptcs = tr.findall(W("tc")), prev.findall(W("tc"))
+            if len(tcs) < 4 or len(ptcs) < 4:
+                continue
+            txt = ptext(tcs[1]).strip()
+            numbered = ptext(tcs[0]).strip() or tcs[0].find(".//" + W("numPr")) is not None
+            other = any(ptext(tc).strip() for k, tc in enumerate(tcs) if k != 1)
+            pnum = ptext(ptcs[0]).strip() or ptcs[0].find(".//" + W("numPr")) is not None
+            if not txt or numbered or other or not pnum or not ptext(ptcs[1]).strip():
+                continue
+            last = ptcs[1].findall(W("p"))[-1]
+            lt = list(last.iter(W("t")))
+            lt[-1].text = lt[-1].text.rstrip() + " " + txt
+            lt[-1].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+            tbl.remove(tr)
+            merged += 1
+    return dash, merged
+
+
+def mark_calendar_done(root):
+    """Календарний план завдання: у колонці «Примітка» — «Виконано» курсивом в усіх етапах, крім останнього
+    (захист), як у зразку кафедри. Рядки-продовження (без номера) і заповнені клітинки не чіпає. Повертає
+    кількість заповнених клітинок."""
+    n = 0
+    for tbl in root.iter(W("tbl")):
+        rows = tbl.findall(W("tr"))
+        head = [ptext(tc).strip() for tc in rows[0].findall(W("tc"))] if rows else []
+        if not head or head[-1] != "Примітка" or "Назва етапів роботи" not in head:
+            continue
+        numbered = []
+        for k, tr in enumerate(rows[1:], 1):
+            tcs = tr.findall(W("tc"))
+            if len(tcs) >= 4 and ptext(tcs[1]).strip():
+                first = ptext(tcs[0]).strip()
+                # номер буває текстом («1.») або автонумерацією списку (тоді текст клітинки порожній)
+                if re.fullmatch(r"\d+\.?", first) or (not first and tcs[0].find(".//" + W("numPr")) is not None):
+                    numbered.append(tcs)
+        for tcs in numbered[:-1]:
+            cell = tcs[-1]
+            if ptext(cell).strip():
+                continue
+            p = cell.find(W("p"))
+            for r in p.findall(W("r")):
+                p.remove(r)
+            src_r = next(tcs[2].iter(W("r")), None)            # оформлення як у клітинці з термінами
+            r = p.makeelement(W("r"), {})
+            src_rpr = src_r.find(W("rPr")) if src_r is not None else None
+            rpr = copy.deepcopy(src_rpr) if src_rpr is not None else r.makeelement(W("rPr"), {})
+            for tag in ("i", "iCs"):
+                if rpr.find(W(tag)) is None:
+                    rpr.insert(0, rpr.makeelement(W(tag), {}))
+            r.append(rpr)
+            t = r.makeelement(W("t"), {})
+            t.text = "Виконано"
+            r.append(t)
+            p.append(r)
+            n += 1
+    return n
+
+
 def main(src, dst, with_repo=False):
     d = docx.Document(src)
     body = d.element.body
@@ -256,6 +338,36 @@ def main(src, dst, with_repo=False):
         small += 1
     if small:
         log.append(f"бланк завдання: {small} порожніх абзаців-відступів зменшено")
+    # аркуш «ДОДАТКИ» — як у зразку кафедри: слово посередині аркуша (≈ 86 мм від верху). LibreOffice, зберігаючи
+    # записку автора, скинув відступ перед заголовком до 0, а відступ перед абзацом на початку сторінки він не
+    # відтворює, тому висоту дає порожній абзац-розпірка точної висоти перед заголовком.
+    app = ps[find_heading(ps, "ДОДАТКИ")]
+    ppr = app.find(W("pPr"))
+    prev = app.getprevious()
+    is_spacer = (prev is not None and prev.tag == W("p") and not ptext(prev).strip()
+                 and prev.find(W("pPr")) is not None and prev.find(W("pPr")).find(W("spacing")) is not None
+                 and prev.find(W("pPr")).find(W("spacing")).get(W("line")) == "3660")
+    if not is_spacer:
+        pbb = ppr.find(W("pageBreakBefore"))
+        if pbb is None:
+            pbb = ppr.makeelement(W("pageBreakBefore"), {}); ppr.insert(1, pbb)
+        pbb.set(W("val"), "false")          # новий аркуш дає розрив розділу й сторінки в попередньому абзаці
+        sp = ppr.find(W("spacing"))
+        if sp is None:
+            sp = ppr.makeelement(W("spacing"), {}); ppr.insert(2, sp)
+        sp.set(W("before"), "0"); sp.set(W("after"), "0")
+        spacer = app.makeelement(W("p"), {})
+        sppr = spacer.makeelement(W("pPr"), {})
+        sppr.append(sppr.makeelement(W("spacing"), {W("before"): "0", W("after"): "0", W("line"): "3660", W("lineRule"): "exact"}))
+        spacer.append(sppr)
+        app.addprevious(spacer)
+        log.append("аркуш ДОДАТКИ: заголовок посередині аркуша, як у зразку")
+    dash_n, merged = fix_task_details(body)
+    if dash_n or merged:
+        log.append(f"бланк завдання: «- Додатки.» ({dash_n}), злито рядків-продовжень календарного плану: {merged}")
+    done = mark_calendar_done(body)
+    if done:
+        log.append(f"календарний план: «Виконано» курсивом у {done} рядках (усі, крім захисту)")
 
     # поля основного тексту — як у зразку кафедри: верхній колонтитул 709, нижній 0. З нижнім колонтитулом
     # 720 (12,7 мм) порожній колонтитул піднімав низ тексту до ≈ 20 мм замість поля 10 мм.

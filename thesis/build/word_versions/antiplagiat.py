@@ -3,7 +3,7 @@
 Як і погоджено раніше: без розділу 4 (ОП і БНС), переліку джерел і додатків; рядки змісту для них
 вилучаються, номери сторінок змісту перераховуються за PDF (tocfix.py). Решта тексту — без змін.
 
-    python antiplagiat.py електронна.docx 2026_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
+    python antiplagiat.py електронна.docx 2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
 """
 import re
 import subprocess

@@ -12,7 +12,7 @@
   4. макет не змінюється: floats.py і tables_split.py вимкнено 08.12.2026 — абзаци біля рисунків
      і розрізи таблиць автор робить у Word сам;
   5. figswap.py color — електронна версія з тим самим макетом;
-  6. PDF (LibreOffice) → counts.py (обсяг в анотаціях і вступі) → tocfix.py (сторінки змісту) → PDF;
+  6. PDF (LibreOffice) → counts.py (обсяг в анотаціях і вступі) → tocfix.py (сторінки змісту) → PDF → pdf_outline.py (закладки);
   7. Word автора НЕ змінюється й не перезаписується (лише читається) — перевіряється наприкінці.
 
     python make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-07.docx ДИПЛОМ [--pptx ДИПЛОМ/3_Презентація….pptx]
@@ -73,6 +73,7 @@ def main(src, outdir, pptx=None):
             p = pdf(t / f"{name}.docx", t)
             run("tocfix.py", t / f"{name}.docx", p, "write")
             pdf(t / f"{name}.docx", t)
+            run("pdf_outline.py", t / f"{name}.pdf")      # закладки PDF: структурні заголовки й додатки
         # Word автора НЕ перезаписується (рішення 08.12.2026): лише нові файли-виходи поруч
         for name, suffix in (("gray", "друк_сірі"), ("color", "електронна_кольорові")):
             for ext in (".docx", ".pdf"):
