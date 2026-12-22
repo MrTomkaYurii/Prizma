@@ -552,11 +552,19 @@ h1:focus, h1:focus-visible { outline: none; }
     -webkit-overflow-scrolling: touch;
 }
 
-/* Адаптивна таблиця джерел (/sources) та таблиці зворотного зв'язку (/admin) */
+/* Адаптивна таблиця джерел (/sources) та таблиці зворотного зв'язку (/admin).
+   Кожен рядок — окрема сітка, тож колонки лише фіксованої ширини або частки (fr) з фіксованим мінімумом:
+   max-content / auto рахувалися б для кожного рядка окремо, і колонки «їхали» б. */
 .pz-tr.pz-tr-sources {
-    grid-template-columns: minmax(160px, 1.4fr) max-content minmax(130px, 1.3fr) minmax(140px, 1.2fr) max-content 72px;
-    gap: 16px;
+    grid-template-columns: minmax(180px, 1.6fr) 168px minmax(110px, 1fr) minmax(190px, 1.1fr) 160px 56px;
+    gap: 24px;
 }
+.pz-tr.pz-tr-sources > span { min-width: 0; }
+.pz-tr.pz-tr-sources > span:first-child b { overflow-wrap: anywhere; }
+.pz-tr.pz-tr-sources .pz-group { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Доріжка під смугою технік: коротка смуга (мала частка новин з техніками) і порожня (мало новин) — на однаковому тлі */
+.pz-tr.pz-tr-sources .pz-strip { background: var(--pz-surface-2); }
+.pz-tr.pz-tr-sources .pz-sqi { grid-template-columns: 36px minmax(0, 1fr); }
 .pz-fb-sum .pz-tr {
     grid-template-columns: minmax(0, 1.6fr) max-content max-content;
     gap: 16px;
@@ -581,7 +589,8 @@ h1:focus, h1:focus-visible { outline: none; }
         grid-template-columns: 1fr;
     }
     .pz-tr.pz-tr-sources {
-        grid-template-columns: minmax(150px, 1.4fr) max-content minmax(120px, 1.1fr) minmax(130px, 1.1fr) 64px;
+        grid-template-columns: minmax(160px, 1.5fr) 168px minmax(100px, 1fr) minmax(180px, 1.1fr) 56px;
+        gap: 20px;
     }
     .pz-col-hide-md {
         display: none !important;
@@ -601,7 +610,8 @@ h1:focus, h1:focus-visible { outline: none; }
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .pz-tr.pz-tr-sources {
-        grid-template-columns: minmax(140px, 1.3fr) max-content minmax(130px, 1fr) 60px;
+        grid-template-columns: minmax(150px, 1.4fr) 160px minmax(170px, 1fr) 52px;
+        gap: 16px;
     }
     .pz-col-hide-sm {
         display: none !important;
@@ -672,10 +682,11 @@ h1:focus, h1:focus-visible { outline: none; }
         display: none;
     }
     .pz-tr.pz-tr-sources {
-        grid-template-columns: 1fr auto;
+        grid-template-columns: minmax(0, 1fr) 150px;
         gap: 8px 12px;
         padding: 12px 8px;
     }
+    .pz-tr.pz-tr-sources > span:nth-child(2), .pz-tr.pz-tr-sources > span:last-child { justify-self: end; }
     .pz-rank {
         grid-template-columns: minmax(0, 1fr) max-content 38px;
         gap: 8px;
