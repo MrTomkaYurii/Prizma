@@ -81,7 +81,7 @@ C:\prizma_backup\
 - **Секрети:** `.env` (TG_API_ID/HASH, HF_TOKEN), сесія Telegram (`C:\prizma\secrets`), ключі Google OAuth
   (`dotnet user-secrets`). Відновлюються вручну: Telegram — вхід `--login-qr`, Google — дві команди `dotnet user-secrets set`.
 - Код — у git: https://github.com/MrTomkaYurii/Prizma
-- Старі версії баз застосунку `app_v1…v11` і проміжні моделі (`*_v1`, проби) — потрібні лише для «до / після» в дипломі;
+- Старі версії баз застосунку `app_v1…v11` і проміжні моделі (`*_v1`, проби) — потрібні лише для порівнянь «до / після»;
   їхні метрики лежать у git (`reports/`).
 
 ## Швидке відновлення на сервері (порядок)
