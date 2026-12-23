@@ -7,7 +7,7 @@ function Head([string]$t, [string]$note = '') { Line; Line (Seg $t.ToUpper() 'he
 function Short([string]$t, [int]$n = 78) { if ($t.Length -gt $n) { $t.Substring(0, $n - 1) + '…' } else { $t } }
 function Num($v) { if ($null -eq $v) { '—' } else { '{0:N0}' -f [long]$v } }
 function Pair([string]$l1, [string]$v1, [string]$l2 = '', [string]$v2 = '', [string]$c1 = 'text', [string]$c2 = 'text') {
-    Line (Seg ('  {0,-15}' -f $l1) 'dim') (Seg ('{0,-24}' -f $v1) $c1) (Seg ('{0,-15}' -f $l2) 'dim') (Seg $v2 $c2)
+    Line (Seg ('  {0,-17}' -f $l1) 'dim') (Seg ('{0,-22}' -f $v1) $c1) (Seg ('{0,-17}' -f $l2) 'dim') (Seg $v2 $c2)
 }
 function Time-Of($iso) {
     if (-not $iso) { return '—' }
