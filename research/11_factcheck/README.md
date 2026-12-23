@@ -22,7 +22,7 @@
 Другий напрям головний: фейк зазвичай поширюється **до** спростування, тому пости отримують позначку заднім числом,
 а профіль каналу показує «поширив N тверджень, згодом спростованих» і **час від посту до спростування**.
 
-## Джерела (`configs/factcheck_seed.csv`)
+## Джерела (`configs/sources/factcheck_seed.csv`)
 | Фактчекер | Що беремо | Примітка |
 |---|---|---|
 | StopFake | uk + ru версії | вердикт у заголовку («Фейк:», «Маніпуляція:») |
@@ -69,7 +69,7 @@
 
 ## Етап 7 — живий режим (22.10.2026, `src/prizma/service/web_live.py`)
 Сервіс моделей (`research/08_app/run_service.py`, параметр `--web-every`, типово 1 800 с) кожен цикл:
-1. збирає RSS фактчекерів (`configs/factcheck_seed.csv`; Behind the News без RSS — свіжі адреси sitemap) у
+1. збирає RSS фактчекерів (`configs/sources/factcheck_seed.csv`; Behind the News без RSS — свіжі адреси sitemap) у
    `refutations.sqlite` з `run = factcheck_live_v1` (той самий `web_news.collect_site`, відомі адреси не повторюються);
 2. дописує нові спростування в `refutations` бази застосунку (твердження = заголовок без вердикту, як у пакетному експорті);
 3. шукає збіги **в обидва боки**: нові спростування × пости й статті за 60 днів; усі спростування × пости й статті,
@@ -90,7 +90,7 @@ e5-base (косинус) + частка спільних основ слів; л
 (XLM-R, донавчений на парах «твердження — пост» з розміткою Claude + сліпа перевірка автора) або NLI-модель.
 Застосунок позначає збіги як прототип.
 
-Збір: `python -m prizma.collect.web_news --mode archive --registry configs/factcheck_seed.csv
+Збір: `python -m prizma.collect.web_news --mode archive --registry configs/sources/factcheck_seed.csv
 --db C:\prizma\data\factcheck\refutations.sqlite --reports m11_factcheck --since 2024-01-01 --per-day 50 --run …`;
 прогрес — `research/10_online_media/progress.py --db … --log …`.
 

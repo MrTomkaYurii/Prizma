@@ -11,7 +11,7 @@ import pandas as pd
 from prizma.collect import store
 from prizma.config import REPO_ROOT
 
-CODEBOOK = REPO_ROOT / "configs" / "codebook_v1.md"
+CODEBOOK = REPO_ROOT / "configs" / "codebooks" / "codebook_v1.md"
 CODEBOOK_VERSION = "v1"
 NARRATIVES = [f"N{i}" for i in range(1, 11)]
 NARR_UK = {

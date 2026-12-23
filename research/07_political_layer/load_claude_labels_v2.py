@@ -1,4 +1,4 @@
-"""Завантажує мітки розмітника «claude» (configs/labels_claude_political_v2.tsv) у таблицю annotations_v2.
+"""Завантажує мітки розмітника «claude» (configs/labels/labels_claude_political_v2.tsv) у таблицю annotations_v2.
 
     python research/07_political_layer/load_claude_labels_v2.py --run political_v2
 """
@@ -41,7 +41,7 @@ def main():
     ap.add_argument("--run", default="political_v2")
     a = ap.parse_args()
     ids = pd.read_csv(REPORTS_DIR / "m7_political" / a.run / "sample_ids.csv").set_index("idx")
-    rows = parse(ROOT / "configs" / "labels_claude_political_v2.tsv")
+    rows = parse(ROOT / "configs" / "labels" / "labels_claude_political_v2.tsv")
     for r in rows:
         r["channel"], r["msg_id"] = ids.loc[r["idx"], "channel"], int(ids.loc[r["idx"], "msg_id"])
     con = P.connect()

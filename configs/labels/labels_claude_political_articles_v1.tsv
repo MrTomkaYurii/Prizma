@@ -1,6 +1,6 @@
 # Мітки політичного шару (кодова книга v2) для лідів статей сайтів від розмітника claude (модель claude-opus-5-5), сесія 22.10.2026.
 # Вхід: «сліпий» лід статті (заголовок + перші 1 000 символів, research/10_online_media/make_article_political_sample.py, запуск political_articles_v1).
-# Ті самі правила, що для постів (configs/codebook_v2.md): мішень — актор, якого текст оцінює; фактичне повідомлення без оцінок — тон 0.
+# Ті самі правила, що для постів (configs/codebooks/codebook_v2.md): мішень — актор, якого текст оцінює; фактичне повідомлення без оцінок — тон 0.
 # Формат: idx<TAB>relevant<TAB>наративи через кому<TAB>мішені «актор:тон» через кому (тон: - негативний, 0 нейтральний, + позитивний)
 # Ключ idx — reports/m10_online_media/political_articles_v1/sample_ids.csv. Оцінювання: research/10_online_media/article_targets_eval.py
 0	1		A8:0

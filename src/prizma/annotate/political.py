@@ -15,7 +15,7 @@ from prizma.annotate.core import NARRATIVES
 from prizma.collect import store
 from prizma.config import REPO_ROOT
 
-CODEBOOK = REPO_ROOT / "configs" / "codebook_v2.md"
+CODEBOOK = REPO_ROOT / "configs" / "codebooks" / "codebook_v2.md"
 CODEBOOK_VERSION = "v2"
 ACTORS = [f"A{i}" for i in range(1, 11)]
 ACTOR_UK = {"A1": "Президент і ОП", "A2": "Уряд і держоргани", "A3": "Рада, партії, політики", "A4": "Сили оборони",

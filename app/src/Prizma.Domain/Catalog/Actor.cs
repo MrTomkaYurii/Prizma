@@ -1,6 +1,6 @@
 namespace Prizma.Domain.Catalog;
 
-/// <summary>Мішень-актор з кодової книги v2 (configs/codebook_v2.md): на кого спрямовано текст.</summary>
+/// <summary>Мішень-актор з кодової книги v2 (configs/codebooks/codebook_v2.md): на кого спрямовано текст.</summary>
 public sealed record Actor(string Code, string Name, string Examples)
 {
     public static readonly IReadOnlyList<Actor> All =

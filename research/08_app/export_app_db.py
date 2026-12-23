@@ -198,7 +198,7 @@ def main() -> None:
     print(f"Наративи: {int((NP >= NARR_TH).any(1).sum())} постів", flush=True)
 
     # --- джерела
-    ch = pd.read_csv(REPO / "configs" / "channels_seed.csv")
+    ch = pd.read_csv(REPO / "configs" / "sources" / "channels_seed.csv")
     sq = pd.read_csv(REPORTS_DIR / "m3_sqi_e" / SQI_RUN / "sources.csv", encoding="utf-8-sig")
     asy = pd.read_csv(REPORTS_DIR / "m7_political" / ASYM_RUN / "channels.csv")[["channel", "k3_sd", "share_political"]]
     src = ch.rename(columns={"handle": "channel"}).merge(sq.drop(columns=["grp", "ref_label"]), on="channel", how="left") \

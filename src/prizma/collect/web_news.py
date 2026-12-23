@@ -1,6 +1,6 @@
 """Збір статей новинних сайтів (крок 10, `research/10_online_media`).
 
-Звідки: реєстр `configs/sites_seed.csv` (сайт, група, стрічка RSS, sitemap, мовні версії).
+Звідки: реєстр `configs/sources/sites_seed.csv` (сайт, група, стрічка RSS, sitemap, мовні версії).
 Як: нові статті — зі стрічки RSS (або sitemap, якщо стрічки немає); архів — з sitemap за період.
 Текст — trafilatura (без меню, реклами й коментарів), абзаци — окремою таблицею (моделі бачать ≈ 512 токенів).
 Іншомовна версія тієї самої статті (uk ↔ ru, за <link rel="alternate" hreflang>) зберігається окремим рядком
@@ -47,7 +47,7 @@ from prizma.config import DATA_DIR, REPO_ROOT, REPORTS_DIR
 
 WEB_DIR = DATA_DIR / "web"
 DB_PATH = WEB_DIR / "articles.sqlite"
-SITES_CSV = REPO_ROOT / "configs" / "sites_seed.csv"
+SITES_CSV = REPO_ROOT / "configs" / "sources" / "sites_seed.csv"
 UA = "Mozilla/5.0 (PRIZMA research; +https://github.com/MrTomkaYurii)"
 EN_PATH = __import__("re").compile(r"/(en|eng)(/|$)")   # англомовні версії сайтів не беремо
 MIN_CHARS = 300          # коротше — не стаття (анонс, відео без тексту, сторінка рубрики)

@@ -1,8 +1,8 @@
 """Живий цикл онлайн-видань і фактчекерів: RSS → абзаци → модель для статей → база застосунку.
 
 Цикл (кожні `every` с, типово 30 хв; поруч із циклами постів Telegram у prizma.service.live):
-  1. Збір: RSS (або свіжі адреси sitemap) 22 сайтів `configs/sites_seed.csv` → `data/web/articles.sqlite` і фактчекерів
-     `configs/factcheck_seed.csv` → `data/factcheck/refutations.sqlite` (той самий збирач, що й архів: web_news.collect_site;
+  1. Збір: RSS (або свіжі адреси sitemap) 22 сайтів `configs/sources/sites_seed.csv` → `data/web/articles.sqlite` і фактчекерів
+     `configs/sources/factcheck_seed.csv` → `data/factcheck/refutations.sqlite` (той самий збирач, що й архів: web_news.collect_site;
      уже відомі адреси не завантажуються вдруге). Позначка запуску в posts.run — `web_live_v1` / `factcheck_live_v1`.
   2. Оцінювання: статті без оцінок запуску `articles_scores_art_v1` — по абзацах (+ заголовок) моделлю технік ДЛЯ СТАТЕЙ
      (`gemma2_2b_lora_art_v1`, рішення автора 21.10.2026; адаптер перемикається на тій самій Gemma, що й для постів),
@@ -39,8 +39,8 @@ from prizma.service.articles import (ARTICLE_SQL, NEWS_COLS, REF_COLS, REFUTATIO
 
 WEB_DB = DATA_DIR / "web" / "articles.sqlite"
 FC_DB = DATA_DIR / "factcheck" / "refutations.sqlite"
-SITES_CSV = REPO_ROOT / "configs" / "sites_seed.csv"
-FC_CSV = REPO_ROOT / "configs" / "factcheck_seed.csv"
+SITES_CSV = REPO_ROOT / "configs" / "sources" / "sites_seed.csv"
+FC_CSV = REPO_ROOT / "configs" / "sources" / "factcheck_seed.csv"
 SCORES_RUN = "articles_scores_art_v1"   # той самий запуск, що й пакетне переоцінювання статей (app_v8)
 GROUP = {"imi_white": "imi_white", "unlabeled": "unlabeled", "sanctioned": "official_list"}
 TOPIC_TH, TOPIC_MARGIN_H, TOPIC_HORIZON_H, ART_CHARS = 0.92, 24.0, 72, 700

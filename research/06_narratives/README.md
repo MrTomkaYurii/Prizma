@@ -4,9 +4,9 @@
 Наратив — окремий сигнал k2, не те саме, що техніка.
 
 ## Що зроблено
-- Кодова книга `configs/codebook_v1.md` (N1–N10).
+- Кодова книга `configs/codebooks/codebook_v1.md` (N1–N10).
 - Вибірка 308 постів (11 на канал), `reports/m5_narratives/sample_ids.csv` (idx фіксує порядок подачі).
-- **Передрозмітка мовною моделлю** claude (claude-opus-5-5): мітки в `configs/labels_claude_pilot_v1.py` →
+- **Передрозмітка мовною моделлю** claude (claude-opus-5-5): мітки в `configs/labels/labels_claude_pilot_v1.py` →
   таблиця `annotations`. Людей-розмітників немає; автор робить сліпу вибіркову перевірку (форма Excel на 200 постів).
 - Пакет `prizma.annotate`: α Кріппендорфа (перевірена: 0,743), клієнт Ollama / OpenAI-сумісний, форма автора.
 

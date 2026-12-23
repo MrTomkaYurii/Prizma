@@ -1,7 +1,7 @@
 """ПРИЗМА — запуск усього однією кнопкою (start.cmd) + монітор ресурсів у тому самому вікні.
 
     start.cmd                         # подвійний клік або з терміналу
-    C:\\prizma\\.venv\\Scripts\\python.exe start_prizma.py [--no-web] [--no-browser] [--attach]
+    C:\\prizma\\.venv\\Scripts\\python.exe deploy/local/start_prizma.py [--no-web] [--no-browser] [--attach]
 
 Що робить:
   1. Перевіряє середовище (Python, .NET, nvidia-smi, порти 8077 і 5093).
@@ -43,7 +43,7 @@ from rich.spinner import Spinner
 from rich.table import Table
 from rich.text import Text
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]   # корінь репозиторію (deploy/local/)
 HOME = Path(os.environ.get("PRIZMA_HOME", r"C:\prizma"))
 PY = HOME / ".venv" / "Scripts" / "python.exe"
 DOTNET = Path(r"C:\Program Files\dotnet\dotnet.exe")

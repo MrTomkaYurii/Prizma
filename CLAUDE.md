@@ -8,7 +8,7 @@
 
 **Мова:** спілкування — як пише користувач (рос./укр.); тексти диплома, коментарі в коді, README, пояснення в
 ноутбуках — **українська**. Оформлення диплома — **за МВ ТНТУ до КРМ** (3 розділи + ОП і БНС, 60–80 с., поля 30/10/10/10 мм, TNR 14, 1,5, ДСТУ 8302:2015;
-вимоги — `_archive/thesis_v2/plan/00_PLAN_v2.md`). Актуальна записка — Word автора `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx` (правки режимом рецензування); версії для друку,
+вимоги — `ДИПЛОМ/5_Матеріали/Вимоги/`). Актуальна записка — Word автора `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx` (правки режимом рецензування); версії для друку,
 репозиторію й антиплагіату — `thesis/build/word_versions/` (`make_versions.py`, `antiplagiat.py`); Markdown v3 — в `_archive/thesis_v3_md_2026-12/`; стан — `thesis/README.md`.
 
 ## Де що лежить (кожна тека має README)
@@ -17,13 +17,14 @@
 |---|---|
 | `src/prizma/` | бібліотека Python і сервіс моделей FastAPI `:8077` (`src/prizma/README.md`) |
 | `app/` | вебзастосунок .NET 10 (Blazor Server + MudBlazor 9, Clean Architecture) |
-| `configs/` | реєстр 28 каналів і сайтів, кодова книга розмітки, мітки пілоту |
+| `configs/` | `sources/` (реєстри каналів, сайтів, фактчекерів), `codebooks/`, `labels/` |
+| `deploy/` | запуск: пульт публічного сайту; `local/start.cmd` — локально для розробки |
 | `research/` | **кроки дослідження** (`research/README.md`): `01_techniques` … `11_factcheck`, `core/C1…C5`, `_automation/` |
 | `reports/` | канонічні метрики й логіти основних запусків (`reports/README.md`, у git) |
 | `notebooks/` | інтерактивні ноутбуки за модулями дослідження |
 | `thesis/` | ⭐ **єдиний центр наукових матеріалів** (`thesis/README.md`, без версійних підтек): збирання записки з Word `build/word_versions/`, титул і завдання `tools/title_task.py` + `meta.yaml`, презентація й доповідь SQI-L `presentation/v2/`, пояснення проєкту `presentation/explainer/` (`build_explainer.py`), публікації `publications/` (`pikt2026/`, `isu2026/`), збирач `build/`, рисунки `figures/`, література `literature/` |
 | `docs/` | технічні гайди `guides/` та описи ноутбуків `notebooks/` |
-| `_archive/` | єдиний архів чернеток (заготовки під монографію, старі версії записки та проміжні проби звітів) |
+| `_archive/` | архів чернеток, на який посилаються тексти; **на цьому ПК його немає** |
 | поза git | `C:\prizma` = PRIZMA_HOME: `.venv`, `data/`, `models/`, `cache/`, `secrets/` |
 
 Python: `C:\prizma\.venv\Scripts\python.exe`; ядро Jupyter `prizma`; скрипти запускати з кореня репозиторію.

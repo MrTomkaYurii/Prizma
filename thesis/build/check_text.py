@@ -11,7 +11,7 @@
 Формат _numbers.yaml (лежить поруч із текстом частини):
   - {v: "0,952", rep: reports/core/sqi_e_v3_aug/summary.json, key: auc.sqi_e, nd: 3}
   - {v: "84,5 %", rep: reports/x.json, key: a.b.0.c, nd: 1, mul: 100, suffix: " %"}
-  - {v: "28", src: "configs/channels_seed.csv, 28 рядків"}      ← ручна звірка: лише наявність у тексті
+  - {v: "28", src: "configs/sources/channels_seed.csv, 28 рядків"}      ← ручна звірка: лише наявність у тексті
 Запуск з кореня репозиторію:  C:\\prizma\\.venv\\Scripts\\python.exe thesis/build/check_text.py [ch2 …]
 Код виходу 1, якщо є помилки (попередження — ні).
 """

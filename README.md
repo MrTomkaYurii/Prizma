@@ -72,5 +72,5 @@ python research/core/C6_review_dec/sqil_channels.py --run sqil_channels_v3
 ```
 
 ## Запуск системи
-`start.cmd` запускає сервіс моделей (`research/08_app/run_service.py`, порт 8077) і вебзастосунок
-(http://localhost:5093). Докладно, зокрема режим без GPU, — [`docs/guides/13_застосунок_наживо.md`](docs/guides/13_застосунок_наживо.md).
+`deploy/local/start.cmd` запускає сервіс моделей (`research/08_app/run_service.py`, порт 8077) і вебзастосунок
+(http://localhost:5093). Публічний запуск — [`deploy/`](deploy/README.md). Докладно, зокрема режим без GPU, — [`docs/guides/13_застосунок_наживо.md`](docs/guides/13_застосунок_наживо.md).

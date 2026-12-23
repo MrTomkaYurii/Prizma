@@ -23,7 +23,7 @@
 
 | | |
 |---|---|
-| **Вхід** | реєстр каналів `configs/channels_seed.csv`; пости, зібрані скриптом `research/03_collection/collect_telegram.py` |
+| **Вхід** | реєстр каналів `configs/sources/channels_seed.csv`; пости, зібрані скриптом `research/03_collection/collect_telegram.py` |
 | **Вихід** | база `C:\prizma\data\telegram\posts.sqlite` (таблиці `channels`, `posts`), графіки в `reports/m2_collection/figures/` |
 
 ---

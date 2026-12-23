@@ -1,6 +1,6 @@
 namespace Prizma.Domain.Catalog;
 
-/// <summary>Політичний наратив з кодової книги (configs/codebook_v1.md).</summary>
+/// <summary>Політичний наратив з кодової книги (configs/codebooks/codebook_v1.md).</summary>
 public sealed record Narrative(string Code, string Title)
 {
     public static readonly IReadOnlyList<Narrative> All =

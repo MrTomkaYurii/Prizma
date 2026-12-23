@@ -6,7 +6,7 @@
   • «абзаци» — як зараз у застосунку (score_articles.py / service/articles.py): політичність = max по абзацах
     (article_scores.relevant_p), мішені й наративи — об'єднання по абзацах (найвища ймовірність на актора);
   • «лід» — score_article_targets.py: заголовок + перші 1 000 символів, одна оцінка на статтю.
-Еталон — мітки Claude на тих самих лідах (configs/labels_claude_political_articles_v1.tsv). Застереження: мітки
+Еталон — мітки Claude на тих самих лідах (configs/labels/labels_claude_political_articles_v1.tsv). Застереження: мітки
 поставлено на лід, тож для «абзаців» мішені з глибини статті рахуються як хибні спрацювання — це консервативно щодо
 «абзаців», але саме так застосунок показує статтю (блок мішеней поруч із заголовком).
 Метрики — ті самі, що для постів (train_targets.scores: macro-F1 політичності, мішень+тон, «є наратив»;
@@ -96,7 +96,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--sample", default="political_articles_v1")
-    ap.add_argument("--labels", default="configs/labels_claude_political_articles_v1.tsv")
+    ap.add_argument("--labels", default="configs/labels/labels_claude_political_articles_v1.tsv")
     ap.add_argument("--lead-tag", default="targets_xlmr_claude_aug_v2_ens_lead")
     ap.add_argument("--paragraph-run", default="articles_scores_art_v1")
     ap.add_argument("--posts-ref", default="targets_xlmr_claude_aug_v2")

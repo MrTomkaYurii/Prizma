@@ -83,7 +83,7 @@ $$\mathrm{SQI\text{-}E}_s = 100\,(1 - \hat r_s)$$ (2.7)
 - {v: "0,952", rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, key: H2_auc_event_adjusted, nd: 3}
 - {v: "76 008", rep: reports/m3_sqi_e/sqi_e_v3_aug/metrics.json, key: posts, nd: 0}
 - {v: "45 %", rep: reports/…/h4_full_eval.json, key: fpr.ru, nd: 0, mul: 100, suffix: " %"}
-- {v: "28", src: "configs/channels_seed.csv — 28 рядків"}     # ручна звірка
+- {v: "28", src: "configs/sources/channels_seed.csv — 28 рядків"}     # ручна звірка
 ```
 
 ### Крок 4. Рисунки

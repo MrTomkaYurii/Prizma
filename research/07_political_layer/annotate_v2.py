@@ -2,7 +2,7 @@
 
     python research/07_political_layer/annotate_v2.py --run political_v2 --annotator qwen3 --model qwen3:14b
 
-Промпт = повний текст `configs/codebook_v2.md` + «сліпий» текст поста. Відповідь — JSON; невідомі коди відкидаються
+Промпт = повний текст `configs/codebooks/codebook_v2.md` + «сліпий» текст поста. Відповідь — JSON; невідомі коди відкидаються
 (`prizma.annotate.political.normalize`). Пишеться в таблицю annotations_v2 (posts.sqlite) з моделлю, версією кодової
 книги й датою. Повторний запуск продовжує з місця зупинки (уже розмічені пости пропускаються).
 """

@@ -1,7 +1,7 @@
 # 04. Модуль 2: збір постів з Telegram
 
 **Що відбувається.** Скрипт від імені вашого акаунта Telegram читає **публічні** канали з реєстру
-`configs/channels_seed.csv` (28 каналів) і зберігає пости в базу `C:\prizma\data\telegram\posts.sqlite`.
+`configs/sources/channels_seed.csv` (28 каналів) і зберігає пости в базу `C:\prizma\data\telegram\posts.sqlite`.
 Використовується офіційний клієнтський API Telegram (бібліотека Telethon). Скрипт нічого не публікує, не пише і не підписується на канали.
 
 > 🔒 **Безпека.** Ключі API і файл сесії дають доступ до вашого акаунта Telegram. **Нікому їх не передавайте**,
@@ -96,7 +96,7 @@ python research/03_collection/collect_telegram.py --days 90 --media
 
 ## Як додати новий канал
 
-Відкрийте `configs/channels_seed.csv` (у VS Code або Excel, збережіть як CSV UTF-8) і додайте рядок:
+Відкрийте `configs/sources/channels_seed.csv` (у VS Code або Excel, збережіть як CSV UTF-8) і додайте рядок:
 `handle` — адреса каналу без `@` і без `t.me/`; `group` — `unlabeled`, якщо каналу немає в жодному еталонному переліку.
 Еталонні групи (`imi_white`, `official_list`) **змінюйте лише відповідно до офіційних переліків** ІМІ та СБУ/РНБО,
 вказуючи джерело в стовпці `reference`.

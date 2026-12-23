@@ -1,6 +1,6 @@
 namespace Prizma.Web.Demo;
 
-/// <summary>Пояснення наративів для сторінок (скорочено з кодової книги configs/codebook_v1.md).</summary>
+/// <summary>Пояснення наративів для сторінок (скорочено з кодової книги configs/codebooks/codebook_v1.md).</summary>
 public static class NarrativeText
 {
     public sealed record Info(string Signs, string NotThis);
