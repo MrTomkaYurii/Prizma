@@ -286,6 +286,12 @@ display(Markdown(f'''
 '''))
 """)
 
+# підсумковий розділ (research/notebooks_final.py)
+import sys
+sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists()) / "research"))
+from notebooks_final import add_final  # noqa: E402
+cells = add_final(cells, "05")
+
 nb = nbf.v4.new_notebook(); nb["cells"] = cells
 nb["metadata"] = {"kernelspec": {"name": "prizma", "display_name": "Python (prizma)", "language": "python"},
                   "language_info": {"name": "python"}}
