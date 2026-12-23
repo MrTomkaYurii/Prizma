@@ -5,17 +5,17 @@ description: Перевірити й зібрати пояснювальну з�
 
 # Перевірка, збирання й рецензія записки
 
-> **Стан 08.12.2026.** Чинна записка — Word автора `diploma/1_Записка_SQI-L_<дата>.docx`; Markdown v3 (`thesis/text/`)
-> і `build_docx.py` заморожено. Версії для друку й антиплагіату — лише `thesis/build/word_versions/make_versions.py` і
+> **Стан 08.12.2026.** Чинна записка — Word автора `diploma/final/1_Записка_SQI-L_<дата>.docx`; Markdown v3 (`diploma/src/text/`)
+> і `build_docx.py` заморожено. Версії для друку й антиплагіату — лише `diploma/src/build/word_versions/make_versions.py` і
 > `antiplagiat.py` (Word автора лише читається). Правки тексту — у Word автора режимом рецензування. Нижче — архівний порядок v3.
 
 
 Python — `C:\prizma\.venv\Scripts\python.exe`, запуск з кореня репозиторію. Інструменти: Pandoc
-(`%LOCALAPPDATA%\Pandoc\pandoc.exe`), Graphviz, Java 21 + PlantUML (`thesis/build/tools`), LibreOffice (перегляд).
+(`%LOCALAPPDATA%\Pandoc\pandoc.exe`), Graphviz, Java 21 + PlantUML (`diploma/src/build/tools`), LibreOffice (перегляд).
 
 ## 1. Автоматична перевірка
 ```
-python thesis/build/check_text.py           # перевіряє актуальну записку (thesis/text/)
+python diploma/src/build/check_text.py           # перевіряє актуальну записку (diploma/src/text/)
 ```
 Перевіряє: невідомі ключі `[@…]`; нумерацію рисунків / таблиць / формул підряд у межах розділу; посилання на кожен
 рисунок і таблицю (попередження, якщо перше посилання — після об'єкта); наявність файлів рисунків; «експертів» поруч
@@ -23,19 +23,19 @@ python thesis/build/check_text.py           # перевіряє актуаль�
 таблиць, формул, джерел і частку джерел 2022–2026 рр. **Збирати лише при 0 помилок.** Попередження — розібрати.
 
 ## 2. Рисунки (якщо змінювались)
-`python thesis/figures/src/figs.py`
+`python diploma/src/figures/src/figs.py`
 
 ## 3. Збирання
 ```
-python thesis/tools/title_task.py           # титул і завдання з meta.yaml → thesis/build/_tmp/_title_task.docx
-python thesis/build/build_docx.py all       # записка → thesis/docx/Записка.docx (+ копія в diploma/1_Записка.docx)
+python diploma/src/tools/title_task.py           # титул і завдання з meta.yaml → diploma/src/build/_tmp/_title_task.docx
+python diploma/src/build/build_docx.py all       # записка → diploma/src/docx/Записка.docx (+ копія в diploma/final/1_Записка.docx)
 ```
-Стилі — `thesis/build/styles/krm_reference.docx` (за МВ ТНТУ: TNR 14, інтервал 1,5, поля 30/10/10/10 мм).
+Стилі — `diploma/src/build/styles/krm_reference.docx` (за МВ ТНТУ: TNR 14, інтервал 1,5, поля 30/10/10/10 мм).
 Змінили стиль у Word → зберегли → перезібрали; `make_reference.py` повертає початкові. Ручні правки в .docx
 **зникнуть** при перезбиранні — правити лише Markdown.
 
 ## 4. Перегляд
-`python thesis/build/render_preview.py thesis/docx/ch2.docx [dpi]` → `thesis/build/_tmp/render/p01.png …`, сітки
+`python diploma/src/build/render_preview.py diploma/src/docx/ch2.docx [dpi]` → `diploma/src/build/_tmp/render/p01.png …`, сітки
 `grid1.png …`. Переглянути вибірково (Read на 2–3 сітки, не на всі сторінки — економія): заголовки, формули з номерами
 праворуч, таблиці з рамками й «шапкою», рисунки в межах поля, підписи, список джерел. Знайдені вади виправляти
 в Markdown або в `build_docx.py` (якщо вада системна) і перезбирати.

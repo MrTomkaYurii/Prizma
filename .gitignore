@@ -26,7 +26,7 @@ venv/
 node_modules/
 
 # --- Статті у PDF (авторське право: у репозиторії лише перелік) ---
-thesis/literature/pdf/
+diploma/src/literature/pdf/
 
 # --- Тимчасові файли Office / ОС / збирання ---
 ~$*
@@ -38,12 +38,12 @@ desktop.ini
 [Bb]in/
 [Oo]bj/
 .claude/worktrees/
-/diploma/
+/diploma/final/
 /_archive/
-thesis/build/_tmp/
-thesis/**/_pptx_check/
-thesis/literature/txt/
-thesis/build/tools/*.jar
+diploma/src/build/_tmp/
+diploma/src/**/_pptx_check/
+diploma/src/literature/txt/
+diploma/src/build/tools/*.jar
 # тимчасові теки синхронізації Google Drive
 .tmp.drivedownload/
 .tmp.driveupload/

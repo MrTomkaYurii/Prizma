@@ -5,9 +5,9 @@ description: Побудувати рисунок для записки / мон�
 
 # Рисунки записки «ПРИЗМА»
 
-Інфраструктура: `thesis/figures/src/base/_palette.md` (палітра й правила — прочитати), `_style.py` (там само; matplotlib: `INK`,
+Інфраструктура: `diploma/src/figures/src/base/_palette.md` (палітра й правила — прочитати), `_style.py` (там само; matplotlib: `INK`,
 `ACCENT`, `MUTED`, `GROUP`, `LANG`, `TECH`, `TECH_UK`, `J(rel)` — читання звіту з `reports/`, `comma(v, nd)`,
-`save(fig, name)`), `_style.iuml` (PlantUML). Рендер: `C:\prizma\.venv\Scripts\python.exe thesis/build/render_figures.py chN [назва]`.
+`save(fig, name)`), `_style.iuml` (PlantUML). Рендер: `C:\prizma\.venv\Scripts\python.exe diploma/src/build/render_figures.py chN [назва]`.
 Зразки: `src/base/ch2/2_dag_source_score.dot` (DAG), `src/base/ch3/4_h3_translation_test.py` (графік з інтервалами).
 
 ## Вибір типу
@@ -22,11 +22,11 @@ description: Побудувати рисунок для записки / мон�
 Не скупитися: орієнтир — рисунок або таблиця на кожні 1–2 сторінки. За потреби — інші інструменти з кодом:
 Mermaid CLI (`npx -y @mermaid-js/mermaid-cli@11.4.2 -i x.mmd -o x.svg`, Node.js є), TikZ, draw.io (експорт SVG/PNG);
 вихідний файл — так само в `src/base/chN/`. Основні рисунки записки будує
-`thesis/figures/src/figs.py` → `thesis/figures/acad/`.
+`diploma/src/figures/src/figs.py` → `diploma/src/figures/acad/`.
 
 ## Порядок
 1. **Задум (до коду):** яке одне твердження доводить рисунок; які числа (звіт + ключ); що читач має побачити за 5 секунд.
-2. **Файл:** `thesis/figures/src/base/chN/N_<зміст>.(dot|puml|py)` — назва за змістом, не за номером рисунка.
+2. **Файл:** `diploma/src/figures/src/base/chN/N_<зміст>.(dot|puml|py)` — назва за змістом, не за номером рисунка.
 3. **Код:**
    - `.py`: `sys.path.insert(0, str(Path(__file__).resolve().parents[1])); from _style import *`; кожне число —
      `J("…/metrics.json")[…]` з коментарем `# src: reports/…`; **жодних чисел вручну** (крім осей і порогів правил,
@@ -35,7 +35,7 @@ Mermaid CLI (`npx -y @mermaid-js/mermaid-cli@11.4.2 -i x.mmd -o x.svg`, Node.js 
      HTML-мітки `<I>θ</I><SUB><I>s</I></SUB>`; заливки з палітри (`#FFF7CC` крок методу, `#E8F3FF` дані,
      `#F2F2F0` модель, `#FFE5E3` ризик / зміщення, `#FFD400` — головний внесок).
    - `.puml`: `!include ../_style.iuml`; підписи українською.
-4. **Рендер** командою вище; переконатися, що створено `thesis/figures/chN/<назва>.png` і `.svg`.
+4. **Рендер** командою вище; переконатися, що створено `diploma/src/figures/chN/<назва>.png` і `.svg`.
 5. **Огляд результату.** Відкрити PNG (Read) і перевірити: текст не обрізано, не перекривається, кегль читається
    при ширині 16 см, кольори з палітри, чорно-білий друк не губить зміст (штрихування / маркери / підписи),
    осі підписано з одиницями, числа з десятковою комою, легенда не закриває дані. Виправити й перерендерити.
