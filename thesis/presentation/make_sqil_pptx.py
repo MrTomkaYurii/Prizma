@@ -1,5 +1,5 @@
-"""Нова версія презентації з підсумковим індексом SQI-L: копія ДИПЛОМ/2_Презентація.pptx з точковими правками.
-Стара презентація не змінюється. Результат: ДИПЛОМ/2_Презентація_SQI-L.pptx (лише в ДИПЛОМ).
+"""Нова версія презентації з підсумковим індексом SQI-L: копія diploma/2_Презентація.pptx з точковими правками.
+Стара презентація не змінюється. Результат: diploma/2_Презентація_SQI-L.pptx (лише в diploma).
 Числа: reports/m3_sqi_e/sqil_channels_v2, review_checks_v1."""
 import io
 import shutil
@@ -9,8 +9,8 @@ from PIL import Image
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "ДИПЛОМ" / "2_Презентація.pptx"
-OUT = ROOT / "ДИПЛОМ" / "2_Презентація_SQI-L.pptx"
+SRC = ROOT / "diploma" / "2_Презентація.pptx"
+OUT = ROOT / "diploma" / "2_Презентація_SQI-L.pptx"
 FIG = ROOT / "thesis" / "figures" / "acad"
 
 p = Presentation(SRC)
@@ -98,5 +98,5 @@ text(29, 30, "Застосовано*", "Вперше")
 text(29, 63, "* у переглянутих роботах такого не виявлено (ACL Anthology, arXiv, станом на 09.11.2026; слайд 6).", "вперше")
 
 p.save(OUT)
-pass  # копія в thesis/docx більше не робиться: Word/PPTX лише в ДИПЛОМ
+pass  # копія в thesis/docx більше не робиться: Word/PPTX лише в diploma
 print("ok", OUT)

@@ -48,7 +48,7 @@ PANDOC = os.environ.get("PANDOC", str(Path(os.environ["LOCALAPPDATA"]) / "Pandoc
 M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
 # Профілі: v3 (за замовчуванням) — актуальна записка МВ ТНТУ; v1 — повна 4-роздільна база монографії; v2 — архівна.
 PROFILES = {
-    "main": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
+    "main": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "diploma" / "_history",
                  margins=(30, 10, 10, 10),
                  parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                  bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка", krm=True, sample=True),
@@ -64,18 +64,18 @@ PROFILES = {
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                bib_title="ПЕРЕЛІК ВИКОРИСТАНИХ ДЖЕРЕЛ", sep_cites=True, name="Записка_v2", krm=True),
     # скорочена версія до норми МВ (план thesis/notes/08_plan_skorochennya.md): текст у thesis/text_short/
-    "short": dict(text=THESIS / "text_short", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
+    "short": dict(text=THESIS / "text_short", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "diploma" / "_history",
                   margins=(30, 10, 10, 10),
                   parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                   bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=False, name="Записка_скорочена", krm=True, sample=True,
                   dyplom="1_Записка_скорочена.docx"),
     # версія з підсумковим індексом SQI-L (без поправки на подію): текст у thesis/text_sqil/
-    "sqil": dict(text=THESIS / "text_sqil", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
+    "sqil": dict(text=THESIS / "text_sqil", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "diploma" / "_history",
                  margins=(30, 10, 10, 10),
                  parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                  bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=False, name="Записка_SQI-L", krm=True, sample=True,
                  dyplom="1_Записка_SQI-L.docx"),
-    "v3": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "ДИПЛОМ" / "_history",
+    "v3": dict(text=THESIS / "text", ref=HERE / "styles" / "krm_reference.docx", out=THESIS.parent / "diploma" / "_history",
                margins=(30, 10, 10, 10),
                parts=["front", "intro", "ch1", "ch2", "ch3", "ch4", "conclusions", "appendices"],
                bib_title="ПЕРЕЛІК ДЖЕРЕЛ", sep_cites=True, name="Записка", krm=True, sample=True),
@@ -778,13 +778,13 @@ def main():
         if P.get("sample"):
             fill_toc(out)
     if P.get("sample") and a.part == "all" and not a.out:
-        top = THESIS.parent / "ДИПЛОМ"
+        top = THESIS.parent / "diploma"
         if top.is_dir():
             try:
                 (top / P.get("dyplom", "1_Записка.docx")).write_bytes(out.read_bytes())
-                print("  + копія: ДИПЛОМ/" + P.get("dyplom", "1_Записка.docx"))
+                print("  + копія: diploma/" + P.get("dyplom", "1_Записка.docx"))
             except PermissionError:
-                print("  ! ДИПЛОМ/1_Записка.docx відкрито у Word — копію не оновлено")
+                print("  ! diploma/1_Записка.docx відкрито у Word — копію не оновлено")
     n = len(order) if used is None else len(used)
     print(f"OK: {out}  (джерел: {n})")
 

@@ -8,7 +8,7 @@ from urllib.parse import unquote, urlparse
 
 HERE = Path(__file__).resolve().parent
 from datetime import date
-OUT = Path(f"C:/Prizma-main/ДИПЛОМ/2_Презентація_SQI-L_{date.today().isoformat()}.html")
+OUT = Path(f"C:/Prizma-main/diploma/2_Презентація_SQI-L_{date.today().isoformat()}.html")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 deck = json.loads((HERE / "deck.json").read_text(encoding="utf-8"))
 

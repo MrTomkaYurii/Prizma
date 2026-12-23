@@ -9,17 +9,17 @@
 | `figs_v2.py` | нові рисунки → `img/` (числа зі звітів `reports/m3_sqi_e/review_checks_v1`, `sqil_channels_v2`) |
 | `build_deck_v2.py` | слайди → `slides/*.html`, `deck.json` (компоненти й джерела з `../build_deck.py`) |
 | `check.py` | автоперевірка верстки (виходи за край, наїзд на «Результат», література) |
-| `export_html.py` | → `ДИПЛОМ/2_Презентація_SQI-L_<дата>.html` |
+| `export_html.py` | → `diploma/2_Презентація_SQI-L_<дата>.html` |
 | `export_pptx.py` | → PPTX (шлях передається аргументом; мова тексту uk-UA) |
 | `DOPOVID_v2.md` | коротка доповідь по слайдах (говорити); вона ж — нотатки доповідача |
 | `DOPOVID_v2_full.md` | розширена доповідь (вчити): що на слайді, пояснення, терміни, запитання |
-| `build_dopovid_v2.py` | обидві доповіді → `ДИПЛОМ/2_Доповідь_SQI-L_<дата>*.docx` |
+| `build_dopovid_v2.py` | обидві доповіді → `diploma/2_Доповідь_SQI-L_<дата>*.docx` |
 
 ```powershell
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/v2/figs_v2.py
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/v2/build_deck_v2.py
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/v2/export_html.py
-C:\prizma\.venv\Scripts\python.exe thesis/presentation/v2/export_pptx.py ДИПЛОМ/2_Презентація_SQI-L_2026-12-07.pptx
+C:\prizma\.venv\Scripts\python.exe thesis/presentation/v2/export_pptx.py diploma/2_Презентація_SQI-L_2026-12-07.pptx
 ```
 
 ## Верстка (07.12.2026)

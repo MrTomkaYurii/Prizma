@@ -53,7 +53,7 @@ assert old in t
 t = t.replace(old, "головний результат — індекс SQI-L: оцінка надійності джерела з корекцією мовного зміщення; поправку на подію також перевірено.")
 (HERE / "DOPOVID_SQI-L.md").write_text(t, encoding="utf-8")
 b.SRC = HERE / "DOPOVID_SQI-L.md"
-b.OUT = HERE.parents[1] / "ДИПЛОМ" / "_history" / "Доповідь_SQI-L.docx"
+b.OUT = HERE.parents[1] / "diploma" / "_history" / "Доповідь_SQI-L.docx"
 b.DYPLOM = HERE / "_no_copy"
 b.build()
-(HERE.parents[1] / "ДИПЛОМ" / "2_Доповідь_SQI-L.docx").write_bytes(b.OUT.read_bytes())
+(HERE.parents[1] / "diploma" / "2_Доповідь_SQI-L.docx").write_bytes(b.OUT.read_bytes())

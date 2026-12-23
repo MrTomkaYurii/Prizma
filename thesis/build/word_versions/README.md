@@ -1,6 +1,6 @@
 # Друкована й електронна версії записки з Word-файлу автора
 
-**Головний файл записки — Word автора** (`ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`). Автор править саме його
+**Головний файл записки — Word автора** (`diploma/1_Записка_SQI-L_<дата>.docx`). Автор править саме його
 (вручну або режимом рецензування). **З 08.12.2026 скрипти цей файл лише читають і ніколи не перезаписують**
 (`make_versions.py` наприкінці перевіряє, що файл не змінився). Макет — перенесення абзаців до рисунків і
 розрізи таблиць — автор робить у Word сам: `floats.py` і `tables_split.py` у збиранні вимкнено. Markdown-тексти `thesis/text/` і `build_docx.py` — заморожена v3,
@@ -8,9 +8,9 @@
 
 Одна команда (з цієї теки):
 ```
-python make_versions.py C:/Prizma-main/ДИПЛОМ/1_Записка_SQI-L_2026-12-08.docx C:/Prizma-main/ДИПЛОМ --pptx C:/Prizma-main/ДИПЛОМ/3_Презентація_SQI-L_2026-12-07.pptx
+python make_versions.py C:/Prizma-main/diploma/1_Записка_SQI-L_2026-12-08.docx C:/Prizma-main/diploma --pptx C:/Prizma-main/diploma/3_Презентація_SQI-L_2026-12-07.pptx
 ```
-Результат у `ДИПЛОМ/`: `…_друк_сірі.docx/.pdf` (сірі рисунки `acad_gray`) і `…_електронна_кольорові.docx/.pdf`
+Результат у `diploma/`: `…_друк_сірі.docx/.pdf` (сірі рисунки `acad_gray`) і `…_електронна_кольорові.docx/.pdf`
 (`acad_color`); у них правки рецензування прийнято, обсяг і зміст пораховано за PDF. Word автора не змінюється.
 Займає ≈ 5 хв (кілька рендерів PDF у LibreOffice). Якщо в PowerShell падає на кодуванні — `$env:PYTHONIOENCODING="utf-8"`.
 
@@ -24,7 +24,7 @@ python make_versions.py C:/Prizma-main/ДИПЛОМ/1_Записка_SQI-L_2026-
 | `counts.py` | обсяг в анотаціях («С. …, рис. – …, табл. – …, кресл. – …, додат. – …, бібліогр. – …») і в абзаці «Структура й обсяг» вступу |
 | `tocfix.py` | номери сторінок змісту — за PDF |
 | `pdf_outline.py` | закладки PDF (бокова панель): АНОТАЦІЯ, ANNOTATION, ПЕРЕЛІК УМОВНИХ ПОЗНАЧЕНЬ…, ЗМІСТ і додатки; без підписів «Томка Ю.Я.», «Фриз М.Є.» із завдання (стиль шаблону «Заголовок 7») |
-| `antiplagiat.py` | версія для антиплагіату з електронної: без розділу 4, переліку джерел і додатків, зміст за PDF (`python antiplagiat.py …_електронна_кольорові.docx ДИПЛОМ/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx`) |
+| `antiplagiat.py` | версія для антиплагіату з електронної: без розділу 4, переліку джерел і додатків, зміст за PDF (`python antiplagiat.py …_електронна_кольорові.docx diploma/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx`) |
 | `wv_common.py` | спільні функції (заміна тексту через межі `w:t`) |
 
 Шляхи: `acad_color` / `acad_gray` — в основній копії `C:/Prizma-main/thesis/figures` (поза git), рисунки
@@ -34,6 +34,6 @@ python make_versions.py C:/Prizma-main/ДИПЛОМ/1_Записка_SQI-L_2026-
 Картка для репозиторію ТНТУ: `thesis/tools/repo_card.py` (за зразком кафедри `Biblio_SNm-61_Stashuk_I_I.docx`) — з **електронної** версії
 (зміст за PDF, порядок джерел як у друці), обсяг `auto` — з анотації («С. 142», разом із додатками):
 ```
-python thesis/tools/repo_card.py ДИПЛОМ/11_Форми/Biblio_SNm-61_Stashuk_I_I.docx ДИПЛОМ/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx auto ДИПЛОМ/2_Відомості_для_репозиторію_2026-12-08.docx
+python thesis/tools/repo_card.py diploma/11_Форми/Biblio_SNm-61_Stashuk_I_I.docx diploma/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx auto diploma/2_Відомості_для_репозиторію_2026-12-08.docx
 ```
 Записку можна зберігати і в Word, і в LibreOffice: ідентифікатори стилів приводить `accept_all.py`.

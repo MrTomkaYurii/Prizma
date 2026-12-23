@@ -1,7 +1,7 @@
 # Дипломна робота «ПРИЗМА»: записка, презентація, доповідь, публікації
 
-**Стан на 08.12.2026.** Записку веде автор у Word: `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`. Усе, що йде на захист,
-лежить у кореневій теці `ДИПЛОМ/` (опис у `ДИПЛОМ/ПРОЧИТАЙ.md`); **усі Word- і PowerPoint-файли — лише там**, скрипти пишуть одразу в `ДИПЛОМ/`, старі копії — у `ДИПЛОМ/_history/`. Ця тека містить скрипти, що збирають ці файли, а
+**Стан на 08.12.2026.** Записку веде автор у Word: `diploma/1_Записка_SQI-L_<дата>.docx`. Усе, що йде на захист,
+лежить у кореневій теці `diploma/` (опис у `diploma/ПРОЧИТАЙ.md`); **усі Word- і PowerPoint-файли — лише там**, скрипти пишуть одразу в `diploma/`, старі копії — у `diploma/_history/`. Ця тека містить скрипти, що збирають ці файли, а
 також рисунки, джерела, публікації й нотатки. Старі тексти в Markdown (v3, SQI-L) перенесено в
 `../_archive/thesis_v3_md_2026-12/`; джерела v3 є і в git (мітка `thesis-v3-2026-12-03`).
 
@@ -14,18 +14,18 @@
 | [`presentation/`](presentation/README.md) | перша презентація (v1): її компоненти (`build_deck.py`) і перелік слайдів (`slides_list.md`) використовують v2 і бланк завдання |
 | `meta.yaml`, `tools/` | реквізити роботи; титул і завдання (`title_task.py`), картка для репозиторію (`repo_card.py`), шаблон кафедри |
 | [`figures/`](figures/README.md) | рисунки записки: код `src/`, вихід `acad/`, для друку `acad_gray/`, для електронної версії `acad_color/` |
-| [`publications/`](publications/) | код збирання публікацій (документи — у `ДИПЛОМ/6_Публікації/`): [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці), [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
+| [`publications/`](publications/) | код збирання публікацій (документи — у `diploma/4_Публікації/`): [`pikt2026/`](publications/pikt2026/README.md) (ПІКТ-2026, Чернівці), [`isu2026/`](publications/isu2026/README.md) (ISU 2026, Лісабон) |
 | `build/` | перелік джерел за ДСТУ 8302:2015 (`sources.yaml`), стилі Word (`styles/`); `build_docx.py` і `check_text.py` — збирач записки v3 з Markdown (заморожено, тексти v3 в архіві; не запускати) |
-| [`literature/`](literature/) | протокол огляду, реєстр джерел і журнал пошуку; самі статті (PDF і текст) — у `ДИПЛОМ/12_Література/` |
+| [`literature/`](literature/) | протокол огляду, реєстр джерел і журнал пошуку; самі статті (PDF і текст) — у `diploma/12_Література/` |
 | [`notes/`](notes/00_README.md) | нотатки дослідження, зокрема [`05_core_contribution.md`](notes/05_core_contribution.md) (ядро роботи), і [`glossary.md`](glossary.md) |
 
 ## Команди (з кореня репозиторію)
 ```powershell
 # записка: версії для друку й репозиторію з Word автора (сам Word автора не змінюється)
-C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/make_versions.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08.docx ДИПЛОМ --pptx ДИПЛОМ/3_Презентація_SQI-L_2026-12-07.pptx
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/make_versions.py diploma/1_Записка_SQI-L_2026-12-08.docx diploma --pptx diploma/3_Презентація_SQI-L_2026-12-07.pptx
 # версія для антиплагіату (з електронної)
-C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py ДИПЛОМ/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx ДИПЛОМ/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
-# пояснення проєкту → ДИПЛОМ/4_Пояснення_ПРИЗМА_розширене_<дата>.docx
+C:\prizma\.venv\Scripts\python.exe thesis/build/word_versions/antiplagiat.py diploma/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx diploma/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
+# пояснення проєкту → diploma/4_Пояснення_ПРИЗМА_розширене_<дата>.docx
 C:\prizma\.venv\Scripts\python.exe thesis/presentation/build_explainer.py
 # презентація й доповідь SQI-L — див. presentation/v2/README.md
 ```

@@ -5,7 +5,7 @@ description: Перевірити й зібрати пояснювальну з�
 
 # Перевірка, збирання й рецензія записки
 
-> **Стан 08.12.2026.** Чинна записка — Word автора `ДИПЛОМ/1_Записка_SQI-L_<дата>.docx`; Markdown v3 (`thesis/text/`)
+> **Стан 08.12.2026.** Чинна записка — Word автора `diploma/1_Записка_SQI-L_<дата>.docx`; Markdown v3 (`thesis/text/`)
 > і `build_docx.py` заморожено. Версії для друку й антиплагіату — лише `thesis/build/word_versions/make_versions.py` і
 > `antiplagiat.py` (Word автора лише читається). Правки тексту — у Word автора режимом рецензування. Нижче — архівний порядок v3.
 
@@ -28,7 +28,7 @@ python thesis/build/check_text.py           # перевіряє актуаль�
 ## 3. Збирання
 ```
 python thesis/tools/title_task.py           # титул і завдання з meta.yaml → thesis/build/_tmp/_title_task.docx
-python thesis/build/build_docx.py all       # записка → thesis/docx/Записка.docx (+ копія в ДИПЛОМ/1_Записка.docx)
+python thesis/build/build_docx.py all       # записка → thesis/docx/Записка.docx (+ копія в diploma/1_Записка.docx)
 ```
 Стилі — `thesis/build/styles/krm_reference.docx` (за МВ ТНТУ: TNR 14, інтервал 1,5, поля 30/10/10/10 мм).
 Змінили стиль у Word → зберегли → перезібрали; `make_reference.py` повертає початкові. Ручні правки в .docx

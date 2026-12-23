@@ -20,7 +20,7 @@ from pptx.util import Emu, Pt
 
 HERE = Path(__file__).resolve().parent
 DECK = HERE
-PPTX = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2] / "ДИПЛОМ" / "Презентація.pptx"
+PPTX = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2] / "diploma" / "Презентація.pptx"
 EMU = 6350  # 1 px слайда 1920×1080 = 6350 EMU (16:9, 13,333 дюйма)
 
 # адреси завантажених у презентацію зображень -> локальні файли
@@ -237,15 +237,15 @@ def build():
     PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(PPTX)
     print("слайдів:", len(order), "->", PPTX)
-    top = HERE.parents[1] / "ДИПЛОМ"
+    top = HERE.parents[1] / "diploma"
     if top.is_dir() and len(sys.argv) == 1:
         try:
             (top / "2_Презентація.pptx").write_bytes(PPTX.read_bytes())
-            if (HERE.parents[2] / "ДИПЛОМ" / "Доповідь.docx").exists():
-                (top / "2_Доповідь.docx").write_bytes((HERE.parents[2] / "ДИПЛОМ" / "Доповідь.docx").read_bytes())
-            print("  + копія: ДИПЛОМ/2_Презентація.pptx та 2_Доповідь.docx")
+            if (HERE.parents[2] / "diploma" / "Доповідь.docx").exists():
+                (top / "2_Доповідь.docx").write_bytes((HERE.parents[2] / "diploma" / "Доповідь.docx").read_bytes())
+            print("  + копія: diploma/2_Презентація.pptx та 2_Доповідь.docx")
         except PermissionError:
-            print("  ! ДИПЛОМ/2_Презентація.pptx відкрито — копію не оновлено")
+            print("  ! diploma/2_Презентація.pptx відкрито — копію не оновлено")
 
 
 def rect_arrow(slide, it):

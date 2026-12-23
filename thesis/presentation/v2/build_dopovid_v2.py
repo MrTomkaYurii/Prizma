@@ -1,5 +1,5 @@
 """Доповідь v2 у Word: коротка (DOPOVID_v2.md — говорити) і розширена (DOPOVID_v2_full.md — вчити).
-Результат: ДИПЛОМ/2_Доповідь_SQI-L_<дата>.docx і ДИПЛОМ/2_Доповідь_SQI-L_<дата>_розширена.docx."""
+Результат: diploma/2_Доповідь_SQI-L_<дата>.docx і diploma/2_Доповідь_SQI-L_<дата>_розширена.docx."""
 import re
 from datetime import date
 from pathlib import Path
@@ -9,7 +9,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Mm, Pt, RGBColor
 
 HERE = Path(__file__).resolve().parent
-DYPLOM = Path("C:/Prizma-main/ДИПЛОМ")
+DYPLOM = Path("C:/Prizma-main/diploma")
 
 
 def runs(p, text):

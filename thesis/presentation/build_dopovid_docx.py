@@ -1,5 +1,5 @@
 """Збирає текст доповіді до захисту з DOPOVID.md у зручний Word-документ (.docx):
-ДИПЛОМ/_history/Доповідь.docx та ДИПЛОМ/4_Доповідь.docx.
+diploma/_history/Доповідь.docx та diploma/4_Доповідь.docx.
 """
 import re
 from pathlib import Path
@@ -9,8 +9,8 @@ from docx.shared import Mm, Pt, RGBColor
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "DOPOVID.md"
-OUT = HERE.parents[1] / "ДИПЛОМ" / "_history" / "Доповідь.docx"
-DYPLOM = HERE.parents[1] / "ДИПЛОМ"
+OUT = HERE.parents[1] / "diploma" / "_history" / "Доповідь.docx"
+DYPLOM = HERE.parents[1] / "diploma"
 
 
 def build():
@@ -100,9 +100,9 @@ def build():
             old_md = DYPLOM / "4_Доповідь.md"
             if old_md.exists():
                 old_md.unlink()
-            print("  + копія: ДИПЛОМ/4_Доповідь.docx")
+            print("  + копія: diploma/4_Доповідь.docx")
         except PermissionError:
-            print("  ! ДИПЛОМ/4_Доповідь.docx відкрито у Word — копію не оновлено")
+            print("  ! diploma/4_Доповідь.docx відкрито у Word — копію не оновлено")
 
 
 if __name__ == "__main__":

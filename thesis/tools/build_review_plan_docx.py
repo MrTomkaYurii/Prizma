@@ -1,6 +1,6 @@
 """Генерує «План_правок_за_рецензією.docx» (версія 2, 03.12.2026): розширений план правок записки за
 внутрішньою рецензією retsenziia_dyploma_2026-12.docx з урахуванням наказу № 4/9-688 і ревізії даних у PRIZMA_HOME та
-reports/. Запуск: python thesis/tools/build_review_plan_docx.py → ДИПЛОМ/5_Матеріали/Рецензія/ (і копія в ДИПЛОМ/_history/).
+reports/. Запуск: python thesis/tools/build_review_plan_docx.py → diploma/5_Матеріали/Рецензія/ (і копія в diploma/_history/).
 """
 from pathlib import Path
 from docx import Document
@@ -11,8 +11,8 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Mm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_THESIS = ROOT / "ДИПЛОМ" / "_history" / "План_правок_за_рецензією.docx"   # Word-файли лише в ДИПЛОМ
-OUT_DYPLOM = ROOT / "ДИПЛОМ" / "5_Матеріали" / "Рецензія" / "План_правок_за_рецензією.docx"
+OUT_THESIS = ROOT / "diploma" / "_history" / "План_правок_за_рецензією.docx"   # Word-файли лише в diploma
+OUT_DYPLOM = ROOT / "diploma" / "5_Матеріали" / "Рецензія" / "План_правок_за_рецензією.docx"
 
 
 def set_cell_bg(cell, hex_color: str):
@@ -612,7 +612,7 @@ def build():
             OUT_DYPLOM.write_bytes(OUT_THESIS.read_bytes())
             print("OK:", OUT_DYPLOM)
         except PermissionError:
-            print("! ДИПЛОМ/5_Матеріали/Рецензія/План_правок_за_рецензією.docx відкрито у Word — копію не оновлено")
+            print("! diploma/5_Матеріали/Рецензія/План_правок_за_рецензією.docx відкрито у Word — копію не оновлено")
 
 
 if __name__ == "__main__":

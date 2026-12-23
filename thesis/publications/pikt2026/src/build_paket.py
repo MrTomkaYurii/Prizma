@@ -22,7 +22,7 @@ NB = X.NB
 TITLE, TITLE_SENT = X.TITLE, X.TITLE_SENT
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[3] / "ДИПЛОМ" / "4_Публікації" / "pikt2026"   # документи — лише в ДИПЛОМ
+OUT = HERE.parents[3] / "diploma" / "4_Публікації" / "pikt2026"   # документи — лише в diploma
 SOFFICE = r"C:\Program Files\LibreOffice\program\soffice.exe"
 PIB = "Томка"
 FS = 11

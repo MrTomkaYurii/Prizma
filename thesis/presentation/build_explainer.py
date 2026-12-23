@@ -6,7 +6,7 @@
 
     python thesis/presentation/build_explainer.py [записка_кольорова.docx] [вихід.docx]
 
-Результат — ДИПЛОМ/4_Пояснення_ПРИЗМА_розширене_<дата>.docx (усі Word-файли лише в ДИПЛОМ).
+Результат — diploma/4_Пояснення_ПРИЗМА_розширене_<дата>.docx (усі Word-файли лише в diploma).
 """
 import csv
 import os
@@ -27,10 +27,10 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 SRC = HERE / "explainer"
 THESIS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(
-    "C:/Prizma-main/ДИПЛОМ/1_Записка_SQI-L_2026-12-07_електронна_кольорові.docx")
+    "C:/Prizma-main/diploma/1_Записка_SQI-L_2026-12-07_електронна_кольорові.docx")
 PANDOC = Path(os.environ["LOCALAPPDATA"]) / "Pandoc" / "pandoc.exe"
 SOFFICE = r"C:\Program Files\LibreOffice\program\soffice.exe"
-DIPLOMA = Path("C:/Prizma-main/ДИПЛОМ")
+DIPLOMA = Path("C:/Prizma-main/diploma")
 DATE = "2026-12-07"
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else DIPLOMA / f"4_Пояснення_ПРИЗМА_розширене_{DATE}.docx"
 GROUPS = {"imi_white": "білий список ІМІ", "official_list": "переліки СБУ/РНБО", "unlabeled": "без мітки"}
