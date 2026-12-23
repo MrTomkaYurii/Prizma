@@ -44,9 +44,9 @@ function Format-Log($lines) {
 function Mem-Of($m) {
     if (-not $m) { return '' }
     $parts = @()
-    if ($m.gpu -gt 0) { $parts += '{0:N1} відео' -f ($m.gpu / 1024) }
-    if ($m.ram -gt 0) { $parts += '{0:N1} ОЗП' -f ($m.ram / 1024) }
-    if ($parts) { ($parts -join ' + ') + ' ГБ' } else { '< 0,1 ГБ' }
+    if ($m.gpu -gt 0) { $parts += '{0:N1} ГБ відео' -f ($m.gpu / 1024) }
+    if ($m.ram -gt 0) { $parts += '{0:N1} ГБ ОЗП' -f ($m.ram / 1024) }
+    if ($parts) { $parts -join ' + ' } else { '< 0,1 ГБ' }
 }
 
 function Get-PrizmaResources {
@@ -133,7 +133,7 @@ function Get-PrizmaReport([string]$StateFile = '', [string]$Dir = $PSScriptRoot)
         }
         $g = 0; $r = 0
         foreach ($p in $st.model_memory.PSObject.Properties) { $g += $p.Value.gpu; $r += $p.Value.ram }
-        Line (Seg ('    {0,-50}' -f 'разом ваги') 'dim') (Seg ('{0:N1} відео + {1:N1} ОЗП ГБ' -f ($g / 1024), ($r / 1024)) 'head')
+        Line (Seg ('    {0,-50}' -f 'разом ваги') 'dim') (Seg ('{0:N1} ГБ відео + {1:N1} ГБ ОЗП' -f ($g / 1024), ($r / 1024)) 'head')
     }
     if ($st -and $null -ne $st.spill_mb) {
         if ([int]$st.spill_mb -gt 600) { Line (Seg "  ⚠ перелив відеопам'яті в ОЗП $(Num $st.spill_mb) МБ — обробка сповільнюється" 'bad') }

@@ -62,7 +62,7 @@ foreach ($it in $items) {
 
 $msg = New-Object System.Windows.Forms.Label
 $msg.Font = $F; $msg.ForeColor = $DIM; $msg.AutoSize = $false
-$msg.Size = New-Object System.Drawing.Size(580, 22); $msg.Location = New-Object System.Drawing.Point(20, 334); $msg.TextAlign = 'MiddleLeft'
+$msg.Size = New-Object System.Drawing.Size(255, 22); $msg.Location = New-Object System.Drawing.Point(345, 20); $msg.TextAlign = 'MiddleRight'; $msg.AutoEllipsis = $true
 $form.Controls.Add($msg)
 
 function New-Btn([string]$label, [int]$x, [int]$y, [int]$w, [bool]$accent) {
@@ -73,19 +73,19 @@ function New-Btn([string]$label, [int]$x, [int]$y, [int]$w, [bool]$accent) {
     else { $b.BackColor = $CARD; $b.ForeColor = $TEXT; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(60, 60, 60) }
     $form.Controls.Add($b); return $b
 }
-$bStart   = New-Btn 'Запустити'     20 362 187 $true
-$bStop    = New-Btn 'Зупинити'      217 362 186 $false
-$bRestart = New-Btn 'Перезапустити' 413 362 187 $false
-$bOpen    = New-Btn 'Відкрити сайт' 20 414 285 $false
-$bLogs    = New-Btn 'Журнали'       315 414 285 $false
+$bStart   = New-Btn 'Запустити'     20 336 187 $true
+$bStop    = New-Btn 'Зупинити'      217 336 186 $false
+$bRestart = New-Btn 'Перезапустити' 413 336 187 $false
+$bOpen    = New-Btn 'Відкрити сайт' 20 388 383 $false
+$bLogs    = New-Btn 'Журнали'       413 388 187 $false
 
 # Шкали ресурсів під кнопками
 $res = New-Object System.Windows.Forms.Panel
-$res.BackColor = $CARD; $res.Location = New-Object System.Drawing.Point(20, 466); $res.Size = New-Object System.Drawing.Size(580, 214)
+$res.BackColor = $CARD; $res.Location = New-Object System.Drawing.Point(20, 440); $res.Size = New-Object System.Drawing.Size(580, 240)
 $res.Anchor = 'Top, Bottom, Left'
 $form.Controls.Add($res)
 $meters = @{}
-$my = 14
+$my = 18
 foreach ($it in @(@('vram', 'Відеопам''ять'), @('gpu', 'Відеокарта'), @('ram', 'Оперативна пам''ять'), @('cpu', 'Процесор'))) {
     $nm = New-Object System.Windows.Forms.Label
     $nm.Text = $it[1]; $nm.Font = $F; $nm.ForeColor = $TEXT; $nm.AutoSize = $true; $nm.Location = New-Object System.Drawing.Point(14, $my)
@@ -99,7 +99,7 @@ foreach ($it in @(@('vram', 'Відеопам''ять'), @('gpu', 'Відеок�
     $fill.BackColor = $YEL; $fill.Size = New-Object System.Drawing.Size(0, 8)
     $back.Controls.Add($fill); $res.Controls.AddRange(@($nm, $val, $back))
     $meters[$it[0]] = @{ val = $val; fill = $fill; back = $back }
-    $my += 48
+    $my += 56
 }
 
 # Консоль праворуч: дані збирає окремий потік (panel_info.ps1), щоб вікно не підвисало
