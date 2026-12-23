@@ -1,0 +1,154 @@
+﻿# Пульт «ПРИЗМИ» (ярлик «ПРИЗМА — пульт» на робочому столі): стан сервісу моделей, сайту, тунелю й доступу
+# з інтернету; кнопки «Запустити», «Зупинити», «Перезапустити», «Відкрити сайт», «Журнали». Оновлюється кожні 3 с.
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, System.Net.Http
+[System.Windows.Forms.Application]::EnableVisualStyles()
+
+$URL   = 'https://prizma-news.pp.ua/'
+$LOGS  = 'C:\prizma\logs'
+$BG    = [System.Drawing.Color]::FromArgb(10, 10, 10)
+$CARD  = [System.Drawing.Color]::FromArgb(24, 24, 24)
+$TEXT  = [System.Drawing.Color]::FromArgb(235, 235, 235)
+$DIM   = [System.Drawing.Color]::FromArgb(140, 140, 140)
+$YEL   = [System.Drawing.Color]::FromArgb(255, 212, 0)
+$GREEN = [System.Drawing.Color]::FromArgb(46, 204, 113)
+$RED   = [System.Drawing.Color]::FromArgb(255, 90, 54)
+$AMBER = [System.Drawing.Color]::FromArgb(240, 170, 40)
+$F     = New-Object System.Drawing.Font('Segoe UI', 10)
+$FB    = New-Object System.Drawing.Font('Segoe UI Semibold', 11)
+$FT    = New-Object System.Drawing.Font('Segoe UI', 16, [System.Drawing.FontStyle]::Bold)
+
+$form = New-Object System.Windows.Forms.Form
+$form.Text = 'ПРИЗМА — пульт'; $form.BackColor = $BG; $form.ForeColor = $TEXT
+$form.ClientSize = New-Object System.Drawing.Size(620, 470); $form.FormBorderStyle = 'FixedSingle'
+$form.MaximizeBox = $false; $form.StartPosition = 'CenterScreen'
+if (Test-Path "$PSScriptRoot\prizma.ico") { $form.Icon = New-Object System.Drawing.Icon("$PSScriptRoot\prizma.ico") }
+
+$title = New-Object System.Windows.Forms.Label
+$title.Text = 'ПРИЗМА'; $title.Font = $FT; $title.ForeColor = $YEL; $title.AutoSize = $true
+$title.Location = New-Object System.Drawing.Point(20, 14); $form.Controls.Add($title)
+$sub = New-Object System.Windows.Forms.Label
+$sub.Text = $URL; $sub.Font = $F; $sub.ForeColor = $DIM; $sub.AutoSize = $true
+$sub.Location = New-Object System.Drawing.Point(140, 22); $form.Controls.Add($sub)
+
+# Рядки стану: крапка, назва, деталі (PID, пам'ять, час роботи)
+$rows = @{}
+$items = @(
+    @{ key = 'models'; name = 'Сервіс моделей (:8077)'; hint = 'збір Telegram і сайтів, моделі, запис у базу' },
+    @{ key = 'web';    name = 'Сайт (:5095)';           hint = 'вебзастосунок у публічному режимі' },
+    @{ key = 'tunnel'; name = 'Тунель Cloudflare';      hint = 'тунель до prizma-news.pp.ua' },
+    @{ key = 'public'; name = 'Доступ з інтернету';     hint = 'перевірка відповіді сайту ззовні' }
+)
+$y = 64
+foreach ($it in $items) {
+    $p = New-Object System.Windows.Forms.Panel
+    $p.BackColor = $CARD; $p.Location = New-Object System.Drawing.Point(20, $y); $p.Size = New-Object System.Drawing.Size(580, 58)
+    $dot = New-Object System.Windows.Forms.Label
+    $dot.Text = '●'; $dot.Font = New-Object System.Drawing.Font('Segoe UI', 16); $dot.ForeColor = $DIM
+    $dot.AutoSize = $true; $dot.Location = New-Object System.Drawing.Point(10, 12)
+    $nm = New-Object System.Windows.Forms.Label
+    $nm.Text = $it.name; $nm.Font = $FB; $nm.ForeColor = $TEXT; $nm.AutoSize = $true
+    $nm.Location = New-Object System.Drawing.Point(44, 8)
+    $dt = New-Object System.Windows.Forms.Label
+    $dt.Text = $it.hint; $dt.Font = $F; $dt.ForeColor = $DIM; $dt.AutoSize = $true
+    $dt.Location = New-Object System.Drawing.Point(44, 31)
+    $st = New-Object System.Windows.Forms.Label
+    $st.Text = '…'; $st.Font = $FB; $st.ForeColor = $DIM; $st.AutoSize = $false; $st.TextAlign = 'MiddleRight'
+    $st.Size = New-Object System.Drawing.Size(170, 24); $st.Location = New-Object System.Drawing.Point(400, 16)
+    $p.Controls.AddRange(@($dot, $nm, $dt, $st)); $form.Controls.Add($p)
+    $rows[$it.key] = @{ dot = $dot; det = $dt; st = $st; hint = $it.hint }
+    $y += 66
+}
+
+$msg = New-Object System.Windows.Forms.Label
+$msg.Font = $F; $msg.ForeColor = $DIM; $msg.AutoSize = $false
+$msg.Size = New-Object System.Drawing.Size(580, 22); $msg.Location = New-Object System.Drawing.Point(20, 334)
+$form.Controls.Add($msg)
+
+function New-Btn([string]$label, [int]$x, [int]$y, [int]$w, [bool]$accent) {
+    $b = New-Object System.Windows.Forms.Button
+    $b.Text = $label; $b.Font = $FB; $b.FlatStyle = 'Flat'; $b.Cursor = 'Hand'
+    $b.Location = New-Object System.Drawing.Point($x, $y); $b.Size = New-Object System.Drawing.Size($w, 42)
+    if ($accent) { $b.BackColor = $YEL; $b.ForeColor = [System.Drawing.Color]::Black; $b.FlatAppearance.BorderSize = 0 }
+    else { $b.BackColor = $CARD; $b.ForeColor = $TEXT; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(60, 60, 60) }
+    $form.Controls.Add($b); return $b
+}
+$bStart   = New-Btn 'Запустити'     20 366 186 $true
+$bStop    = New-Btn 'Зупинити'      217 366 186 $false
+$bRestart = New-Btn 'Перезапустити' 414 366 186 $false
+$bOpen    = New-Btn 'Відкрити сайт' 20 416 284 $false
+$bLogs    = New-Btn 'Журнали'       316 416 284 $false
+
+function Get-PortProc([int]$port) {
+    $c = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($c) { Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue }
+}
+function Format-Proc($p) {
+    if (-not $p) { return '' }
+    $up = ''
+    try { $s = (Get-Date) - $p.StartTime; $up = if ($s.TotalHours -ge 1) { '{0:%h} год {0:%m} хв' -f $s } else { '{0:%m} хв' -f $s } } catch {}
+    'PID {0} · {1:N0} МБ · працює {2}' -f $p.Id, ($p.WorkingSet64 / 1MB), $up
+}
+function Set-Row([string]$key, [string]$state, [string]$detail) {
+    $r = $rows[$key]
+    switch ($state) {
+        'ok'   { $r.dot.ForeColor = $GREEN; $r.st.ForeColor = $GREEN; $r.st.Text = 'працює' }
+        'off'  { $r.dot.ForeColor = $RED;   $r.st.ForeColor = $RED;   $r.st.Text = 'зупинено' }
+        'wait' { $r.dot.ForeColor = $AMBER; $r.st.ForeColor = $AMBER; $r.st.Text = 'перевіряю…' }
+    }
+    $r.det.Text = if ($detail) { $detail } else { $r.hint }
+}
+
+# Перевірка доступу ззовні — асинхронно, щоб вікно не підвисало
+$http = New-Object System.Net.Http.HttpClient; $http.Timeout = [TimeSpan]::FromSeconds(10)
+$script:pubTask = $null; $script:pubOk = $null; $script:pubAt = [DateTime]::MinValue
+
+function Update-Status {
+    $m = Get-PortProc 8077; $w = Get-PortProc 5095
+    $t = Get-Process cloudflared -ErrorAction SilentlyContinue | Select-Object -First 1
+    Set-Row 'models' $(if ($m) { 'ok' } else { 'off' }) (Format-Proc $m)
+    Set-Row 'web'    $(if ($w) { 'ok' } else { 'off' }) (Format-Proc $w)
+    Set-Row 'tunnel' $(if ($t) { 'ok' } else { 'off' }) (Format-Proc $t)
+
+    if ($script:pubTask -and $script:pubTask.IsCompleted) {
+        $script:pubOk = (-not $script:pubTask.IsFaulted) -and (-not $script:pubTask.IsCanceled) -and $script:pubTask.Result.IsSuccessStatusCode
+        $script:pubTask = $null; $script:pubAt = Get-Date
+    }
+    if (-not $script:pubTask -and ((Get-Date) - $script:pubAt).TotalSeconds -ge 10) {
+        $script:pubTask = $http.GetAsync($URL)
+    }
+    if ($null -eq $script:pubOk) { Set-Row 'public' 'wait' '' }
+    elseif ($script:pubOk) { Set-Row 'public' 'ok' ('відповідає · перевірено о {0:HH:mm:ss}' -f $script:pubAt) }
+    else { Set-Row 'public' 'off' ('не відповідає · перевірено о {0:HH:mm:ss}' -f $script:pubAt) }
+
+    $all = $m -and $w -and $t
+    $bStart.Enabled = -not $all; $bStop.Enabled = [bool]($m -or $w -or $t)
+}
+function Reset-Public { $script:pubOk = $null; $script:pubAt = [DateTime]::MinValue }
+
+$bStart.Add_Click({
+    $msg.Text = 'Запускаю… сервіс моделей вантажить моделі близько хвилини.'
+    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\start_prizma_public.ps1`"" -WindowStyle Hidden -Wait
+    Reset-Public; Update-Status
+})
+$bStop.Add_Click({
+    $r = [System.Windows.Forms.MessageBox]::Show('Зупинити ПРИЗМУ? Сайт стане недоступним з інтернету.', 'ПРИЗМА', 'YesNo', 'Question')
+    if ($r -ne 'Yes') { return }
+    $msg.Text = 'Зупиняю…'
+    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\stop_prizma_public.ps1`"" -WindowStyle Hidden -Wait
+    Reset-Public; Update-Status; $msg.Text = 'Зупинено.'
+})
+$bRestart.Add_Click({
+    $msg.Text = 'Перезапускаю…'
+    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\stop_prizma_public.ps1`"" -WindowStyle Hidden -Wait
+    Start-Sleep -Seconds 2
+    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\start_prizma_public.ps1`"" -WindowStyle Hidden -Wait
+    Reset-Public; Update-Status; $msg.Text = 'Перезапущено; сервіс моделей підніметься приблизно за хвилину.'
+})
+$bOpen.Add_Click({ Start-Process $URL })
+$bLogs.Add_Click({ New-Item -ItemType Directory -Force $LOGS | Out-Null; Start-Process explorer.exe $LOGS })
+
+$timer = New-Object System.Windows.Forms.Timer; $timer.Interval = 3000
+$timer.Add_Tick({ Update-Status })
+$form.Add_Shown({ Update-Status; $timer.Start() })
+$form.Add_FormClosed({ $timer.Stop(); $http.Dispose() })
+[void]$form.ShowDialog()
