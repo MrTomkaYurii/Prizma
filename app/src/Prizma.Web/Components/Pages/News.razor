@@ -26,7 +26,7 @@
         @* ---- Повний текст з підсвіткою ---- *@
         <article class="pz-article">
             <div class="pz-article-meta">
-                <a class="pz-news-src" href="@($"sources/{_source!.Source.Handle}")">@(L[_source.Source.Title])</a>
+                <a class="pz-news-src" href="@($"sources/{_source!.Source.Handle}")">@(L[_source.Source.Title])</a> <KindBadge Web="_news!.IsArticle" />
                 @if (_news.IsArticle)
                 {
                     <span class="pz-mono pz-dim">@L["Стаття ·"] @_news.Date.ToString("dd.MM.yyyy HH:mm")</span>

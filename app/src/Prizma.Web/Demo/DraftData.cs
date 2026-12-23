@@ -76,6 +76,8 @@ public sealed class DraftData
     /// <summary>Статті онлайн-видань — окремо від постів: оцінки моделей на статтях ще перевіряються (крок 10),
     /// тому вони не входять у загальну статистику тем, технік і політики.</summary>
     public IReadOnlyList<DraftNews> Articles { get; private set; } = [];
+    /// <summary>Пости й статті разом — для стрічок з перемикачем типу джерел (тип кожного видно за міткою).</summary>
+    public IEnumerable<DraftNews> All => News.Concat(Articles);
     public IReadOnlyList<DraftRefutation> Refutations { get; private set; } = [];
     public IReadOnlyList<DraftClaimMatch> ClaimMatches { get; private set; } = [];
     /// <summary>Корпусна довідка графа поширення (крок 09): показники каскадів за весь період збору.</summary>

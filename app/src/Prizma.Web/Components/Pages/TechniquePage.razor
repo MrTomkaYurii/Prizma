@@ -31,7 +31,7 @@
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">@L["Новин з технікою"]</div>
-            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Period.Filter(Data.News).Count() @(L[Period.Title])</span></div>
+            <div class="pz-mono pz-big">@_news.Count<span class="pz-dim pz-small"> / @Period.Feed(Data.All).Count() @(L[Period.Title])</span></div>
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">@L["Найчастіше поруч"]</div>
@@ -65,7 +65,7 @@
             @foreach (var (s, share) in _bySource)
             {
                 <a class="pz-rank" href="@($"sources/{s.Source.Handle}")">
-                    <span>@(L[s.Source.Title])</span>
+                    <span>@(s.Source.Handle.StartsWith("web:") ? "🌐" : "✈") @(L[s.Source.Title])</span>
                     <span class="pz-rank-bar"><span style="width:@($"{Math.Round(share * 100)}%")"></span></span>
                     <span class="pz-mono">@share.ToString("P0")</span>
                 </a>
@@ -92,11 +92,11 @@
         if (_band is null) return;
         _t = Technique.Get(Code);
         // спершу пости, де модель підсвітила саму фразу з цим прийомом (наочніші приклади), далі — свіжіші
-        _news = Period.Filter(Data.NewsWithTechnique(Code))
+        _news = Period.Feed(Data.All).Where(n => n.Analysis.Detected.Any(x => x.Code == Code))
             .OrderByDescending(n => n.Analysis.Techniques.Any(t => t.Code == Code && t.Evidence.Count > 0))
             .ThenByDescending(n => n.Date).ToList();
         _trend = Data.TechniqueTrend(Code);
-        _bySource = Data.Sources.Select(s => (s, DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))[Code]))
+        _bySource = Data.Sources.Where(s => Period.Kind is null || s.Source.Kind == Period.Kind).Select(s => (s, DraftData.TechniqueShare(Period.Filter(Data.NewsOf(s)))[Code]))
             .Where(x => x.Item2 > 0).OrderByDescending(x => x.Item2).ToList();
         _together = _news.SelectMany(n => n.Analysis.Detected.Select(d => d.Code)).Where(c => c != Code)
             .GroupBy(c => c).Select(g => (g.Key, g.Count())).OrderByDescending(x => x.Item2).ToList();

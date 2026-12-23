@@ -9,7 +9,7 @@
 <section class="pz-nb" aria-label="@L["Останні новини"]">
     <header class="pz-panel-head">
         <span class="pz-label">@L[Title]</span>
-        <span class="pz-dim pz-small">@L["Знайдено"] <b class="pz-mono pz-hl">@_filtered.Count</b> @L["з"] @Period.Filter(Data.News).Count() · @(L[Period.Title])</span>
+        <span class="pz-dim pz-small">@L["Знайдено"] <b class="pz-mono pz-hl">@_filtered.Count</b> @L["з"] @Period.Feed(Data.All).Count() · @(L[Period.Title])</span>
     </header>
 
     <div class="pz-filters">
@@ -20,9 +20,9 @@
             <MudSelect T="string" Label="@L["Джерела"]" MultiSelection="true" @bind-SelectedValues="_sources" @bind-SelectedValues:after="Apply"
                        Variant="Variant.Outlined" Margin="Margin.Dense" Class="pz-field pz-f-src" Clearable="true"
                        MultiSelectionTextFunc="@(v => v.Count == 0 ? "" : v.Count == 1 ? Data.Source(v[0]!).Source.Title : L.F("Обрано: {0}", v.Count))">
-                @foreach (var s in Data.Sources.OrderBy(s => s.Source.Title))
+                @foreach (var s in Data.Sources.Where(s => Period.Kind is null || s.Source.Kind == Period.Kind).OrderBy(s => s.Source.Kind).ThenBy(s => s.Source.Title))
                 {
-                    <MudSelectItem T="string" Value="@s.Source.Handle">@(L[s.Source.Title])</MudSelectItem>
+                    <MudSelectItem T="string" Value="@s.Source.Handle">@(s.Source.Kind == SourceKind.Website ? "🌐" : "✈") @(L[s.Source.Title])</MudSelectItem>
                 }
             </MudSelect>
             <div class="pz-seg" role="group" aria-label="@L["Еталон джерела"]">
@@ -134,7 +134,7 @@
     private void Apply()
     {
         var src = _sources.ToHashSet();
-        IEnumerable<DraftNews> q = Period.Filter(Data.News);
+        IEnumerable<DraftNews> q = Period.Feed(Data.All);
         if (!string.IsNullOrWhiteSpace(_q)) q = q.Where(n => n.Text.Contains(_q.Trim(), StringComparison.OrdinalIgnoreCase));
         if (src.Count > 0) q = q.Where(n => src.Contains(n.SourceHandle));
         if (_group is { } g) q = q.Where(n => Data.Source(n.SourceHandle).Source.Group == g);

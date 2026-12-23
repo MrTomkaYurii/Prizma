@@ -24,15 +24,32 @@
         </a>
 
         <nav class="pz-nav" aria-label="@L["Головне меню"]">
-            <NavLink href="" Match="NavLinkMatch.All">@L["Теми"]</NavLink>
-            <NavLink href="live" class="pz-nav-live">@L["Наживо"]</NavLink>
-            <NavLink href="sources">@L["Джерела"]</NavLink>
-            <NavLink href="techniques">@L["Техніки"]</NavLink>
-            <NavLink href="narratives">@L["Наративи"]</NavLink>
-            <NavLink href="politics">@L["Політика"]</NavLink>
-            @if (Mode.Analyst) { <NavLink href="graph">@L["Граф"]</NavLink> }
+            <div class="pz-navgroup">
+                <NavLink href="" Match="NavLinkMatch.All">@L["Новини"] ▾</NavLink>
+                <div class="pz-navsub">
+                    <NavLink href="" Match="NavLinkMatch.All">@L["Теми"]</NavLink>
+                    <NavLink href="live" class="pz-nav-live">@L["Наживо"]</NavLink>
+                </div>
+            </div>
+            <div class="pz-navgroup">
+                <NavLink href="sources">@L["Джерела"] ▾</NavLink>
+                <div class="pz-navsub">
+                    <a href="sources?k=tg">✈ @L["Telegram-канали"]</a>
+                    <a href="sources?k=web">🌐 @L["Онлайн-видання"]</a>
+                    <NavLink href="compare">@L["Порівняння джерел"]</NavLink>
+                    @if (Mode.Analyst) { <NavLink href="graph">@L["Граф"]</NavLink> }
+                </div>
+            </div>
+            <div class="pz-navgroup">
+                <NavLink href="techniques">@L["Аналітика"] ▾</NavLink>
+                <div class="pz-navsub">
+                    <NavLink href="techniques">@L["Техніки"]</NavLink>
+                    <NavLink href="narratives">@L["Наративи"]</NavLink>
+                    <NavLink href="politics">@L["Політика"]</NavLink>
+                </div>
+            </div>
             <NavLink href="refutations">@L["Спростування"]</NavLink>
-            <NavLink href="analyze">@L["Аналіз тексту"]</NavLink>
+            <NavLink href="analyze">@L["Перевірити текст"]</NavLink>
         </nav>
 
         <MudSpacer />
@@ -74,16 +91,21 @@
                     <MudIcon Icon="@Icons.Material.Rounded.Search" Size="Size.Small" />
                     <input type="search" placeholder="@L["Пошук"]" aria-label="@L["Пошук по ПРИЗМІ"]" @bind="_q" />
                 </form>
+                <span class="pz-label">@L["Новини"]</span>
                 <NavLink href="" Match="NavLinkMatch.All">@L["Теми"]</NavLink>
                 <NavLink href="live">@L["Наживо"]</NavLink>
-                <NavLink href="sources">@L["Джерела"]</NavLink>
+                <span class="pz-label">@L["Джерела"]</span>
+                <a href="sources?k=tg">✈ @L["Telegram-канали"]</a>
+                <a href="sources?k=web">🌐 @L["Онлайн-видання"]</a>
+                <NavLink href="compare">@L["Порівняння джерел"]</NavLink>
+                @if (Mode.Analyst) { <NavLink href="graph">@L["Граф"]</NavLink> }
+                <span class="pz-label">@L["Аналітика"]</span>
                 <NavLink href="techniques">@L["Техніки"]</NavLink>
                 <NavLink href="narratives">@L["Наративи"]</NavLink>
                 <NavLink href="politics">@L["Політика"]</NavLink>
-                @if (Mode.Analyst) { <NavLink href="graph">@L["Граф"]</NavLink> }
+                <span class="pz-label">@L["Ще"]</span>
                 <NavLink href="refutations">@L["Спростування"]</NavLink>
-                <NavLink href="analyze">@L["Аналіз тексту"]</NavLink>
-                <NavLink href="compare">@L["Порівняння джерел"]</NavLink>
+                <NavLink href="analyze">@L["Перевірити текст"]</NavLink>
                 <NavLink href="method">@L["Методологія"]</NavLink>
             </nav>
         }
@@ -96,7 +118,15 @@
             <div class="pz-periodbar">
                 <span class="pz-label">@L["Період"]</span>
                 <PeriodPicker />
-                <span class="pz-dim pz-small pz-mono">@Period.Filter(Data.News).Count().ToString("N0") @L["постів"] @(L[Period.Title])</span>
+                @if (ShowKind)
+                {
+                    <KindPicker />
+                    <span class="pz-dim pz-small pz-mono">✈ @Period.Filter(Data.News).Count().ToString("N0") @L["постів"] · 🌐 @Period.Filter(Data.Articles).Count().ToString("N0") @L["статей"] @(L[Period.Title])</span>
+                }
+                else
+                {
+                    <span class="pz-dim pz-small pz-mono">@L["Ця сторінка рахується лише за Telegram-каналами"]</span>
+                }
             </div>
         }
         <ErrorBoundary @ref="_boundary">
@@ -128,7 +158,10 @@
             </nav>
             <span>@L["Дипломне дослідження · ТНТУ ім. І. Пулюя · 2026"]</span>
             <span class="pz-mono pz-dim pz-small">@(Data.IsReal
-                ? L.F("Дані: {0} Telegram-каналів, {1:N0} постів до {2:dd.MM.yyyy} · моделі {3}", Data.Sources.Count, Data.News.Count, Data.Now, Data.ModelVersion)
+                ? L.F("Дані: {0} Telegram-каналів і {1} онлайн-видань; {2:N0} постів і {3:N0} статей до {4:dd.MM.yyyy} · моделі {5}",
+                    Data.Sources.Count(s => s.Source.Kind == Prizma.Domain.Sources.SourceKind.TelegramChannel),
+                    Data.Sources.Count(s => s.Source.Kind == Prizma.Domain.Sources.SourceKind.Website),
+                    Data.News.Count, Data.Articles.Count, Data.Now, Data.ModelVersion)
                 : L["Чернеткові дані: джерела вигадані"])</span>
         </div>
     </footer>
@@ -145,6 +178,15 @@
             var path = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
             string[] on = ["/", "/sources", "/techniques", "/narratives", "/politics", "/graph", "/search", "/compare"];
             return on.Any(x => x == "/" ? path == "/" : path == x || path.StartsWith(x + "/"));
+        }
+    }
+    /// <summary>Перемикач «Усе / Telegram / Видання» — де є і пости, і статті; політика, наративи й граф — лише за каналами.</summary>
+    private bool ShowKind
+    {
+        get
+        {
+            var path = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+            return path == "/" || path.StartsWith("/sources") || path.StartsWith("/techniques") || path.StartsWith("/search");
         }
     }
     private bool _menu;

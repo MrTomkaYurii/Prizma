@@ -1,0 +1,6 @@
+@* Мітка типу джерела: Telegram-канал чи онлайн-видання. *@
+<span class="pz-kindbadge @(Web ? "web" : "tg")">@(Web ? "🌐 " + L["сайт"] : "✈ " + L["канал"])</span>
+
+@code {
+    [Parameter] public bool Web { get; set; }
+}

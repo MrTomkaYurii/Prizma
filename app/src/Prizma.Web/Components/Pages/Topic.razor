@@ -3,6 +3,7 @@
 @using Prizma.Domain.Catalog
 @using Prizma.Web.Demo
 @inject DraftData Data
+@inject Prizma.Web.Demo.PeriodState Period
 
 @if (_topic is null)
 {
@@ -33,6 +34,7 @@
         <div class="pz-stat-box">
             <div class="pz-label">@L["Новин"]</div>
             <div class="pz-mono pz-big">@_news.Count</div>
+            <div class="pz-dim pz-small">✈ @_news.Count(n => !n.IsArticle) · 🌐 @_news.Count(n => n.IsArticle)</div>
         </div>
         <div class="pz-stat-box">
             <div class="pz-label">@L["З ознаками маніпуляції"]</div>
@@ -86,14 +88,19 @@
         <section class="pz-block">
             <header class="pz-panel-head">
                 <span class="pz-label">@L["Новини теми"]</span>
+                <KindPicker />
                 <div class="pz-seg">
                     <button class="@(_sort == "time" ? "on" : "")" @onclick='() => _sort = "time"'>@L["Нові"]</button>
                     <button class="@(_sort == "risk" ? "on" : "")" @onclick='() => _sort = "risk"'>@L["Найманіпулятивніші"]</button>
                 </div>
             </header>
-            @foreach (var n in Sorted)
+            @foreach (var n in Sorted.Take(_shown))
             {
                 <NewsRow News="n" />
+            }
+            @if (_news.Count > _shown)
+            {
+                <div class="pz-more"><MudButton Variant="Variant.Outlined" OnClick="() => _shown += 50">@L["Показати ще ("]@(_news.Count - _shown))</MudButton></div>
             }
         </section>
 
@@ -103,7 +110,7 @@
             {
                 var s = Data.Source(g.Key);
                 <a class="pz-src-line" href="@($"sources/{s.Source.Handle}")">
-                    <span>@(L[s.Source.Title]) <span class="pz-dim pz-small">· @g.Count() @L["нов."]</span></span>
+                    <span>@(L[s.Source.Title]) <KindBadge Web="g.First().IsArticle" /> <span class="pz-dim pz-small">· @g.Count() @L["нов."]</span></span>
                     <SpectrumStrip Share="DraftData.TechniqueShare(g)" Height="5" />
                     <SqiMeter Sqi="s.Sqi" Rated="s.Rated" SiteBand="@s.SiteBand" />
                 </a>
@@ -125,6 +132,7 @@
     private DraftTopic? _topic;
     private List<DraftNews> _news = [];
     private int _photosShown = 12;
+    private int _shown = 50;
     private IReadOnlyDictionary<string, double> _share = new Dictionary<string, double>();
     private string _sort = "time";
 
@@ -144,7 +152,7 @@
     protected override void OnParametersSet()
     {
         _topic = Data.Topic(Id);
-        _news = _topic is null ? [] : Data.NewsOf(_topic).ToList();
+        _news = _topic is null ? [] : Period.ByKind(Data.All.Where(n => n.TopicId == _topic.Id)).ToList();
         _share = DraftData.TechniqueShare(_news);
     }
 }

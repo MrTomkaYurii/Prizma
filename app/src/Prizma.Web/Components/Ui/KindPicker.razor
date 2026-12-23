@@ -1,0 +1,10 @@
+@using Prizma.Domain.Sources
+@using Prizma.Web.Demo
+@inject PeriodState Period
+@* Перемикач типу джерел: усе / Telegram / видання. *@
+
+<div class="pz-seg pz-seg-sm pz-kindpick" role="group" aria-label="@L["Тип джерел"]">
+    <button class="@(Period.Kind is null ? "on" : "")" @onclick='() => Period.SetKind("all")'>@L["Усе"]</button>
+    <button class="@(Period.Kind == SourceKind.TelegramChannel ? "on" : "")" @onclick='() => Period.SetKind("tg")'>✈ Telegram</button>
+    <button class="@(Period.Kind == SourceKind.Website ? "on" : "")" @onclick='() => Period.SetKind("web")'>🌐 @L["Видання"]</button>
+</div>

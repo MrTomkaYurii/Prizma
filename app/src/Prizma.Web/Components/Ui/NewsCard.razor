@@ -5,6 +5,7 @@
 
 <a class="pz-ncard" href="@($"news/{News.Id}")">
     <div class="pz-ncard-meta">
+        <KindBadge Web="News.IsArticle" />
         <span class="pz-news-src">@(L[Data.Source(News.SourceHandle).Source.Title])</span>
         <span class="pz-mono pz-dim">@News.Date.ToString("dd.MM.yyyy · HH:mm")</span>
         <RiskBadge Risk="News.Analysis.Risk" />

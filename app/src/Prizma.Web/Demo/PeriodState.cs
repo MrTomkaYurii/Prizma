@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Prizma.Domain.Sources;
 
 namespace Prizma.Web.Demo;
 
@@ -71,6 +72,40 @@ public sealed class PeriodState(NavigationManager nav, DraftData data)
         var (f, t) = Range;
         return news.Where(n => n.Date >= f && n.Date <= t);
     }
+
+    // ---------- тип джерела: усе / Telegram / видання ----------
+
+    private bool _kindRead;
+    private SourceKind? _kind;
+
+    /// <summary>Обраний тип джерел (null — усі): з адреси <c>?k=tg|web</c>, інакше останній обраний.</summary>
+    public SourceKind? Kind
+    {
+        get
+        {
+            var k = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(nav.Uri).Query).TryGetValue("k", out var v) ? v.ToString() : null;
+            if (k is null && !_kindRead) k = data.IsReal ? LocalStore.Load("kind", () => "all") : "all";
+            if (k is not null) _kind = k switch { "tg" => SourceKind.TelegramChannel, "web" => SourceKind.Website, _ => null };
+            _kindRead = true;
+            return _kind;
+        }
+    }
+
+    public void SetKind(string code)
+    {
+        LocalStore.Save("kind", code);
+        nav.NavigateTo(nav.GetUriWithQueryParameter("k", code), forceLoad: true, replace: true);
+    }
+
+    public IEnumerable<DraftNews> ByKind(IEnumerable<DraftNews> news) => Kind switch
+    {
+        SourceKind.TelegramChannel => news.Where(n => !n.IsArticle),
+        SourceKind.Website => news.Where(n => n.IsArticle),
+        _ => news,
+    };
+
+    /// <summary>Стрічка: обраний період і тип джерел.</summary>
+    public IEnumerable<DraftNews> Feed(IEnumerable<DraftNews> news) => ByKind(Filter(news));
 
     public static string Custom(DateOnly from, DateOnly to) => $"{from:yyyyMMdd}-{to:yyyyMMdd}";
 

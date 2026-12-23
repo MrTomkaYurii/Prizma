@@ -18,6 +18,7 @@ import asyncio
 from contextlib import nullcontext
 import json
 import sqlite3
+import traceback
 from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -84,7 +85,9 @@ class LivePipeline:
                 await fn()
                 self.status["error"] = None
             except Exception as e:  # цикл не зупиняється через одну помилку
-                self.status["error"] = f"{name}: {type(e).__name__}: {e}"
+                at = traceback.extract_tb(e.__traceback__)
+                where = next((f"{Path(f.filename).name}:{f.lineno}" for f in reversed(at) if "prizma" in f.filename), "")
+                self.status["error"] = f"{name}: {type(e).__name__}: {e} ({where})"
                 self.log(f"[live] помилка: {self.status['error']}")
             wait = max(5.0, every - (asyncio.get_event_loop().time() - t0))
             self.status[f"next_{name}"] = (datetime.now(timezone.utc) + timedelta(seconds=wait)).isoformat(timespec="seconds")
@@ -309,7 +312,7 @@ class LivePipeline:
         have = {r[0] for r in app.execute("SELECT id FROM news WHERE date >= ?", (since,))}
         known = {r[0] for r in app.execute("SELECT channel FROM sources")}
         app.close()
-        pc = sqlite3.connect(POSTS_DB)
+        pc = sqlite3.connect(POSTS_DB, timeout=60)
         rows = pc.execute("SELECT channel, msg_id, date, text, views FROM posts WHERE date >= ? AND length(text) >= 20 "
                           "ORDER BY date DESC", (since,)).fetchall()
         pc.close()
@@ -394,7 +397,7 @@ class LivePipeline:
         app = sqlite3.connect(self.app_db, timeout=60)  # цикл сайтів теж пише в базу — чекаємо, а не падаємо
         cand = app.execute("SELECT channel, msg_id, date FROM news WHERE date >= ? AND photo_first_date IS NULL", (since,)).fetchall()
         app.close()
-        pc = sqlite3.connect(POSTS_DB)
+        pc = sqlite3.connect(POSTS_DB, timeout=60)
         with_photo = {(c, m) for c, m in pc.execute("SELECT channel, msg_id FROM posts WHERE photo_path IS NOT NULL AND date >= ?", (since,))}
         pc.close()
         todo = [(c, m, d, "", 0) for c, m, d in cand if (c, m) in with_photo and (c, m) not in self._photo_checked]

@@ -26,7 +26,7 @@
         var topics = Data.Topics.Where(t => Has(t.Title, q) || t.Keywords.Any(k => Has(k, q))).ToList();
         var techs = Technique.All.Where(t => Has(t.Name, q) || Has(t.Description, q)).ToList();
         var narrs = Narrative.All.Where(n => Has(n.Title, q) || n.Code.Equals(q, StringComparison.OrdinalIgnoreCase)).ToList();
-        var news = Period.Filter(Data.News).Where(n => Has(n.Text, q)).ToList();
+        var news = Period.Feed(Data.All).Where(n => Has(n.Text, q)).OrderByDescending(n => n.Date).ToList();
         var total = sources.Count + topics.Count + techs.Count + narrs.Count + news.Count;
 
         <p class="pz-dim" style="margin:16px 0 0">@L["Знайдено:"] <b class="pz-mono pz-hl">@total</b></p>
@@ -36,7 +36,7 @@
             <div class="pz-search-groups">
                 @if (sources.Count > 0)
                 {
-                    <div><div class="pz-label">@L["Джерела"]</div>@foreach (var s in sources) { <a class="pz-search-hit" href="@($"sources/{s.Source.Handle}")">@(L[s.Source.Title])</a> }</div>
+                    <div><div class="pz-label">@L["Джерела"]</div>@foreach (var s in sources) { <a class="pz-search-hit" href="@($"sources/{s.Source.Handle}")"><KindBadge Web="@s.Source.Handle.StartsWith("web:")" /> @(L[s.Source.Title])</a> }</div>
                 }
                 @if (topics.Count > 0)
                 {
@@ -56,7 +56,8 @@
         <section class="pz-block">
             <header class="pz-panel-head"><span class="pz-label">@L["Новини ·"] @news.Count</span></header>
             @if (news.Count == 0) { <p class="pz-dim">@L["У текстах новин збігів немає."]</p> }
-            <div class="pz-ncards">@foreach (var n in news) { <NewsCard News="n" /> }</div>
+            <div class="pz-ncards">@foreach (var n in news.Take(60)) { <NewsCard News="n" /> }</div>
+            @if (news.Count > 60) { <p class="pz-dim">@L["Показано 60 найсвіжіших."]</p> }
         </section>
     }
 </div>

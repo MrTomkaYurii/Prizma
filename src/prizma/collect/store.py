@@ -49,7 +49,7 @@ CREATE INDEX IF NOT EXISTS idx_posts_date ON posts(date);
 
 def connect(path: Path = DB_PATH) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path)
+    con = sqlite3.connect(path, timeout=60)  # збір і повільний цикл сервісу пишуть одночасно — чекаємо
     con.executescript(SCHEMA)
     cols = {r[1] for r in con.execute("PRAGMA table_info(posts)")}
     if "photo_url" not in cols:  # міграція баз, створених до ітерації 4

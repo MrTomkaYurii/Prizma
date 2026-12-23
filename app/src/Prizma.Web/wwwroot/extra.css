@@ -832,3 +832,16 @@ h1:focus, h1:focus-visible { outline: none; }
 .pz-lang button { background: none; border: 0; color: var(--pz-dim); font: 600 11.5px var(--pz-mono); padding: 5px 9px; border-radius: 999px; cursor: pointer; }
 .pz-lang button.on { background: var(--pz-surface-2); color: var(--pz-text); }
 .pz-lang button:not(.on):hover { color: var(--pz-text); }
+
+/* ---------- меню з підпунктами, тип джерела ---------- */
+.pz-navgroup { position: relative; display: flex; }
+.pz-navsub { display: none; position: absolute; top: 100%; left: 0; z-index: 30; min-width: 210px; flex-direction: column;
+    gap: 2px; padding: 6px; background: var(--pz-surface); border: 1px solid var(--pz-line); border-radius: 10px; }
+.pz-navgroup:hover .pz-navsub, .pz-navgroup:focus-within .pz-navsub { display: flex; }
+.pz-navsub a { white-space: nowrap; }
+.pz-mobile-menu .pz-label { margin-top: 10px; }
+.pz-kindpick { margin-left: 4px; }
+.pz-kindbadge { font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 5px; border: 1px solid; white-space: nowrap; }
+.pz-kindbadge.tg { color: #4aa8e8; border-color: rgba(74,168,232,.45); }
+.pz-kindbadge.web { color: #3fbf8f; border-color: rgba(63,191,143,.45); }
+.pz-srchead { margin: 26px 0 10px; font-size: 18px; }

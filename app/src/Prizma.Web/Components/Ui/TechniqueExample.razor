@@ -12,7 +12,7 @@
 }
 <article class="pz-texample" style="--c:@Spectrum.Color(Code)">
     <header class="pz-texample-head">
-        <a class="pz-news-src" href="@($"sources/{News.SourceHandle}")">@(src?.Source.Title ?? News.SourceHandle)</a>
+        <a class="pz-news-src" href="@($"sources/{News.SourceHandle}")">@(src?.Source.Title ?? News.SourceHandle)</a> <KindBadge Web="News.IsArticle" />
         @if (src is not null) { <GroupTag Group="src.Source.Group" /> }
         <span class="pz-mono pz-dim pz-small">@News.Date.ToString("dd.MM.yyyy · HH:mm")</span>
         @if (Mode.Analyst && score is not null)

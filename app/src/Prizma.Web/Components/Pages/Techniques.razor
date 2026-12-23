@@ -10,8 +10,8 @@
 <PageTitle>@L["Техніки маніпуляції — ПРИЗМА"]</PageTitle>
 
 @{
-    var newsInPeriod = Period.Filter(Data.News).ToList();
-    if (newsInPeriod.Count == 0) newsInPeriod = Data.News.Take(1000).ToList();
+    var newsInPeriod = Period.Feed(Data.All).ToList();
+    if (newsInPeriod.Count == 0) newsInPeriod = Period.ByKind(Data.All).Take(1000).ToList();
 
     int totalPosts = Math.Max(1, newsInPeriod.Count);
     var manipPosts = newsInPeriod.Where(n => n.Analysis.Detected.Any()).ToList();
@@ -106,7 +106,7 @@
             <div class="pz-label">@L["Спектр ПРИЗМИ · 10 технік · таксономія UNLP 2025 · модель Gemma 2-2B + LoRA"]</div>
             <h1 class="pz-h1">@L["Техніки маніпуляції"]</h1>
             <p class="pz-dim" style="max-width:760px">
-                @L["Розподіл десяти риторичних прийомів впливу по групах Telegram-каналів, топ-джерела для кожного прийому та реальні підсвічені фрагменти з новин за вибраний період."]
+                @L["Розподіл десяти риторичних прийомів впливу по групах джерел, топ-джерела для кожного прийому та реальні підсвічені фрагменти з новин за вибраний період."]
             </p>
         </div>
     </header>

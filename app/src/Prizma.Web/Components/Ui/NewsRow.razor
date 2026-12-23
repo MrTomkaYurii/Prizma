@@ -6,6 +6,7 @@
 <a class="pz-news-row" href="@($"news/{News.Id}")">
     <span class="pz-news-meta">
         <span class="pz-news-src">@(L[Data.Source(News.SourceHandle).Source.Title])</span>
+        <KindBadge Web="News.IsArticle" />
         <span class="pz-mono pz-dim">@News.Date.ToString("dd.MM HH:mm")</span>
     </span>
     <span class="pz-news-title"><TrTitle Key="@News.Id" Text="@News.Title" /></span>
