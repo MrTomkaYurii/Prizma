@@ -189,28 +189,31 @@ function Update-Status {
     else { Set-Row 'public' 'off' ('не відповідає · перевірено о {0:HH:mm:ss}' -f $script:pubAt) }
 
     $all = $m -and $w -and $t
-    $bStart.Enabled = -not $all; $bStop.Enabled = [bool]($m -or $w -or $t)
+    if ($script:op -and $script:op.HasExited) { $script:op = $null; $msg.Text = $script:opDone; Reset-Public }
+    $bStart.Enabled = -not $all -and -not $script:op; $bStop.Enabled = [bool]($m -or $w -or $t) -and -not $script:op
+    $bRestart.Enabled = -not $script:op
 }
 function Reset-Public { $script:pubOk = $null; $script:pubAt = [DateTime]::MinValue }
 
-$bStart.Add_Click({
-    $msg.Text = 'Запускаю… сервіс моделей вантажить моделі близько хвилини.'
-    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\start_prizma_public.ps1`"" -WindowStyle Hidden -Wait
+# Скрипти запуску й зупинки виконуються без очікування: Start-Process -Wait чекає і на всі дочірні процеси, тобто на
+# самі сервіси, і вікно зависало. Про завершення скрипту пульт дізнається за таймером (Update-Status).
+$script:op = $null; $script:opDone = ''
+function Start-Op([string[]]$files, [string]$busy, [string]$done) {
+    $cmd = ($files | ForEach-Object { "& '$PSScriptRoot\$_'" }) -join '; Start-Sleep -Seconds 2; '
+    $msg.Text = $busy; $script:opDone = $done
+    $script:op = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', "`"$cmd`"" -WindowStyle Hidden -PassThru
     Reset-Public; Update-Status
+}
+$bStart.Add_Click({
+    Start-Op 'start_prizma_public.ps1' 'Запускаю… сервіс моделей вантажить моделі близько хвилини.' 'Запущено; моделі довантажуються — стан у консолі праворуч.'
 })
 $bStop.Add_Click({
     $r = [System.Windows.Forms.MessageBox]::Show('Зупинити ПРИЗМУ? Сайт стане недоступним з інтернету.', 'ПРИЗМА', 'YesNo', 'Question')
     if ($r -ne 'Yes') { return }
-    $msg.Text = 'Зупиняю…'
-    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\stop_prizma_public.ps1`"" -WindowStyle Hidden -Wait
-    Reset-Public; Update-Status; $msg.Text = 'Зупинено.'
+    Start-Op 'stop_prizma_public.ps1' 'Зупиняю…' 'Зупинено.'
 })
 $bRestart.Add_Click({
-    $msg.Text = 'Перезапускаю…'
-    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\stop_prizma_public.ps1`"" -WindowStyle Hidden -Wait
-    Start-Sleep -Seconds 2
-    Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\start_prizma_public.ps1`"" -WindowStyle Hidden -Wait
-    Reset-Public; Update-Status; $msg.Text = 'Перезапущено; сервіс моделей підніметься приблизно за хвилину.'
+    Start-Op 'stop_prizma_public.ps1', 'start_prizma_public.ps1' 'Перезапускаю…' 'Перезапущено; сервіс моделей підніметься приблизно за хвилину.'
 })
 $bOpen.Add_Click({ Start-Process $URL })
 $bLogs.Add_Click({ New-Item -ItemType Directory -Force $LOGS | Out-Null; Start-Process explorer.exe $LOGS })
