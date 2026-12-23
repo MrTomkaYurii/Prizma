@@ -1,6 +1,6 @@
 ﻿# Пульт «ПРИЗМИ» (ярлик «ПРИЗМА — пульт» на робочому столі): стан сервісу моделей, сайту, тунелю й доступу
 # з інтернету; кнопки «Запустити», «Зупинити», «Перезапустити», «Відкрити сайт», «Журнали». Оновлюється кожні 3 с.
-# Праворуч — консоль: моделі й відеопам'ять, Telegram, сайти, база, переклад, помилки, події (panel_info.ps1).
+# Ліворуч унизу — шкали ресурсів; праворуч — консоль: моделі, Telegram, сайти й фактчекери, помилки, журнал (panel_info.ps1).
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, System.Net.Http
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
@@ -20,8 +20,8 @@ $FT    = New-Object System.Drawing.Font('Segoe UI', 16, [System.Drawing.FontStyl
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'ПРИЗМА — пульт'; $form.BackColor = $BG; $form.ForeColor = $TEXT
-$form.ClientSize = New-Object System.Drawing.Size(1240, 640); $form.StartPosition = 'CenterScreen'
-$form.MinimumSize = New-Object System.Drawing.Size(900, 520)
+$form.ClientSize = New-Object System.Drawing.Size(1280, 700); $form.StartPosition = 'CenterScreen'
+$form.MinimumSize = New-Object System.Drawing.Size(1000, 720)
 if (Test-Path "$PSScriptRoot\prizma.ico") { $form.Icon = New-Object System.Drawing.Icon("$PSScriptRoot\prizma.ico") }
 
 $title = New-Object System.Windows.Forms.Label
@@ -79,11 +79,34 @@ $bRestart = New-Btn 'Перезапустити' 414 366 186 $false
 $bOpen    = New-Btn 'Відкрити сайт' 20 416 284 $false
 $bLogs    = New-Btn 'Журнали'       316 416 284 $false
 
+# Шкали ресурсів під кнопками
+$res = New-Object System.Windows.Forms.Panel
+$res.BackColor = $CARD; $res.Location = New-Object System.Drawing.Point(20, 472); $res.Size = New-Object System.Drawing.Size(580, 208)
+$res.Anchor = 'Top, Bottom, Left'
+$form.Controls.Add($res)
+$meters = @{}
+$my = 14
+foreach ($it in @(@('vram', 'Відеопам''ять'), @('gpu', 'Відеокарта'), @('ram', 'Оперативна пам''ять'), @('cpu', 'Процесор'))) {
+    $nm = New-Object System.Windows.Forms.Label
+    $nm.Text = $it[1]; $nm.Font = $F; $nm.ForeColor = $TEXT; $nm.AutoSize = $true; $nm.Location = New-Object System.Drawing.Point(14, $my)
+    $val = New-Object System.Windows.Forms.Label
+    $val.Text = '…'; $val.Font = $F; $val.ForeColor = $DIM; $val.TextAlign = 'MiddleRight'
+    $val.Size = New-Object System.Drawing.Size(220, 20); $val.Location = New-Object System.Drawing.Point(346, $my)
+    $back = New-Object System.Windows.Forms.Panel
+    $back.BackColor = [System.Drawing.Color]::FromArgb(48, 48, 48)
+    $back.Location = New-Object System.Drawing.Point(16, ($my + 26)); $back.Size = New-Object System.Drawing.Size(548, 8)
+    $fill = New-Object System.Windows.Forms.Panel
+    $fill.BackColor = $YEL; $fill.Size = New-Object System.Drawing.Size(0, 8)
+    $back.Controls.Add($fill); $res.Controls.AddRange(@($nm, $val, $back))
+    $meters[$it[0]] = @{ val = $val; fill = $fill; back = $back }
+    $my += 48
+}
+
 # Консоль праворуч: дані збирає окремий потік (panel_info.ps1), щоб вікно не підвисало
 $conBg = [System.Drawing.Color]::FromArgb(17, 17, 17)
 $conBox = New-Object System.Windows.Forms.Panel
 $conBox.BackColor = $conBg; $conBox.Padding = New-Object System.Windows.Forms.Padding(18, 14, 8, 10)
-$conBox.Location = New-Object System.Drawing.Point(620, 64); $conBox.Size = New-Object System.Drawing.Size(600, 556)
+$conBox.Location = New-Object System.Drawing.Point(620, 64); $conBox.Size = New-Object System.Drawing.Size(640, 616)
 $conBox.Anchor = 'Top, Bottom, Left, Right'
 $con = New-Object System.Windows.Forms.RichTextBox
 $con.ReadOnly = $true; $con.WordWrap = $false; $con.BorderStyle = 'None'; $con.DetectUrls = $false
@@ -114,14 +137,15 @@ public static extern int DwmSetWindowAttribute(System.IntPtr h, int attr, ref in
 '@
 $dark = 1; [void][Prizma.Win]::DwmSetWindowAttribute($form.Handle, 20, [ref]$dark, 4)
 
-$sync = [hashtable]::Synchronized(@{ stop = $false; lines = $null; stamp = 0 })
+$sync = [hashtable]::Synchronized(@{ stop = $false; lines = $null; res = $null; loading = $false; stamp = 0 })
 $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
 $worker = [powershell]::Create(); $worker.Runspace = $rs
 [void]$worker.AddScript({
     param($sync, $script)
     . $script
+    $dir = Split-Path $script -Parent
     while (-not $sync.stop) {
-        try { $sync.lines = @(Get-PrizmaReport) } catch { $sync.lines = @(@{ s = @( , @("не вдалося зібрати відомості: $_", 'bad')) }) }
+        try { $sync.res = Get-PrizmaResources; $sync.lines = @(Get-PrizmaReport -Dir $dir); $sync.loading = $script:loading } catch { $sync.lines = @(@{ s = @( , @("не вдалося зібрати відомості: $_", 'bad')) }) }
         $sync.stamp++
         for ($i = 0; $i -lt 30 -and -not $sync.stop; $i++) { Start-Sleep -Milliseconds 100 }
     }
@@ -131,6 +155,13 @@ $script:shown = 0
 function Update-Console {
     if ($sync.stamp -eq $script:shown -or $con.SelectionLength -gt 0) { return }   # виділений текст не чіпаємо (щоб скопіювати)
     $script:shown = $sync.stamp
+    foreach ($k in $meters.Keys) {
+        $v = $sync.res.$k
+        if (-not $v) { continue }
+        $m = $meters[$k]; $m.val.Text = $v.text
+        $m.fill.Width = [int]($m.back.Width * [Math]::Max(0, [Math]::Min(100, $v.pct)) / 100)
+        $m.fill.BackColor = if ($v.pct -ge 95) { $RED } elseif ($v.pct -ge 85) { $AMBER } else { $YEL }
+    }
     $pos = New-Object System.Drawing.Point
     [void][Prizma.Win]::SendMessage($con.Handle, 0x4DD, [IntPtr]::Zero, [ref]$pos)   # запам'ятати прокрутку
     $con.SuspendLayout(); $con.Clear()
@@ -162,6 +193,7 @@ function Set-Row([string]$key, [string]$state, [string]$detail) {
         'ok'   { $r.dot.ForeColor = $GREEN; $r.st.ForeColor = $GREEN; $r.st.Text = 'працює' }
         'off'  { $r.dot.ForeColor = $RED;   $r.st.ForeColor = $RED;   $r.st.Text = 'зупинено' }
         'wait' { $r.dot.ForeColor = $AMBER; $r.st.ForeColor = $AMBER; $r.st.Text = 'перевіряю…' }
+        'load' { $r.dot.ForeColor = $AMBER; $r.st.ForeColor = $AMBER; $r.st.Text = 'завантажується' }
     }
     $r.det.Text = if ($detail) { $detail } else { $r.hint }
 }
@@ -173,7 +205,7 @@ $script:pubTask = $null; $script:pubOk = $null; $script:pubAt = [DateTime]::MinV
 function Update-Status {
     $m = Get-PortProc 8077; $w = Get-PortProc 5095
     $t = Get-Process cloudflared -ErrorAction SilentlyContinue | Select-Object -First 1
-    Set-Row 'models' $(if ($m) { 'ok' } else { 'off' }) (Format-Proc $m)
+    Set-Row 'models' $(if ($sync.loading) { 'load' } elseif ($m) { 'ok' } else { 'off' }) (Format-Proc $m)
     Set-Row 'web'    $(if ($w) { 'ok' } else { 'off' }) (Format-Proc $w)
     Set-Row 'tunnel' $(if ($t) { 'ok' } else { 'off' }) (Format-Proc $t)
 
@@ -190,7 +222,7 @@ function Update-Status {
 
     $all = $m -and $w -and $t
     if ($script:op -and $script:op.HasExited) { $script:op = $null; $msg.Text = $script:opDone; Reset-Public }
-    $bStart.Enabled = -not $all -and -not $script:op; $bStop.Enabled = [bool]($m -or $w -or $t) -and -not $script:op
+    $bStart.Enabled = -not $all -and -not $script:op -and -not $sync.loading; $bStop.Enabled = [bool]($m -or $w -or $t) -and -not $script:op
     $bRestart.Enabled = -not $script:op
 }
 function Reset-Public { $script:pubOk = $null; $script:pubAt = [DateTime]::MinValue }

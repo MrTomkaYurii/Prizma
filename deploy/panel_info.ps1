@@ -1,13 +1,14 @@
-﻿# Консоль пульта: моделі, конвеєр Telegram, сайти, база, переклад, помилки (дані — /admin/state сервісу моделей).
-# Get-PrizmaReport повертає рядки; кожен рядок — @{ s = @( @(текст, колір), … ) }. Лише читає.
+﻿# Дані пульта: Get-PrizmaReport — рядки консолі (@{ s = @( @(текст, колір), … ) }), Get-PrizmaResources — шкали ліворуч.
+# Джерела: /admin/state сервісу моделей; поки він не працює — журнал запуску й база (panel_db.py). Лише читає.
 
 function Seg([string]$t, [string]$c = 'text') { , @($t, $c) }
 function Line { @{ s = @($args) } }
-function Head([string]$t) { Line; Line (Seg $t.ToUpper() 'head') }
-function Row([string]$label, [string]$value, [string]$c = 'text') { Line (Seg ('  {0,-22}' -f $label) 'dim') (Seg $value $c) }
-function Dot([string]$label, [string]$value, [string]$c) { Line (Seg '  ● ' $c) (Seg ('{0,-24}' -f $label) 'text') (Seg $value 'dim') }
-function Short([string]$t, [int]$n = 70) { if ($t.Length -gt $n) { $t.Substring(0, $n - 1) + '…' } else { $t } }
-function Num($v) { '{0:N0}' -f [long]$v }
+function Head([string]$t, [string]$note = '') { Line; Line (Seg $t.ToUpper() 'head') (Seg "   $note" 'dim') }
+function Short([string]$t, [int]$n = 78) { if ($t.Length -gt $n) { $t.Substring(0, $n - 1) + '…' } else { $t } }
+function Num($v) { if ($null -eq $v) { '—' } else { '{0:N0}' -f [long]$v } }
+function Pair([string]$l1, [string]$v1, [string]$l2 = '', [string]$v2 = '', [string]$c1 = 'text', [string]$c2 = 'text') {
+    Line (Seg ('  {0,-15}' -f $l1) 'dim') (Seg ('{0,-24}' -f $v1) $c1) (Seg ('{0,-15}' -f $l2) 'dim') (Seg $v2 $c2)
+}
 function Time-Of($iso) {
     if (-not $iso) { return '—' }
     try {
@@ -15,101 +16,150 @@ function Time-Of($iso) {
         if ($d.Date -eq (Get-Date).Date) { $d.ToString('HH:mm') } else { $d.ToString('dd.MM HH:mm') }
     } catch { [string]$iso }
 }
-function Bar([double]$pct, [int]$w = 24) {
-    $n = [int][Math]::Round([Math]::Max(0, [Math]::Min(100, $pct)) / 100 * $w)
-    , @(('━' * $n), ('━' * ($w - $n)))
+
+function Get-DbInfo {
+    if ($script:db -and ((Get-Date) - $script:dbAt).TotalSeconds -lt 60) { return $script:db }
+    try {
+        $out = & 'C:\Prizma\.venv\Scripts\python.exe' (Join-Path $script:here 'panel_db.py') 2>$null
+        if ($out) { $script:db = "$out" | ConvertFrom-Json; $script:dbAt = Get-Date }
+    } catch {}
+    $script:db
 }
 
-function Get-GpuLines($spill) {
-    $smi = $null
-    try { $smi = & nvidia-smi '--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu' '--format=csv,noheader,nounits' 2>$null } catch {}
-    if (-not $smi) { Row 'відеокарта' 'nvidia-smi недоступна' 'warn'; return }
-    $u, $mu, $mt, $temp = ("$smi" -split ',') | ForEach-Object { $_.Trim() }
-    $pct = 100 * [double]$mu / [double]$mt
-    $lvl = if ($pct -ge 95) { 'bad' } elseif ($pct -ge 85) { 'warn' } else { 'head' }
-    $b = Bar $pct
-    Line (Seg ('  {0,-22}' -f 'відеопам''ять') 'dim') (Seg $b[0] $lvl) (Seg $b[1] 'off') (Seg (' {0:N1} з {1:N1} ГБ' -f ([double]$mu / 1024), ([double]$mt / 1024)))
-    Row 'відеокарта' "завантаження $u % · $temp °C"
-    if ($null -ne $spill) {
-        if ([int]$spill -gt 600) { Row 'перелив в ОЗП' "$(Num $spill) МБ — обробка сповільнюється" 'bad' } else { Row 'перелив в ОЗП' "$(Num $spill) МБ · норма" 'ok' }
+function Get-LogFile {
+    Get-Item 'C:\Prizma\logs\models.out.log', 'C:\Prizma\cache\logs\service.log' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime | Select-Object -Last 1
+}
+
+# Журнал без шуму: запити пульта прибрано, рядки сайтів — коротко
+function Format-Log($lines) {
+    foreach ($l in $lines) {
+        if (-not $l -or -not $l.Trim() -or $l -match '"(GET|POST) /|^INFO:') { continue }
+        if ($l -match '"site": "web:([^"]+)", "found": (\d+), "new": (\d+)') { "сайт $($Matches[1]): знайдено $($Matches[2]), нових $($Matches[3])" }
+        else { $l -replace ", пульт \{.*$", '' }
     }
 }
 
-function Get-PrizmaReport([string]$StateFile = '') {
+function Get-PrizmaResources {
+    $os = Get-CimInstance Win32_OperatingSystem
+    $total = $os.TotalVisibleMemorySize / 1MB; $used = $total - $os.FreePhysicalMemory / 1MB
+    $cpu = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" -ErrorAction SilentlyContinue).PercentProcessorTime
+    $r = @{ ram = @{ pct = 100 * $used / $total; text = '{0:N1} з {1:N1} ГБ' -f $used, $total }
+            cpu = @{ pct = [double]$cpu; text = "$cpu %" }
+            vram = @{ pct = 0; text = '—' }; gpu = @{ pct = 0; text = '—' } }
+    try {
+        $smi = & nvidia-smi '--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu' '--format=csv,noheader,nounits' 2>$null
+        if ($smi) {
+            $u, $mu, $mt, $temp = ("$smi" -split ',') | ForEach-Object { $_.Trim() }
+            $r.vram = @{ pct = 100 * [double]$mu / [double]$mt; text = '{0:N1} з {1:N1} ГБ' -f ([double]$mu / 1024), ([double]$mt / 1024) }
+            $r.gpu = @{ pct = [double]$u; text = "$u % · $([Math]::Round([double]::Parse($temp, [Globalization.CultureInfo]::InvariantCulture))) °C" }
+        }
+    } catch {}
+    $r
+}
+
+function Get-PrizmaReport([string]$StateFile = '', [string]$Dir = $PSScriptRoot) {
+    $script:here = $Dir
     $st = $null
     $listening = [bool](Get-NetTCPConnection -LocalPort 8077 -State Listen -ErrorAction SilentlyContinue)
     try {
         if ($StateFile) { $st = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json }
         elseif ($listening) {
-            $r = Invoke-WebRequest 'http://127.0.0.1:8077/admin/state' -UseBasicParsing -TimeoutSec 4
+            $r = Invoke-WebRequest 'http://127.0.0.1:8077/admin/state' -UseBasicParsing -TimeoutSec 30
             $st = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json
+            $script:last = $st; $script:lastAt = Get-Date
         }
     } catch {}
+    $proc = if (-not $st) {
+        Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object CommandLine -match 'run_service' |
+            Sort-Object CreationDate | Select-Object -First 1
+    }
+    $log = Get-LogFile
+    $logLines = if ($log) { @(Get-Content -LiteralPath $log.FullName -Tail 600 -Encoding UTF8 -ErrorAction SilentlyContinue) } else { @() }
+    # порт слухає й у журналі є «готовий», але відповіді немає — сервіс перевантажений, а не вантажиться
+    $slow = -not $st -and $listening -and [bool]($logLines -match '\[сервіс\] готовий|/admin/state')
+    if ($slow -and $script:last -and ((Get-Date) - $script:lastAt).TotalMinutes -lt 3) { $st = $script:last; $slow = $false }
+    $loading = -not $st -and -not $slow -and ($proc -or $listening)
+    $script:loading = [bool]$loading
+    $db = Get-DbInfo
 
-    Line (Seg 'СТАН СИСТЕМИ' 'title') (Seg ('   оновлено {0:HH:mm:ss}' -f (Get-Date)) 'dim')
+    $mode = if ($st) { @('ПРАЦЮЄ', 'ok') } elseif ($slow) { @('ПРАЦЮЄ, ВІДПОВІДАЄ ПОВІЛЬНО', 'warn') } elseif ($loading) { @('ЗАВАНТАЖУЄТЬСЯ', 'warn') } else { @('ЗУПИНЕНО', 'bad') }
+    $since = if ($st) { 'сервіс працює {0} год {1} хв' -f [Math]::Floor($st.uptime_s / 3600), [Math]::Floor($st.uptime_s % 3600 / 60) }
+             elseif ($slow) { 'комп''ютер перевантажений' }
+             elseif ($proc) { 'запуск триває {0:N0} с' -f ((Get-Date) - $proc.CreationDate).TotalSeconds } else { 'натисніть «Запустити»' }
+    Line (Seg 'СЕРВІС МОДЕЛЕЙ  ' 'title') (Seg $mode[0] $mode[1]) (Seg "   $since · оновлено $(Get-Date -Format HH:mm:ss)" 'dim')
 
-    if (-not $st) {
-        Head 'моделі'
-        if ($listening) { Row 'сервіс' 'запускається: моделі вантажаться близько хвилини' 'warn' }
-        else { Row 'сервіс' 'зупинений — натисніть «Запустити»' 'dim' }
-        Get-GpuLines $null
-        $db = Get-ChildItem 'C:\Prizma\data\app\app_v*.sqlite' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
-        if ($db) {
-            Head 'база'
-            Row 'файл' ('{0} · {1:N0} МБ' -f $db.Name, ($db.Length / 1MB))
-            Row 'останні зміни' ('{0:dd.MM.yyyy HH:mm}' -f $db.LastWriteTime)
-        }
-        return
+    $svc = Get-Process python -ErrorAction SilentlyContinue | Sort-Object PrivateMemorySize64 | Select-Object -Last 1
+    $os = Get-CimInstance Win32_OperatingSystem
+    if (($proc -or $listening) -and $os.FreePhysicalMemory / $os.TotalVisibleMemorySize -lt 0.08) {
+        Line (Seg ('⚠ Оперативна пам''ять майже вся зайнята; сервіс моделей займає {0:N0} ГБ' -f ($svc.PrivateMemorySize64 / 1GB)) 'bad')
     }
 
-    # --- моделі
+    # --- моделі: етапи завантаження з журналу або стан із сервісу
     Head 'моделі'
-    $names = @{ techniques = 'техніки · пости'; techniques_articles = 'техніки · статті'; spans = 'підсвітка фрагментів'; targets = 'політичний шар' }
-    $switch = @{ spans = 'spans'; targets = 'political' }
-    foreach ($k in 'techniques', 'techniques_articles', 'spans', 'targets') {
-        $v = $st.models.$k
-        if (-not $v) { continue }
-        $on = -not ($switch[$k] -and $st.control.($switch[$k]) -eq $false)
-        $ver = (([string]$v) -replace '_fold0$|_ens$', '')
-        if ($on) { Dot $names[$k] $ver 'ok' } else { Dot $names[$k] 'вимкнено на пульті' 'warn' }
+    $stages = @(
+        @('техніки · пости', 'techniques', 'Завантаження Gemma', ''),
+        @('техніки · статті', 'techniques_articles', 'Другий LoRA-адаптер', ''),
+        @('підсвітка фрагментів', 'spans', 'Завантаження моделі підсвітки', 'spans'),
+        @('політичний шар', 'targets', 'Завантаження політичного шару', 'political'),
+        @('теми й конвеєр', '', 'Моделі готові', ''))
+    $reached = -1
+    if ($loading) { for ($i = 0; $i -lt $stages.Count; $i++) { if ($logLines -match [regex]::Escape($stages[$i][2])) { $reached = $i } } }
+    for ($i = 0; $i -lt $stages.Count; $i++) {
+        $name, $key, $marker, $sw = $stages[$i]
+        $ver = if ($st -and $key) { ([string]$st.models.$key) -replace '_fold0$|_ens$', '' } else { '' }
+        if ($st -and $sw -and $st.control.$sw -eq $false) { $mark = '○'; $c = 'warn'; $note = 'вимкнено на пульті' }
+        elseif ($st) { $mark = '●'; $c = 'ok'; $note = if ($key) { $ver } else { 'готово' } }
+        elseif ($slow) { $mark = '●'; $c = 'ok'; $note = 'завантажено' }
+        elseif ($loading -and $i -lt $reached) { $mark = '●'; $c = 'ok'; $note = 'завантажено' }
+        elseif ($loading -and $i -eq $reached) { $mark = '►'; $c = 'warn'; $note = 'вантажиться…' }
+        else { $mark = '○'; $c = 'dim'; $note = if ($loading) { 'чекає' } else { 'не завантажено' } }
+        Line (Seg "  $mark " $c) (Seg ('{0,-24}' -f $name) $(if ($c -eq 'dim') { 'dim' } else { 'text' })) (Seg $note $(if ($c -eq 'ok') { 'dim' } else { $c }))
     }
-    Get-GpuLines $st.spill_mb
+    if ($st -and $null -ne $st.spill_mb) {
+        if ([int]$st.spill_mb -gt 600) { Line (Seg "  ⚠ перелив відеопам'яті в ОЗП $(Num $st.spill_mb) МБ — обробка сповільнюється" 'bad') }
+        else { Line (Seg "  перелив відеопам'яті в ОЗП: $(Num $st.spill_mb) МБ (норма)" 'dim') }
+    }
 
     # --- Telegram
-    Head 'Telegram'
-    if ($st.control.live_paused) { Row 'стан' 'пауза' 'warn' }
-    elseif ($st.live.analyzing) { Row 'стан' "розбирає пости: $($st.live.analyzing)" 'head' }
-    else { Row 'стан' 'чекає нових постів' 'ok' }
-    Row 'у черзі' (Num $st.live.queue_total)
-    Row 'нових за запуск' (Num $st.live.total_new)
-    if ($st.live.collect_ok -eq $false) { Row 'останній збір' "$(Time-Of $st.live.last_collect) · не вдався" 'bad' } else { Row 'останній збір' (Time-Of $st.live.last_collect) }
+    Head 'Telegram' $(if ($st) { '' } else { 'дані з бази' })
+    if ($st) {
+        $state = if ($st.control.live_paused) { 'пауза' } elseif ($st.live.analyzing) { "розбирає $($st.live.analyzing)" } else { 'чекає нових' }
+        Pair 'стан' $state 'останній збір' (Time-Of $st.live.last_collect) $(if ($st.control.live_paused) { 'warn' } else { 'ok' }) $(if ($st.live.collect_ok -eq $false) { 'bad' } else { 'text' })
+        Pair 'у черзі' (Num $st.live.queue_total) 'нових за запуск' (Num $st.live.total_new)
+    }
+    Pair 'за 24 години' (Num $db.posts_24h) 'останній пост' (Time-Of $db.last_post)
+    Pair 'усього постів' (Num $db.posts)
 
-    # --- сайти
-    Head 'сайти й фактчекери'
-    if ($st.control.web_paused) { Row 'стан' 'пауза' 'warn' }
-    elseif ($st.web.scoring) { Row 'стан' "оцінює статті: $($st.web.scoring)" 'head' }
-    elseif ($st.web.running) { Row 'стан' 'збирає (RSS)' 'head' }
-    else { Row 'стан' 'чекає' 'ok' }
-    Row 'останній цикл' (Time-Of $st.web.last_run)
-    Row 'наступний' (Time-Of $st.web.next_run)
+    # --- сайти й фактчекери
+    Head 'сайти й фактчекери' $(if ($st) { '' } else { 'дані з бази' })
+    if ($st) {
+        $state = if ($st.control.web_paused) { 'пауза' } elseif ($st.web.scoring) { "оцінює $($st.web.scoring)" } elseif ($st.web.running) { 'збирає (RSS)' } else { 'чекає' }
+        Pair 'стан' $state 'переклад' "$($st.translate.stream.mode), $(Num $st.translate.stream.titles)" $(if ($st.control.web_paused) { 'warn' } else { 'ok' })
+        Pair 'останній цикл' (Time-Of $st.web.last_run) 'наступний' (Time-Of $st.web.next_run)
+    }
+    Pair 'за 24 години' (Num $db.articles_24h) 'остання стаття' (Time-Of $db.last_article)
+    Pair 'усього статей' (Num $db.articles) 'спростувань' "$(Num $db.refutations) · збігів $(Num $db.claim_matches)"
+    if ($db) { Pair 'база' "$($db.file) · $(Num $db.size_mb) МБ" }
 
-    # --- база й переклад
-    Head 'база'
-    Row 'файл' "$($st.db.file) · $($st.db.size_mb) МБ"
-    Row 'постів / статей' "$(Num $st.db.posts) / $(Num $st.db.articles)"
-    Row 'спростувань / збігів' "$(Num $st.db.refutations) / $(Num $st.db.claim_matches)"
-    Row 'останній пост' (Time-Of $st.db.last_post)
-    $mode = @{ off = 'вимкнено'; titles = 'лише заголовки'; full = 'заголовки й тексти' }[[string]$st.translate.stream.mode]
-    Row 'переклад' "$mode · перекладено $(Num $st.translate.stream.titles)"
-
-    # --- помилки (лише поточного запуску)
+    # --- помилки поточного запуску
     $errs = @()
     if ($st.live.error) { $errs += "Telegram: $($st.live.error)" }
     foreach ($e in @($st.web.errors)) { if ($e) { $errs += "сайти: $e" } }
+    if ($loading -or $st) {
+        $errs += @(Get-Content 'C:\Prizma\logs\models.err.log', 'C:\Prizma\logs\web.err.log' -Tail 80 -Encoding UTF8 -ErrorAction SilentlyContinue |
+            Where-Object { $_ -match '^(Traceback|[A-Za-z]*(Error|Exception):|ERROR)|^\s*fail:|CUDA out of memory' })
+    }
     if ($errs.Count) {
         Head 'помилки'
-        $errs | Select-Object -Last 4 | ForEach-Object { Line (Seg "  $(Short $_ 74)" 'bad') }
+        $errs | Select-Object -Last 4 | ForEach-Object { Line (Seg "  $(Short $_)" 'bad') }
     }
-    Head 'останні події'
-    @($st.log) | Where-Object { $_ } | Select-Object -Last 5 | ForEach-Object { Line (Seg "  $(Short $_ 74)" 'dim') }
+
+    # --- журнал
+    $tail = if ($st) { @($st.log) } else { $logLines }
+    $tail = @(Format-Log $tail | Select-Object -Last 10)
+    if ($tail.Count) {
+        Head 'журнал' $(if ($st -or $loading -or $slow) { '' } else { 'минулий запуск, {0:dd.MM HH:mm}' -f $log.LastWriteTime })
+        $tail | ForEach-Object { Line (Seg "  $(Short $_)" 'dim') }
+    }
 }
