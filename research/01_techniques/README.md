@@ -27,11 +27,11 @@ python research/01_techniques/train_text_techniques.py --smoke            # пе
 python research/01_techniques/build_notebook_m1.py                        # згенерувати ноутбук 01
 ```
 Монітор навчання: `python research/_automation/monitor_training.py --run <запуск>`.
-Покрокові інструкції: `docs/guides/03_train_xlmr.md`, `docs/guides/10_train_gemma_lora.md`.
+Покрокові інструкції: `docs/training/03_train_xlmr.md`, `docs/training/10_train_gemma_lora.md`.
 
 ## Звіти
 `reports/m1_text/<запуск>/` (logits.npz, run.json), `reports/m1_text/summary.csv`, `postprocess_*.json`;
-ноутбук `notebooks/01_text_techniques.ipynb`, пояснення — `docs/notebooks/01_text_techniques.md`.
+ноутбук `notebooks/01_text_techniques.ipynb`, пояснення — `notebooks/01_text_techniques.md`.
 
 ## Висновок
 Відтворено підходи 2-го і 3-го місць UNLP на доступному залізі (RTX 5070 12 ГБ). Основна якість — від Gemma;

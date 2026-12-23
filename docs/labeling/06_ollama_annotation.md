@@ -11,8 +11,8 @@
 | `qwen3` | Qwen3 14B (Alibaba) | ≈ 9 ГБ | сильна багатомовна відкрита модель, добре виконує інструкції й видає JSON |
 | `mamaylm` | MamayLM (INSAIT) | ≈ 7–8 ГБ | модель, спеціально донавчена для української мови |
 
-**Потрібно:** відеокарта NVIDIA з ≥ 12 ГБ пам'яті, ≈ 20 ГБ на диску, виконані [01](01_install_programs.md) і
-[02](02_project_setup.md), **скопійовані дані** (крок 7 інструкції 02).
+**Потрібно:** відеокарта NVIDIA з ≥ 12 ГБ пам'яті, ≈ 20 ГБ на диску, виконані [01](../setup/01_install_programs.md) і
+[02](../setup/02_project_setup.md), **скопійовані дані** (крок 7 інструкції 02).
 
 ## Крок 1. Встановити Ollama
 
@@ -62,7 +62,7 @@ python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14
 Можливі повідомлення:
 * `Сервер моделей недоступний` — Ollama не запущена (крок 1, пункт 2).
 * `Моделі «…» немає на сервері` — назва не збігається; подивіться точну назву командою `ollama list`.
-* `У базі немає … постів вибірки` — не скопійовано дані з ноутбука ([02](02_project_setup.md), крок 7).
+* `У базі немає … постів вибірки` — не скопійовано дані з ноутбука ([02](../setup/02_project_setup.md), крок 7).
 
 ## Крок 4. Повна розмітка (308 постів)
 
@@ -108,7 +108,7 @@ python research/06_narratives/annotate_llm.py --annotator mamaylm --model hf.co/
 
 ## Крок 7. Подивитися узгодженість
 
-Виконайте ноутбук `notebooks/05_narratives.ipynb` ([05](05_notebooks.md)). Розділ 9 автоматично покаже таблицю
+Виконайте ноутбук `notebooks/05_narratives.ipynb` ([05](../run/05_notebooks.md)). Розділ 9 автоматично покаже таблицю
 **α Кріппендорфа** між усіма розмітниками для релевантності й кожного наративу.
 
 **Як читати α:** 1 — повна згода; 0 — згода на рівні випадковості; **≥ 0,667** — прийнятна згода для наукових висновків
@@ -127,7 +127,7 @@ python research/06_narratives/annotate_llm.py --annotator mamaylm --model hf.co/
 ## Для інших користувачів (власна вибірка)
 
 Пілотна вибірка `reports/m5_narratives/sample_ids.csv` прив'язана до бази автора. Якщо ви зібрали власні дані
-([04](04_telegram_collection.md)), створіть свою вибірку (11 постів з кожного каналу) і розмічайте її:
+([04](../run/04_telegram_collection.md)), створіть свою вибірку (11 постів з кожного каналу) і розмічайте її:
 
 ```powershell
 python -c "from prizma.annotate import core; from prizma.config import REPORTS_DIR as R; s=core.make_sample(); s.insert(0,'idx',range(len(s))); s[['idx','channel','msg_id']].to_csv(R/'m5_narratives'/'sample_ids.csv',index=False); print(len(s))"

@@ -5,7 +5,7 @@
 Навчання йде методом 5-кратної перехресної перевірки: модель навчається 5 разів на різних частинах даних.
 Це потрібно для чесної оцінки якості й налаштування порогів.
 
-**Потрібно:** відеокарта NVIDIA (≥ 12 ГБ — як є; 8 ГБ — див. примітку нижче), виконані кроки [01](01_install_programs.md) і [02](02_project_setup.md),
+**Потрібно:** відеокарта NVIDIA (≥ 12 ГБ — як є; 8 ГБ — див. примітку нижче), виконані кроки [01](../setup/01_install_programs.md) і [02](../setup/02_project_setup.md),
 ≈ 15 ГБ вільного місця, ≈ 1 година (на RTX 5070: ≈ 2 хв на епоху, 4 епохи × 5 фолдів + завантаження моделі),
 протягом якої комп'ютер не можна вимикати чи присипляти.
 
@@ -41,7 +41,7 @@ python research/01_techniques/train_text_techniques.py --model xlm-roberta-large
 ```
 
 **Що ви побачите:**
-1. Рядок `Пристрій: cuda (NVIDIA GeForce RTX 5070)`. Якщо замість цього `cpu` — зупиніть (Ctrl+C) і див. [09](09_troubleshooting.md#torchcudais_available-повертає-false):
+1. Рядок `Пристрій: cuda (NVIDIA GeForce RTX 5070)`. Якщо замість цього `cpu` — зупиніть (Ctrl+C) і див. [09](../setup/09_troubleshooting.md#torchcudais_available-повертає-false):
    на процесорі навчання триватиме кілька діб.
 2. Завантаження моделі `xlm-roberta-large` (≈ 2,2 ГБ, один раз; зберігається в `C:\prizma\cache`).
 3. `Фолд 1/5` … `Фолд 5/5`, і для кожного — 4 рядки `епоха N: val macro-F1 (з порогами) = 0.xxxx; час … с`.
@@ -78,13 +78,13 @@ python research/01_techniques/train_text_techniques.py --model xlm-roberta-large
 
 ## Крок 5. Подивитися результати
 
-Відкрийте ноутбук `notebooks/01_text_techniques.ipynb` і виконайте всі клітинки ([05](05_notebooks.md)).
+Відкрийте ноутбук `notebooks/01_text_techniques.ipynb` і виконайте всі клітинки ([05](../run/05_notebooks.md)).
 Розділ 9 ноутбука автоматично знайде результати XLM-R і порівняє їх з базовою моделлю (TF-IDF, macro-F1 = 0,402)
 та з таблицею лідерів змагання UNLP 2025.
 
 ## Крок 6. Зберегти результати в Git
 
-Нові файли в `reports/m1_text/xlmr_large_v1/` — невеликі, їх треба закомітити ([08](08_git_sync.md)).
+Нові файли в `reports/m1_text/xlmr_large_v1/` — невеликі, їх треба закомітити ([08](../setup/08_git_sync.md)).
 Самі ваги моделі (`C:\prizma\models`) у Git не потрапляють — так і має бути.
 
 ---

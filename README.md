@@ -41,13 +41,13 @@
 | [`reports/`](reports/README.md) | канонічні звіти запусків: метрики, логіти, таблиці |
 | [`app/`](app/README.md) | вебзастосунок .NET 10 (Blazor Server + MudBlazor, Clean Architecture) |
 | [`configs/`](configs/README.md) | реєстр каналів і сайтів, кодові книги розмітки |
-| [`notebooks/`](notebooks/) | Jupyter-ноутбуки з поясненнями за модулями ([опис](docs/notebooks/README.md)) |
-| [`docs/guides/`](docs/guides/README.md) | покрокові інструкції: встановлення, навчання, збір, запуск застосунку |
+| [`notebooks/`](notebooks/) | Jupyter-ноутбуки з поясненнями за модулями ([опис](notebooks/README.md)) |
+| [`docs/`](docs/README.md) | покрокові інструкції: встановлення, навчання, збір, запуск застосунку |
 
 Поза репозиторієм: корпус публікацій, ваги навчених моделей і кеш (`PRIZMA_HOME`, за замовчуванням `C:\prizma`).
 
 ## Встановлення
-Детально — [`docs/guides/README.md`](docs/guides/README.md). Потрібні Python ≥ 3.11 (перевірено на 3.13), GPU з CUDA (для навчання; 12 ГБ
+Детально — [`docs/README.md`](docs/README.md). Потрібні Python ≥ 3.11 (перевірено на 3.13), GPU з CUDA (для навчання; 12 ГБ
 достатньо), .NET SDK 10 (для вебзастосунку).
 ```powershell
 python -m venv C:\prizma\.venv
@@ -73,4 +73,4 @@ python research/core/C6_review_dec/sqil_channels.py --run sqil_channels_v3
 
 ## Запуск системи
 `deploy/local/start.cmd` запускає сервіс моделей (`research/08_app/run_service.py`, порт 8077) і вебзастосунок
-(http://localhost:5093). Публічний запуск — [`deploy/`](deploy/README.md). Докладно, зокрема режим без GPU, — [`docs/guides/13_застосунок_наживо.md`](docs/guides/13_застосунок_наживо.md).
+(http://localhost:5093). Публічний запуск — [`deploy/`](deploy/README.md). Докладно, зокрема режим без GPU, — [`docs/run/13_застосунок_наживо.md`](docs/run/13_застосунок_наживо.md).

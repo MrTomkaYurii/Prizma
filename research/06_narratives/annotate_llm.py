@@ -4,7 +4,7 @@
     python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
     python research/06_narratives/annotate_llm.py --annotator mamaylm --model <назва моделі MamayLM в Ollama>
 
-Покрокова інструкція: docs/guides/06_ollama_annotation.md
+Покрокова інструкція: docs/labeling/06_ollama_annotation.md
 """
 import argparse
 import sys

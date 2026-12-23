@@ -91,7 +91,7 @@ C:\prizma_backup\
 3. Моделі: `backup.py --restore <знімок>`; базові — скопіювати `base_models\hub\*` у кеш HF.
 4. Фото: скопіювати `media\` у `$PRIZMA_HOME/data/telegram/media/`.
 5. Секрети: `.env`, вхід у Telegram (`--login-qr`), ключі Google.
-6. Запуск: сервіс моделей `research/08_app/run_service.py --interval 300`, застосунок — `docs/guides/13`.
+6. Запуск: сервіс моделей `research/08_app/run_service.py --interval 300`, застосунок — `docs/13`.
    На сервері без GPU — штатний режим на CPU; при старті чи завалі — «підсос» домашнього ПК з GPU через тунель.
 
 ## Версії середовища (на момент знімка 24.10.2026)

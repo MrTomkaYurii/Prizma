@@ -8,7 +8,7 @@
 Усі три кроки пишуть у базу `C:\prizma\data\analysis.sqlite` (поза Git) і невеликі звіти в `reports/`.
 Повторні запуски обробляють лише нове (оцінка) або перераховують швидко (події з кешем ембедінгів).
 
-**Потрібно:** відеокарта NVIDIA (для кроку 1), виконані [02](02_project_setup.md), [04](04_telegram_collection.md),
+**Потрібно:** відеокарта NVIDIA (для кроку 1), виконані [02](../setup/02_project_setup.md), [04](04_telegram_collection.md),
 навчена модель `gemma2_2b_lora_aug_v1` у `C:\prizma\models\m1_text\`.
 
 > ⚠ Не запускайте ці кроки, поки йде збір: база постів відкривається лише на читання, але один збір і одна
@@ -46,9 +46,9 @@ python research/core/C2_sqi_e/compute_sqi_e.py --events-run events_v4 --mode lan
 
 ## Крок 4. Зберегти
 
-Нові теки в `reports/` закомітьте ([08](08_git_sync.md)). Що означають цифри — `research/core/README.md`.
+Нові теки в `reports/` закомітьте ([08](../setup/08_git_sync.md)). Що означають цифри — `research/core/README.md`.
 
 ---
 
 ✅ **Готово, якщо** є `reports/m3_sqi_e/<запуск>/metrics.json` і `sources.csv`, а AUC близький до попереднього (≈ 0,95).
-Різке падіння — ознака проблеми (не та модель у `--model-tag`, не ті події) — див. [09](09_troubleshooting.md).
+Різке падіння — ознака проблеми (не та модель у `--model-tag`, не ті події) — див. [09](../setup/09_troubleshooting.md).

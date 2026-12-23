@@ -24,7 +24,7 @@ python research/06_narratives/load_claude_labels.py
 python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
 python research/06_narratives/build_notebook_m5.py
 ```
-Інструкції: `docs/guides/06_ollama_annotation.md`, `docs/guides/07_author_check.md`.
+Інструкції: `docs/labeling/06_ollama_annotation.md`, `docs/labeling/07_author_check.md`.
 
 ## Далі
 Розширюється в [07_political_layer](../07_political_layer/): масштаб до 1 500–2 000 постів, мішені й тон,

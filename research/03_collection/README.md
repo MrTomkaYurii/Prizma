@@ -18,7 +18,7 @@ python research/03_collection/collect_telegram.py --days 90 --media   # збір
 python research/03_collection/build_notebook_m2.py                    # ноутбук 02
 ```
 Одночасно — лише один збір (інакше «database is locked»). Ключі — у `.env`, сесія — у `C:\prizma\secrets` (не в git).
-Інструкція: `docs/guides/04_telegram_collection.md`.
+Інструкція: `docs/run/04_telegram_collection.md`.
 
 ## Звіти
 `reports/m2_collection/`; ноутбук `notebooks/02_telegram_collection.ipynb`.
