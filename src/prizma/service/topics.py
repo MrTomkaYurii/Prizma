@@ -54,7 +54,7 @@ class LiveTopics:
 
     def update(self, app_db: Path) -> dict:
         """Перераховує теми останніх horizon_h годин і записує їх у базу застосунку. Повертає підсумок."""
-        con = sqlite3.connect(app_db)
+        con = sqlite3.connect(app_db, timeout=60)  # живий конвеєр і сайти пишуть у цю базу одночасно
         since = (datetime.now(timezone.utc) - timedelta(hours=self.horizon_h)).isoformat(timespec="seconds")
         # лише пости Telegram; статті сайтів отримують тему окремо — за центроїдом постів теми (web_live.assign_topics)
         tg = " AND (kind IS NULL OR kind = 'telegram')" if "kind" in {r[1] for r in con.execute("PRAGMA table_info(news)")} else ""

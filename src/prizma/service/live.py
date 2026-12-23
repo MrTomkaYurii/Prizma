@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import nullcontext
 import json
 import sqlite3
 from collections import deque
@@ -183,7 +184,9 @@ class LivePipeline:
         self.mt.add(topics + news, [t for t, _, _ in rows if t])
 
     def _topics_locked(self) -> dict:
-        with self.models.lock:  # GPU спільний з моделями аналізу
+        # замок GPU — лише коли e5 на відеокарті: на процесорі теми після простою рахуються хвилинами,
+        # і пости не повинні весь цей час чекати на моделі технік
+        with self.models.lock if self.topics.device.type == "cuda" else nullcontext():
             return self.topics.update(self.app_db)
 
     _client = None
