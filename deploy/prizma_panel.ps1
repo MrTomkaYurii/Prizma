@@ -1,6 +1,6 @@
 ﻿# Пульт «ПРИЗМИ» (ярлик «ПРИЗМА — пульт» на робочому столі): стан сервісу моделей, сайту, тунелю й доступу
 # з інтернету; кнопки «Запустити», «Зупинити», «Перезапустити», «Відкрити сайт», «Журнали». Оновлюється кожні 3 с.
-# Праворуч — консоль: порти, процесор і пам'ять, диск, відеокарта за процесами, конвеєр, журнал (panel_info.ps1).
+# Праворуч — консоль: моделі й відеопам'ять, Telegram, сайти, база, переклад, помилки, події (panel_info.ps1).
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, System.Net.Http
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
@@ -80,20 +80,39 @@ $bOpen    = New-Btn 'Відкрити сайт' 20 416 284 $false
 $bLogs    = New-Btn 'Журнали'       316 416 284 $false
 
 # Консоль праворуч: дані збирає окремий потік (panel_info.ps1), щоб вікно не підвисало
+$conBg = [System.Drawing.Color]::FromArgb(17, 17, 17)
+$conBox = New-Object System.Windows.Forms.Panel
+$conBox.BackColor = $conBg; $conBox.Padding = New-Object System.Windows.Forms.Padding(18, 14, 8, 10)
+$conBox.Location = New-Object System.Drawing.Point(620, 64); $conBox.Size = New-Object System.Drawing.Size(600, 556)
+$conBox.Anchor = 'Top, Bottom, Left, Right'
 $con = New-Object System.Windows.Forms.RichTextBox
 $con.ReadOnly = $true; $con.WordWrap = $false; $con.BorderStyle = 'None'; $con.DetectUrls = $false
-$con.BackColor = [System.Drawing.Color]::Black; $con.ForeColor = $TEXT
-$con.Font = New-Object System.Drawing.Font('Consolas', 9.5)
-$con.Location = New-Object System.Drawing.Point(620, 14); $con.Size = New-Object System.Drawing.Size(606, 612)
-$con.Anchor = 'Top, Bottom, Left, Right'
+$con.BackColor = $conBg; $con.ForeColor = $TEXT; $con.Dock = 'Fill'; $con.ScrollBars = 'Vertical'
+$mono = if ((New-Object System.Drawing.Text.InstalledFontCollection).Families.Name -contains 'Cascadia Mono') { 'Cascadia Mono' } else { 'Consolas' }
+$con.Font = New-Object System.Drawing.Font($mono, 9.5)
+$conTitle = New-Object System.Drawing.Font($mono, 11, [System.Drawing.FontStyle]::Bold)
+$conHead = New-Object System.Drawing.Font($mono, 9.5, [System.Drawing.FontStyle]::Bold)
 $con.Text = 'збираю відомості…'
-$form.Controls.Add($con)
-$COLORS = @{ text = $TEXT; dim = $DIM; head = $YEL; ok = $GREEN; warn = $AMBER; bad = $RED }
+$conBox.Controls.Add($con); $form.Controls.Add($conBox)
+$COLORS = @{ text = $TEXT; dim = $DIM; head = $YEL; title = $TEXT; ok = $GREEN; warn = $AMBER; bad = $RED
+             off = [System.Drawing.Color]::FromArgb(55, 55, 55) }
+
+# Смужка-«призма» під заголовком і темний заголовок вікна
+$spectrum = 'FF3B30', 'FF6A2B', 'FF9F1C', 'FFD400', 'C6E33A', '3DDC84', '2EC4B6', '3A9BFF', '6B73FF', 'A76BFF'
+for ($i = 0; $i -lt $spectrum.Count; $i++) {
+    $seg = New-Object System.Windows.Forms.Panel
+    $seg.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#' + $spectrum[$i])
+    $seg.Location = New-Object System.Drawing.Point((20 + 58 * $i), 52); $seg.Size = New-Object System.Drawing.Size(58, 3)
+    $form.Controls.Add($seg)
+}
 
 Add-Type -Namespace Prizma -Name Win -ReferencedAssemblies System.Drawing -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll")]
 public static extern System.IntPtr SendMessage(System.IntPtr h, int msg, System.IntPtr w, ref System.Drawing.Point p);
+[System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+public static extern int DwmSetWindowAttribute(System.IntPtr h, int attr, ref int value, int size);
 '@
+$dark = 1; [void][Prizma.Win]::DwmSetWindowAttribute($form.Handle, 20, [ref]$dark, 4)
 
 $sync = [hashtable]::Synchronized(@{ stop = $false; lines = $null; stamp = 0 })
 $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
@@ -102,7 +121,7 @@ $worker = [powershell]::Create(); $worker.Runspace = $rs
     param($sync, $script)
     . $script
     while (-not $sync.stop) {
-        try { $sync.lines = @(Get-PrizmaReport) } catch { $sync.lines = @(@{ t = "не вдалося зібрати відомості: $_"; c = 'bad' }) }
+        try { $sync.lines = @(Get-PrizmaReport) } catch { $sync.lines = @(@{ s = @( , @("не вдалося зібрати відомості: $_", 'bad')) }) }
         $sync.stamp++
         for ($i = 0; $i -lt 30 -and -not $sync.stop; $i++) { Start-Sleep -Milliseconds 100 }
     }
@@ -115,7 +134,13 @@ function Update-Console {
     $pos = New-Object System.Drawing.Point
     [void][Prizma.Win]::SendMessage($con.Handle, 0x4DD, [IntPtr]::Zero, [ref]$pos)   # запам'ятати прокрутку
     $con.SuspendLayout(); $con.Clear()
-    foreach ($l in $sync.lines) { $con.SelectionColor = $COLORS[$l.c]; $con.AppendText($l.t + "`n") }
+    foreach ($l in $sync.lines) {
+        foreach ($g in $l.s) {
+            $con.SelectionFont = if ($g[1] -eq 'title') { $conTitle } elseif ($g[1] -eq 'head') { $conHead } else { $con.Font }
+            $con.SelectionColor = $COLORS[$g[1]]; $con.AppendText($g[0])
+        }
+        $con.AppendText("`n")
+    }
     $con.Select(0, 0)
     [void][Prizma.Win]::SendMessage($con.Handle, 0x4DE, [IntPtr]::Zero, [ref]$pos)
     $con.ResumeLayout()
