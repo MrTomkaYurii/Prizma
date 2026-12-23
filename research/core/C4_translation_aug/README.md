@@ -6,7 +6,7 @@
 
 ## Що зроблено (15.10.2026, автоматичний нічний запуск)
 1. `translate_unlp_train.py` — усі 3 822 навчальні пости UNLP перекладено NLLB (шматки ≤ 600 символів):
-   2 147 uk→ru, 1 675 ru→uk → `C:\prizma\data\processed\unlp_train_translated.parquet`.
+   2 147 uk→ru, 1 675 ru→uk → `C:\Prizma\data\processed\unlp_train_translated.parquet`.
 2. Gemma 2-2B + LoRA з тими самими гіперпараметрами + `--augment-translations` → `gemma2_2b_lora_aug_v1`, 5 фолдів.
 3. `language_bias_check.py` — фолд 0, однакове калібрування; `h4_full_eval.py` — повні 5 фолдів.
 

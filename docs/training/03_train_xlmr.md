@@ -14,7 +14,7 @@
 PowerShell у папці проєкту, потім:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 ```
 
 ## Крок 2. Швидка перевірка (1–2 хв)
@@ -26,7 +26,7 @@ python research/01_techniques/train_text_techniques.py --smoke
 ```
 
 Під час першого запуску автоматично завантажиться набір UNLP 2025 (≈ 10 МБ). Наприкінці має з'явитися
-`Готово. Результати: C:\prizma\models\m1_text\smoke`. Червоні попередження (`warning`) — нормально,
+`Готово. Результати: C:\Prizma\models\m1_text\smoke`. Червоні попередження (`warning`) — нормально,
 помилка — це `Traceback … Error` в останніх рядках.
 
 ## Крок 3. Вимкнути сон комп'ютера
@@ -43,20 +43,20 @@ python research/01_techniques/train_text_techniques.py --model xlm-roberta-large
 **Що ви побачите:**
 1. Рядок `Пристрій: cuda (NVIDIA GeForce RTX 5070)`. Якщо замість цього `cpu` — зупиніть (Ctrl+C) і див. [09](../setup/09_troubleshooting.md#torchcudais_available-повертає-false):
    на процесорі навчання триватиме кілька діб.
-2. Завантаження моделі `xlm-roberta-large` (≈ 2,2 ГБ, один раз; зберігається в `C:\prizma\cache`).
+2. Завантаження моделі `xlm-roberta-large` (≈ 2,2 ГБ, один раз; зберігається в `C:\Prizma\cache`).
 3. `Фолд 1/5` … `Фолд 5/5`, і для кожного — 4 рядки `епоха N: val macro-F1 (з порогами) = 0.xxxx; час … с`.
    Епоха на RTX 5070 триває ≈ 2 хв (на слабших картах — до 5–10 хв), і весь цей час нових рядків не буде. Це нормально.
    Таблиця `UNEXPECTED` / `MISSING` на початку кожного фолду — теж нормально: частини моделі для попереднього навчання
    не завантажуються, а нова «голова» на 10 технік створюється заново.
    Значення macro-F1 має зростати від епохи до епохи (орієнтир — понад 0,40 до кінця фолду).
-4. Наприкінці: `Готово. Результати: C:\prizma\models\m1_text\xlmr_large_v1` і `Копія для ноутбука: …\reports\m1_text\xlmr_large_v1`.
+4. Наприкінці: `Готово. Результати: C:\Prizma\models\m1_text\xlmr_large_v1` і `Копія для ноутбука: …\reports\m1_text\xlmr_large_v1`.
 
 Можна користуватися комп'ютером для легких задач (браузер, Word), але **не запускайте ігри** і не закривайте вікно.
 
 **Монітор навчання (за бажанням).** Відкрийте **друге** вікно PowerShell у папці проєкту й виконайте:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python research/_automation/monitor_training.py
 ```
 
@@ -85,7 +85,7 @@ python research/01_techniques/train_text_techniques.py --model xlm-roberta-large
 ## Крок 6. Зберегти результати в Git
 
 Нові файли в `reports/m1_text/xlmr_large_v1/` — невеликі, їх треба закомітити ([08](../setup/08_git_sync.md)).
-Самі ваги моделі (`C:\prizma\models`) у Git не потрапляють — так і має бути.
+Самі ваги моделі (`C:\Prizma\models`) у Git не потрапляють — так і має бути.
 
 ---
 

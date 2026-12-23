@@ -10,7 +10,7 @@ description: Перевірити й зібрати пояснювальну з�
 > `antiplagiat.py` (Word автора лише читається). Правки тексту — у Word автора режимом рецензування. Нижче — архівний порядок v3.
 
 
-Python — `C:\prizma\.venv\Scripts\python.exe`, запуск з кореня репозиторію. Інструменти: Pandoc
+Python — `C:\Prizma\.venv\Scripts\python.exe`, запуск з кореня репозиторію. Інструменти: Pandoc
 (`%LOCALAPPDATA%\Pandoc\pandoc.exe`), Graphviz, Java 21 + PlantUML (`diploma/src/build/tools`), LibreOffice (перегляд).
 
 ## 1. Автоматична перевірка

@@ -6,7 +6,7 @@
 | Ноутбук | Модуль | Потрібні дані | Час виконання |
 |---|---|---|---|
 | `notebooks/01_text_techniques.ipynb` | техніки маніпуляції | завантажиться сам (UNLP) | 3–5 хв |
-| `notebooks/02_telegram_collection.ipynb` | збір і реєстр каналів | `C:\prizma\data\telegram` | 1–2 хв |
+| `notebooks/02_telegram_collection.ipynb` | збір і реєстр каналів | `C:\Prizma\data\telegram` | 1–2 хв |
 | `notebooks/03_source_index.ipynb` | індекс якості SQI | те саме | 3–5 хв |
 | `notebooks/04_images.ipynb` | зображення | те саме + фото | 5–20 хв (вперше — довше, бо завантажує моделі OCR і SigLIP) |
 | `notebooks/05_narratives.ipynb` | наративи | те саме + розмітка | 1–2 хв |
@@ -33,7 +33,7 @@
 ## Спосіб 2. JupyterLab у браузері
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 jupyter lab
 ```
 
@@ -46,7 +46,7 @@ jupyter lab
 Виконує ноутбук і зберігає результати у тому ж файлі. Зручно, щоб оновити все одразу:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=prizma --ExecutePreprocessor.timeout=1800 notebooks/01_text_techniques.ipynb
 ```
 

@@ -53,7 +53,7 @@ ollama run qwen3:14b "Відповідай одним словом: столиц
 PowerShell у папці проєкту:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b --limit 5
 ```
 

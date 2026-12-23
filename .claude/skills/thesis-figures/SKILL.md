@@ -7,7 +7,7 @@ description: Побудувати рисунок для записки / мон�
 
 Інфраструктура: `diploma/src/figures/src/base/_palette.md` (палітра й правила — прочитати), `_style.py` (там само; matplotlib: `INK`,
 `ACCENT`, `MUTED`, `GROUP`, `LANG`, `TECH`, `TECH_UK`, `J(rel)` — читання звіту з `reports/`, `comma(v, nd)`,
-`save(fig, name)`), `_style.iuml` (PlantUML). Рендер: `C:\prizma\.venv\Scripts\python.exe diploma/src/build/render_figures.py chN [назва]`.
+`save(fig, name)`), `_style.iuml` (PlantUML). Рендер: `C:\Prizma\.venv\Scripts\python.exe diploma/src/build/render_figures.py chN [назва]`.
 Зразки: `src/base/ch2/2_dag_source_score.dot` (DAG), `src/base/ch3/4_h3_translation_test.py` (графік з інтервалами).
 
 ## Вибір типу

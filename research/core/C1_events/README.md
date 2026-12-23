@@ -5,7 +5,7 @@
 
 ## Метод (`src/prizma/events.py`)
 1. Очищення тексту (`clean_text`): прибрати URL, @згадки, підписи каналів — інакше пости одного каналу «злипаються».
-2. Ембедінги multilingual-e5-base (префікс «passage: »), кеш `C:\prizma\cache\events_e5_clean.npz`.
+2. Ембедінги multilingual-e5-base (префікс «passage: »), кеш `C:\Prizma\cache\events_e5_clean.npz`.
 3. Онлайн-кластеризація: поріг косинусної близькості 0,92, вікно 48 год, максимальна тривалість події 72 год.
 4. Ключові слова події — c-TF-IDF.
 
@@ -29,4 +29,4 @@ python research/core/C1_events/build_events.py --run sweep --sweep   # пере�
 
 ## Звіти
 `reports/m3_events/events_v2/` — stats.json, review_sample.md (вибірка подій для ручної перевірки).
-Таблиці `events`, `post_events` у `C:\prizma\data\analysis.sqlite`.
+Таблиці `events`, `post_events` у `C:\Prizma\data\analysis.sqlite`.

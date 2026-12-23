@@ -43,15 +43,17 @@
 | [`configs/`](configs/README.md) | реєстр каналів і сайтів, кодові книги розмітки |
 | [`notebooks/`](notebooks/) | Jupyter-ноутбуки з поясненнями за модулями ([опис](notebooks/README.md)) |
 | [`docs/`](docs/README.md) | покрокові інструкції: встановлення, навчання, збір, запуск застосунку |
+| [`deploy/`](deploy/README.md) | запуск на ПК: пульт публічного сайту з консоллю стану, локальний запуск `local/start.cmd` |
+| [`diploma/`](diploma/README.md) | дипломна робота: `src/` — код записки, презентації, рисунків і публікацій; `final/` — готові документи (не в git) |
 
-Поза репозиторієм: корпус публікацій, ваги навчених моделей і кеш (`PRIZMA_HOME`, за замовчуванням `C:\prizma`).
+Поза репозиторієм: корпус публікацій, ваги навчених моделей і кеш (`PRIZMA_HOME`, за замовчуванням `C:\Prizma`).
 
 ## Встановлення
 Детально — [`docs/README.md`](docs/README.md). Потрібні Python ≥ 3.11 (перевірено на 3.13), GPU з CUDA (для навчання; 12 ГБ
 достатньо), .NET SDK 10 (для вебзастосунку).
 ```powershell
-python -m venv C:\prizma\.venv
-C:\prizma\.venv\Scripts\activate
+python -m venv C:\Prizma\.venv
+C:\Prizma\.venv\Scripts\activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install -e ".[nn,notebook,collect,images]"
 copy .env.example .env

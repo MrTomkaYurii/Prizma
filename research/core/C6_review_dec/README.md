@@ -13,7 +13,7 @@
 Також: `research/core/C2_sqi_e/h6_selectivity.py --events-run events_v3` → `reports/m3_sqi_e/h6_selectivity_v3_events_v3/`.
 
 ```powershell
-C:\prizma\.venv\Scripts\python.exe research/core/C6_review_dec/review_dec_corpus.py --run review_dec_corpus_v2
-C:\prizma\.venv\Scripts\python.exe research/core/C6_review_dec/review_dec_gpu.py --run review_dec_gpu_v1
-C:\prizma\.venv\Scripts\python.exe research/core/C6_review_dec/review_dec_analysis.py --run review_dec_analysis_v1 --gpu-run review_dec_gpu_v1
+C:\Prizma\.venv\Scripts\python.exe research/core/C6_review_dec/review_dec_corpus.py --run review_dec_corpus_v2
+C:\Prizma\.venv\Scripts\python.exe research/core/C6_review_dec/review_dec_gpu.py --run review_dec_gpu_v1
+C:\Prizma\.venv\Scripts\python.exe research/core/C6_review_dec/review_dec_analysis.py --run review_dec_analysis_v1 --gpu-run review_dec_gpu_v1
 ```

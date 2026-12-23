@@ -19,8 +19,8 @@
 
 ## Запуск
 ```
-C:\prizma\.venv\Scripts\python.exe research/_automation/run_queue.py research/_automation/queues/seeds_c7.py --dry-run
-C:\prizma\.venv\Scripts\python.exe research/_automation/run_queue.py research/_automation/queues/seeds_c7.py
+C:\Prizma\.venv\Scripts\python.exe research/_automation/run_queue.py research/_automation/queues/seeds_c7.py --dry-run
+C:\Prizma\.venv\Scripts\python.exe research/_automation/run_queue.py research/_automation/queues/seeds_c7.py
 ```
 Перед запуском **зупинити сервіс моделей** (відеокарта 12 ГБ). Тривалість не виміряна: орієнтовно ніч або більше;
 час одного фолду видно в `progress.json` першого запуску.

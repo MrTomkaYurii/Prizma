@@ -34,7 +34,7 @@
 | | |
 |---|---|
 | **Вхід** | кодова книга `configs/codebooks/codebook_v1.md`; вибірка 308 постів `reports/m5_narratives/sample_ids.csv`; мітки в таблиці `annotations` бази |
-| **Вихід** | `summary.json`, графіки; форма для автора `C:\prizma\data\annotation\author_check_v1.xlsx` |
+| **Вихід** | `summary.json`, графіки; форма для автора `C:\Prizma\data\annotation\author_check_v1.xlsx` |
 
 ## Хто розмічає і чому так
 

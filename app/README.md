@@ -1,6 +1,6 @@
 # Застосунок ПРИЗМА (.NET 10, Blazor Server + MudBlazor 9)
 
-**Стан (19.10.2026): реальні дані + повна Clean Architecture / CQRS.** Якщо є база `C:\prizma\data\app\app_vN.sqlite` (збирає
+**Стан (19.10.2026): реальні дані + повна Clean Architecture / CQRS.** Якщо є база `C:\Prizma\data\app\app_vN.sqlite` (збирає
 `research/08_app/export_app_db.py`), сторінки показують 28 реальних каналів, граф каскадного поширення сюжетів (`research/09_diffusion_graph/`) і результати власних моделей (`Prizma.Application` → `Prizma.Infrastructure`).
 
 ## Архітектура (Clean Architecture)

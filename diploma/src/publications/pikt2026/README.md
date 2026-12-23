@@ -52,8 +52,8 @@ XV Міжнародна науково-практична конференція
 
 ## Перезбирання (з кореня репозиторію)
 ```powershell
-C:\prizma\.venv\Scripts\python.exe diploma/src/publications/pikt2026/src/make_fig_pipeline.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/publications/pikt2026/src/build_paket.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/publications/pikt2026/src/check_numbers.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/publications/pikt2026/src/make_fig_pipeline.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/publications/pikt2026/src/build_paket.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/publications/pikt2026/src/check_numbers.py
 ```
 Текст тез — `src/tezy_text.py`. Редаговані копії `.docx` і файли `.doc` (створюються з них) — у `diploma/final/4_Публікації/pikt2026/`.

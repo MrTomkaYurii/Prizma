@@ -16,10 +16,10 @@
 | `build_dopovid_v2.py` | обидві доповіді → `diploma/final/2_Доповідь_SQI-L_<дата>*.docx` |
 
 ```powershell
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/figs_v2.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/build_deck_v2.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/export_html.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/export_pptx.py diploma/final/2_Презентація_SQI-L_2026-12-07.pptx
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/figs_v2.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/build_deck_v2.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/export_html.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/v2/export_pptx.py diploma/final/2_Презентація_SQI-L_2026-12-07.pptx
 ```
 
 ## Верстка (07.12.2026)

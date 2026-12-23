@@ -28,7 +28,7 @@ Gemma поширюється за ліцензією Google, тому HuggingFac
 ## Крок 2. Перевірка доступу
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python -c "import prizma.config; from huggingface_hub import hf_hub_download as d; d('google/gemma-2-2b','config.json'); print('доступ є')"
 ```
 

@@ -10,12 +10,12 @@
 
 ## Крок 1. Знайти форму
 
-Файл: **`C:\prizma\data\annotation\author_check_v1.xlsx`**.
+Файл: **`C:\Prizma\data\annotation\author_check_v1.xlsx`**.
 
 Якщо файлу немає (наприклад, на новому комп'ютері без скопійованих даних), створіть його:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python -m prizma.annotate.author_form export
 ```
 
@@ -57,7 +57,7 @@ python -m prizma.annotate.author_form export
 Закрийте Excel (відкритий файл може бути заблокований), потім:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python -m prizma.annotate.author_form import
 ```
 

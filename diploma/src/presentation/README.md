@@ -12,9 +12,9 @@
 
 ## Команди (з кореня репозиторію)
 ```powershell
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/build_dopovid_docx.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/build_deck.py
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/export_pptx.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/build_dopovid_docx.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/build_deck.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/export_pptx.py
 ```
 
 ## v2 (07.12.2026)

@@ -90,7 +90,7 @@ $$\mathrm{SQI\text{-}E}_s = 100\,(1 - \hat r_s)$$ (2.7)
 Для кожного рисунка з плану — скіл `thesis-figures`.
 
 ### Крок 5. Перевірка й самооцінка
-1. `C:\prizma\.venv\Scripts\python.exe diploma/src/build/check_text.py chN` — 0 помилок.
+1. `C:\Prizma\.venv\Scripts\python.exe diploma/src/build/check_text.py chN` — 0 помилок.
 2. Перечитати як рецензент; виправити, а не «відмітити».
 3. Перевірка нитки: кожна гіпотеза / задача розділу має продовження в наступних розділах.
 4. Зібрати й переглянути: скіл `thesis-build`.

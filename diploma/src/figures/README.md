@@ -9,7 +9,7 @@
 | `publications/` | скани публікацій |
 
 ```powershell
-C:\prizma\.venv\Scripts\python.exe diploma/src/figures/src/figs.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/figures/src/figs.py
 ```
 
 Окремі рисунки з `src/base/chN/` (`.dot`, `.puml`, `.py`) будує `diploma/src/build/render_figures.py chN [назва]` → `diploma/src/figures/chN/`.

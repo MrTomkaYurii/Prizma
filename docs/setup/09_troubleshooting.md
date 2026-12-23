@@ -10,11 +10,11 @@ Windows за замовчуванням забороняє PowerShell запус
 **Варіант А (не змінює налаштувань):** не активуйте середовище, а пишіть повний шлях до Python, наприклад:
 
 ```powershell
-C:\prizma\.venv\Scripts\python.exe research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
+C:\Prizma\.venv\Scripts\python.exe research/06_narratives/annotate_llm.py --annotator qwen3 --model qwen3:14b
 ```
 
-(тобто `python` у всіх командах замінюєте на `C:\prizma\.venv\Scripts\python.exe`; `pip` — на `C:\prizma\.venv\Scripts\python.exe -m pip`,
-`jupyter` — на `C:\prizma\.venv\Scripts\jupyter.exe`).
+(тобто `python` у всіх командах замінюєте на `C:\Prizma\.venv\Scripts\python.exe`; `pip` — на `C:\Prizma\.venv\Scripts\python.exe -m pip`,
+`jupyter` — на `C:\Prizma\.venv\Scripts\jupyter.exe`).
 
 **Варіант Б:** дозволити запуск локальних скриптів лише для свого користувача. Це зміна налаштувань безпеки Windows,
 тож вирішуєте ви:
@@ -35,7 +35,7 @@ Python не встановлено або не додано до PATH. Пере�
 3. Встановлено PyTorch без CUDA (так буває, якщо бібліотеки поставили раніше за PyTorch). Перевстановіть:
 
    ```powershell
-   C:\prizma\.venv\Scripts\activate
+   C:\Prizma\.venv\Scripts\activate
    pip install --force-reinstall torch --index-url https://download.pytorch.org/whl/cu128
    ```
 
@@ -48,7 +48,7 @@ Python не встановлено або не додано до PATH. Пере�
 
 ## `ModuleNotFoundError: No module named 'prizma'` (або інший модуль)
 
-* Не активовано середовище (немає `(.venv)` на початку рядка) → `C:\prizma\.venv\Scripts\activate`.
+* Не активовано середовище (немає `(.venv)` на початку рядка) → `C:\Prizma\.venv\Scripts\activate`.
 * Команда запущена не з папки проєкту → перейдіть у неї (`cd C:\Projects\Prizma`).
 * Бібліотеки не встановлено → повторіть крок 3 з [02](02_project_setup.md).
 * У ноутбуці вибрано не те ядро → має бути **Python (prizma)**.
@@ -79,7 +79,7 @@ Ollama не запущена. Запустіть **Ollama** з меню Пуск
 ## VS Code не бачить ядро «Python (prizma)»
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python -m ipykernel install --user --name prizma --display-name "Python (prizma)"
 ```
 

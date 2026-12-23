@@ -36,7 +36,7 @@ python research/_automation/monitor_training.py --run gemma2_2b_lora_aug_v1
 Знімок того, що не можна (або довго) відновити: бази постів / аналізу / статей / спростувань (копія через sqlite backup —
 коректна під час запису), розмітка, власні моделі (LoRA як є; підсвітка й політичний шар — у fp16, відносна похибка
 ваг ≤ 0,05 %). Без `secrets`, базових моделей, баз застосунку й кешів. Ціль — тека, яку синхронізує Google Drive для
-комп'ютера (не синхронізувати саму `C:\prizma`!). ≈ 8 ГБ без фото; фото — `--with-photos`, інкрементально.
+комп'ютера (не синхронізувати саму `C:\Prizma`!). ≈ 8 ГБ без фото; фото — `--with-photos`, інкрементально.
 ```
 python research/_automation/backup.py --dest "G:\Мій диск\prizma_backup" --dry-run
 python research/_automation/backup.py --dest "G:\Мій диск\prizma_backup"

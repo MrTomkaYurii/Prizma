@@ -91,7 +91,7 @@ e5-base (косинус) + частка спільних основ слів; л
 Застосунок позначає збіги як прототип.
 
 Збір: `python -m prizma.collect.web_news --mode archive --registry configs/sources/factcheck_seed.csv
---db C:\prizma\data\factcheck\refutations.sqlite --reports m11_factcheck --since 2024-01-01 --per-day 50 --run …`;
+--db C:\Prizma\data\factcheck\refutations.sqlite --reports m11_factcheck --since 2024-01-01 --per-day 50 --run …`;
 прогрес — `research/10_online_media/progress.py --db … --log …`.
 
 ## Етап 5 — модель збігів «твердження ↔ пост» (22.10.2026)

@@ -25,9 +25,9 @@
 | `diploma/src/` | ⭐ **єдиний центр наукових матеріалів** (`diploma/src/README.md`, без версійних підтек): збирання записки з Word `build/word_versions/`, титул і завдання `tools/title_task.py` + `meta.yaml`, презентація й доповідь SQI-L `presentation/v2/`, пояснення проєкту `presentation/explainer/` (`build_explainer.py`), публікації `publications/` (`pikt2026/`, `isu2026/`), збирач `build/`, рисунки `figures/`, література `literature/` |
 | `docs/` | технічні гайди: `setup/`, `run/`, `training/`, `labeling/` (описи ноутбуків — поруч із ними в `notebooks/`) |
 | `_archive/` | архів чернеток, на який посилаються тексти; **на цьому ПК його немає** |
-| поза git | `C:\prizma` = PRIZMA_HOME: `.venv`, `data/`, `models/`, `cache/`, `secrets/` |
+| поза git | `C:\Prizma` = PRIZMA_HOME: `.venv`, `data/`, `models/`, `cache/`, `secrets/` |
 
-Python: `C:\prizma\.venv\Scripts\python.exe`; ядро Jupyter `prizma`; скрипти запускати з кореня репозиторію.
+Python: `C:\Prizma\.venv\Scripts\python.exe`; ядро Jupyter `prizma`; скрипти запускати з кореня репозиторію.
 
 ## ⭐ ЯДРО РОБОТИ (рішення автора 13.10.2026) — повністю: `diploma/src/notes/05_core_contribution.md`, коротко: `research/core/README.md`
 **Оцінка надійності джерела з поправкою на подію та мову (SQI-E).** Сирий SQI змішує поведінку джерела з тематикою
@@ -140,7 +140,7 @@ Python: `C:\prizma\.venv\Scripts\python.exe`; ядро Jupyter `prizma`; скр�
 - Одночасно — один збір Telegram і одна важка задача на GPU (12 ГБ).
 - Коміти — на прохання користувача («коміт і пуш»), у `main`, з рядком `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Безпека:** ключі й токени в `.env` (TG_API_ID/HASH, HF_TOKEN) не виводити й не комітити (перевіряти лише формат);
-  сесію Telegram (`C:\prizma\secrets`) не передавати; паролі й коди користувач вводить сам.
+  сесію Telegram (`C:\Prizma\secrets`) не передавати; паролі й коди користувач вводить сам.
 
 ## Застосунок (`app/`, детально — `app/README.md`)
 Clean Architecture: Domain / Application (**Mediator 3 martinothamar — не MediatR**, FluentValidation) / Infrastructure /
@@ -153,7 +153,7 @@ Web. Світла тема (☀/☾, змінні CSS) і англійська (
 назад у штатний режим. Пульт суперадміна (`/admin/control`, вхід через Google, пошти — `PRIZMA_HOME/data/app/superadmins.txt`).
 
 ## Залізо й середовище
-Десктоп: RTX 5070 12 ГБ, 32 ГБ RAM; проєкт `C:\Prizma-main`; `C:\prizma\.venv` — torch 2.11+cu128 і torchvision з того
+Десктоп: RTX 5070 12 ГБ, 32 ГБ RAM; проєкт `C:\Prizma-main`; `C:\Prizma\.venv` — torch 2.11+cu128 і torchvision з того
 самого індексу (інакше easyocr ставить CPU-torch); Ollama встановлено, моделі не завантажені; .NET SDK 10.0.401;
 Node.js 24 (з 15.10.2026; у вже відкритому терміналі може бути не в PATH — перевідкрити). Дані перенесено з ноутбука 13.10.2026 — **працюємо з даними лише на десктопі**. Telegram: вхід
 `--login-qr` (код не приходив). Ноутбук автора — без NVIDIA GPU; ідея staging — старий ноутбук з Ubuntu + Docker.

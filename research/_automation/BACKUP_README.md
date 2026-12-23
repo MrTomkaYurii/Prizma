@@ -29,12 +29,12 @@ C:\prizma_backup\
 
 | Файл | Що всередині | Куди відновлювати |
 |---|---|---|
-| `posts.sqlite.zip` | пости 28 Telegram-каналів (≈ 108 тис., 05.02–22.10.2026) | `C:\prizma\data\telegram\` |
-| `articles.sqlite.zip` | статті 22 онлайн-видань (≈ 89 тис.), абзаци й оцінки моделлю для статей | `C:\prizma\data\web\` |
-| `refutations.sqlite.zip` | ≈ 9 тис. спростувань фактчекерів | `C:\prizma\data\factcheck\` |
-| `analysis.sqlite.zip` | усі оцінки моделей: техніки, підсвітка, політичний шар, події, ліди статей | `C:\prizma\data\` |
-| `annotation.zip` | розмітка (Claude) і сліпі перевірки автора — **не відтворюється** | `C:\prizma\data\` |
-| `processed.zip`, `raw.zip` | проміжні дані (UNLP, переклади для донавчання) | `C:\prizma\data\` |
+| `posts.sqlite.zip` | пости 28 Telegram-каналів (≈ 108 тис., 05.02–22.10.2026) | `C:\Prizma\data\telegram\` |
+| `articles.sqlite.zip` | статті 22 онлайн-видань (≈ 89 тис.), абзаци й оцінки моделлю для статей | `C:\Prizma\data\web\` |
+| `refutations.sqlite.zip` | ≈ 9 тис. спростувань фактчекерів | `C:\Prizma\data\factcheck\` |
+| `analysis.sqlite.zip` | усі оцінки моделей: техніки, підсвітка, політичний шар, події, ліди статей | `C:\Prizma\data\` |
+| `annotation.zip` | розмітка (Claude) і сліпі перевірки автора — **не відтворюється** | `C:\Prizma\data\` |
+| `processed.zip`, `raw.zip` | проміжні дані (UNLP, переклади для донавчання) | `C:\Prizma\data\` |
 
 Бази копіюються через SQLite backup API — коректно навіть під час запису збирачами.
 
@@ -56,11 +56,11 @@ C:\prizma_backup\
 
 | Файл | Що | Куди |
 |---|---|---|
-| `app_vN.sqlite.zip` | остання база застосунку (пости, статті, теми, джерела, SQI, спростування, збіги) | `C:\prizma\data\app\` |
-| `translations.sqlite.zip` | кеш перекладу англійською (речення) | `C:\prizma\data\app\` |
-| `localize.sqlite.zip` | кеш підсвітки за техніками | `C:\prizma\data\app\` |
-| `superadmins.txt`, `live_config.json` | пошти суперадмінів; налаштування пульта (пачка, перемикачі) | `C:\prizma\data\app\` |
-| `user.zip` | профіль, закладки, добірки (поки локальний користувач) | `C:\prizma\data\app\` |
+| `app_vN.sqlite.zip` | остання база застосунку (пости, статті, теми, джерела, SQI, спростування, збіги) | `C:\Prizma\data\app\` |
+| `translations.sqlite.zip` | кеш перекладу англійською (речення) | `C:\Prizma\data\app\` |
+| `localize.sqlite.zip` | кеш підсвітки за техніками | `C:\Prizma\data\app\` |
+| `superadmins.txt`, `live_config.json` | пошти суперадмінів; налаштування пульта (пачка, перемикачі) | `C:\Prizma\data\app\` |
+| `user.zip` | профіль, закладки, добірки (поки локальний користувач) | `C:\Prizma\data\app\` |
 
 Без цієї теки базу застосунку можна зібрати заново (`research/08_app/export_app_db.py`, потім
 `export_web_factcheck.py`) — але це години.
@@ -68,17 +68,17 @@ C:\prizma_backup\
 ## Базові моделі (`base_models\hub\`) — щоб не завантажувати ≈ 20 ГБ
 
 `google/gemma-2-2b`, `xlm-roberta-large`, `intfloat/multilingual-e5-base`, `facebook/nllb-200-distilled-600M` у форматі
-кешу Hugging Face. Відновлення — скопіювати теки `models--…` у `C:\prizma\cache\huggingface\hub\`
+кешу Hugging Face. Відновлення — скопіювати теки `models--…` у `C:\Prizma\cache\huggingface\hub\`
 (або `$HF_HOME\hub\` на сервері). Gemma має ліцензію Google: на новому сервері, якщо качати заново, потрібні HF_TOKEN і згода з ліцензією.
 
 ## Фото (`media\`)
 
-Фото постів Telegram (≈ 6,7 ГБ) — те саме дерево, що `C:\prizma\data\telegram\media\`. Потрібні для блоку «фото вже
+Фото постів Telegram (≈ 6,7 ГБ) — те саме дерево, що `C:\Prizma\data\telegram\media\`. Потрібні для блоку «фото вже
 публікувалось» і показу фото в застосунку.
 
 ## Чого в бекапі навмисно немає
 
-- **Секрети:** `.env` (TG_API_ID/HASH, HF_TOKEN), сесія Telegram (`C:\prizma\secrets`), ключі Google OAuth
+- **Секрети:** `.env` (TG_API_ID/HASH, HF_TOKEN), сесія Telegram (`C:\Prizma\secrets`), ключі Google OAuth
   (`dotnet user-secrets`). Відновлюються вручну: Telegram — вхід `--login-qr`, Google — дві команди `dotnet user-secrets set`.
 - Код — у git: https://github.com/MrTomkaYurii/Prizma
 - Старі версії баз застосунку `app_v1…v11` і проміжні моделі (`*_v1`, проби) — потрібні лише для порівнянь «до / після»;

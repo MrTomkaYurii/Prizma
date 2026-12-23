@@ -5,7 +5,7 @@
 
 | Модуль | Що робить | Кроки `research/` |
 |---|---|---|
-| `config.py` | шляхи: `REPO_ROOT`, `PRIZMA_HOME` (`C:\prizma`), `DATA_DIR`, `MODELS_DIR`, `REPORTS_DIR`, `CACHE_DIR`; зерно | усі |
+| `config.py` | шляхи: `REPO_ROOT`, `PRIZMA_HOME` (`C:\Prizma`), `DATA_DIR`, `MODELS_DIR`, `REPORTS_DIR`, `CACHE_DIR`; зерно | усі |
 | `data/unlp.py` | набір UNLP 2025: завантаження, мітки 10 технік, мова поста (`guess_lang`) | 01, 02, core/C3–C4 |
 | `text/baseline.py` | TF-IDF + логістична регресія; **фолди** `make_folds` (спільні для всіх моделей) | 01 |
 | `text/xlmr.py` | донавчання трансформерів (XLM-R, Gemma + LoRA), крос-валідація, аугментація перекладами | 01, core/C4 |

@@ -32,7 +32,7 @@ ACL Anthology / arXiv / сайт видавця / PDF). Якщо не вдало
    (перевірити, чи не вийшла рецензована версія — тоді цитувати її).
 5. **Повний текст.** Відкриті PDF (arXiv, ACL Anthology, відкриті журнали) — завантажувати лише після згоди автора на
    цю партію (назвати файли й джерела). Текст витягати для звірки:
-   `C:\prizma\.venv\Scripts\python.exe -I -c "import pymupdf,sys; d=pymupdf.open(sys.argv[1]); open(sys.argv[2],'w',encoding='utf-8').write(''.join(p.get_text() for p in d))" <pdf> <txt>`
+   `C:\Prizma\.venv\Scripts\python.exe -I -c "import pymupdf,sys; d=pymupdf.open(sys.argv[1]); open(sys.argv[2],'w',encoding='utf-8').write(''.join(p.get_text() for p in d))" <pdf> <txt>`
    Число з роботи (F1, обсяг даних, кількість мов) — знайти в txt і вказати таблицю / сторінку в `registry.md`.
 6. **Опис за ДСТУ 8302:2015** у `sources.yaml` (одинарні лапки, апостроф подвоювати `''`). Зразки:
    - стаття в журналі: `Прізвище І. Б., Прізвище І. Назва. Журнал. 2024. Т. 10, № 2. С. 178–206. DOI: 10.xxxx.`

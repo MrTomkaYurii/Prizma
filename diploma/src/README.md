@@ -1,7 +1,7 @@
 # Дипломна робота «ПРИЗМА»: записка, презентація, доповідь, публікації
 
 **Стан на 08.12.2026.** Записку веде автор у Word: `diploma/final/1_Записка_SQI-L_<дата>.docx`. Усе, що йде на захист,
-лежить у кореневій теці `diploma/final/` (опис у `diploma/final/ПРОЧИТАЙ.md`); **усі Word- і PowerPoint-файли — лише там**, скрипти пишуть одразу в `diploma/final/`, старі копії — у `diploma/final/_history/`. Ця тека містить скрипти, що збирають ці файли, а
+лежить у теці `diploma/final/` (опис у `diploma/final/ПРОЧИТАЙ.md`); **усі Word- і PowerPoint-файли — лише там**, скрипти пишуть одразу в `diploma/final/`, старі копії — у `diploma/final/_history/`. Ця тека містить скрипти, що збирають ці файли, а
 також рисунки, джерела, публікації й нотатки. Старі тексти в Markdown (v3, SQI-L) перенесено в
 `../_archive/thesis_v3_md_2026-12/`; джерела v3 є і в git (мітка `thesis-v3-2026-12-03`).
 
@@ -22,10 +22,10 @@
 ## Команди (з кореня репозиторію)
 ```powershell
 # записка: версії для друку й репозиторію з Word автора (сам Word автора не змінюється)
-C:\prizma\.venv\Scripts\python.exe diploma/src/build/word_versions/make_versions.py diploma/final/1_Записка_SQI-L_2026-12-08.docx diploma/final --pptx diploma/final/3_Презентація_SQI-L_2026-12-07.pptx
+C:\Prizma\.venv\Scripts\python.exe diploma/src/build/word_versions/make_versions.py diploma/final/1_Записка_SQI-L_2026-12-08.docx diploma/final --pptx diploma/final/3_Презентація_SQI-L_2026-12-07.pptx
 # версія для антиплагіату (з електронної)
-C:\prizma\.venv\Scripts\python.exe diploma/src/build/word_versions/antiplagiat.py diploma/final/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx diploma/final/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
+C:\Prizma\.venv\Scripts\python.exe diploma/src/build/word_versions/antiplagiat.py diploma/final/1_Записка_SQI-L_2026-12-08_електронна_кольорові.docx diploma/final/2_KRM_SNmd-61_Tomka.Yu.Ya._antiplagiat.docx
 # пояснення проєкту → diploma/final/4_Пояснення_ПРИЗМА_розширене_<дата>.docx
-C:\prizma\.venv\Scripts\python.exe diploma/src/presentation/build_explainer.py
+C:\Prizma\.venv\Scripts\python.exe diploma/src/presentation/build_explainer.py
 # презентація й доповідь SQI-L — див. presentation/v2/README.md
 ```

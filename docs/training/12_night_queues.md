@@ -8,7 +8,7 @@
 ## Крок 1. Подивитися план черги (нічого не запускає)
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python research/_automation/run_queue.py research/_automation/queues/core_finish.py --dry-run
 ```
 

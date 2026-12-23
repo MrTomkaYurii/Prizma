@@ -1,11 +1,11 @@
 # 04. Модуль 2: збір постів з Telegram
 
 **Що відбувається.** Скрипт від імені вашого акаунта Telegram читає **публічні** канали з реєстру
-`configs/sources/channels_seed.csv` (28 каналів) і зберігає пости в базу `C:\prizma\data\telegram\posts.sqlite`.
+`configs/sources/channels_seed.csv` (28 каналів) і зберігає пости в базу `C:\Prizma\data\telegram\posts.sqlite`.
 Використовується офіційний клієнтський API Telegram (бібліотека Telethon). Скрипт нічого не публікує, не пише і не підписується на канали.
 
 > 🔒 **Безпека.** Ключі API і файл сесії дають доступ до вашого акаунта Telegram. **Нікому їх не передавайте**,
-> не надсилайте в чати (зокрема ШІ-асистентам) і не викладайте на GitHub. Файл `.env` і папка `C:\prizma\secrets`
+> не надсилайте в чати (зокрема ШІ-асистентам) і не викладайте на GitHub. Файл `.env` і папка `C:\Prizma\secrets`
 > вже виключені з Git.
 
 ## Варіант без ключів (пробна вибірка)
@@ -13,7 +13,7 @@
 Якщо потрібна лише невелика вибірка (≈ 60 останніх постів з каналу, без фото), вистачить веб-версії каналів:
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python research/03_collection/collect_telegram.py --web-sample --pages 3
 ```
 
@@ -48,7 +48,7 @@ python research/03_collection/collect_telegram.py --web-sample --pages 3
 ## Крок 3. Увійти в акаунт (один раз на комп'ютері)
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 python research/03_collection/collect_telegram.py --login
 ```
 
@@ -71,7 +71,7 @@ python research/03_collection/collect_telegram.py --login-qr
 Telegram «код правильний, пароль неправильний» означає лише невдалу спробу з неправильним паролем — спробуйте ще раз.
 
 Після успішного входу скрипт напише `Вхід виконано: <ваше ім'я>`, а в Telegram прийде повідомлення про новий вхід з нового пристрою. Це ваш скрипт, тож усе гаразд.
-Сесія зберігається в `C:\prizma\secrets`; наступні запуски не просять входу.
+Сесія зберігається в `C:\Prizma\secrets`; наступні запуски не просять входу.
 
 ## Крок 4. Зібрати пости за 90 днів з фото
 

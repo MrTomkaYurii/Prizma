@@ -22,20 +22,20 @@
 і виконайте команди **по одній**:
 
 ```powershell
-py -3.13 -m venv C:\prizma\.venv
+py -3.13 -m venv C:\Prizma\.venv
 ```
 
-(створює папку `C:\prizma\.venv` з окремим Python; ≈ 30 с)
+(створює папку `C:\Prizma\.venv` з окремим Python; ≈ 30 с)
 
 ```powershell
-C:\prizma\.venv\Scripts\activate
+C:\Prizma\.venv\Scripts\activate
 ```
 
 На початку рядка має з'явитися **`(.venv)`**. Це означає, що далі команди виконує Python проєкту.
 Якщо замість цього з'явилася червона помилка про *running scripts is disabled*, дивіться [09](09_troubleshooting.md#помилка-running-scripts-is-disabled).
 
 > ⚠️ **Важливо:** у кожному новому вікні PowerShell перед роботою з проєктом треба знову виконати
-> `C:\prizma\.venv\Scripts\activate` (і бути в папці проєкту).
+> `C:\Prizma\.venv\Scripts\activate` (і бути в папці проєкту).
 
 ## Крок 3. Встановити бібліотеки
 
@@ -74,7 +74,7 @@ python -m ipykernel install --user --name prizma --display-name "Python (prizma)
 copy .env.example .env
 ```
 
-Відкрийте `.env` у Блокноті (`notepad .env`). Там є рядок `PRIZMA_HOME=C:\prizma`, його залишаємо.
+Відкрийте `.env` у Блокноті (`notepad .env`). Там є рядок `PRIZMA_HOME=C:\Prizma`, його залишаємо.
 Рядки `TG_API_ID` і `TG_API_HASH` заповнюються в інструкції [04](../run/04_telegram_collection.md).
 
 ## Крок 6. Перевірка
@@ -90,20 +90,20 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 python -c "import prizma, prizma.config as c; print('OK', c.PRIZMA_HOME)"
 ```
 
-Має вивести `OK C:\prizma`.
+Має вивести `OK C:\Prizma`.
 
 ## Крок 7. Перенести зібрані дані з ноутбука (лише для автора)
 
-Зібрані пости, вибірка для розмітки і форма перевірки лежать у `C:\prizma\data` на ноутбуці, а не в Git.
+Зібрані пости, вибірка для розмітки і форма перевірки лежать у `C:\Prizma\data` на ноутбуці, а не в Git.
 Щоб на десктопі працювали ноутбуки 02–05 і розмітка (крок [06](../labeling/06_ollama_annotation.md)), їх треба скопіювати:
 
-1. На **ноутбуці** відкрийте `C:\prizma`, клацніть правою кнопкою на папці **`data`** → **Надіслати → Стиснута ZIP-папка**
+1. На **ноутбуці** відкрийте `C:\Prizma`, клацніть правою кнопкою на папці **`data`** → **Надіслати → Стиснута ZIP-папка**
    (≈ 60 МБ).
 2. Перенесіть `data.zip` на десктоп флешкою (або тимчасово через OneDrive чи Google Drive; після перенесення видаліть
    копію з хмари).
-3. На **десктопі** розпакуйте так, щоб вийшло `C:\prizma\data\telegram\posts.sqlite`.
+3. На **десктопі** розпакуйте так, щоб вийшло `C:\Prizma\data\telegram\posts.sqlite`.
 
-**Не переносьте** папку `C:\prizma\secrets` (сесія Telegram): на десктопі простіше увійти заново ([04](../run/04_telegram_collection.md)).
+**Не переносьте** папку `C:\Prizma\secrets` (сесія Telegram): на десктопі простіше увійти заново ([04](../run/04_telegram_collection.md)).
 
 > Надалі **працюйте з даними на одному комп'ютері** (зручніше на десктопі), щоб не плутати дві різні копії бази.
 > Якщо все ж працювали на обох — перед перенесенням закрийте всі ноутбуки й програми на обох комп'ютерах.
