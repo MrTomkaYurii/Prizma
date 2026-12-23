@@ -40,6 +40,15 @@ function Format-Log($lines) {
     }
 }
 
+# Пам'ять ваг моделі з /admin/state: «2,6 відео», «1,1 відео + 5,5 ОЗП»
+function Mem-Of($m) {
+    if (-not $m) { return '' }
+    $parts = @()
+    if ($m.gpu -gt 0) { $parts += '{0:N1} відео' -f ($m.gpu / 1024) }
+    if ($m.ram -gt 0) { $parts += '{0:N1} ОЗП' -f ($m.ram / 1024) }
+    if ($parts) { ($parts -join ' + ') + ' ГБ' } else { '< 0,1 ГБ' }
+}
+
 function Get-PrizmaResources {
     $os = Get-CimInstance Win32_OperatingSystem
     $total = $os.TotalVisibleMemorySize / 1MB; $used = $total - $os.FreePhysicalMemory / 1MB
@@ -96,7 +105,7 @@ function Get-PrizmaReport([string]$StateFile = '', [string]$Dir = $PSScriptRoot)
     }
 
     # --- моделі: етапи завантаження з журналу або стан із сервісу
-    Head 'моделі'
+    Head 'моделі' $(if ($st.model_memory) { 'пам''ять ваг: відеокарта / оперативна' } else { '' })
     $stages = @(
         @('техніки · пости', 'techniques', 'Завантаження Gemma', ''),
         @('техніки · статті', 'techniques_articles', 'Другий LoRA-адаптер', ''),
@@ -114,7 +123,17 @@ function Get-PrizmaReport([string]$StateFile = '', [string]$Dir = $PSScriptRoot)
         elseif ($loading -and $i -lt $reached) { $mark = '●'; $c = 'ok'; $note = 'завантажено' }
         elseif ($loading -and $i -eq $reached) { $mark = '►'; $c = 'warn'; $note = 'вантажиться…' }
         else { $mark = '○'; $c = 'dim'; $note = if ($loading) { 'чекає' } else { 'не завантажено' } }
-        Line (Seg "  $mark " $c) (Seg ('{0,-24}' -f $name) $(if ($c -eq 'dim') { 'dim' } else { 'text' })) (Seg $note $(if ($c -eq 'ok') { 'dim' } else { $c }))
+        $mem = if ($st -and $key) { Mem-Of $st.model_memory.$key } else { '' }
+        Line (Seg "  $mark " $c) (Seg ('{0,-22}' -f $name) $(if ($c -eq 'dim') { 'dim' } else { 'text' })) (Seg ('{0,-28}' -f $note) $(if ($c -eq 'ok') { 'dim' } else { $c })) (Seg $mem 'text')
+    }
+    if ($st.model_memory) {
+        foreach ($x in @(@('topics', 'теми (e5)'), @('translator', 'переклад (NLLB)'))) {
+            $mm = $st.model_memory.($x[0])
+            if ($mm) { Line (Seg '  ● ' 'ok') (Seg ('{0,-22}' -f $x[1])) (Seg ('{0,-28}' -f '') 'dim') (Seg (Mem-Of $mm)) }
+        }
+        $g = 0; $r = 0
+        foreach ($p in $st.model_memory.PSObject.Properties) { $g += $p.Value.gpu; $r += $p.Value.ram }
+        Line (Seg ('    {0,-50}' -f 'разом ваги') 'dim') (Seg ('{0:N1} відео + {1:N1} ОЗП ГБ' -f ($g / 1024), ($r / 1024)) 'head')
     }
     if ($st -and $null -ne $st.spill_mb) {
         if ([int]$st.spill_mb -gt 600) { Line (Seg "  ⚠ перелив відеопам'яті в ОЗП $(Num $st.spill_mb) МБ — обробка сповільнюється" 'bad') }

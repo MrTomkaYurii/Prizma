@@ -57,12 +57,12 @@ foreach ($it in $items) {
     $st.Size = New-Object System.Drawing.Size(170, 24); $st.Location = New-Object System.Drawing.Point(400, 16)
     $p.Controls.AddRange(@($dot, $nm, $dt, $st)); $form.Controls.Add($p)
     $rows[$it.key] = @{ dot = $dot; det = $dt; st = $st; hint = $it.hint }
-    $y += 66
+    $y += 68
 }
 
 $msg = New-Object System.Windows.Forms.Label
 $msg.Font = $F; $msg.ForeColor = $DIM; $msg.AutoSize = $false
-$msg.Size = New-Object System.Drawing.Size(580, 22); $msg.Location = New-Object System.Drawing.Point(20, 334)
+$msg.Size = New-Object System.Drawing.Size(580, 22); $msg.Location = New-Object System.Drawing.Point(20, 334); $msg.TextAlign = 'MiddleLeft'
 $form.Controls.Add($msg)
 
 function New-Btn([string]$label, [int]$x, [int]$y, [int]$w, [bool]$accent) {
@@ -73,15 +73,15 @@ function New-Btn([string]$label, [int]$x, [int]$y, [int]$w, [bool]$accent) {
     else { $b.BackColor = $CARD; $b.ForeColor = $TEXT; $b.FlatAppearance.BorderColor = [System.Drawing.Color]::FromArgb(60, 60, 60) }
     $form.Controls.Add($b); return $b
 }
-$bStart   = New-Btn 'Запустити'     20 366 186 $true
-$bStop    = New-Btn 'Зупинити'      217 366 186 $false
-$bRestart = New-Btn 'Перезапустити' 414 366 186 $false
-$bOpen    = New-Btn 'Відкрити сайт' 20 416 284 $false
-$bLogs    = New-Btn 'Журнали'       316 416 284 $false
+$bStart   = New-Btn 'Запустити'     20 362 187 $true
+$bStop    = New-Btn 'Зупинити'      217 362 186 $false
+$bRestart = New-Btn 'Перезапустити' 413 362 187 $false
+$bOpen    = New-Btn 'Відкрити сайт' 20 414 285 $false
+$bLogs    = New-Btn 'Журнали'       315 414 285 $false
 
 # Шкали ресурсів під кнопками
 $res = New-Object System.Windows.Forms.Panel
-$res.BackColor = $CARD; $res.Location = New-Object System.Drawing.Point(20, 472); $res.Size = New-Object System.Drawing.Size(580, 208)
+$res.BackColor = $CARD; $res.Location = New-Object System.Drawing.Point(20, 466); $res.Size = New-Object System.Drawing.Size(580, 214)
 $res.Anchor = 'Top, Bottom, Left'
 $form.Controls.Add($res)
 $meters = @{}

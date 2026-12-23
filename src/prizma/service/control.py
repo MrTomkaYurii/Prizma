@@ -145,6 +145,45 @@ def _cache(path: Path, table: str) -> dict:
     return {"rows": n, "size_mb": round(path.stat().st_size / 2**20, 1)}
 
 
+def _size_mb(tensors) -> int:
+    return round(sum(t.numel() * t.element_size() for t in tensors) / 2**20)
+
+
+def _weights(module) -> tuple[str, int]:
+    """Де лежить модель (gpu / ram) і скільки займають її ваги, МБ."""
+    ts = [*module.parameters(), *module.buffers()]
+    return ("gpu" if ts and ts[0].device.type == "cuda" else "ram"), _size_mb(ts)
+
+
+def _model_memory(state: dict) -> dict:
+    """Пам'ять ваг кожної моделі: {назва: {"gpu": МБ, "ram": МБ}}; без службової пам'яті CUDA й активацій."""
+    res: dict[str, dict] = {}
+
+    def put(name: str, where: str, mb: int) -> None:
+        res.setdefault(name, {"gpu": 0, "ram": 0})[where] += mb
+
+    try:
+        if (m := state.get("models")) is not None:
+            article = [p for n, p in m.g_model.named_parameters() if ".article." in n or n.endswith(".article")]
+            where, total = _weights(m.g_model)
+            extra = _size_mb(article)
+            put("techniques", where, total - extra)
+            if article:
+                put("techniques_articles", where, extra)
+            put("spans", *_weights(m.s_model))
+            put("targets", *_weights(m.t_model))
+            put("targets", "ram", _size_mb(v for sd in m.t_states for v in sd.values()))
+        topics = getattr(state.get("live"), "topics", None)
+        if topics is not None:
+            put("topics", *_weights(topics.model))
+        translator = getattr(state.get("translator"), "_model", None)
+        if translator is not None:
+            put("translator", *_weights(translator))
+    except Exception as e:  # пульт не повинен падати через підрахунок пам'яті
+        res["error"] = f"{type(e).__name__}: {e}"
+    return res
+
+
 def snapshot(state: dict, control: Control) -> dict:
     """Усе для пульта одним запитом."""
     import psutil
@@ -162,6 +201,7 @@ def snapshot(state: dict, control: Control) -> dict:
         "control": control.values, "chunks": list(CHUNKS),
         "models": m.version if m else None, "models_ready": m is not None,
         "device": str(m.device) if m else None,
+        "model_memory": _model_memory(state),
         "gpu": _gpu(), "torch": torch_mem, "spill_mb": _spill_mb(),
         "process": {"rss_mb": round(proc.memory_info().rss / 2**20), "cpu_pct": proc.cpu_percent(interval=None), "threads": proc.num_threads()},
         "system": {"cpu_pct": psutil.cpu_percent(interval=None), "ram_used_gb": round(vm.used / 2**30, 1), "ram_total_gb": round(vm.total / 2**30, 1)},
