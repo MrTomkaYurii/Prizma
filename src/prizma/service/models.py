@@ -79,7 +79,14 @@ class Models:
         self.t_model = TargetModel(cfg["model_name"], grad_ckpt=False).to(self.device).eval()
         if self.device.type == "cuda":  # те саме для політичного шару (ваги фолдів при завантаженні приводяться до bf16)
             self.t_model = self.t_model.to(torch.bfloat16)
-        self.t_states = [torch.load(w, map_location="cpu") for w in sorted(mdir.glob("fold*.pt"))]
+        # ваги 5 фолдів тримаються в оперативній пам'яті: на GPU модель у bf16, тож і копії одразу приводимо до bf16
+        # (≈ 5,5 ГБ замість 11 ГБ; результат той самий, бо load_state_dict однаково приводить до типу моделі)
+        def fold(path):
+            sd = torch.load(path, map_location="cpu", mmap=True)
+            half = self.device.type == "cuda"
+            return {k: v.to(torch.bfloat16) if half and v.is_floating_point() else v.clone() for k, v in sd.items()}
+
+        self.t_states = [fold(w) for w in sorted(mdir.glob("fold*.pt"))]
         log(f"Моделі готові за {time.time() - t0:.0f} с ({self.device}, фолдів політичного шару: {len(self.t_states)})")
 
     @property
