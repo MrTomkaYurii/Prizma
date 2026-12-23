@@ -20,6 +20,7 @@
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 import asyncio
 import hashlib
 import json
@@ -258,7 +259,7 @@ class WebLivePipeline:
         miss = list({k: i for i, k in enumerate(keys) if k not in self._emb}.values())
         for s in range(0, len(miss), chunk):
             idx = miss[s:s + chunk]
-            with self.models.lock:
+            with self.models.lock if self.topics.device.type == "cuda" else nullcontext():  # e5 на процесорі GPU не займає
                 E = self.topics._embed([texts[i] for i in idx])
             for i, v in zip(idx, E):
                 self._emb[keys[i]] = v
