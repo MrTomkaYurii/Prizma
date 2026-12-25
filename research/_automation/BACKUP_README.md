@@ -5,6 +5,8 @@
 а не за 10 днів збору й навчання.
 
 Зроблено: `python research/_automation/backup.py --dest C:\prizma_backup --all`
+`--all-models` додає всі версії власних моделей. Робочі дані й моделі з 25.12.2026 лежать у `C:\Prizma\Prizma-Models`,
+фото — у `C:\Prizma\Prizma-Media` (див. `README.md` цієї теки) — знімок туди не класти.
 (без `--all` — лише дані й власні моделі; `--dry-run` — показати, що й скільки).
 
 > ⚠ Бекап на тому самому диску C: рятує від випадкового видалення й зіпсованих файлів, **але не від смерті диска**.
@@ -34,6 +36,7 @@ C:\prizma_backup\
 | `refutations.sqlite.zip` | ≈ 9 тис. спростувань фактчекерів | `C:\Prizma\data\factcheck\` |
 | `analysis.sqlite.zip` | усі оцінки моделей: техніки, підсвітка, політичний шар, події, ліди статей | `C:\Prizma\data\` |
 | `annotation.zip` | розмітка (Claude) і сліпі перевірки автора — **не відтворюється** | `C:\Prizma\data\` |
+| `bias_suite.zip` | дані перевірок зміщення | `C:\Prizma\data\` |
 | `processed.zip`, `raw.zip` | проміжні дані (UNLP, переклади для донавчання) | `C:\Prizma\data\` |
 
 Бази копіюються через SQLite backup API — коректно навіть під час запису збирачами.
@@ -49,6 +52,7 @@ C:\prizma_backup\
 | `m11_factcheck\claim_xenc_v1` | збіги «твердження фактчекера ↔ пост» (cross-encoder) | OOF 0,82 / 0,25; форма автора 0,96 / 0,76 | fp16 |
 | `nllb200_600m_ct2_int8` | переклад для CPU (CTranslate2 int8; не пройшов перевірку якості, запасний) | смисл 7/10 | як є |
 
+Інші версії моделей (`*_v1`, проби, зовнішня `x_genre`) — лише з `--all-models`, fp16; звіти — `<знімок>\reports.zip`.
 Калібрування (Платт) і пороги лежать у git: `reports/m1_text/…`, `reports/m1_spans/…`, `reports/m7_political/…`.
 Відновлення fp16 → fp32: `python research/_automation/backup.py --restore C:\prizma_backup\<знімок>`.
 
@@ -81,7 +85,7 @@ C:\prizma_backup\
 - **Секрети:** `.env` (TG_API_ID/HASH, HF_TOKEN), сесія Telegram (`C:\Prizma\secrets`), ключі Google OAuth
   (`dotnet user-secrets`). Відновлюються вручну: Telegram — вхід `--login-qr`, Google — дві команди `dotnet user-secrets set`.
 - Код — у git: https://github.com/MrTomkaYurii/Prizma
-- Старі версії баз застосунку `app_v1…v11` і проміжні моделі (`*_v1`, проби) — потрібні лише для порівнянь «до / після»;
+- Старі версії баз застосунку `app_v1…v11` (і без `--all-models` проміжні моделі `*_v1`, проби) — потрібні лише для порівнянь «до / після»;
   їхні метрики лежать у git (`reports/`).
 
 ## Швидке відновлення на сервері (порядок)

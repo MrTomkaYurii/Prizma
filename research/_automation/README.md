@@ -37,6 +37,10 @@ python research/_automation/monitor_training.py --run gemma2_2b_lora_aug_v1
 коректна під час запису), розмітка, власні моделі (LoRA як є; підсвітка й політичний шар — у fp16, відносна похибка
 ваг ≤ 0,05 %). Без `secrets`, базових моделей, баз застосунку й кешів. Ціль — тека, яку синхронізує Google Drive для
 комп'ютера (не синхронізувати саму `C:\Prizma`!). ≈ 8 ГБ без фото; фото — `--with-photos`, інкрементально.
+**Розкладка `C:\Prizma` з 25.12.2026:** робочі `data`, `models`, `cache` фізично лежать у `C:\Prizma\Prizma-Models` (цю теку
+синхронізує Google Drive), фото — у `C:\Prizma\Prizma-Media`. На старих місцях (`C:\Prizma\data`, `models`, `cache`,
+`data\telegram\media`) — посилання-junction, тому шляхи в коді не змінювалися; **не видаляти їх рекурсивно**. `.venv` і `secrets` —
+окремо, у хмару не потрапляють. Під час роботи збирачів синхронізацію краще ставити на паузу (бази SQLite змінюються).
 ```
 python research/_automation/backup.py --dest "G:\Мій диск\prizma_backup" --dry-run
 python research/_automation/backup.py --dest "G:\Мій диск\prizma_backup"
