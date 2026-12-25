@@ -15,7 +15,11 @@
             <span class="pz-g">G</span> @(_register ? L["Зареєструватися через Google"] : L["Продовжити з Google"])
         </MudButton>
 
-        @if (AuthInfo.GoogleEnabled)
+        @if (AuthInfo.Public && !AuthInfo.GoogleEnabled)
+        {
+            <p class="pz-note">@L["Вхід через Google ще не підключено. Читати новини й аналізи можна без входу."]</p>
+        }
+        else if (AuthInfo.GoogleEnabled)
         {
             <p class="pz-note">@L["Вхід і реєстрація — через акаунт Google: ПРИЗМА отримує лише ім'я, пошту й фото профілю, пароль не бачить і не зберігає."]</p>
         }
@@ -49,7 +53,7 @@
         </div>
         }
         <p class="pz-note">@L["Реєструючись, ви погоджуєтеся з"] <a class="pz-link" href="terms">@L["умовами"]</a> @L["і"] <a class="pz-link" href="privacy">@L["політикою конфіденційності"]</a>.</p>
-        @if (!AuthInfo.GoogleEnabled)
+        @if (!AuthInfo.GoogleEnabled && !AuthInfo.Public)
         {
             <p class="pz-note">@L["Чернетка: вхід імітується, пароль нікуди не надсилається й не зберігається. Спосіб входу для робочої версії ще не обрано."]</p>
         }
@@ -63,6 +67,7 @@
     private void Google()
     {
         if (AuthInfo.GoogleEnabled) { Nav.NavigateTo("/auth/google?returnUrl=%2Fme", forceLoad: true); return; }
+        if (AuthInfo.Public) { _error = L["Вхід тимчасово недоступний. Читати новини й аналізи можна без нього."]; return; }
         User.SignIn(L["Аналітик"], "analyst@gmail.com");   // чернетка без ключів OAuth
         Nav.NavigateTo("me");
     }
@@ -70,6 +75,7 @@
     private void Submit()
     {
         _error = null;
+        if (AuthInfo.Public) return;
         if (string.IsNullOrWhiteSpace(_email) || !_email.Contains('@')) { _error = L["Вкажіть коректний email."]; return; }
         if (string.IsNullOrEmpty(_password) || (_register && _password.Length < 10)) { _error = _register ? L["Пароль — щонайменше 10 символів."] : L["Вкажіть пароль."]; return; }
         User.SignIn(_register ? _name ?? "" : "", _email);

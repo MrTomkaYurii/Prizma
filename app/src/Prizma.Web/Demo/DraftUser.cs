@@ -18,6 +18,12 @@ public sealed class DraftUser
     public DraftUser(DraftSourceQueue queue, DraftData data)
     {
         this.queue = queue;
+        if (AuthInfo.Public)        // гість — читач без входу; увійти можна лише через Google (ApplyAuth)
+        {
+            (SignedIn, Name, Email) = (false, "Читач", "");
+            Followed.Clear();
+            return;
+        }
         if (!data.IsReal) return;
         Id = "local";               // поки один локальний користувач (акаунти — під час розгортання)
         Followed.Clear();
@@ -45,7 +51,8 @@ public sealed class DraftUser
     /// решта в чернетці — модератори, щоб було видно адмінку. У робочій версії — ролі в БД акаунтів.
     /// </summary>
     public UserRole Role => !SignedIn ? UserRole.Reader
-        : SuperAdmins.Contains(Email.Trim()) ? UserRole.SuperAdmin : UserRole.Moderator;
+        : SuperAdmins.Contains(Email.Trim()) ? UserRole.SuperAdmin
+        : AuthInfo.Public ? UserRole.Reader : UserRole.Moderator;
 
     public bool IsModerator => Role is UserRole.Moderator or UserRole.SuperAdmin;
 
@@ -106,6 +113,7 @@ public sealed class DraftUser
 
     public void SignIn(string name, string email)
     {
+        if (AuthInfo.Public) return;  // у публічному режимі — лише вхід через Google
         (SignedIn, Name, Email) = (true, string.IsNullOrWhiteSpace(name) ? Name : name.Trim(), email.Trim());
         Changed?.Invoke();
     }

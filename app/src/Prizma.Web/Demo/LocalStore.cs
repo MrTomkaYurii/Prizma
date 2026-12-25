@@ -15,9 +15,15 @@ public static class LocalStore
     private static readonly Lock Gate = new();
     private static readonly JsonSerializerOptions Opts = new() { WriteIndented = true };
 
+    /// <summary>Особисті дані одного локального користувача: у публічному режимі не читаються й не пишуться (не спільні для всіх).</summary>
+    private static readonly HashSet<string> Personal = ["profile", "collections", "period", "kind", "ui_mode", "welcome_closed"];
+
+    [System.Diagnostics.CodeAnalysis.MemberNotNullWhen(false, nameof(Dir))]
+    private static bool Skip(string name) => Dir is null || (AuthInfo.Public && Personal.Contains(name));
+
     public static T Load<T>(string name, Func<T> fallback)
     {
-        if (Dir is null) return fallback();
+        if (Skip(name)) return fallback();
         var path = Path.Combine(Dir, name + ".json");
         try
         {
@@ -32,7 +38,7 @@ public static class LocalStore
 
     public static void Save<T>(string name, T value)
     {
-        if (Dir is null) return;
+        if (Skip(name)) return;
         lock (Gate)
         {
             Directory.CreateDirectory(Dir);

@@ -16,6 +16,7 @@ builder.Services.AddMudServices();
 var googleId = builder.Configuration["Authentication:Google:ClientId"];
 var googleSecret = builder.Configuration["Authentication:Google:ClientSecret"];
 Prizma.Web.Demo.AuthInfo.GoogleEnabled = !string.IsNullOrWhiteSpace(googleId) && !string.IsNullOrWhiteSpace(googleSecret);
+Prizma.Web.Demo.AuthInfo.Public = Environment.GetEnvironmentVariable("PRIZMA_PUBLIC") == "1";  // доступ з інтернету
 var auth = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
@@ -67,6 +68,13 @@ builder.Services.AddScoped<Prizma.Web.Demo.DraftNotifications>();
 builder.Services.AddSingleton<Prizma.Web.Demo.DraftFeedback>();
 
 var app = builder.Build();
+
+// За тунелем (cloudflared на цьому ж комп'ютері): справжня схема https і адреса клієнта — із заголовків X-Forwarded-*
+if (Prizma.Web.Demo.AuthInfo.Public)
+    app.UseForwardedHeaders(new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
+    {
+        ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto,
+    });
 
 if (!app.Environment.IsDevelopment())
 {
